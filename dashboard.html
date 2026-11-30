@@ -2213,6 +2213,31 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-list { overflow: auto; padding: 12px 14px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
         .pt-list .mc-card { margin-bottom: 12px; }
         .pt-empty { text-align: center; color: #8B8470; font-size: 13px; padding: 40px 10px; line-height: 1.7; }
+        /* v292 PC: 거래처 수첩 = 오른쪽 서랍(460px) · 카드 모양은 폰 카드 규칙(880px 이하 전용)을 여기만 똑같이 */
+        @media (min-width: 881px) {
+            body.pt-open .pt-sheet { left: auto; top: 0; right: 0; bottom: 0; width: 460px; height: 100vh; border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px rgba(0,0,0,.3); animation: ptRight .25s cubic-bezier(.2,.8,.3,1); }
+            @keyframes ptRight { from { transform: translateX(40px); opacity: .4; } }
+            body.pt-open { overflow: auto; }
+            .pt-grab { display: none; }
+            .pt-head { padding: 16px 16px 12px; }
+            .pt-sheet .mc-card { background: #FFFDF7; border: 1px solid #E3D8BE; border-radius: 12px; padding: 12px 13px 11px; box-shadow: 0 1px 3px rgba(60,40,10,.06); }
+            .pt-sheet .mc-top { display: flex; align-items: flex-start; gap: 8px; }
+            .pt-sheet .mc-name { flex: 1; min-width: 0; font: 700 15.5px 'Public Sans', 'Noto Sans KR', sans-serif; line-height: 1.3; letter-spacing: -.2px; color: #1C2A39; }
+            .pt-sheet .mc-sub2 { font-size: 12px; color: #6F6A5C; margin-top: 4px; }
+            .pt-sheet .mc-mid { position: relative; }
+            .pt-sheet .mc-navi { display: none; }   /* 카카오내비는 폰 앱이라 PC에선 숨김 (네이버 길찾기는 그대로) */
+            .pt-sheet .mc-memo { margin-top: 8px; font-size: 12.5px; color: #4A4638; background: #F5EFE0; border-radius: 8px; padding: 7px 9px; display: flex; gap: 8px; align-items: baseline; }
+            .pt-sheet .mc-memo span { flex: 1; min-width: 0; white-space: pre-wrap; }
+            .pt-sheet .mc-acts { display: grid; grid-template-columns: 1.25fr 1fr .9fr; gap: 6px; margin-top: 9px; }
+            .pt-sheet .mc-ab { height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 13px 'Public Sans', sans-serif;
+                border: 1px solid #E3D8BE; background: #fff; color: #2B3A4A; text-decoration: none; cursor: var(--cur-hand); white-space: nowrap; min-width: 0; padding: 0 6px; }
+            .pt-sheet .mc-ab:hover { border-color: #C9B98F; }
+            .pt-sheet .mc-ab svg { width: 15px; height: 15px; flex-shrink: 0; }
+            .pt-sheet .mc-ab .mc-nmap { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+            .pt-sheet .mc-ab.call { background: #1F7A63; border-color: #1F7A63; color: #fff; }
+            .pt-sheet .mc-ab.off { color: #B5AE9C; background: #FAF7EF; pointer-events: none; }
+            .pt-sheet .mc-call-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        }
         .pt-kind { flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 9px; background: #EFE6D2; color: #6F6450; }
         .pt-kind.k-공장 { background: #E3EEFB; color: #2D5D93; } .pt-kind.k-인증 { background: #EFE3FB; color: #6A3FA0; }
         .pt-kind.k-부품 { background: #FBEBDD; color: #9A5523; } .pt-kind.k-물류 { background: #E2F4EC; color: #22745A; }
@@ -2312,6 +2337,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             <div class="navbar-right">
                 <input type="file" id="excelUploadInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelUpload(this)">
                 <input type="file" id="excelUpdateInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelUpdate(this)">
+                <input type="file" id="ptUploadInput" accept=".xlsx, .xls" style="display: none;" onchange="ptImportExcel(this)">
 
                 <!-- 2026-10-06 16차-2: 다운로드 + 업로드 → "데이터" 메뉴 하나로 (내려받기 / 올리기 / 백업 3구역).
                      엑셀·PDF는 한 줄에 작은 버튼 두 개로 붙여서 메뉴 길이를 줄임 -->
@@ -2327,11 +2353,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                         <div class="dl-row"><span class="dl-lbl">체크한 업체</span>
                             <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportSelectedToExcel()" title="엑셀 (서식 포함)">엑셀</button><button type="button" onclick="closeDownloadMenu(); exportSelectedToPDF(null)" title="PDF (디자인 그대로)">PDF</button></span></div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); exportAllGroupsToExcel()">전체 다운로드<small>모든 업체 엑셀</small></button>
+                        <button type="button" class="dl-item" onclick="closeDownloadMenu(); ptExportExcel()" title="거래처 수첩 전체를 엑셀로 (이 파일 그대로 고쳐서 다시 올릴 수 있어요)">거래처 다운로드<small>엑셀</small></button>
                         <hr>
                         <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>올리기</div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); triggerExcelUpload()" title="엑셀 파일로 새 업체 여러 곳 등록">엑셀 대량 등록<small>새 업체 추가</small></button>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); triggerExcelUpdate()" title="장소명이 같은 기존 업체를 찾아 엑셀에 적힌 칸만 고침">엑셀 대량 수정<small>있는 업체 고치기</small></button>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); downloadTemplateExcel()">등록 양식 받기<small>대량 등록용</small></button>
+                        <button type="button" class="dl-item" onclick="closeDownloadMenu(); document.getElementById('ptUploadInput').click()" title="이름이 같은 거래처는 엑셀에 적힌 칸만 고치고, 없는 이름은 새로 추가 (지우지는 않아요)">거래처 올리기<small>이름 같으면 고침</small></button>
                         <hr>
                         <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>백업</div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); backupData()">데이터 백업 받기<small>JSON</small></button>
@@ -2425,6 +2453,11 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                 </div>
                 <div class="filter-side-tools">
                     <!-- 2026-09-20: "+ 신규 업체 등록"을 그룹이동 바로 왼쪽으로 이동, 그룹이동과 같은 크기/디자인으로 축소 (대장님 요청) -->
+                    <!-- v292: PC 거래처 수첩 버튼 (폰은 로고줄 동전 버튼) -->
+                    <button class="icon-btn-move pt-pc-btn" onclick="openPartners()" title="거래처 수첩 (공장·인증·부품…)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg>
+                        <span>거래처</span>
+                    </button>
                     <button class="icon-btn-move" onclick="openModalForAdd()" title="신규 업체 등록">
                         <span>+ 신규등록</span>
                     </button>
@@ -5217,7 +5250,7 @@ function generateUniqueId() {
         function ptCardHtml(r) {
             const addr = (r.address || '').trim();
             const tel = String(r.phone || '').replace(/[^0-9+]/g, '');
-            const call = tel ? `<a class="mc-ab call" href="tel:${tel}">${M_ICON.call}<span class="mc-call-name">${escapeHtml(r.contact_name || r.phone)}</span></a>`
+            const call = tel ? `<a class="mc-ab call" href="tel:${tel}" title="${escapeHtml(r.phone)}">${M_ICON.call}<span class="mc-call-name">${escapeHtml(r.contact_name || r.phone)}</span></a>`
                              : `<span class="mc-ab call off">${M_ICON.call}번호 없음</span>`;
             const map = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}길찾기</a>`
                              : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
@@ -5285,6 +5318,78 @@ function generateUniqueId() {
                 ptEditing = null; renderPartners();
             } catch (e) { console.error(e); alert('삭제에 실패했어요: ' + (e.message || e)); }
         }
+        /* v292 거래처 엑셀 내려받기 / 올리기 — 칸: 이름·구분·주소·담당자·전화·메모
+           올리기 = 이름 같으면 엑셀에 적힌(빈칸 아닌) 칸만 고침 · 없는 이름은 추가 · 지우기는 안 함 */
+        const PT_COLS = [['name', '이름', 22], ['kind', '구분', 8], ['address', '주소', 40], ['contact_name', '담당자', 14], ['phone', '전화', 16], ['memo', '메모', 40]];
+        async function ptFetchAll() {
+            const { data, error } = await sb.from('partners').select('*');
+            if (error) throw error;
+            ptRows = data || []; ptLoaded = true;
+            return ptRows;
+        }
+        async function ptExportExcel() {
+            if (guestBlocked()) return;
+            try {
+                const rows = (await ptFetchAll(), ptSorted());
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet('거래처');
+                ws.columns = PT_COLS.map(([key, header, width]) => ({ key, header, width }));
+                rows.forEach(r => ws.addRow(Object.fromEntries(PT_COLS.map(([k]) => [k, r[k] || '']))));
+                const head = ws.getRow(1);
+                head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } };
+                head.alignment = { vertical: 'middle', horizontal: 'center' };
+                ws.views = [{ state: 'frozen', ySplit: 1 }];
+                const buf = await wb.xlsx.writeBuffer();
+                saveAs(new Blob([buf], { type: 'application/octet-stream' }), `RheaOps_거래처_${formatDateYMD(new Date())}.xlsx`);
+            } catch (e) { console.error(e); alert('거래처 다운로드 실패: ' + (e.message || e)); }
+        }
+        function ptImportExcel(input) {
+            if (guestBlocked()) { input.value = ''; return; }
+            readExcelFile(input, async (wb) => {
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const byHeader = Object.fromEntries(PT_COLS.map(([k, h]) => [h, k]));
+                const items = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false }).map(row => {
+                    const o = {};
+                    Object.keys(row).forEach(h => { const k = byHeader[String(h).trim()]; if (k) o[k] = String(row[h] == null ? '' : row[h]).trim(); });
+                    return o;
+                }).filter(o => o.name);
+                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n첫 줄 제목이 "이름 · 구분 · 주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
+                items.forEach(o => { if (o.kind && !PT_KINDS.includes(o.kind)) o.kind = '기타'; });
+                let cur;
+                try { cur = await ptFetchAll(); } catch (e) { alert('거래처를 못 불러왔어요: ' + (e.message || e)); return; }
+                const byName = new Map(cur.map(r => [String(r.name || '').trim(), r]));
+                const adds = [], ups = [];
+                let same = 0;
+                const seen = new Set();
+                items.forEach(o => {
+                    if (seen.has(o.name)) return; seen.add(o.name);               // 엑셀 안에 같은 이름 두 번 = 첫 줄만
+                    const r = byName.get(o.name);
+                    if (!r) { adds.push(Object.assign({ kind: '공장' }, o)); return; }
+                    const ch = {};
+                    PT_COLS.forEach(([k]) => { if (k !== 'name' && o[k] && o[k] !== (r[k] || '')) ch[k] = o[k]; });
+                    if (Object.keys(ch).length) ups.push({ id: r.id, name: r.name, ch }); else same++;
+                });
+                if (!adds.length && !ups.length) { alert(`바뀐 게 없어요 (그대로 ${same}곳)`); return; }
+                const list = (a, f) => a.slice(0, 8).map(f).join('\n') + (a.length > 8 ? `\n… 외 ${a.length - 8}곳` : '');
+                const msg = `거래처 올리기\n\n` +
+                    (adds.length ? `➕ 새로 추가 ${adds.length}곳\n${list(adds, o => '  · ' + o.name)}\n\n` : '') +
+                    (ups.length ? `✏️ 고치기 ${ups.length}곳\n${list(ups, u => '  · ' + u.name + ' (' + Object.keys(u.ch).map(k => PT_COLS.find(c => c[0] === k)[1]).join('·') + ')')}\n\n` : '') +
+                    (same ? `그대로 ${same}곳\n\n` : '') + '진행할까요? (지우는 건 없어요)';
+                if (!confirm(msg)) return;
+                let fail = 0;
+                if (adds.length) { const { error } = await sb.from('partners').insert(adds); if (error) { console.error(error); fail += adds.length; } }
+                for (const u of ups) {
+                    const { data, error } = await sb.from('partners').update(Object.assign({}, u.ch, { updated_at: new Date().toISOString() })).eq('id', u.id).select();
+                    if (error || !data || !data.length) { console.error(error); fail++; }
+                }
+                try { await ptFetchAll(); } catch (e) { /* 다음에 열 때 다시 */ }
+                if (document.body.classList.contains('pt-open')) renderPartners();
+                if (fail) alert(`일부 실패했어요 (${fail}곳) — 콘솔 확인`);
+                else showSyncStatus(`☁️ 거래처 올리기 완료 · 추가 ${adds.length} · 고침 ${ups.length}`);
+            });
+        }
+
         function ptNavi(id, btn) {
             const r = ptRows.find(x => x.id === id); if (!r) return;
             kakaoNaviTo((r.address || '').trim(), r.name, btn);
