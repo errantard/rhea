@@ -5109,6 +5109,19 @@ function generateUniqueId() {
                 <div class="m-r"><div class="m-rm" onclick="closeMobileSheet(); openDetailModal('${i.id}')"><div class="m-rn">${escapeHtml(i.placeName || '-')}</div><div class="m-rs">${escapeHtml(sub)}</div></div>
                 ${tag ? `<span class="m-rt ${warn ? 'warn' : ''}">${tag}</span>` : ''}${right}</div>`;
             let html = '<div class="m-grab"></div>';
+            if (kind.startsWith('ptcall:')) {
+                // v293 거래처 전화 고르기 (적힌 순서 = 1순위부터)
+                const r = ptRows.find(x => x.id === kind.slice(7));
+                if (!r) { sheet.innerHTML = html; return; }
+                html += `<div class="m-sh"><span class="m-sh-t">📞 누구에게 걸까요?</span></div><div class="m-ssub">${escapeHtml(r.name || '')}</div><div class="m-rows">`;
+                html += ptPhones(r).map((p, n) => `<a class="m-r m-call-r" href="tel:${p.tel}" onclick="closeMobileSheet()">
+                    <span class="m-rank ${n === 0 ? 'first' : ''}">${n === 0 ? '1순위' : n + 1}</span>
+                    <div class="m-rm"><div class="m-rn">${escapeHtml(p.name || '이름 없음')}</div><div class="m-rs">${escapeHtml(p.shown)}</div></div>
+                    <span class="m-rc">${M_ICON.call}</span></a>`).join('');
+                html += `</div><div class="m-sf"><button type="button" class="b" onclick="closeMobileSheet()">닫기</button></div>`;
+                sheet.innerHTML = html;
+                return;
+            }
             if (kind.startsWith('call:')) {
                 // 14차-6: 전화 고르기 — 담당자 번호를 적힌 순서대로(위 = 1순위), 아래에 소속(주무관)
                 const it = (findItemLocation(kind.slice(5)) || {}).item;
@@ -5249,8 +5262,10 @@ function generateUniqueId() {
         }
         function ptCardHtml(r) {
             const addr = (r.address || '').trim();
-            const tel = String(r.phone || '').replace(/[^0-9+]/g, '');
-            const call = tel ? `<a class="mc-ab call" href="tel:${tel}" title="${escapeHtml(r.phone)}">${M_ICON.call}<span class="mc-call-name">${escapeHtml(r.contact_name || r.phone)}</span></a>`
+            // v293: 전화 칸에 여러 명 = 업체 카드처럼 "기기 김OO 010-… / SW 이OO 010-…" → 폰에서 고르는 창 (구분은 / , 아무거나)
+            const tels = ptPhones(r);
+            const many = tels.length > 1;
+            const call = tels.length ? `<a class="mc-ab call" href="tel:${tels[0].tel}" title="${escapeHtml(r.phone)}"${many ? ` onclick="return ptCall('${r.id}')"` : ''}>${M_ICON.call}<span class="mc-call-name">${escapeHtml(tels[0].name || tels[0].shown)}</span>${many ? '<small class="mc-call-more">▾</small>' : ''}</a>`
                              : `<span class="mc-ab call off">${M_ICON.call}번호 없음</span>`;
             const map = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}길찾기</a>`
                              : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
@@ -5260,6 +5275,18 @@ function generateUniqueId() {
                 <div class="mc-memo"><span>${escapeHtml(r.memo || '메모 없음')}</span></div>${navi}</div>
                 <div class="mc-acts">${call}${map}<button type="button" class="mc-ab pt-editbtn" onclick="ptEdit('${r.id}')">고치기</button></div></div>`;
         }
+        // 거래처 전화 칸 → [{tel, shown, name}] · 첫 번호에 이름이 없으면 담당자 칸 이름을 붙임
+        function ptPhones(r) {
+            const l = mParsePhones(r.phone);
+            if (l.length && !l[0].name && r.contact_name) l[0].name = String(r.contact_name).trim();
+            return l;
+        }
+        // 번호 여러 개: 폰 = 고르는 창 / PC = 그냥 첫 번호 (PC는 전화 안 걸어서)
+        function ptCall(id) {
+            if (!window.matchMedia('(max-width: 880px)').matches) return true;
+            openMobileSheet('ptcall:' + id);
+            return false;
+        }
         function ptFormHtml(r) {
             const v = k => escapeHtml(r[k] || '');
             const isNew = !r.id;
@@ -5268,7 +5295,7 @@ function generateUniqueId() {
                 <label>구분<select id="ptF_kind">${PT_KINDS.map(k => `<option${(r.kind || '공장') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
                 <label>주소<input id="ptF_address" value="${v('address')}" placeholder="길찾기에 쓸 주소"></label>
                 <label>담당자<input id="ptF_contact_name" value="${v('contact_name')}" placeholder="이름·직함"></label>
-                <label>전화<input id="ptF_phone" type="tel" value="${v('phone')}" placeholder="010-0000-0000"></label>
+                <label>전화<input id="ptF_phone" value="${v('phone')}" placeholder="010-0000-0000 · 여러 명은 기기 김OO 010-… / SW 이OO 010-…"></label>
                 <label>메모<textarea id="ptF_memo" data-nobullet placeholder="짧은 메모">${v('memo')}</textarea></label>
                 <div class="pt-fbtns">${isNew ? '' : `<button type="button" class="del" onclick="ptDelete('${r.id}')">삭제</button>`}<button type="button" onclick="ptEditing=null; renderPartners()">취소</button><button type="button" class="save" onclick="ptSave()">저장</button></div>
             </div></div>`;
