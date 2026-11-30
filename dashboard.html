@@ -5279,10 +5279,20 @@ function generateUniqueId() {
                 <div class="mc-acts">${call}${map}<button type="button" class="mc-ab pt-editbtn" onclick="ptEdit('${r.id}')">고치기</button></div></div>`;
         }
         // 거래처 전화 칸 → [{tel, shown, name}] · 첫 번호에 이름이 없으면 담당자 칸 이름을 붙임
+        // v295: 거래처는 "이름 번호" 순서로만 읽음 (번호 **앞** 글자 = 그 번호 이름) · 첫 번호 앞에 이름이 없으면 담당자 칸 이름
+        //   예) 담당자 "최새롬책임" + 전화 "010-5110-7463 / 박진학 010-5110-7276" → 최새롬책임 · 박진학
+        //   (업체 카드용 mParsePhones는 "번호 이름" 순서도 짐작해서, 이런 경우 첫 번호에 뒷사람 이름이 붙었음)
         function ptPhones(r) {
-            const l = mParsePhones(r.phone);
-            if (l.length && !l[0].name && r.contact_name) l[0].name = String(r.contact_name).trim();
-            return l;
+            const str = String(r.phone || ''), out = [];
+            let m, prev = 0; M_PHONE_RE.lastIndex = 0;
+            while ((m = M_PHONE_RE.exec(str))) {
+                let tel = m[0].replace(/[^\d+]/g, '');
+                if (tel.startsWith('+82')) tel = '0' + tel.slice(3);
+                out.push({ tel, shown: m[0].trim(), name: mCleanName(str.slice(prev, m.index)) });
+                prev = m.index + m[0].length;
+            }
+            if (out.length && !out[0].name && r.contact_name) out[0].name = String(r.contact_name).trim();
+            return out;
         }
         // 번호 여러 개: 폰 = 고르는 창 / PC = 그냥 첫 번호 (PC는 전화 안 걸어서)
         function ptCall(id) {
