@@ -2238,9 +2238,10 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .pt-sheet .mc-ab.off { color: #B5AE9C; background: #FAF7EF; pointer-events: none; }
             .pt-sheet .mc-call-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         }
-        .pt-kind { flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 9px; background: #EFE6D2; color: #6F6450; }
-        .pt-kind.k-공장 { background: #E3EEFB; color: #2D5D93; } .pt-kind.k-인증 { background: #EFE3FB; color: #6A3FA0; }
-        .pt-kind.k-부품 { background: #FBEBDD; color: #9A5523; } .pt-kind.k-물류 { background: #E2F4EC; color: #22745A; }
+        /* v294: 구분 = 자유 글자 → 이름 바로 아래 작은 글자 (예: 카드리더기) · 상세주소 = 주소 뒤 · 로 (내비엔 안 씀) */
+        .pt-kind2 { font-size: 12px; font-weight: 700; color: #8A6D3B; margin-top: 2px; line-height: 1.35; }
+        .pt-adr2 { color: #2B3A4A; font-weight: 700; }
+        .pt-f label { grid-template-columns: 56px 1fr !important; }
         .pt-card .mc-memo { cursor: default; }
         .pt-f { display: grid; gap: 8px; }
         .pt-f label { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #7A705A; }
@@ -5236,9 +5237,9 @@ function generateUniqueId() {
         }
 
         /* ===== v279 거래처 수첩 =====
-           partners 표: id · name(이름) · kind(구분) · address(주소) · contact_name(담당자) · phone(전화) · memo(메모)
+           partners 표: id · name(이름) · kind(구분, v294부터 자유 글자) · address(주소) · address_detail(상세주소, v294) · contact_name(담당자) · phone(전화) · memo(메모)
            열 때마다 서버에서 새로 읽음 (6~10곳이라 가벼움) · 게스트는 보기만 */
-        const PT_KINDS = ['공장', '인증', '부품', '물류', '기타'];
+        const PT_KINDS = ['공장', '인증', '부품', '물류']; // v294: 구분은 자유 글자 · 이건 입력할 때 골라 쓰는 기본 목록
         let ptRows = [], ptEditing = null, ptLoaded = false;
         async function openPartners() {
             document.body.classList.add('pt-open');
@@ -5257,8 +5258,9 @@ function generateUniqueId() {
         }
         function closePartners() { document.body.classList.remove('pt-open'); ptEditing = null; }
         function ptSorted() {
-            const k = r => { const i = PT_KINDS.indexOf(r.kind); return i < 0 ? PT_KINDS.length : i; };
-            return ptRows.slice().sort((a, b) => k(a) - k(b) || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
+            // v294: 구분 글자 → 이름 순 (구분 빈 곳은 맨 아래)
+            const k = r => String(r.kind || '').trim();
+            return ptRows.slice().sort((a, b) => (!k(a)) - (!k(b)) || k(a).localeCompare(k(b), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
         }
         function ptCardHtml(r) {
             const addr = (r.address || '').trim();
@@ -5270,8 +5272,9 @@ function generateUniqueId() {
             const map = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}길찾기</a>`
                              : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
             const navi = (addr && KAKAO_JS_KEY) ? `<button type="button" class="mc-navi" onclick="ptNavi('${r.id}', this)" aria-label="카카오내비 안내" title="카카오내비 안내">${M_ICON.navi}</button>` : '';
-            return `<div class="mc-card pt-card"><div class="mc-top"><div class="mc-name">${escapeHtml(r.name || '-')}</div>${r.kind ? `<span class="pt-kind k-${escapeHtml(r.kind)}">${escapeHtml(r.kind)}</span>` : ''}</div>
-                <div class="mc-mid${navi ? ' has-navi' : ''}"><div class="mc-sub2">${escapeHtml(addr || '주소 없음')}</div>
+            const det = (r.address_detail || '').trim();
+            return `<div class="mc-card pt-card"><div class="mc-top"><div class="mc-name">${escapeHtml(r.name || '-')}${r.kind ? `<div class="pt-kind2">${escapeHtml(r.kind)}</div>` : ''}</div></div>
+                <div class="mc-mid${navi ? ' has-navi' : ''}"><div class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</div>
                 <div class="mc-memo"><span>${escapeHtml(r.memo || '메모 없음')}</span></div>${navi}</div>
                 <div class="mc-acts">${call}${map}<button type="button" class="mc-ab pt-editbtn" onclick="ptEdit('${r.id}')">고치기</button></div></div>`;
         }
@@ -5287,13 +5290,21 @@ function generateUniqueId() {
             openMobileSheet('ptcall:' + id);
             return false;
         }
+        // 구분 고르기 목록 = 기본 4개 + 지금까지 쓴 구분들
+        function ptKindOptions() {
+            const set = new Set(PT_KINDS);
+            ptRows.forEach(r => { const k = String(r.kind || '').trim(); if (k) set.add(k); });
+            return [...set];
+        }
         function ptFormHtml(r) {
             const v = k => escapeHtml(r[k] || '');
             const isNew = !r.id;
             return `<div class="mc-card pt-card"><div class="pt-f">
                 <label>이름<input id="ptF_name" value="${v('name')}" placeholder="거래처 이름"></label>
-                <label>구분<select id="ptF_kind">${PT_KINDS.map(k => `<option${(r.kind || '공장') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
-                <label>주소<input id="ptF_address" value="${v('address')}" placeholder="길찾기에 쓸 주소"></label>
+                <label>구분<input id="ptF_kind" list="ptKindList" value="${v('kind')}" placeholder="하는 일 (예: 카드리더기 · 공장 · 인증)"></label>
+                <datalist id="ptKindList">${ptKindOptions().map(k => `<option value="${escapeHtml(k)}">`).join('')}</datalist>
+                <label>주소<input id="ptF_address" value="${v('address')}" placeholder="길찾기에 쓸 주소 (도로명·번지)"></label>
+                <label>상세주소<input id="ptF_address_detail" value="${v('address_detail')}" placeholder="건물·동·층 (예: 이노플렉스 A동 3층)"></label>
                 <label>담당자<input id="ptF_contact_name" value="${v('contact_name')}" placeholder="이름·직함"></label>
                 <label>전화<input id="ptF_phone" value="${v('phone')}" placeholder="010-0000-0000 · 여러 명은 기기 김OO 010-… / SW 이OO 010-…"></label>
                 <label>메모<textarea id="ptF_memo" data-nobullet placeholder="짧은 메모">${v('memo')}</textarea></label>
@@ -5318,7 +5329,7 @@ function generateUniqueId() {
         async function ptSave() {
             if (guestBlocked()) return;
             const g = k => (document.getElementById('ptF_' + k).value || '').trim();
-            const row = { name: g('name'), kind: g('kind'), address: g('address'), contact_name: g('contact_name'), phone: g('phone'), memo: g('memo') };
+            const row = { name: g('name'), kind: g('kind'), address: g('address'), address_detail: g('address_detail'), contact_name: g('contact_name'), phone: g('phone'), memo: g('memo') };
             if (!row.name) { alert('이름을 넣어주세요.'); return; }
             try {
                 const q = ptEditing === 'new' ? sb.from('partners').insert(row).select()
@@ -5345,9 +5356,9 @@ function generateUniqueId() {
                 ptEditing = null; renderPartners();
             } catch (e) { console.error(e); alert('삭제에 실패했어요: ' + (e.message || e)); }
         }
-        /* v292 거래처 엑셀 내려받기 / 올리기 — 칸: 이름·구분·주소·담당자·전화·메모
+        /* v292 거래처 엑셀 내려받기 / 올리기 — 칸: 이름·구분·주소·상세주소(v294)·담당자·전화·메모
            올리기 = 이름 같으면 엑셀에 적힌(빈칸 아닌) 칸만 고침 · 없는 이름은 추가 · 지우기는 안 함 */
-        const PT_COLS = [['name', '이름', 22], ['kind', '구분', 8], ['address', '주소', 40], ['contact_name', '담당자', 14], ['phone', '전화', 16], ['memo', '메모', 40]];
+        const PT_COLS = [['name', '이름', 22], ['kind', '구분', 16], ['address', '주소', 40], ['address_detail', '상세주소', 24], ['contact_name', '담당자', 14], ['phone', '전화', 30], ['memo', '메모', 40]];
         async function ptFetchAll() {
             const { data, error } = await sb.from('partners').select('*');
             if (error) throw error;
@@ -5381,8 +5392,7 @@ function generateUniqueId() {
                     Object.keys(row).forEach(h => { const k = byHeader[String(h).trim()]; if (k) o[k] = String(row[h] == null ? '' : row[h]).trim(); });
                     return o;
                 }).filter(o => o.name);
-                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n첫 줄 제목이 "이름 · 구분 · 주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
-                items.forEach(o => { if (o.kind && !PT_KINDS.includes(o.kind)) o.kind = '기타'; });
+                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n첫 행 제목이 "이름 · 구분 · 주소 · 상세주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
                 let cur;
                 try { cur = await ptFetchAll(); } catch (e) { alert('거래처를 못 불러왔어요: ' + (e.message || e)); return; }
                 const byName = new Map(cur.map(r => [String(r.name || '').trim(), r]));
@@ -5392,7 +5402,7 @@ function generateUniqueId() {
                 items.forEach(o => {
                     if (seen.has(o.name)) return; seen.add(o.name);               // 엑셀 안에 같은 이름 두 번 = 첫 줄만
                     const r = byName.get(o.name);
-                    if (!r) { adds.push(Object.assign({ kind: '공장' }, o)); return; }
+                    if (!r) { adds.push(o); return; }
                     const ch = {};
                     PT_COLS.forEach(([k]) => { if (k !== 'name' && o[k] && o[k] !== (r[k] || '')) ch[k] = o[k]; });
                     if (Object.keys(ch).length) ups.push({ id: r.id, name: r.name, ch }); else same++;
