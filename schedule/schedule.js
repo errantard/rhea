@@ -27,6 +27,21 @@
     let sheet = null;
     let ready = false;
     const mapPick = new Set();
+    const VIEW_KEY = 'rheaSchView';
+    let view = (() => { try { return localStorage.getItem(VIEW_KEY) === 'm' ? 'm' : 'w'; } catch (e) { return 'w'; } })();
+    let monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let flashDay = null;
+    const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 교육: 'k-ed', 수령: 'k-rc', 기타: 'k-et' };
+    const HOLI = {
+        '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴', '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
+        '2026-05-01': '노동절', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날', '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일',
+        '2026-07-17': '제헌절', '2026-08-15': '광복절', '2026-08-17': '대체공휴일', '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+        '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+        '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴', '2027-02-09': '대체공휴일', '2027-03-01': '삼일절',
+        '2027-05-01': '노동절', '2027-05-03': '대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-06-06': '현충일', '2027-07-17': '제헌절',
+        '2027-07-19': '대체공휴일', '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+        '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날', '2027-10-11': '대체공휴일', '2027-12-25': '성탄절', '2027-12-27': '대체공휴일'
+    };
 
     const $ = (s, r) => (r || document).querySelector(s);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,6 +128,19 @@
         return days;
     }
     const inWeek = (d) => d && d >= iso(weekStart) && d <= iso(addDays(weekStart, 6));
+    function gridDays() {
+        const s0 = addDays(monthStart, -monthStart.getDay());
+        const last = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+        const n = Math.ceil((last + monthStart.getDay()) / 7) * 7;
+        return Array.from({ length: n }, (_, i) => iso(addDays(s0, i)));
+    }
+    function rangeOf() {
+        if (view === 'm') { const g = gridDays(); return [g[0], g[g.length - 1]]; }
+        return [iso(weekStart), iso(addDays(weekStart, 6))];
+    }
+    const inRange = (d) => { const [a, b] = rangeOf(); return !!d && d >= a && d <= b; };
+    const ymKey = (d) => iso(d).slice(0, 7);
+    const monthLabel = () => `${monthStart.getFullYear()}년 ${monthStart.getMonth() + 1}월`;
     const byOrd = (a, b) => (a.ord - b.ord) || String(a.created_at).localeCompare(String(b.created_at));
     function dayList(d) { return items.filter(x => (d === null ? !x.day : x.day === d)).sort(byOrd); }
     function groupsOf(list) {
@@ -132,7 +160,7 @@
     }
 
     async function loadItems() {
-        const from = iso(weekStart), to = iso(addDays(weekStart, 6));
+        const [from, to] = rangeOf();
         const [a, b] = await Promise.all([
             sb.from('sch_items').select('*').is('day', null),
             sb.from('sch_items').select('*').gte('day', from).lte('day', to)
@@ -191,7 +219,8 @@
     }
 
     function stats() {
-        const wk = items.filter(x => inWeek(x.day));
+        const mk = ymKey(monthStart);
+        const wk = items.filter(x => view === 'm' ? x.day && x.day.slice(0, 7) === mk : inWeek(x.day));
         return { all: wk.length, done: wk.filter(x => x.status === '완료').length, hold: wk.filter(x => x.status === '보류').length, none: items.filter(x => !x.day).length };
     }
     function weekLabel() {
@@ -200,16 +229,21 @@
     }
 
     function renderPC() {
-        const s = stats(), days = weekDays(), today = todayISO();
+        const s = stats(), today = todayISO(), mo = view === 'm';
+        const nav = mo
+            ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="mo" data-n="0">이번 달</button>`
+            : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="wk" data-n="0">이번 주</button>`;
+        const days = mo ? null : weekDays();
         $('#scApp').innerHTML = `
         <header class="sc-head"><div class="sc-hrow">
-            <a class="sc-logo" href="${DASH}" title="업체관리로">📅 주간 현장 일정 <small>RheaOps</small></a>
-            <div class="sc-wk"><button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="wk" data-n="0">이번 주</button></div>
+            <a class="sc-logo" href="${DASH}" title="업체관리로">📅 현장 일정 <small>RheaOps</small></a>
+            <div class="sc-vt"><button class="${mo ? '' : 'on'}" data-act="view" data-v="w">주간</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
+            <div class="sc-wk">${nav}</div>
             <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
             <div class="sc-sp"></div>
             <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
-            <button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
-            <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>
+            ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
+            <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>`}
             <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
             <a class="nb" href="${DASH}">🏰 업체관리</a>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
@@ -217,10 +251,42 @@
         <div class="sc-main">
             <section class="sc-pool" data-drop="none">${poolHtml()}</section>
             <div class="sc-right">
-                <div class="sc-board" style="--cols:${days.length}">${days.map(d => dayHtml(d, d === today)).join('')}</div>
+                ${mo ? monthHtml(today) : `<div class="sc-board" style="--cols:${days.length}">${days.map(d => dayHtml(d, d === today)).join('')}</div>`}
                 <div class="sc-memo"><h4>🔔 잊지 말 것</h4>${memoChips()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
             </div>
         </div>`;
+        if (mo) fitMonth();
+        if (flashDay) { const f = document.querySelector(`.sc-day[data-drop="${flashDay}"]`); if (f) f.classList.add('flash'); flashDay = null; }
+    }
+    function moChip(it) {
+        const inf = infoOf(it);
+        const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
+        const tip = [it.time, inf.name, it.kind, it.memo].filter(Boolean).join(' · ');
+        return `<div class="mo-it ${KCLS[it.kind] || 'k-et'} ${st}" data-id="${it.id}" data-act="edit" ${me.guest ? '' : 'draggable="true"'} title="${esc(tip)}">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}<span class="nm">${esc(inf.name)}</span>${it.kind ? `<span class="mo-k">${esc(it.kind)}</span>` : ''}</div>`;
+    }
+    function monthHtml(today) {
+        const mk = ymKey(monthStart);
+        const cells = gridDays().map(d => {
+            const dt = parseISO(d), dw = dt.getDay(), hol = HOLI[d], list = displayOrder(d);
+            const cls = [d.slice(0, 7) !== mk ? 'out' : '', d === today ? 'today' : '', dw === 0 || hol ? 'red' : dw === 6 ? 'sat' : ''].join(' ');
+            return `<div class="mo-c ${cls}" data-drop="${d}" data-act="mo-day" data-day="${d}">
+                <div class="mo-h"><span class="mo-n">${dt.getDate()}</span>${hol ? `<span class="mo-hol">${esc(hol)}</span>` : ''}${d === today ? '<span class="sc-tchip">오늘</span>' : ''}<button class="mo-add w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
+                <div class="mo-b">${list.map(moChip).join('')}<button class="mo-more" data-act="mo-day" data-day="${d}" hidden></button></div></div>`;
+        }).join('');
+        const leg = Object.keys(KCLS).map(k => `<span class="${KCLS[k]}"><i></i>${k}</span>`).join('') + '<span class="lg-h"><i></i>보류</span>';
+        return `<div class="sc-month">
+            <div class="mo-top"><span class="mo-tip">빈 곳 누르면 그 주 주간 보기 · 끌어서 날짜 옮기기</span><span class="mo-leg">${leg}</span></div>
+            <div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div>
+            <div class="mo-grid">${cells}</div></div>`;
+    }
+    function fitMonth() {
+        document.querySelectorAll('.mo-c').forEach(c => {
+            const b = c.querySelector('.mo-b'), more = c.querySelector('.mo-more'); if (!b || !more) return;
+            const chips = [...b.querySelectorAll('.mo-it')];
+            chips.forEach(x => { x.hidden = false; }); more.hidden = true;
+            let n = 0;
+            while (b.scrollHeight > b.clientHeight + 1 && n < chips.length) { n++; chips[chips.length - n].hidden = true; more.hidden = false; more.textContent = `+${n}건 더`; }
+        });
     }
     function poolHtml() {
         const list = dayList(null);
@@ -253,8 +319,9 @@
         const list = dayList(d), done = list.filter(x => x.status === '완료').length;
         const dt = parseISO(d);
         const body = list.length ? groupsOf(list).map(g => grpBox(g, d)).join('') : `<div class="sc-dempty">${me.guest ? '일정 없음' : '여기로 끌어다 놓기'}</div>`;
-        return `<div class="sc-day ${isToday ? 'today' : ''}" data-drop="${d}">
-            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span>${list.length ? `<button class="sc-dmap" data-act="map" data-day="${d}" title="이 날 동선 지도">🗺<span class="t"> 지도</span></button>` : ''}<button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
+        const hol = HOLI[d];
+        return `<div class="sc-day ${isToday ? 'today' : ''} ${hol ? 'hol' : ''}" data-drop="${d}">
+            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${hol ? `<span class="sc-hol">${esc(hol)}</span>` : ''}${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span>${list.length ? `<button class="sc-dmap" data-act="map" data-day="${d}" title="이 날 동선 지도">🗺<span class="t"> 지도</span></button>` : ''}<button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
             ${ckHtml(d, 'sc-ck')}
             <div class="sc-db">${body}</div></div>`;
     }
@@ -277,8 +344,9 @@
     }
 
     function renderMobile() {
-        const days = weekDays(), today = todayISO();
-        if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = days.includes(today) ? today : days[0];
+        const mo = view === 'm', today = todayISO();
+        const days = mo ? gridDays() : weekDays();
+        if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = mo ? (today.slice(0, 7) === ymKey(monthStart) ? today : iso(monthStart)) : days.includes(today) ? today : days[0];
         const sel = mSel === 'none' ? null : mSel;
         const list = dayList(sel);
         const done = list.filter(x => x.status === '완료').length;
@@ -300,17 +368,33 @@
             body = Object.keys(regs).sort((a, b) => (a === '기타') - (b === '기타') || regs[b].length - regs[a].length).map(k =>
                 `<div class="m-gh g-N">${esc(k)}<span class="n">${regs[k].length}곳</span></div>` + regs[k].map(it => mCard(it, '', 'g-N')).join('')).join('');
         }
-        $('#scApp').innerHTML = `
-        <header class="sc-head">
-            <div class="sc-hrow"><span class="m-title">${title}</span><span class="m-sub">${list.length}건${sel ? ` · 완료 <b>${done}</b>` : ''}</span><span class="sc-sp"></span>
-                <span class="sc-sync" id="scSync" style="min-width:0"></span>
+        const icons = `<span class="sc-sync" id="scSync" style="min-width:0"></span>
+                <button class="ib vt" data-act="view" data-v="${mo ? 'w' : 'm'}" title="${mo ? '주간 보기' : '월간 보기'}">${mo ? '주간' : '월간'}</button>
                 <button class="ib" data-act="memos" title="잊지 말 것">🔔${openMemos ? `<span class="n">${openMemos}</span>` : ''}</button>
-                <button class="ib" data-act="menu" title="메뉴">⋯</button></div>
-            <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>
-        </header>
+                <button class="ib" data-act="menu" title="메뉴">⋯</button>`;
+        const head = mo
+            ? `<div class="sc-hrow"><button class="m-arr" data-act="mo" data-n="-1" aria-label="지난달">◀</button><span class="m-title">${monthLabel()}</span><button class="m-arr" data-act="mo" data-n="1" aria-label="다음 달">▶</button><span class="sc-sp"></span>${icons}</div><div style="height:8px"></div>`
+            : `<div class="sc-hrow"><span class="m-title">${title}</span><span class="m-sub">${list.length}건${sel ? ` · 완료 <b>${done}</b>` : ''}</span><span class="sc-sp"></span>${icons}</div>
+            <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>`;
+        const dayTitle = mo ? `<div class="m-dt">${sel ? `${md(parseISO(sel))} (${dowKo(sel)})${HOLI[sel] ? ` <em>${esc(HOLI[sel])}</em>` : ''}` : '📌 날짜 미정'}<small>${list.length}건${sel && list.length ? ` · 완료 ${done}` : ''}</small></div>` : '';
+        $('#scApp').innerHTML = `
+        <header class="sc-head">${head}</header>
+        ${mo ? mMonthHtml(today) : ''}
         ${sel ? ckHtml(sel, 'm-ck') : ''}
-        <div class="m-list">${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
+        <div class="m-list">${dayTitle}${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
         <button class="m-fab w-only" data-act="add" data-day="${sel || 'none'}" aria-label="일정 추가">＋</button>`;
+    }
+    function mMonthHtml(today) {
+        const mk = ymKey(monthStart);
+        const cells = gridDays().map(d => {
+            const dt = parseISO(d), dw = dt.getDay(), list = dayList(d);
+            const cls = [d.slice(0, 7) !== mk ? 'out' : '', d === today ? 'td' : '', d === mSel ? 'on' : '', dw === 0 || HOLI[d] ? 'red' : dw === 6 ? 'sat' : ''].join(' ');
+            const dots = list.slice(0, 4).map(it => `<i class="${it.status === '완료' ? 'dn' : it.status === '보류' ? 'hd' : KCLS[it.kind] || 'k-et'}"></i>`).join('') + (list.length > 4 ? '<em>+</em>' : '');
+            return `<button class="m-mc ${cls}" data-act="m-day" data-day="${d}"><b>${dt.getDate()}</b><span class="m-dots">${dots}</span></button>`;
+        }).join('');
+        const none = dayList(null).length;
+        return `<div class="m-mo"><div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div><div class="m-mg">${cells}</div>
+            <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">📌 날짜 미정 ${none}곳</button><button class="m-none" data-act="mo" data-n="0">오늘</button></div></div>`;
     }
     function mCard(it, lab, cls) {
         const inf = infoOf(it), open = openId === it.id;
@@ -487,7 +571,7 @@
             closeSheet(); render();
             if (!await save('sch_items', pick(it, fields.concat('ord')))) { Object.assign(it, before); render(); }
         }
-        if (isMobile() && f.day && mSel !== f.day && inWeek(f.day)) { mSel = f.day; render(); }
+        if (isMobile() && f.day && mSel !== f.day && inRange(f.day)) { mSel = f.day; render(); }
     }
 
     function parsePeriod(p) {
@@ -636,7 +720,7 @@
         root.addEventListener('dragstart', e => {
             const el = e.target.closest('[draggable="true"][data-id]'); if (!el) return;
             drag = { id: el.dataset.id }; el.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (er) {  }
+            e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (er) { }
         });
         root.addEventListener('dragend', () => { drag = null; clearDrop(); document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
         root.addEventListener('dragover', e => {
@@ -710,7 +794,7 @@
         return naverP;
     }
     function geoCache() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || '{}'); } catch (e) { return {}; } }
-    function geoSave(c) { try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) {  } }
+    function geoSave(c) { try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) { } }
     function geocode(addr) {
         return new Promise(res => {
             try {
@@ -839,7 +923,7 @@
             info.close(); drawList();
         };
         if (day !== 'none') {
-            listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) {  } });
+            listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) { } });
             listEl.addEventListener('dragend', () => { mDrag = null; listEl.querySelectorAll('.dragging,.drop-before').forEach(x => x.classList.remove('dragging', 'drop-before')); });
             listEl.addEventListener('dragover', e => { if (!mDrag) return; e.preventDefault(); listEl.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before')); const r = e.target.closest('.mp-row[data-i]'); if (r && pts[+r.dataset.i] !== mDrag && !pts[+r.dataset.i].pool) r.classList.add('drop-before'); });
             listEl.addEventListener('drop', async e => {
@@ -901,7 +985,7 @@
     }
     const SE_KEY = 'rheaSchSE';
     function seLoad() { try { return JSON.parse(localStorage.getItem(SE_KEY) || '{}'); } catch (e) { return {}; } }
-    function seSave(v) { try { localStorage.setItem(SE_KEY, JSON.stringify(v)); } catch (e) {  } }
+    function seSave(v) { try { localStorage.setItem(SE_KEY, JSON.stringify(v)); } catch (e) { } }
 
     function openNaverRoute(list, sBase, eBase) {
         if (!list.length) return;
@@ -964,9 +1048,10 @@
         const m = document.createElement('div'); m.className = 'sc-menu'; m.id = 'scMenu';
         m.innerHTML = `<a href="${DASH}">🏰 업체관리</a>
             <button class="w-only" data-act="import">📥 업체관리에서 불러오기</button>
-            <button data-act="copy">📋 글자로 복사</button>
-            <button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>
-            <button data-act="wk" data-n="0">📅 이번 주로</button>
+            ${view === 'm' ? '' : '<button data-act="copy">📋 글자로 복사</button>'}
+            ${view === 'm' ? '' : '<button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>'}
+            <button data-act="view" data-v="${view === 'm' ? 'w' : 'm'}">${view === 'm' ? '🗓 주간 보기' : '📆 월간 보기'}</button>
+            ${view === 'm' ? '<button data-act="mo" data-n="0">📅 이번 달로</button>' : '<button data-act="wk" data-n="0">📅 이번 주로</button>'}
             <button data-act="reload">↻ 새로고침</button>
             <button class="w-only" data-act="bases">📍 기준점 (회사·집)</button>`;
         document.body.appendChild(m);
@@ -982,6 +1067,9 @@
         switch (a) {
             case 'close': closeSheet(); break;
             case 'wk': { const n = +el.dataset.n; weekStart = n ? addDays(weekStart, 7 * n) : mondayOf(new Date()); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
+            case 'mo': { const n = +el.dataset.n; monthStart = n ? new Date(monthStart.getFullYear(), monthStart.getMonth() + n, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
+            case 'view': setView(el.dataset.v); break;
+            case 'mo-day': if (!drag) { const d = el.dataset.day; weekStart = mondayOf(parseISO(d)); flashDay = d; setView('w', true); } break;
             case 'add': openEdit(null, el.dataset.day || null); break;
             case 'edit': if (!drag) openEdit(id || el.closest('[data-id]').dataset.id); break;
             case 'import': openImport(); break;
@@ -1011,6 +1099,19 @@
         }
     }
 
+    function setView(v, keepWeek) {
+        if (v !== 'm' && v !== 'w') return;
+        const pickD = isMobile() && mSel && mSel !== 'none' ? parseISO(mSel) : null;
+        if (v === 'm' && view !== 'm') {
+            const b = pickD || (inWeek(todayISO()) ? new Date() : weekStart);
+            monthStart = new Date(b.getFullYear(), b.getMonth(), 1);
+        } else if (v === 'w' && view !== 'w' && !keepWeek) {
+            weekStart = mondayOf(pickD || (todayISO().slice(0, 7) === ymKey(monthStart) ? new Date() : monthStart));
+        }
+        view = v; openId = null;
+        try { localStorage.setItem(VIEW_KEY, v); } catch (e) { }
+        reload();
+    }
     async function reload() {
         try { await loadItems(); } catch (e) { console.error(e); toast('불러오기 실패: ' + (e.message || e), true); }
         render();
@@ -1041,7 +1142,8 @@
         document.addEventListener('click', onClick);
         bindDrag(document);
         let lastW = isMobile();
-        window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } });
+        let fitT = null;
+        window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } else if (view === 'm' && !isMobile()) { clearTimeout(fitT); fitT = setTimeout(fitMonth, 80); } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scOv')) closeSheet(); });
         if (window.RheaBack) RheaBack.init({ layers: [
             { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
