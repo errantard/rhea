@@ -20,6 +20,8 @@
     const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
     const DASH = '../dashboard.html';
+    const NAVER_KEY = 'c8b50rp3at';   // 네이버 클라우드 Maps Client ID (errantard.github.io 에서만 작동 · Secret은 안 씀)
+    const GEO_KEY = 'rheaSchGeo';      // 주소 → 위치 기억 (이 기기에만)
 
     let sb = null;
     const me = { email: '', name: '', guest: false };
@@ -32,6 +34,7 @@
     let drag = null;
     let sheet = null;         // 열린 창 정보
     let ready = false;
+    const mapPick = new Set();   // 날짜 미정에서 지도로 볼 것 (체크)
 
     /* ───────── 작은 도우미 ───────── */
     const $ = (s, r) => (r || document).querySelector(s);
@@ -242,12 +245,13 @@
         return `<div class="sc-ph"><h3>📌 날짜 미정 <small>${list.length}곳</small></h3>
             <div class="sc-ptools w-only"><button class="sc-psearch" data-act="add" data-day="none">🔍 검색해서 넣기</button><button class="sc-pbtn" data-act="import" title="업체관리의 AS 요청·회수대기 업체 골라서 넣기">📥 불러오기</button></div></div>
             <div class="sc-plist">${body}</div>
-            <div class="sc-phint">같은 지역끼리 모여 보여 · 끌어서 요일 칸에 놓기</div>`;
+            ${list.length ? `<div class="sc-pmap"><button class="sc-pbtn map" data-act="map" data-day="none">🗺 ${mapPick.size ? `고른 ${mapPick.size}곳 지도` : '전체 지도'}</button>${mapPick.size ? '<button class="sc-pbtn" data-act="map-clear">체크 풀기</button>' : ''}</div>` : ''}
+            <div class="sc-phint">같은 지역끼리 모여 보여 · 끌어서 요일 칸에 놓기 · 체크 = 지도로 볼 곳</div>`;
     }
     function poolRow(it) {
         const inf = infoOf(it);
         const tag = it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
+        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''} title="지도로 볼 곳"><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
     }
     function ckHtml(d, cls) {
         const lines = [];
@@ -264,7 +268,7 @@
         const dt = parseISO(d);
         const body = list.length ? groupsOf(list).map(g => grpBox(g, d)).join('') : `<div class="sc-dempty">${me.guest ? '일정 없음' : '여기로 끌어다 놓기'}</div>`;
         return `<div class="sc-day ${isToday ? 'today' : ''}" data-drop="${d}">
-            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span><button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
+            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span>${list.length ? `<button class="sc-plus map" data-act="map" data-day="${d}" title="이 날 동선 지도">🗺</button>` : ''}<button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
             ${ckHtml(d, 'sc-ck')}
             <div class="sc-db">${body}</div></div>`;
     }
@@ -320,7 +324,7 @@
             <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>
         </header>
         ${sel ? ckHtml(sel, 'm-ck') : ''}
-        <div class="m-list">${body}${sel && list.length ? '' : ''}</div>
+        <div class="m-list">${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
         <button class="m-fab w-only" data-act="add" data-day="${sel || 'none'}" aria-label="일정 추가">＋</button>`;
     }
     function mCard(it, lab, cls) {
@@ -757,6 +761,128 @@
         });
     }
 
+
+    /* ───────── 🗺 지도 (네이버 · 누를 때만 불러옴) ─────────
+       날짜 미정(체크한 것 또는 전체) / 그 날 일정을 번호 핀으로. 주소 → 위치는 네이버 Geocoding, 이 기기에 기억.
+       핀 누르면 이름·주소 + [길찾기](네이버 지도) [일정]. 도로 경로는 안 그림. */
+    let naverP = null;
+    function loadNaver() {
+        if (window.naver && window.naver.maps && window.naver.maps.Service) return Promise.resolve();
+        if (naverP) return naverP;
+        naverP = new Promise((res, rej) => {
+            window.navermap_authFailure = () => rej(new Error('네이버 지도 인증 실패 (Client ID · 사이트 주소 등록 확인)'));
+            const sc = document.createElement('script');
+            sc.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${NAVER_KEY}&submodules=geocoder`;
+            sc.onload = () => { const t0 = Date.now(); (function wait() { if (window.naver && naver.maps && naver.maps.Service && naver.maps.Service.geocode) res(); else if (Date.now() - t0 > 8000) rej(new Error('지도 부품을 못 불러왔어')); else setTimeout(wait, 80); })(); };
+            sc.onerror = () => rej(new Error('지도 부품을 못 불러왔어 (인터넷 확인)'));
+            document.head.appendChild(sc);
+        });
+        naverP.catch(() => { naverP = null; });
+        return naverP;
+    }
+    function geoCache() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || '{}'); } catch (e) { return {}; } }
+    function geoSave(c) { try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) { /* */ } }
+    function geocode(addr) {
+        return new Promise(res => {
+            try {
+                naver.maps.Service.geocode({ query: addr, address: addr }, (status, r) => {
+                    if (status !== naver.maps.Service.Status.OK || !r) return res(null);
+                    const a = r.v2 && r.v2.addresses && r.v2.addresses[0];
+                    if (a && a.x && a.y) return res([+a.y, +a.x]);
+                    const it = r.result && r.result.items && r.result.items[0];
+                    if (it && it.point) return res([+it.point.y, +it.point.x]);
+                    res(null);
+                });
+            } catch (e) { res(null); }
+        });
+    }
+    async function locate(list, onStep) {
+        const cache = geoCache(); let changed = false;
+        for (const p of list) {
+            if (!p.addr) { p.pos = null; continue; }
+            const key = p.addr.trim();
+            if (key in cache) { p.pos = cache[key] || null; continue; }
+            p.pos = await geocode(key);
+            if (!p.pos) {   // 상세 주소가 붙어 못 찾으면 앞부분(도로명 번지까지)만 다시
+                const short = key.replace(/\s*[,(].*$/, '').split(/\s+/).slice(0, 4).join(' ');
+                if (short && short !== key) p.pos = await geocode(short);
+            }
+            cache[key] = p.pos || 0; changed = true;
+            if (onStep) onStep();
+        }
+        if (changed) geoSave(cache);
+    }
+    function mapTargets(day) {
+        if (day === 'none') {
+            const list = dayList(null);
+            const pick = list.filter(it => mapPick.has(it.id));
+            return (pick.length ? pick : list).map((it, i) => ({ it, lab: String(i + 1), g: '' }));
+        }
+        return displayOrder(day).map(it => ({ it, lab: labelOf(it) || '•', g: it.grp || '' }));
+    }
+    const GCOL = { A: '#2563EB', B: '#15803D', C: '#B45309', D: '#7E22CE', E: '#BE123C', F: '#0F766E', '': '#475569' };
+    async function openMap(day) {
+        const tg = mapTargets(day);
+        if (!tg.length) { toast('지도로 볼 곳이 없어'); return; }
+        const title = day === 'none' ? `🗺 날짜 미정 ${tg.length}곳` : `🗺 ${md(parseISO(day))} (${dowKo(day)}) 동선`;
+        const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }); });
+        const withPool = day !== 'none' && dayList(null).length;
+        const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
+            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}<div class="hint">핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
+        ov.querySelector('.sc-sheet').classList.add('mp-sheet');
+        const drawList = () => {
+            const box = $('#mpList', ov); if (!box) return;
+            box.innerHTML = pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}"><span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('');
+        };
+        drawList();
+        try { await loadNaver(); } catch (e) { const m = $('#mpMsg', ov); if (m) m.innerHTML = `<b>${esc(e.message)}</b>`; return; }
+        if (!$('#mpMap', ov)) return;
+        const N = naver.maps;
+        const map = new N.Map('mpMap', { center: new N.LatLng(36.4, 127.8), zoom: 7, mapDataControl: false, scaleControl: false, logoControlOptions: { position: N.Position.BOTTOM_LEFT } });
+        const info = new N.InfoWindow({ content: '', borderWidth: 0, backgroundColor: 'transparent', disableAnchor: true, pixelOffset: new N.Point(0, -6) });
+        const markers = [];
+        const addMarker = (p, i) => {
+            if (!p.pos) return;
+            const col = p.pool ? '#94A3B8' : GCOL[p.g];
+            const m = new N.Marker({ position: new N.LatLng(p.pos[0], p.pos[1]), map, zIndex: p.pool ? 10 : 100 + i,
+                icon: { content: `<div class="mp-pin${p.pool ? ' pool' : ''}"><span style="background:${col}">${esc(p.lab)}</span><em>${esc(p.name)}</em></div>`, anchor: new N.Point(14, 14) } });
+            N.Event.addListener(m, 'click', () => showInfo(p, m));
+            p.marker = m; markers.push(m);
+        };
+        const showInfo = (p, m) => {
+            const nav = p.addr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr)}" target="_blank" rel="noopener">길찾기</a>` : '';
+            info.setContent(`<div class="mp-info"><b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}<button class="bt" data-act="map-edit" data-id="${p.it.id}">일정</button></div></div>`);
+            info.open(map, m);
+        };
+        const fit = () => {
+            const on = pts.filter(p => p.pos && (!p.pool || ($('#mpPool', ov) || {}).checked));
+            if (!on.length) return;
+            if (on.length === 1) { map.setCenter(new N.LatLng(on[0].pos[0], on[0].pos[1])); map.setZoom(14); return; }
+            const b = new N.LatLngBounds(new N.LatLng(on[0].pos[0], on[0].pos[1]), new N.LatLng(on[0].pos[0], on[0].pos[1]));
+            on.forEach(p => b.extend(new N.LatLng(p.pos[0], p.pos[1])));
+            map.fitBounds(b, { top: 50, right: 50, bottom: 50, left: 50 });
+        };
+        const msg = $('#mpMsg', ov); if (msg) msg.remove();
+        await locate(pts, () => {}); pts.forEach(p => { p.done = true; });
+        if (!$('#mpMap', ov)) return;
+        pts.forEach(addMarker); drawList(); fit();
+        $('#mpList', ov).onclick = (e) => {
+            const b = e.target.closest('.mp-row'); if (!b) return; const p = pts[+b.dataset.i];
+            if (p && p.pos && p.marker) { map.setCenter(p.marker.getPosition()); if (map.getZoom() < 13) map.setZoom(13); showInfo(p, p.marker); }
+        };
+        const poolCk = $('#mpPool', ov);
+        if (poolCk) poolCk.onchange = async () => {
+            if (poolCk.checked) {
+                const extra = dayList(null).map((it, i) => { const inf = infoOf(it); return { it, lab: String(i + 1), g: '', pool: true, name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }; });
+                await locate(extra); extra.forEach(p => { p.done = true; });
+                const base = pts.length; extra.forEach((p, i) => { pts.push(p); addMarker(p, base + i); });
+            } else {
+                for (let i = pts.length - 1; i >= 0; i--) if (pts[i].pool) { if (pts[i].marker) pts[i].marker.setMap(null); pts.splice(i, 1); }
+            }
+            info.close(); drawList(); fit();
+        };
+    }
+
     /* 전화 고르기 (번호 여러 개) */
     function openCall(id) {
         const it = items.find(x => x.id === id); if (!it) return;
@@ -784,7 +910,7 @@
     function onClick(e) {
         const el = e.target.closest('[data-act]'); if (!el) return;
         const a = el.dataset.act, id = el.dataset.id;
-        if (el.tagName === 'INPUT' && a !== 'ck' && a !== 'memo-done') return;
+        if (el.tagName === 'INPUT' && a !== 'ck' && a !== 'memo-done' && a !== 'map-pick') return;
         switch (a) {
             case 'close': closeSheet(); break;
             case 'wk': { const n = +el.dataset.n; weekStart = n ? addDays(weekStart, 7 * n) : mondayOf(new Date()); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
@@ -797,6 +923,10 @@
             case 'reload': reload(); break;
             case 'menu': e.stopPropagation(); if ($('#scMenu')) closeMenu(); else openMenu(); break;
             case 'memos': openMemoSheet(); break;
+            case 'map': openMap(el.dataset.day); break;
+            case 'map-pick': e.stopPropagation(); if (el.checked) mapPick.add(id); else mapPick.delete(id); render(); break;
+            case 'map-clear': mapPick.clear(); render(); break;
+            case 'map-edit': closeSheet(); openEdit(id); break;
             case 'm-day': mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
             case 'm-open': openId = openId === id ? null : id; render(); if (openId) { const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) { const r = c.getBoundingClientRect(); if (r.bottom > window.innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } break;
             case 'st': setStatus(id, el.dataset.st); break;

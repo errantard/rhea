@@ -29,5 +29,20 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "주간 현장 일정",
+      "short_name": "일정",
+      "description": "주간 현장 일정 · 동선",
+      "url": "./schedule/",
+      "icons": [
+        {
+          "src": "schedule/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
