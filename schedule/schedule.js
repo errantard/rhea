@@ -843,7 +843,7 @@
         const tg = mapTargets(day);
         if (!tg.length) { toast('지도로 볼 곳이 없어'); return; }
         const title = day === 'none' ? `🗺 날짜 미정 ${tg.length}곳` : `🗺 ${md(parseISO(day))} (${dowKo(day)}) 동선`;
-        const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }); });
+        const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), on: t.it.status !== '완료' }); });   // v302: 완료한 곳은 경로에서 자동으로 빠짐
         const withPool = day !== 'none' && dayList(null).length;
         // v301 기준점: 회사·집 ★ 핀 + 출발·도착
         const bases = BASE_DEF.filter(d => me.bases && me.bases[d.k]).map(d => Object.assign({ base: true, addr: me.bases[d.k] }, d));
@@ -855,7 +855,7 @@
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
-            box.innerHTML = baseRow(baseOf(se.s), '출발') + pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('') + baseRow(baseOf(se.e), '도착');
+            box.innerHTML = baseRow(baseOf(se.s), '출발') + pts.map((p, i) => `<div class="mp-row ${p.pos === null && p.done ? 'no' : ''} ${!p.pool && !p.on ? 'off' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}${!p.pool ? `<label class="mp-on" title="경로에 넣기/빼기"><input type="checkbox" ${p.on ? 'checked' : ''}></label>` : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : (p.it.status === '완료' ? '✓ 완료' : esc(p.region))}</span></div>`).join('') + baseRow(baseOf(se.e), '도착');
         };
         function seHtml() {
             if (!bases.length) return me.guest ? '' : '<button class="mp-opt mp-addbase" data-act="bases">📍 회사·집 기준점 넣기</button>';
@@ -872,9 +872,9 @@
         const markers = [];
         const addMarker = (p, i) => {
             if (!p.pos) return;
-            const col = p.pool ? '#94A3B8' : GCOL[p.g];
+            const col = p.pool || !p.on ? '#94A3B8' : GCOL[p.g];
             const m = new N.Marker({ position: new N.LatLng(p.pos[0], p.pos[1]), map, zIndex: p.pool ? 10 : 100 + i,
-                icon: { content: `<div class="mp-pin${p.pool ? ' pool' : ''}"><span style="background:${col}">${esc(p.lab)}</span><em>${esc(p.name)}</em></div>`, anchor: new N.Point(14, 14) } });
+                icon: { content: `<div class="mp-pin${p.pool ? ' pool' : ''}${!p.pool && !p.on ? ' off' : ''}"><span style="background:${col}">${esc(p.lab)}</span><em>${esc(p.name)}</em></div>`, anchor: new N.Point(14, 14) } });
             N.Event.addListener(m, 'click', () => showInfo(p, m));
             p.marker = m; markers.push(m);
         };
@@ -905,9 +905,12 @@
         if (!$('#mpMap', ov)) return;
         pts.forEach(addMarker); drawBases(); drawList(); fit();
         const rb = $('#mpRoute', ov);
-        if (rb) { rb.disabled = !pts.some(p => p.pos && !p.pool); rb.onclick = () => openNaverRoute(pts.filter(p => p.pos && !p.pool), baseOf(se.s), baseOf(se.e)); }
+        const routePts = () => pts.filter(p => p.pos && !p.pool && p.on);
         const kb = $('#mpKakao', ov);
-        if (kb) { kb.disabled = !pts.some(p => p.pos && !p.pool); kb.onclick = () => openKakaoRoute(pts.filter(p => p.pos && !p.pool), baseOf(se.e), kb); }
+        const updRoute = () => { const n = routePts().length; if (rb) rb.disabled = !n; if (kb) kb.disabled = !n; };
+        if (rb) rb.onclick = () => openNaverRoute(routePts(), baseOf(se.s), baseOf(se.e));
+        if (kb) kb.onclick = () => openKakaoRoute(routePts(), baseOf(se.e), kb);
+        updRoute();
         ['mpS', 'mpE'].forEach(id => { const el = $('#' + id, ov); if (el) el.onchange = () => { se = { s: $('#mpS', ov).value, e: $('#mpE', ov).value }; seSave(se); drawBases(); drawList(); fit(); }; });
         // v299: 목록 줄을 끌어서 순서 바꾸기 → 그 날 일정 순서가 바뀌고 핀 번호도 바로 다시 매김
         let mDrag = null;
@@ -917,7 +920,7 @@
             pts.filter(p => !p.pool && p.marker).forEach(p => p.marker.setMap(null));
             const pool = pts.filter(p => p.pool);
             pts.length = 0;
-            fresh.forEach(t => { const o = old.get(t.it.id) || {}; const inf = infoOf(t.it); pts.push(Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), pos: o.pos || null, done: true })); });
+            fresh.forEach(t => { const o = old.get(t.it.id) || {}; const inf = infoOf(t.it); pts.push(Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), pos: o.pos || null, done: true, on: o.on !== undefined ? o.on : t.it.status !== '완료' })); });
             pool.forEach(p => pts.push(p));
             pts.forEach((p, i) => { if (!p.pool) addMarker(p, i); });
             info.close(); drawList();
@@ -937,6 +940,14 @@
         }
         $('#mpList', ov).onclick = (e) => {
             const b = e.target.closest('.mp-row'); if (!b) return;
+            if (e.target.closest('.mp-on')) {
+                e.preventDefault();
+                const i = +b.dataset.i, p = pts[i]; if (!p) return;
+                p.on = !p.on;
+                if (p.marker) { p.marker.setMap(null); p.marker = null; }
+                addMarker(p, i); info.close(); drawList(); updRoute();
+                return;
+            }
             if (b.dataset.base) { const bb = baseOf(b.dataset.base); if (bb && bb.marker) { map.setCenter(bb.marker.getPosition()); if (map.getZoom() < 12) map.setZoom(12); } return; }
             const p = pts[+b.dataset.i];
             if (p && p.pos && p.marker) { map.setCenter(p.marker.getPosition()); if (map.getZoom() < 13) map.setZoom(13); showInfo(p, p.marker); }
