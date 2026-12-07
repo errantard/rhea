@@ -1,11 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════
-   RheaOps 주간 현장 일정 (32차 · v297)
-   - 업체관리와 완전 분리: 이 폴더(schedule/) + Supabase 표 sch_items · sch_memos 만 씀
-     업체(companies)·거래처(partners)는 읽기만 함 → 지울 땐 폴더 + drop table 두 개
-   - sch_items: day(없으면 날짜 미정) · time · grp(A~F) · ord · kind · target(company/partner/free)
-                ref_id · title · memo(할 것, [ ] = 출발 전 체크) · chk · status(예정/완료/보류) · note · created_by
-   - PC(881px~) = 주간 보드 + 날짜 미정 + 잊지 말 것 / 폰 = 날짜 탭 + 2줄 카드(하나만 펼침)
-   ═══════════════════════════════════════════════════════════════ */
 (function () {
     'use strict';
 
@@ -20,23 +12,22 @@
     const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
     const DASH = '../dashboard.html';
-    const NAVER_KEY = 'c8b50rp3at';   // 네이버 클라우드 Maps Client ID (errantard.github.io 에서만 작동 · Secret은 안 씀)
-    const GEO_KEY = 'rheaSchGeo';      // 주소 → 위치 기억 (이 기기에만)
+    const NAVER_KEY = 'c8b50rp3at';
+    const GEO_KEY = 'rheaSchGeo';
 
     let sb = null;
     const me = { email: '', name: '', guest: false };
     let items = [], memos = [];
     const comps = new Map(), parts = new Map();
     let weekStart = mondayOf(new Date());
-    let mSel = null;          // 폰: 고른 날 (ISO) 또는 'none'(날짜 미정)
-    let openId = null;        // 폰: 펼친 카드
-    let ckOpen = {};          // 출발 전 체크 펼침 (날짜별)
+    let mSel = null;
+    let openId = null;
+    let ckOpen = {};
     let drag = null;
-    let sheet = null;         // 열린 창 정보
+    let sheet = null;
     let ready = false;
-    const mapPick = new Set();   // 날짜 미정에서 지도로 볼 것 (체크)
+    const mapPick = new Set();
 
-    /* ───────── 작은 도우미 ───────── */
     const $ = (s, r) => (r || document).querySelector(s);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const isMobile = () => window.innerWidth <= MOBILE_MAX;
@@ -62,12 +53,11 @@
         el.textContent = msg || (state === 'busy' ? '저장 중…' : state === 'err' ? '⚠ 저장 실패' : (isMobile() ? '' : '☁ 저장됨'));
     }
 
-    /* ───────── 업체·거래처 정보 (읽기만) ───────── */
     const M_PHONE_RE = /(?:\+82[-.\s]?|\b0)(?:\d{1,2})[-.\s)]{0,2}\d{3,4}[-.\s]?\d{4}|\b1[5-9]\d{2}[-.\s]?\d{4}\b/g;
     function cleanName(t) {
         return String(t || '').replace(/[\/,;|·•:()\[\]~\-–—]+/g, ' ').replace(/(담당자|담당|연락처|휴대폰|핸드폰|전화|번호|tel|TEL|HP|hp)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 12);
     }
-    function parsePhones(text) {   // 업체관리 mParsePhones와 같은 규칙 (이름 번호 / 번호 이름)
+    function parsePhones(text) {
         const str = String(text || ''); const hits = []; let m; M_PHONE_RE.lastIndex = 0;
         while ((m = M_PHONE_RE.exec(str))) {
             let tel = m[0].replace(/[^\d+]/g, ''); if (tel.startsWith('+82')) tel = '0' + tel.slice(3);
@@ -77,7 +67,7 @@
         const numberFirst = hits.length && !seg(0).before && !!seg(0).after;
         return hits.map((h, i) => { const g = seg(i); return { tel: h.tel, shown: h.shown, name: numberFirst ? g.after : (g.before || (i === hits.length - 1 ? g.after : '')) }; });
     }
-    function phonesOf(it) {        // 담당자 → 비고 → 소속 순서, 같은 번호는 한 번만
+    function phonesOf(it) {
         const seen = new Set(); const out = [];
         const add = (arr, tag) => arr.forEach(p => { if (!seen.has(p.tel)) { seen.add(p.tel); out.push(Object.assign(p, { tag })); } });
         if (it.target === 'company') {
@@ -105,7 +95,7 @@
         return { name: it.title || '(이름 없음)', si: '기타', gu: '', addr: '', loc: '', tag: it.target === 'free' ? '' : '' };
     }
     const regionText = (inf) => [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
-    function shortRegion(inf) {   // 카드용 짧은 지역: 고양시 → 고양 · 대전 서구처럼 한 글자가 되면 시·도 붙임
+    function shortRegion(inf) {
         if (!inf.gu) return inf.si === '기타' ? '' : inf.si;
         const g = inf.gu.replace(/(시|군|구)$/, '');
         return g.length >= 2 ? g : [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
@@ -117,7 +107,6 @@
         return [...new Set(out)];
     }
 
-    /* ───────── 날짜 계산 ───────── */
     function weekDays() {
         const days = [0, 1, 2, 3, 4].map(i => iso(addDays(weekStart, i)));
         [5, 6].forEach(i => { const d = iso(addDays(weekStart, i)); if (items.some(x => x.day === d)) days.push(d); });
@@ -126,7 +115,7 @@
     const inWeek = (d) => d && d >= iso(weekStart) && d <= iso(addDays(weekStart, 6));
     const byOrd = (a, b) => (a.ord - b.ord) || String(a.created_at).localeCompare(String(b.created_at));
     function dayList(d) { return items.filter(x => (d === null ? !x.day : x.day === d)).sort(byOrd); }
-    function groupsOf(list) {      // 같은 그룹끼리 한 상자 (처음 나온 순서) · 그룹 없음은 회색 상자
+    function groupsOf(list) {
         const order = [], map = {};
         list.forEach(it => { const g = it.grp || ''; if (!map[g]) { map[g] = []; order.push(g); } map[g].push(it); });
         return order.map(g => ({ g, list: map[g] }));
@@ -142,7 +131,6 @@
         return r.slice(0, 3).join('·');
     }
 
-    /* ───────── 서버 ───────── */
     async function loadItems() {
         const from = iso(weekStart), to = iso(addDays(weekStart, 6));
         const [a, b] = await Promise.all([
@@ -164,7 +152,7 @@
         parts.clear(); (r3.data || []).forEach(p => parts.set(String(p.id), p));
         await loadItems();
     }
-    async function save(table, rows, isNew) {     // 한 줄씩 저장 (두 사람이 서로 다른 일정 고쳐도 안 덮어씀)
+    async function save(table, rows, isNew) {
         if (me.guest) { toast('🔒 게스트는 보기만 할 수 있어요', true); return false; }
         rows = [].concat(rows); if (!rows.length) return true;
         syncBusy++; setSync('busy');
@@ -196,7 +184,6 @@
     }
     const pick = (it, keys) => keys.reduce((o, k) => (o[k] = it[k], o), { id: it.id });
 
-    /* ───────── 그리기 ───────── */
     function render() {
         if (!ready) return;
         document.body.classList.toggle('m', isMobile());
@@ -212,7 +199,6 @@
         return a.getMonth() === b.getMonth() ? `${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getDate()}일` : `${md(a)} ~ ${md(b)}`;
     }
 
-    /* PC */
     function renderPC() {
         const s = stats(), days = weekDays(), today = todayISO();
         $('#scApp').innerHTML = `
@@ -225,7 +211,6 @@
             <button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
             <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>
             <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
-            <button class="nb w-only" data-act="paste" title="옛 일정표 [복사] 글자를 붙여넣어 한 번에 옮기기">📂 옛 일정</button>
             <a class="nb" href="${DASH}">🏰 업체관리</a>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
         </div></header>
@@ -291,7 +276,6 @@
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
     }
 
-    /* 폰 */
     function renderMobile() {
         const days = weekDays(), today = todayISO();
         if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = days.includes(today) ? today : days[0];
@@ -333,7 +317,6 @@
         const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
         const badge = it.status === '완료' ? '<span class="tg ty" style="color:#15803D;border-color:#86C79B">✓ 완료</span>'
             : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        // v303 폰 카드: 아랫줄 = 지역 · 시간 (할 일은 펼치면 맨 위에)
         const l2 = `<span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}`;
         let ex = '';
         if (open) {
@@ -358,7 +341,6 @@
             <div class="bd"><div class="l1">${lab || it.grp ? `<span class="gl2">${esc(lab || it.grp)}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}<span class="ar">${open ? '▴' : '▾'}</span></div><div class="l2">${l2}</div></div></div>${ex}</div>`;
     }
 
-    /* ───────── 창 (sheet) ───────── */
     function openSheet(title, bodyHtml, footHtml, onMount) {
         closeSheet();
         const ov = document.createElement('div');
@@ -380,7 +362,6 @@
         });
     }
 
-    /* 일정 카드 (추가·고치기) */
     function openEdit(id, day) {
         const it = id ? items.find(x => x.id === id) : null;
         if (!it && me.guest) return;
@@ -481,7 +462,7 @@
     async function submitEdit(ov) {
         const s = sheet; if (!s) return;
         const f = s.f;
-        if (!f.target) {   // 검색칸에 글만 쓰고 안 고른 경우 → 직접 입력
+        if (!f.target) {
             const q = ($('#edSearch', ov) || {}).value; if (q && q.trim()) { f.target = 'free'; f.title = q.trim(); }
         }
         if (!f.target) { toast('어디 가는지 먼저 골라줘', true); return; }
@@ -509,7 +490,6 @@
         if (isMobile() && f.day && mSel !== f.day && inWeek(f.day)) { mSel = f.day; render(); }
     }
 
-    /* 불러오기: 업체관리 AS 요청 · 회수대기 */
     function parsePeriod(p) {
         const s = String(p || '').trim(); let m;
         if ((m = s.match(/^(\d+)\s*개월$/))) return [+m[1] || 1, 'm'];
@@ -518,7 +498,7 @@
         if ((m = s.match(/^(\d+)\s*일$/))) return [+m[1] || 1, 'd'];
         return [1, 'm'];
     }
-    function rentalEnd(c) {   // 업체관리 getRentalEndDateObj와 같은 계산
+    function rentalEnd(c) {
         if (c.rental_end_date) return parseISO(String(c.rental_end_date).slice(0, 10));
         if (!c.install_date) return null;
         const d = parseISO(String(c.install_date).slice(0, 10)); if (isNaN(d)) return null;
@@ -561,8 +541,6 @@
         });
     }
 
-
-    /* 날짜 미정 줄 그룹 칩 → 작은 고르기 창 (A~F · 없음) */
     function closeGrpPop() { const p = $('#pgPop'); if (p) p.remove(); }
     function openGrpPop(btn, id) {
         const had = $('#pgPop'); closeGrpPop(); if (had && had.dataset.id === id) return;
@@ -580,7 +558,6 @@
         if (!await save('sch_items', { id, grp: g })) { it.grp = old; render(); }
     }
 
-    /* 잊지 말 것 */
     async function memoAdd(text) {
         text = String(text || '').trim(); if (!text) return;
         const row = { id: uid(), text, done: false, ord: memos.length ? Math.max(...memos.map(m => m.ord || 0)) + 1 : 0, created_by: me.name };
@@ -611,7 +588,6 @@
     }
     function openMemoSheet() { openSheet('🔔 잊지 말 것', '', '', () => { sheet = { memos: true }; drawMemoSheet(); }); }
 
-    /* 출발 전 체크 · 상태 · 순서 */
     async function toggleChk(id, key, on) {
         const it = items.find(x => x.id === id); if (!it) return;
         it.chk = Object.assign({}, it.chk || {}); if (on) it.chk[key] = true; else delete it.chk[key];
@@ -623,7 +599,7 @@
         if (!await save('sch_items', { id, status: it.status })) { it.status = old; render(); }
         else if (it.status === '보류') toast('보류 이유는 ✏️ 에서 현장 메모로 남겨줘');
     }
-    async function renumber(d, list) {   // 그 날(또는 날짜 미정) 순서를 화면 순서대로 0,1,2… 로 다시 매김
+    async function renumber(d, list) {
         const changed = [];
         list.forEach((it, i) => { if (it.ord !== i || it._dirty) { it.ord = i; changed.push(pick(it, ['day', 'grp', 'ord'])); } delete it._dirty; });
         return changed;
@@ -633,12 +609,11 @@
         const list = displayOrder(it.day); const i = list.indexOf(it), j = i + n;
         if (j < 0 || j >= list.length) return;
         const other = list[j];
-        if (other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }   // 그룹 경계를 넘으면 그 그룹으로 들어감
+        if (other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }
         list.splice(i, 1); list.splice(j, 0, it);
         const rows = await renumber(it.day, list); render(); await save('sch_items', rows);
     }
 
-    /* 끌어서 옮기기 (PC) */
     async function dropTo(id, toDay, beforeId, toGrp) {
         const it = items.find(x => x.id === id); if (!it) return;
         const fromDay = it.day || null;
@@ -646,7 +621,7 @@
         const target = (toDay === null ? dayList(null) : displayOrder(toDay)).filter(x => x !== it);
         let pos = target.length;
         if (beforeId) { const b = target.findIndex(x => x.id === beforeId); if (b >= 0) pos = b; }
-        let grp = it.grp;   // v299: 그룹은 그대로 (날짜 미정에서 미리 A로 묶어둔 것도 지킴) — 카드·그룹 상자 위에 놓을 때만 그 그룹으로
+        let grp = it.grp;
         if (toDay !== null && beforeId) grp = (items.find(x => x.id === beforeId) || {}).grp || '';
         else if (toDay !== null && toGrp !== undefined) { grp = toGrp; const last = target.map(x => x.grp).lastIndexOf(toGrp); if (last >= 0) pos = last + 1; }
         if (it.day !== toDay || it.grp !== grp) it._dirty = true;
@@ -661,7 +636,7 @@
         root.addEventListener('dragstart', e => {
             const el = e.target.closest('[draggable="true"][data-id]'); if (!el) return;
             drag = { id: el.dataset.id }; el.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (er) { /* */ }
+            e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (er) {  }
         });
         root.addEventListener('dragend', () => { drag = null; clearDrop(); document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
         root.addEventListener('dragover', e => {
@@ -679,7 +654,6 @@
     }
     function clearDrop() { document.querySelectorAll('.over,.drop-before').forEach(x => x.classList.remove('over', 'drop-before')); }
 
-    /* 다음 주로 · 복사 · 옛 일정 */
     async function carryOver() {
         const list = items.filter(x => inWeek(x.day) && x.status !== '완료');
         if (!list.length) { toast('이번 주에 넘길 일정이 없어'); return; }
@@ -720,77 +694,6 @@
         };
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast('글자로 복사했어 📋'), fallback); else fallback();
     }
-    /* 옛 일정표(주간_현장_일정표.html)의 [📋 복사] 글자를 붙여넣으면 한 번에 옮김 — 한 번 쓰고 말 도구
-       "■ 월요일 (12/7)" 아래 "1. ✔ 업체명 [A1] 09:30 : 할 것" / 메모 그룹 "- 제목 : 내용" */
-    function parseOld(txt) {
-        const out = { items: [], memos: [] };
-        let sec = null;
-        const nameMap = new Map(); comps.forEach(c => nameMap.set(String(c.place_name || '').replace(/\s+/g, ''), c));
-        const pmap = new Map(); parts.forEach(p => pmap.set(String(p.name || '').replace(/\s+/g, ''), p));
-        String(txt || '').split(/\r?\n/).forEach(raw => {
-            const line = raw.trim(); if (!line) return;
-            const h = line.match(/^■\s*(.+)$/);
-            if (h) {
-                const d = h[1].match(/([월화수목금토일])요일?\s*\(?\s*(\d{1,2})\/(\d{1,2})/);
-                if (d) {
-                    let y = weekStart.getFullYear(); const mo = +d[2] - 1, da = +d[3];
-                    if (weekStart.getMonth() === 11 && mo === 0) y++; if (weekStart.getMonth() === 0 && mo === 11) y--;
-                    sec = { day: iso(new Date(y, mo, da)) };
-                } else sec = { memo: h[1].trim() };
-                return;
-            }
-            if (!sec || /^-\s*(없음|비어 있음)$/.test(line)) return;
-            if (sec.day) {
-                const m = line.match(/^\d+\.\s*(✔\s*)?(.*)$/); if (!m) return;
-                let rest = m[2], memo = '';
-                const ci = rest.indexOf(' : '); if (ci >= 0) { memo = rest.slice(ci + 3).trim(); rest = rest.slice(0, ci); }
-                let grp = '', time = '';
-                rest = rest.replace(/\[([A-F])\d+\]/, (_, g) => { grp = g; return ''; });
-                rest = rest.replace(/(\d{1,2}:\d{2}(?:~\d{1,2}(?::\d{2})?)?)/, (_, t) => { time = t; return ''; });
-                const name = rest.replace(/\s+/g, ' ').trim(); if (!name) return;
-                const key = name.replace(/\s+/g, '');
-                const c = nameMap.get(key), p = !c && pmap.get(key);
-                out.items.push({ day: sec.day, time, grp, memo, status: m[1] ? '완료' : '예정', target: c ? 'company' : p ? 'partner' : 'free', ref_id: c ? String(c.id) : p ? String(p.id) : null, title: name });
-            } else {
-                const m = line.match(/^-\s*(✔\s*)?(.*)$/); if (!m) return;
-                out.memos.push({ text: (sec.memo ? `[${sec.memo}] ` : '') + m[2].trim(), done: !!m[1] });
-            }
-        });
-        return out;
-    }
-    function openPaste() {
-        if (me.guest) return;
-        const body = `<div class="hint">옛 일정표에서 <b>📋 복사</b> 누른 다음 여기 붙여넣어줘. 업체 이름이 업체관리랑 똑같으면 자동으로 연결되고, 아니면 "직접"으로 들어가 (나중에 ✏️ 에서 바꾸기).</div>
-            <textarea class="in" id="pasteTx" rows="10" placeholder="[주간 현장 일정표 (12/7 ~ 12/11)]&#10;&#10;■ 월요일 (12/7)&#10;1. 덕양구청 [A1] 09:30 : AS / [케이블]"></textarea><div id="pastePv" class="hint"></div>`;
-        openSheet('📂 옛 일정표 옮기기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="pasteGo" disabled>옮기기</button>', (ov) => {
-            const tx = $('#pasteTx', ov), pv = $('#pastePv', ov), go = $('#pasteGo', ov);
-            let parsed = null;
-            tx.oninput = () => {
-                parsed = parseOld(tx.value);
-                const linked = parsed.items.filter(x => x.target !== 'free').length;
-                pv.innerHTML = parsed.items.length || parsed.memos.length ? `일정 <b>${parsed.items.length}</b>건 (업체·거래처 연결 ${linked}) · 잊지 말 것 <b>${parsed.memos.length}</b>개` : '읽을 수 있는 줄이 아직 없어';
-                go.disabled = !(parsed.items.length || parsed.memos.length);
-            };
-            go.onclick = async () => {
-                closeSheet();
-                const byDay = {};
-                const rows = parsed.items.map(x => { byDay[x.day] = (byDay[x.day] || 0); return Object.assign({ id: uid(), ord: byDay[x.day]++, kind: '', chk: {}, note: '', created_by: me.name }, x); });
-                let mo = memos.length;
-                const mrows = parsed.memos.map(m => ({ id: uid(), text: m.text, done: m.done, ord: mo++, created_by: me.name }));
-                const ok1 = await save('sch_items', rows, true), ok2 = await save('sch_memos', mrows, true);
-                if (ok2) mrows.forEach(m => memos.push(Object.assign({ created_at: nowISO() }, m)));
-                if (rows.length) weekStart = mondayOf(parseISO(rows[0].day));
-                await reload();
-                if (ok1 && ok2) toast(`일정 ${rows.length}건 · 잊지 말 것 ${mrows.length}개 옮겼어`);
-            };
-            tx.focus();
-        });
-    }
-
-
-    /* ───────── 🗺 지도 (네이버 · 누를 때만 불러옴) ─────────
-       날짜 미정(체크한 것 또는 전체) / 그 날 일정을 번호 핀으로. 주소 → 위치는 네이버 Geocoding, 이 기기에 기억.
-       핀 누르면 이름·주소 + [길찾기](네이버 지도) [일정]. 도로 경로는 안 그림. */
     let naverP = null;
     function loadNaver() {
         if (window.naver && window.naver.maps && window.naver.maps.Service) return Promise.resolve();
@@ -807,7 +710,7 @@
         return naverP;
     }
     function geoCache() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || '{}'); } catch (e) { return {}; } }
-    function geoSave(c) { try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) { /* */ } }
+    function geoSave(c) { try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) {  } }
     function geocode(addr) {
         return new Promise(res => {
             try {
@@ -829,7 +732,7 @@
             const key = p.addr.trim();
             if (key in cache) { p.pos = cache[key] || null; continue; }
             p.pos = await geocode(key);
-            if (!p.pos) {   // 상세 주소가 붙어 못 찾으면 앞부분(도로명 번지까지)만 다시
+            if (!p.pos) {
                 const short = key.replace(/\s*[,(].*$/, '').split(/\s+/).slice(0, 4).join(' ');
                 if (short && short !== key) p.pos = await geocode(short);
             }
@@ -851,9 +754,8 @@
         const tg = mapTargets(day);
         if (!tg.length) { toast('지도로 볼 곳이 없어'); return; }
         const title = day === 'none' ? `🗺 날짜 미정 ${tg.length}곳` : `🗺 ${md(parseISO(day))} (${dowKo(day)}) 동선`;
-        const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), on: t.it.status !== '완료' }); });   // v302: 완료한 곳은 경로에서 자동으로 빠짐
+        const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), on: t.it.status !== '완료' }); });
         const withPool = day !== 'none' && dayList(null).length;
-        // v301 기준점: 회사·집 ★ 핀 + 출발·도착
         const bases = BASE_DEF.filter(d => me.bases && me.bases[d.k]).map(d => Object.assign({ base: true, addr: me.bases[d.k] }, d));
         let se = seLoad(); if (se.s && !bases.some(b => b.k === se.s)) se.s = ''; if (se.e && !bases.some(b => b.k === se.e)) se.e = '';
         const baseOf = (k) => bases.find(b => b.k === k);
@@ -890,7 +792,6 @@
             const nav = p.addr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr)}" target="_blank" rel="noopener">길찾기</a>` : '';
             const el = document.createElement('div'); el.className = 'mp-info';
             el.innerHTML = `<b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}${p.addr ? '<button class="bt" data-k="cp">📋 주소</button>' : ''}<button class="bt" data-k="ed">✏️ 일정</button></div>`;
-            // v303: 네이버 지도가 안쪽 클릭을 밖으로 안 내보내서 버튼에 직접 연결
             const ed = el.querySelector('[data-k=ed]'); if (ed) ed.onclick = (ev) => { ev.stopPropagation(); closeSheet(); openEdit(p.it.id); };
             const cp = el.querySelector('[data-k=cp]'); if (cp) cp.onclick = (ev) => { ev.stopPropagation(); copyAddr(p.addr); };
             info.setContent(el);
@@ -925,7 +826,6 @@
         if (kb) kb.onclick = () => openKakaoRoute(routePts(), baseOf(se.e), kb);
         updRoute();
         ['mpS', 'mpE'].forEach(id => { const el = $('#' + id, ov); if (el) el.onchange = () => { se = { s: $('#mpS', ov).value, e: $('#mpE', ov).value }; seSave(se); drawBases(); drawList(); fit(); }; });
-        // v299: 목록 줄을 끌어서 순서 바꾸기 → 그 날 일정 순서가 바뀌고 핀 번호도 바로 다시 매김
         let mDrag = null;
         const listEl = $('#mpList', ov);
         const relabel = () => {
@@ -939,7 +839,7 @@
             info.close(); drawList();
         };
         if (day !== 'none') {
-            listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) { /* */ } });
+            listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) {  } });
             listEl.addEventListener('dragend', () => { mDrag = null; listEl.querySelectorAll('.dragging,.drop-before').forEach(x => x.classList.remove('dragging', 'drop-before')); });
             listEl.addEventListener('dragover', e => { if (!mDrag) return; e.preventDefault(); listEl.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before')); const r = e.target.closest('.mp-row[data-i]'); if (r && pts[+r.dataset.i] !== mDrag && !pts[+r.dataset.i].pool) r.classList.add('drop-before'); });
             listEl.addEventListener('drop', async e => {
@@ -953,7 +853,7 @@
         }
         $('#mpList', ov).onclick = (e) => {
             const b = e.target.closest('.mp-row'); if (!b) return;
-            if (e.target.closest('.mp-cp')) {   // v303 주소 복사
+            if (e.target.closest('.mp-cp')) {
                 const a = b.dataset.base ? (baseOf(b.dataset.base) || {}).addr : (pts[+b.dataset.i] || {}).addr;
                 copyAddr(a); return;
             }
@@ -982,9 +882,6 @@
         };
     }
 
-
-
-    /* 📍 기준점 (회사·집) — 지도에 ★ 핀 + 경로 출발·도착. 로그인 계정(user_metadata.sch_bases)에 저장 → PC·폰 같이, 사람마다 따로 */
     const BASE_DEF = [{ k: 'office', icon: '🏢', name: '회사' }, { k: 'home', icon: '🏠', name: '집' }];
     function openBases() {
         if (me.guest) return;
@@ -1004,9 +901,8 @@
     }
     const SE_KEY = 'rheaSchSE';
     function seLoad() { try { return JSON.parse(localStorage.getItem(SE_KEY) || '{}'); } catch (e) { return {}; } }
-    function seSave(v) { try { localStorage.setItem(SE_KEY, JSON.stringify(v)); } catch (e) { /* */ } }
+    function seSave(v) { try { localStorage.setItem(SE_KEY, JSON.stringify(v)); } catch (e) {  } }
 
-    /* 🧭 네이버 지도 앱 길찾기 (공식 URL Scheme nmap://route/car) — 출발 = 지금 내 위치, 경유 최대 5곳, 마지막 = 도착 → 앱에서 거리·시간·통행료 */
     function openNaverRoute(list, sBase, eBase) {
         if (!list.length) return;
         if (sBase && !sBase.pos) sBase = null; if (eBase && !eBase.pos) eBase = null;
@@ -1027,8 +923,6 @@
                        : `nmap://route/car?${qs}`;
     }
 
-
-    /* 🚗 카카오내비 (실제 운전용) — 업체관리 카카오내비와 같은 키. 출발 = 지금 내 위치(내비라서), 경유 최대 3곳, 도착 = 고른 기준점 또는 마지막 곳 */
     const KAKAO_JS_KEY = 'dc47619ab0bf7366511471a5b830c14c';
     let kakaoP = null;
     function loadKakao() {
@@ -1059,14 +953,12 @@
         finally { if (btn) btn.disabled = false; }
     }
 
-    /* 전화 고르기 (번호 여러 개) */
     function openCall(id) {
         const it = items.find(x => x.id === id); if (!it) return;
         const ph = phonesOf(it);
         openSheet('누구에게 걸까요?', `<div class="imp">${ph.map((p, i) => `<a class="bt ${i === 0 ? 'call' : ''}" style="justify-content:flex-start;margin-top:5px;width:100%" href="tel:${p.tel}">📞 <span style="opacity:.75;font-size:13px">${esc(p.tag)}</span> ${esc(p.name)} · ${esc(p.shown)}</a>`).join('')}</div>`, '');
     }
 
-    /* 폰 메뉴 */
     function openMenu() {
         closeMenu();
         const m = document.createElement('div'); m.className = 'sc-menu'; m.id = 'scMenu';
@@ -1076,14 +968,12 @@
             <button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>
             <button data-act="wk" data-n="0">📅 이번 주로</button>
             <button data-act="reload">↻ 새로고침</button>
-            <button class="w-only" data-act="bases">📍 기준점 (회사·집)</button>
-            <button class="w-only" data-act="paste">📂 옛 일정표 옮기기</button>`;
+            <button class="w-only" data-act="bases">📍 기준점 (회사·집)</button>`;
         document.body.appendChild(m);
         setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0);
     }
     function closeMenu() { const m = $('#scMenu'); if (m) m.remove(); }
 
-    /* ───────── 클릭 한 곳에서 처리 ───────── */
     function onClick(e) {
         const el = e.target.closest('[data-act]'); if (!el) return;
         const a = el.dataset.act, id = el.dataset.id;
@@ -1097,7 +987,6 @@
             case 'import': openImport(); break;
             case 'copy': copyText(); break;
             case 'carry': carryOver(); break;
-            case 'paste': openPaste(); break;
             case 'bases': openBases(); break;
             case 'reload': reload(); break;
             case 'menu': e.stopPropagation(); if ($('#scMenu')) closeMenu(); else openMenu(); break;
@@ -1127,7 +1016,6 @@
         render();
     }
 
-    /* ───────── 시작 ───────── */
     async function boot() {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         let data = null;
@@ -1137,7 +1025,7 @@
         me.email = (u.email || '').toLowerCase();
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         me.guest = GUEST_EMAILS.includes(me.email);
-        me.bases = (u.user_metadata && u.user_metadata.sch_bases) || {};   // v301 기준점(회사·집) = 로그인 계정에 저장
+        me.bases = (u.user_metadata && u.user_metadata.sch_bases) || {};
         document.body.classList.toggle('guest', me.guest);
         document.documentElement.classList.remove('authWait');
         const app = $('#scApp');
@@ -1155,8 +1043,6 @@
         let lastW = isMobile();
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scOv')) closeSheet(); });
-        // 다른 기기·사람이 고친 것: 화면으로 돌아올 때 다시 받아옴 (창이 열려 있으면 기다림)
-        // v299 폰 뒤로가기 = 맨 위 창 닫기 (메뉴 → 창 → 펼친 카드 순)
         if (window.RheaBack) RheaBack.init({ layers: [
             { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
             { open: () => !!$('#scOv'), close: closeSheet },
@@ -1165,8 +1051,6 @@
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#scOv') && !document.querySelector('.mi-in')) reload(); });
     }
     boot();
-    // 앱 설치(바탕화면·홈 화면)용: RheaOps와 같은 빈 서비스워커(../sw.js, 아무것도 저장 안 함)
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 
-    window.RheaSchedule = { _bases: () => me.bases, _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld, _routeUrl: naverRouteUrl };
 })();
