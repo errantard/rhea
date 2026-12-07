@@ -1,0 +1,854 @@
+/* ═══════════════════════════════════════════════════════════════
+   RheaOps 주간 현장 일정 (32차 · v297)
+   - 업체관리와 완전 분리: 이 폴더(schedule/) + Supabase 표 sch_items · sch_memos 만 씀
+     업체(companies)·거래처(partners)는 읽기만 함 → 지울 땐 폴더 + drop table 두 개
+   - sch_items: day(없으면 날짜 미정) · time · grp(A~F) · ord · kind · target(company/partner/free)
+                ref_id · title · memo(할 것, [ ] = 출발 전 체크) · chk · status(예정/완료/보류) · note · created_by
+   - PC(881px~) = 주간 보드 + 날짜 미정 + 잊지 말 것 / 폰 = 날짜 탭 + 2줄 카드(하나만 펼침)
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    const SUPABASE_URL = 'https://ioqxulvuasjsabcvikug.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ZDDxH_TUePOMfhVZCGY1pw_1mgtfK9G';
+    const GUEST_EMAILS = ['guest@guest.com'];
+    const MOBILE_MAX = 880;
+    const DAY_KO = ['월', '화', '수', '목', '금', '토', '일'];
+    const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const KINDS = ['설치', 'AS', '회수', '교육', '수령', '기타'];
+    const STATUS = ['예정', '완료', '보류'];
+    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date';
+    const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
+    const DASH = '../dashboard.html';
+
+    let sb = null;
+    const me = { email: '', name: '', guest: false };
+    let items = [], memos = [];
+    const comps = new Map(), parts = new Map();
+    let weekStart = mondayOf(new Date());
+    let mSel = null;          // 폰: 고른 날 (ISO) 또는 'none'(날짜 미정)
+    let openId = null;        // 폰: 펼친 카드
+    let ckOpen = {};          // 출발 전 체크 펼침 (날짜별)
+    let drag = null;
+    let sheet = null;         // 열린 창 정보
+    let ready = false;
+
+    /* ───────── 작은 도우미 ───────── */
+    const $ = (s, r) => (r || document).querySelector(s);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isMobile = () => window.innerWidth <= MOBILE_MAX;
+    const pad = (n) => String(n).padStart(2, '0');
+    function iso(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function parseISO(s) { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); }
+    function addDays(d, n) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() + n); return r; }
+    function mondayOf(d) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() - (r.getDay() + 6) % 7); return r; }
+    const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+    const todayISO = () => iso(new Date());
+    const dowKo = (s) => DAY_KO[(parseISO(s).getDay() + 6) % 7];
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    const nowISO = () => new Date().toISOString();
+
+    function toast(msg, err) {
+        const t = $('#scToast'); t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show');
+        clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), err ? 3200 : 1800);
+    }
+    let syncBusy = 0;
+    function setSync(state, msg) {
+        const el = $('#scSync'); if (!el) return;
+        el.className = 'sc-sync ' + (state || '');
+        el.textContent = msg || (state === 'busy' ? '저장 중…' : state === 'err' ? '⚠ 저장 실패' : (isMobile() ? '' : '☁ 저장됨'));
+    }
+
+    /* ───────── 업체·거래처 정보 (읽기만) ───────── */
+    const M_PHONE_RE = /(?:\+82[-.\s]?|\b0)(?:\d{1,2})[-.\s)]{0,2}\d{3,4}[-.\s]?\d{4}|\b1[5-9]\d{2}[-.\s]?\d{4}\b/g;
+    function cleanName(t) {
+        return String(t || '').replace(/[\/,;|·•:()\[\]~\-–—]+/g, ' ').replace(/(담당자|담당|연락처|휴대폰|핸드폰|전화|번호|tel|TEL|HP|hp)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 12);
+    }
+    function parsePhones(text) {   // 업체관리 mParsePhones와 같은 규칙 (이름 번호 / 번호 이름)
+        const str = String(text || ''); const hits = []; let m; M_PHONE_RE.lastIndex = 0;
+        while ((m = M_PHONE_RE.exec(str))) {
+            let tel = m[0].replace(/[^\d+]/g, ''); if (tel.startsWith('+82')) tel = '0' + tel.slice(3);
+            hits.push({ tel, shown: m[0].trim(), start: m.index, end: m.index + m[0].length });
+        }
+        const seg = (i) => ({ before: cleanName(str.slice(i ? hits[i - 1].end : 0, hits[i].start)), after: cleanName(str.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].start : str.length)) });
+        const numberFirst = hits.length && !seg(0).before && !!seg(0).after;
+        return hits.map((h, i) => { const g = seg(i); return { tel: h.tel, shown: h.shown, name: numberFirst ? g.after : (g.before || (i === hits.length - 1 ? g.after : '')) }; });
+    }
+    function phonesOf(it) {        // 담당자 → 비고 → 소속 순서, 같은 번호는 한 번만
+        const seen = new Set(); const out = [];
+        const add = (arr, tag) => arr.forEach(p => { if (!seen.has(p.tel)) { seen.add(p.tel); out.push(Object.assign(p, { tag })); } });
+        if (it.target === 'company') {
+            const c = comps.get(it.ref_id); if (!c) return out;
+            add(parsePhones(c.manager_contact), '담당');
+            add(parsePhones(c.manager_note), '비고');
+            add(parsePhones(c.org_contact).map(p => Object.assign(p, { name: p.name || c.org_name || '' })), c.org_title || c.org_dept || '소속');
+        } else if (it.target === 'partner') {
+            const p = parts.get(it.ref_id); if (!p) return out;
+            const ph = parsePhones(p.phone); if (ph[0] && !ph[0].name) ph[0].name = p.contact_name || '';
+            add(ph, '거래처');
+        }
+        return out;
+    }
+    const SI_SHORT = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북', 강원도: '강원', 강원특별자치도: '강원', 제주도: '제주', 제주특별자치도: '제주', 세종특별자치시: '세종' };
+    function shortSi(s) { s = String(s || '').trim(); return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
+    function infoOf(it) {
+        if (it.target === 'company') {
+            const c = comps.get(it.ref_id);
+            if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: c.division === '임대' ? '임대' : '' };
+        } else if (it.target === 'partner') {
+            const p = parts.get(it.ref_id);
+            if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
+        }
+        return { name: it.title || '(이름 없음)', si: '기타', gu: '', addr: '', loc: '', tag: it.target === 'free' ? '' : '' };
+    }
+    const regionText = (inf) => [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
+    function shortRegion(inf) {   // 카드용 짧은 지역: 고양시 → 고양 · 대전 서구처럼 한 글자가 되면 시·도 붙임
+        if (!inf.gu) return inf.si === '기타' ? '' : inf.si;
+        const g = inf.gu.replace(/(시|군|구)$/, '');
+        return g.length >= 2 ? g : [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
+    }
+    function memoHtml(m) { return esc(m).replace(/\n+/g, ' ').replace(/\[([^\]]*)\]/g, '<b>[$1]</b>'); }
+    function checksOf(it) {
+        const out = [];
+        String(it.memo || '').replace(/\[([^\]]*)\]/g, (_, inner) => { inner.split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean).forEach(x => out.push(x)); return ''; });
+        return [...new Set(out)];
+    }
+
+    /* ───────── 날짜 계산 ───────── */
+    function weekDays() {
+        const days = [0, 1, 2, 3, 4].map(i => iso(addDays(weekStart, i)));
+        [5, 6].forEach(i => { const d = iso(addDays(weekStart, i)); if (items.some(x => x.day === d)) days.push(d); });
+        return days;
+    }
+    const inWeek = (d) => d && d >= iso(weekStart) && d <= iso(addDays(weekStart, 6));
+    const byOrd = (a, b) => (a.ord - b.ord) || String(a.created_at).localeCompare(String(b.created_at));
+    function dayList(d) { return items.filter(x => (d === null ? !x.day : x.day === d)).sort(byOrd); }
+    function groupsOf(list) {      // 같은 그룹끼리 한 상자 (처음 나온 순서) · 그룹 없음은 회색 상자
+        const order = [], map = {};
+        list.forEach(it => { const g = it.grp || ''; if (!map[g]) { map[g] = []; order.push(g); } map[g].push(it); });
+        return order.map(g => ({ g, list: map[g] }));
+    }
+    function displayOrder(d) { return groupsOf(dayList(d)).flatMap(x => x.list); }
+    function labelOf(it) {
+        if (!it.grp || !it.day) return '';
+        const same = displayOrder(it.day).filter(x => x.grp === it.grp);
+        return it.grp + (same.indexOf(it) + 1);
+    }
+    function grpRegions(list) {
+        const r = []; list.forEach(it => { const s = shortRegion(infoOf(it)); if (s && !r.includes(s)) r.push(s); });
+        return r.slice(0, 3).join('·');
+    }
+
+    /* ───────── 서버 ───────── */
+    async function loadItems() {
+        const from = iso(weekStart), to = iso(addDays(weekStart, 6));
+        const [a, b] = await Promise.all([
+            sb.from('sch_items').select('*').is('day', null),
+            sb.from('sch_items').select('*').gte('day', from).lte('day', to)
+        ]);
+        if (a.error) throw a.error; if (b.error) throw b.error;
+        items = (a.data || []).concat(b.data || []);
+    }
+    async function loadAll() {
+        const [r1, r2, r3] = await Promise.all([
+            sb.from('sch_memos').select('*').order('ord', { ascending: true }),
+            sb.from('companies').select(COMP_COLS),
+            sb.from('partners').select(PART_COLS)
+        ]);
+        if (r1.error) throw r1.error;
+        memos = (r1.data || []).sort((x, y) => (x.ord - y.ord) || String(x.created_at).localeCompare(String(y.created_at)));
+        comps.clear(); (r2.data || []).forEach(c => comps.set(String(c.id), c));
+        parts.clear(); (r3.data || []).forEach(p => parts.set(String(p.id), p));
+        await loadItems();
+    }
+    async function save(table, rows, isNew) {     // 한 줄씩 저장 (두 사람이 서로 다른 일정 고쳐도 안 덮어씀)
+        if (me.guest) { toast('🔒 게스트는 보기만 할 수 있어요', true); return false; }
+        rows = [].concat(rows); if (!rows.length) return true;
+        syncBusy++; setSync('busy');
+        try {
+            for (const r of rows) {
+                const body = Object.assign({}, r); delete body.id; delete body.created_at;
+                body.updated_at = nowISO();
+                const q = isNew ? sb.from(table).insert(Object.assign(body, { id: r.id })).select()
+                                : sb.from(table).update(body).eq('id', r.id).select();
+                const { data, error } = await q;
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('저장 권한이 없거나 이미 지워진 일정이에요');
+                Object.assign(r, data[0]);
+            }
+            syncBusy--; if (!syncBusy) setSync('');
+            return true;
+        } catch (e) {
+            console.error(e); syncBusy--; setSync('err');
+            toast('저장 실패: ' + (e.message || e), true);
+            return false;
+        }
+    }
+    async function remove(table, id) {
+        if (me.guest) return false;
+        setSync('busy');
+        const { error } = await sb.from(table).delete().eq('id', id);
+        if (error) { setSync('err'); toast('삭제 실패: ' + error.message, true); return false; }
+        setSync(''); return true;
+    }
+    const pick = (it, keys) => keys.reduce((o, k) => (o[k] = it[k], o), { id: it.id });
+
+    /* ───────── 그리기 ───────── */
+    function render() {
+        if (!ready) return;
+        document.body.classList.toggle('m', isMobile());
+        if (isMobile()) renderMobile(); else renderPC();
+    }
+
+    function stats() {
+        const wk = items.filter(x => inWeek(x.day));
+        return { all: wk.length, done: wk.filter(x => x.status === '완료').length, hold: wk.filter(x => x.status === '보류').length, none: items.filter(x => !x.day).length };
+    }
+    function weekLabel() {
+        const a = weekStart, b = addDays(weekStart, 4);
+        return a.getMonth() === b.getMonth() ? `${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getDate()}일` : `${md(a)} ~ ${md(b)}`;
+    }
+
+    /* PC */
+    function renderPC() {
+        const s = stats(), days = weekDays(), today = todayISO();
+        $('#scApp').innerHTML = `
+        <header class="sc-head"><div class="sc-hrow">
+            <a class="sc-logo" href="${DASH}" title="업체관리로">📅 주간 현장 일정 <small>RheaOps</small></a>
+            <div class="sc-wk"><button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="wk" data-n="0">이번 주</button></div>
+            <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
+            <div class="sc-sp"></div>
+            <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
+            <button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
+            <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>
+            <button class="nb w-only" data-act="paste" title="옛 일정표 [복사] 글자를 붙여넣어 한 번에 옮기기">📂 옛 일정</button>
+            <a class="nb" href="${DASH}">🏰 업체관리</a>
+            <span class="sc-sync" id="scSync">☁ 저장됨</span>
+        </div></header>
+        <div class="sc-main">
+            <section class="sc-pool" data-drop="none">${poolHtml()}</section>
+            <div class="sc-right">
+                <div class="sc-board" style="--cols:${days.length}">${days.map(d => dayHtml(d, d === today)).join('')}</div>
+                <div class="sc-memo"><h4>🔔 잊지 말 것</h4>${memoChips()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
+            </div>
+        </div>`;
+    }
+    function poolHtml() {
+        const list = dayList(null);
+        const regs = {}; list.forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
+        const keys = Object.keys(regs).sort((a, b) => (a === '기타') - (b === '기타') || regs[b].length - regs[a].length || a.localeCompare(b));
+        const body = list.length ? keys.map(k => `<div class="sc-reg"><span>${esc(k)}</span><span>${regs[k].length}</span></div>` + regs[k].map(poolRow).join('')).join('')
+            : `<div class="sc-pempty">날짜 안 정한 곳이 여기 모여.<br>요일 칸으로 끌어다 놓으면 일정이 돼.</div>`;
+        return `<div class="sc-ph"><h3>📌 날짜 미정 <small>${list.length}곳</small></h3>
+            <div class="sc-ptools w-only"><button class="sc-psearch" data-act="add" data-day="none">🔍 검색해서 넣기</button><button class="sc-pbtn" data-act="import" title="업체관리의 AS 요청·회수대기 업체 골라서 넣기">📥 불러오기</button></div></div>
+            <div class="sc-plist">${body}</div>
+            <div class="sc-phint">같은 지역끼리 모여 보여 · 끌어서 요일 칸에 놓기</div>`;
+    }
+    function poolRow(it) {
+        const inf = infoOf(it);
+        const tag = it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
+        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
+    }
+    function ckHtml(d, cls) {
+        const lines = [];
+        dayList(d).forEach(it => { if (it.status !== '완료') checksOf(it).forEach(t => lines.push({ it, t, ok: !!(it.chk || {})[t] })); });
+        if (!lines.length) return '';
+        const ok = lines.filter(l => l.ok).length, all = ok === lines.length;
+        const left = lines.filter(l => !l.ok).map(l => l.t);
+        return `<div class="${cls} ${all ? 'all' : ''} ${ckOpen[d] ? 'open' : ''}" data-ck="${d}">
+            <button data-act="ck-toggle" data-day="${d}">🧰 출발 전 <span class="bar"><i style="width:${Math.round(ok / lines.length * 100)}%"></i></span>${ok}/${lines.length}<span class="t">${all ? '✓ 다 챙김' : esc(left.join(' · '))}</span>${cls === 'm-ck' ? '<span>▾</span>' : ''}</button>
+            <div class="sc-ckl">${lines.map(l => `<label class="${l.ok ? 'ok' : ''}"><input type="checkbox" ${l.ok ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="ck" data-id="${l.it.id}" data-k="${esc(l.t)}"><span>${esc(l.t)}</span><small>${esc(infoOf(l.it).name)}</small></label>`).join('')}</div></div>`;
+    }
+    function dayHtml(d, isToday) {
+        const list = dayList(d), done = list.filter(x => x.status === '완료').length;
+        const dt = parseISO(d);
+        const body = list.length ? groupsOf(list).map(g => grpBox(g, d)).join('') : `<div class="sc-dempty">${me.guest ? '일정 없음' : '여기로 끌어다 놓기'}</div>`;
+        return `<div class="sc-day ${isToday ? 'today' : ''}" data-drop="${d}">
+            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span><button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
+            ${ckHtml(d, 'sc-ck')}
+            <div class="sc-db">${body}</div></div>`;
+    }
+    function grpBox(g, d) {
+        const cls = g.g ? 'g-' + g.g : 'g-N';
+        const head = g.g ? `<div class="sc-gh"><span class="sc-gl">${g.g}</span><span class="rg">${esc(grpRegions(g.list))}</span></div>` : '';
+        return `<div class="sc-grp ${cls}" data-g="${g.g}">${head}${g.list.map((it, i) => pcCard(it, g.g ? g.g + (i + 1) : '')).join('')}</div>`;
+    }
+    function pcCard(it, lab) {
+        const inf = infoOf(it);
+        const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
+        const sub = [it.status === '보류' ? '<span class="hl">보류</span>' : '', esc(shortRegion(inf)), it.memo ? memoHtml(it.memo) : ''].filter(Boolean).join(' · ').replace('</span> · ', '</span>');
+        return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit">
+            <div class="tm">${esc(it.time || '—')}${lab ? `<i>${lab}</i>` : ''}</div>
+            <div class="nm">${esc(inf.name)}</div>
+            <div class="sub">${it.kind ? `<span class="tg ty">${esc(it.kind)}</span> ` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span> ' : '')}${sub || '&nbsp;'}</div></div>`;
+    }
+    function memoChips() {
+        return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
+    }
+
+    /* 폰 */
+    function renderMobile() {
+        const days = weekDays(), today = todayISO();
+        if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = days.includes(today) ? today : days[0];
+        const sel = mSel === 'none' ? null : mSel;
+        const list = dayList(sel);
+        const done = list.filter(x => x.status === '완료').length;
+        const title = sel ? `📅 ${md(parseISO(sel))} (${dowKo(sel)})` : '📌 날짜 미정';
+        const openMemos = memos.filter(m => !m.done).length;
+        const tabs = days.map(d => {
+            const n = dayList(d).length;
+            return `<button class="m-tab ${d === mSel ? 'on' : ''} ${d === today ? 'td' : ''}" data-act="m-day" data-day="${d}"><b>${dowKo(d)} ${parseISO(d).getDate()}</b><span>${n ? n + '건' : '–'}</span></button>`;
+        }).join('') + `<button class="m-tab ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none"><b>미정</b><span>${dayList(null).length}곳</span></button>`;
+        let body;
+        if (!list.length) body = `<div class="m-empty">${sel ? '이 날은 일정이 없어.' : '날짜 안 정한 곳이 없어.'}${me.guest ? '' : '<br>오른쪽 아래 ＋ 로 넣어줘.'}</div>`;
+        else if (sel) body = groupsOf(list).map(g => {
+            const cls = g.g ? 'g-' + g.g : 'g-N';
+            return `<div class="m-gh ${cls}">${g.g ? `<span class="sc-gl">${g.g}</span>${esc(grpRegions(g.list))}` : '그룹 없음'}<span class="n">${g.list.length}곳</span></div>` +
+                g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', cls)).join('');
+        }).join('');
+        else {
+            const regs = {}; list.forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
+            body = Object.keys(regs).sort((a, b) => (a === '기타') - (b === '기타') || regs[b].length - regs[a].length).map(k =>
+                `<div class="m-gh g-N">${esc(k)}<span class="n">${regs[k].length}곳</span></div>` + regs[k].map(it => mCard(it, '', 'g-N')).join('')).join('');
+        }
+        $('#scApp').innerHTML = `
+        <header class="sc-head">
+            <div class="sc-hrow"><span class="m-title">${title}</span><span class="m-sub">${list.length}건${sel ? ` · 완료 <b>${done}</b>` : ''}</span><span class="sc-sp"></span>
+                <span class="sc-sync" id="scSync" style="min-width:0"></span>
+                <button class="ib" data-act="memos" title="잊지 말 것">🔔${openMemos ? `<span class="n">${openMemos}</span>` : ''}</button>
+                <button class="ib" data-act="menu" title="메뉴">⋯</button></div>
+            <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>
+        </header>
+        ${sel ? ckHtml(sel, 'm-ck') : ''}
+        <div class="m-list">${body}${sel && list.length ? '' : ''}</div>
+        <button class="m-fab w-only" data-act="add" data-day="${sel || 'none'}" aria-label="일정 추가">＋</button>`;
+    }
+    function mCard(it, lab, cls) {
+        const inf = infoOf(it), open = openId === it.id;
+        const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
+        const badge = it.status === '완료' ? '<span class="tg ty" style="color:#15803D;border-color:#86C79B">✓ 완료</span>'
+            : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
+        const l2 = [it.status === '보류' ? '<span class="hl">보류</span>' : '', esc(regionText(inf) || ''), it.memo ? memoHtml(it.memo) : ''].filter(Boolean).join(' · ').replace('</span> · ', '</span>');
+        let ex = '';
+        if (open) {
+            const ph = phonesOf(it), p0 = ph[0];
+            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">📞 ${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">📞 ${esc(p0.name || p0.tag)}</a>`) : '<span class="bt call off">📞 번호 없음</span>';
+            const naviAddr = inf.naviAddr || inf.addr;
+            const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">길찾기</a>` : '<span class="bt navi off">길찾기</span>';
+            const det = it.target === 'company' && comps.has(it.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(it.ref_id)}">상세 ›</a>` : '<span class="bt off">상세</span>';
+            ex = `<div class="ex">
+                ${it.memo ? `<div class="sc-job">${esc(it.memo).replace(/\[([^\]]*)\]/g, '<b>[$1]</b>')}</div>` : ''}
+                ${p0 ? `<div class="r"><span class="k">${esc(p0.tag)}</span><span>${esc(p0.name)} · ${esc(p0.shown)}${ph.length > 1 ? ` <small style="color:#8792A2">외 ${ph.length - 1}</small>` : ''}</span></div>` : ''}
+                ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
+                ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
+                <div class="m-btns">${callBtn}${navi}${det}</div>
+                <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">✓ 완료</button><button class="bt hold ${it.status === '보류' ? 'on' : ''}" data-act="st" data-st="보류" data-id="${it.id}">보류</button>
+                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
+                ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
+            </div>`;
+        }
+        return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
+            <div class="hd" data-act="m-open" data-id="${it.id}"><div class="tm"><b>${esc(it.time || '—')}</b>${lab ? `<i>${lab}</i>` : ''}</div>
+            <div class="bd"><div class="l1"><span class="nm">${esc(inf.name)}</span>${badge}<span class="ar">${open ? '▴' : '▾'}</span></div><div class="l2">${l2 || '&nbsp;'}</div></div></div>${ex}</div>`;
+    }
+
+    /* ───────── 창 (sheet) ───────── */
+    function openSheet(title, bodyHtml, footHtml, onMount) {
+        closeSheet();
+        const ov = document.createElement('div');
+        ov.className = 'sc-ov'; ov.id = 'scOv';
+        ov.innerHTML = `<div class="sc-sheet" role="dialog" aria-label="${esc(title)}"><div class="sc-sh"><h3>${title}</h3><button class="sc-x" data-act="close" aria-label="닫기">✕</button></div><div class="sc-sb">${bodyHtml}</div>${footHtml ? `<div class="sc-sf">${footHtml}</div>` : ''}</div>`;
+        ov.addEventListener('mousedown', e => { if (e.target === ov) ov._down = true; });
+        ov.addEventListener('click', e => { if (e.target === ov && ov._down) closeSheet(); ov._down = false; });
+        document.body.appendChild(ov);
+        if (onMount) onMount(ov);
+        return ov;
+    }
+    function closeSheet() { const o = $('#scOv'); if (o) o.remove(); sheet = null; }
+    function ask(msg, yes, danger) {
+        return new Promise(res => {
+            const ov = openSheet('확인', `<div class="ask"><p>${esc(msg)}</p></div>`, `<button class="bt" data-k="no">취소</button><button class="bt ${danger ? 'del' : 'pri'}" data-k="yes">${esc(yes || '확인')}</button>`);
+            ov.querySelector('[data-k=no]').onclick = () => { closeSheet(); res(false); };
+            ov.querySelector('[data-k=yes]').onclick = () => { closeSheet(); res(true); };
+            ov.querySelector('[data-act=close]').onclick = () => { closeSheet(); res(false); };
+        });
+    }
+
+    /* 일정 카드 (추가·고치기) */
+    function openEdit(id, day) {
+        const it = id ? items.find(x => x.id === id) : null;
+        if (!it && me.guest) return;
+        const f = it ? Object.assign({}, it) : { id: uid(), day: day && day !== 'none' ? day : null, time: '', grp: '', kind: '', target: '', ref_id: null, title: '', memo: '', chk: {}, status: '예정', note: '' };
+        const ro = me.guest;
+        const body = `
+            <div class="fl"><label>어디</label><div id="edTgt"></div></div>
+            <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:170px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button></div></div>
+            <div class="fl"><label>시간</label><input class="in" id="edTime" placeholder="예: 09:30 · 오전 · 10~12시" value="${esc(f.time)}" style="max-width:220px" ${ro ? 'disabled' : ''}></div>
+            <div class="fl"><label>그룹</label><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div></div>
+            <div class="fl"><label>종류</label><div class="seg" id="edKind">${KINDS.map(k => `<button class="${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div>
+            <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="3" placeholder="예: 결제기 교체 [결제기 / 케이블]" ${ro ? 'disabled' : ''}>${esc(f.memo)}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>
+            ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>
+            <div class="fl top"><label>현장 메모</label><textarea class="in" id="edNote" rows="2" placeholder="보류 이유 · 다녀온 결과" ${ro ? 'disabled' : ''}>${esc(f.note)}</textarea></div>` : ''}
+            <div id="edInfo"></div>`;
+        const foot = `${it && it.created_by ? `<span class="by">넣은 사람 ${esc(it.created_by)}</span>` : '<span class="by"></span>'}
+            ${it && !ro ? '<button class="bt del" id="edDel">삭제</button>' : ''}<button class="bt" data-act="close">${ro ? '닫기' : '취소'}</button>${ro ? '' : `<button class="bt pri" id="edSave">${it ? '저장' : '넣기'}</button>`}`;
+        openSheet(it ? '일정' : '＋ 일정 넣기', body, foot, (ov) => {
+            sheet = { f, isNew: !it };
+            const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
+                if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
+                ov.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x.dataset.v === f[key]));
+            });
+            segPick('#edGrp', 'grp'); segPick('#edKind', 'kind'); segPick('#edSt', 'status');
+            const dayIn = $('#edDay', ov), noneBtn = $('#edNone', ov);
+            const syncNone = () => { noneBtn.textContent = f.day ? '날짜 미정으로' : '📌 날짜 미정'; noneBtn.classList.toggle('pri', !f.day); };
+            dayIn.onchange = () => { f.day = dayIn.value || null; syncNone(); };
+            noneBtn.onclick = () => { f.day = null; dayIn.value = ''; syncNone(); };
+            syncNone();
+            drawTarget(ov, f, !f.target && !ro);
+            if ($('#edSave', ov)) $('#edSave', ov).onclick = () => submitEdit(ov);
+            if ($('#edDel', ov)) $('#edDel', ov).onclick = async () => {
+                if (!await ask(`"${infoOf(it).name}" 일정을 지울까?`, '지우기', true)) return;
+                if (await remove('sch_items', it.id)) { items = items.filter(x => x.id !== it.id); render(); toast('지웠어'); }
+            };
+            ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'edSearch' && !e.isComposing && $('#edSave', ov)) submitEdit(ov); });
+        });
+    }
+    function drawTarget(ov, f, searching) {
+        const box = $('#edTgt', ov), info = $('#edInfo', ov);
+        if (!searching && f.target) {
+            const inf = infoOf(f);
+            const tag = f.target === 'partner' ? '<span class="tg pt">거래처</span>' : f.target === 'free' ? '<span class="tg fr">직접</span>' : inf.ended ? '<span class="tg fr">종료</span>' : inf.tag ? `<span class="tg fr">${inf.tag}</span>` : '';
+            box.innerHTML = `<div class="tgt"><span class="nm">${esc(inf.name)}</span>${tag}<span class="rg">${esc(regionText(inf))}</span>${me.guest ? '' : '<button id="edChg">바꾸기</button>'}</div>`;
+            if ($('#edChg', ov)) $('#edChg', ov).onclick = () => drawTarget(ov, f, true);
+            info.innerHTML = infoBlock(f);
+            return;
+        }
+        info.innerHTML = '';
+        box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름이나 지역" autocomplete="off"><div class="res" id="edRes" style="margin-top:6px"></div>`;
+        const inp = $('#edSearch', ov), res = $('#edRes', ov);
+        let hits = [];
+        const draw = () => {
+            const q = inp.value.trim();
+            hits = searchTargets(q);
+            const free = q ? [{ target: 'free', ref_id: null, title: q, name: q, sub: '직접 입력', tag: '<span class="tg fr">직접</span>' }] : [];
+            const all = hits.concat(free);
+            res.innerHTML = all.length ? all.map((h, i) => `<button data-i="${i}" class="${i === 0 ? 'hi' : ''}"><span class="nm">${esc(h.name)}</span>${h.tag || ''}<span class="rg">${esc(h.sub)}</span></button>`).join('')
+                : `<div class="none">이름을 쓰면 업체·거래처가 나와</div>`;
+            res.querySelectorAll('button').forEach(b => b.onclick = () => choose(all[+b.dataset.i]));
+            res._all = all;
+        };
+        const choose = (h) => {
+            if (!h) return;
+            f.target = h.target; f.ref_id = h.ref_id; f.title = h.target === 'free' ? h.title : h.name;
+            drawTarget(ov, f, false);
+            const t = $('#edTime', ov); if (t) t.focus();
+        };
+        inp.oninput = draw;
+        inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); choose((res._all || [])[0]); } };
+        draw();
+        setTimeout(() => inp.focus(), 30);
+    }
+    function searchTargets(q) {
+        if (!q) return [];
+        const k = q.replace(/\s+/g, '').toLowerCase();
+        const has = (s) => String(s || '').replace(/\s+/g, '').toLowerCase().includes(k);
+        const out = [];
+        comps.forEach(c => {
+            if (has(c.place_name) || has(c.region_gu) || has(c.install_address)) {
+                const nameHit = has(c.place_name);
+                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg fr">종료</span>' : c.division === '임대' ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
+            }
+        });
+        parts.forEach(p => { if (has(p.name) || has(p.kind) || has(p.address)) out.push({ target: 'partner', ref_id: String(p.id), name: p.name, sub: String(p.address || '').split(/\s+/).slice(0, 2).join(' '), tag: '<span class="tg pt">거래처</span>', score: has(p.name) ? 0 : 2 }); });
+        return out.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name)).slice(0, 40);
+    }
+    function infoBlock(f) {
+        if (f.target === 'free') return '';
+        const inf = infoOf(f), ph = phonesOf(f);
+        if (!inf.addr && !ph.length) return '';
+        const naviAddr = inf.naviAddr || inf.addr;
+        return `<div class="info">
+            ${ph.slice(0, 3).map(p => `<div class="r"><span class="k">${esc(String(p.tag).slice(0, 4))}</span><span>${esc(p.name)} · <a href="tel:${p.tel}">${esc(p.shown)}</a></span></div>`).join('')}
+            ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
+            <div class="acts">${naviAddr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">🧭 길찾기</a>` : ''}${f.target === 'company' && comps.has(f.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(f.ref_id)}" ${isMobile() ? '' : 'target="rheaops"'}>상세 ›</a>` : ''}</div></div>`;
+    }
+    async function submitEdit(ov) {
+        const s = sheet; if (!s) return;
+        const f = s.f;
+        if (!f.target) {   // 검색칸에 글만 쓰고 안 고른 경우 → 직접 입력
+            const q = ($('#edSearch', ov) || {}).value; if (q && q.trim()) { f.target = 'free'; f.title = q.trim(); }
+        }
+        if (!f.target) { toast('어디 가는지 먼저 골라줘', true); return; }
+        f.time = $('#edTime', ov).value.trim();
+        f.memo = $('#edMemo', ov).value.replace(/\s+$/, '');
+        if ($('#edNote', ov)) f.note = $('#edNote', ov).value.trim();
+        const fields = ['day', 'time', 'grp', 'kind', 'target', 'ref_id', 'title', 'memo', 'chk', 'status', 'note'];
+        if (s.isNew) {
+            const peers = dayList(f.day);
+            f.ord = peers.length ? Math.max(...peers.map(x => x.ord || 0)) + 1 : 0;
+            f.created_by = me.name; f.created_at = nowISO();
+            const row = Object.assign(pick(f, fields), { ord: f.ord, created_by: f.created_by });
+            items.push(f); closeSheet(); render();
+            if (await save('sch_items', row, true)) { Object.assign(f, row); toast(f.day ? `${md(parseISO(f.day))} (${dowKo(f.day)})에 넣었어` : '날짜 미정에 넣었어'); }
+            else { items = items.filter(x => x !== f); render(); }
+        } else {
+            const it = items.find(x => x.id === f.id); if (!it) { closeSheet(); return; }
+            const before = Object.assign({}, it);
+            const moved = before.day !== f.day;
+            if (moved) { const peers = dayList(f.day).filter(x => x.id !== f.id); f.ord = peers.length ? Math.max(...peers.map(x => x.ord || 0)) + 1 : 0; }
+            Object.assign(it, pick(f, fields), { ord: moved ? f.ord : it.ord });
+            closeSheet(); render();
+            if (!await save('sch_items', pick(it, fields.concat('ord')))) { Object.assign(it, before); render(); }
+        }
+        if (isMobile() && f.day && mSel !== f.day && inWeek(f.day)) { mSel = f.day; render(); }
+    }
+
+    /* 불러오기: 업체관리 AS 요청 · 회수대기 */
+    function parsePeriod(p) {
+        const s = String(p || '').trim(); let m;
+        if ((m = s.match(/^(\d+)\s*개월$/))) return [+m[1] || 1, 'm'];
+        if ((m = s.match(/^(\d+)\s*년$/))) return [(+m[1] || 1) * 12, 'm'];
+        if ((m = s.match(/^(\d+)\s*주(?:일)?$/))) return [(+m[1] || 1) * 7, 'd'];
+        if ((m = s.match(/^(\d+)\s*일$/))) return [+m[1] || 1, 'd'];
+        return [1, 'm'];
+    }
+    function rentalEnd(c) {   // 업체관리 getRentalEndDateObj와 같은 계산
+        if (c.rental_end_date) return parseISO(String(c.rental_end_date).slice(0, 10));
+        if (!c.install_date) return null;
+        const d = parseISO(String(c.install_date).slice(0, 10)); if (isNaN(d)) return null;
+        const [v, u] = parsePeriod(c.rental_period);
+        if (u === 'd') { d.setDate(d.getDate() + v); return d; }
+        const day = d.getDate(), ti = d.getMonth() + v, ty = d.getFullYear() + Math.floor(ti / 12), tm = ((ti % 12) + 12) % 12;
+        d.setFullYear(ty, tm, Math.min(day, new Date(ty, tm + 1, 0).getDate())); return d;
+    }
+    function isAwaiting(c) {
+        if (c.division !== '임대' || c.status === '종료') return false;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        if (c.install_date && today < parseISO(String(c.install_date).slice(0, 10))) return false;
+        const e = rentalEnd(c); return !!e && e < today;
+    }
+    function openImport() {
+        if (me.guest) return;
+        const live = new Set(items.filter(x => x.target === 'company' && x.status !== '완료').map(x => x.ref_id));
+        const all = [...comps.values()];
+        const asList = all.filter(c => c.status === '요청').sort((a, b) => String(a.region_si).localeCompare(String(b.region_si)));
+        const rtList = all.filter(isAwaiting).sort((a, b) => String(a.region_si).localeCompare(String(b.region_si)));
+        const row = (c, kind) => { const has = live.has(String(c.id)); return `<label class="${has ? 'has' : ''}"><input type="checkbox" data-id="${c.id}" data-kind="${kind}" ${has ? 'disabled' : ''}><span class="nm">${esc(c.place_name)}</span><span class="rg">${esc([shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '))}</span>${has ? '<span class="x">이미 있음</span>' : ''}</label>`; };
+        const body = `<div class="hint">고른 업체만 <b>날짜 미정</b>에 들어가. 업체관리 쪽은 안 바뀌어.</div>
+            <div class="imp-h">🔧 AS 요청 ${asList.length}</div><div class="imp">${asList.map(c => row(c, 'AS')).join('') || '<div class="hint">없음</div>'}</div>
+            <div class="imp-h" style="margin-top:6px">📦 회수대기 ${rtList.length}</div><div class="imp">${rtList.map(c => row(c, '회수')).join('') || '<div class="hint">없음</div>'}</div>`;
+        openSheet('📥 업체관리에서 불러오기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="impGo">날짜 미정에 넣기</button>', (ov) => {
+            const btn = $('#impGo', ov);
+            const upd = () => { const n = ov.querySelectorAll('.imp input:checked').length; btn.textContent = n ? `${n}곳 날짜 미정에 넣기` : '날짜 미정에 넣기'; btn.disabled = !n; };
+            ov.querySelectorAll('.imp input').forEach(i => i.onchange = upd); upd();
+            btn.onclick = async () => {
+                const picks = [...ov.querySelectorAll('.imp input:checked')].map(i => ({ id: i.dataset.id, kind: i.dataset.kind }));
+                closeSheet();
+                const peers = dayList(null); let ord = peers.length ? Math.max(...peers.map(x => x.ord || 0)) + 1 : 0;
+                const rows = picks.map(p => ({ id: uid(), day: null, time: '', grp: '', ord: ord++, kind: p.kind, target: 'company', ref_id: String(p.id), title: (comps.get(String(p.id)) || {}).place_name || '', memo: '', chk: {}, status: '예정', note: '', created_by: me.name }));
+                rows.forEach(r => items.push(Object.assign({ created_at: nowISO() }, r)));
+                if (isMobile()) mSel = 'none';
+                render();
+                if (await save('sch_items', rows, true)) toast(`${rows.length}곳 날짜 미정에 넣었어`);
+                else { await loadItems(); render(); }
+            };
+        });
+    }
+
+    /* 잊지 말 것 */
+    async function memoAdd(text) {
+        text = String(text || '').trim(); if (!text) return;
+        const row = { id: uid(), text, done: false, ord: memos.length ? Math.max(...memos.map(m => m.ord || 0)) + 1 : 0, created_by: me.name };
+        memos.push(Object.assign({ created_at: nowISO() }, row)); renderAfterMemo();
+        if (!await save('sch_memos', row, true)) { memos = memos.filter(m => m.id !== row.id); renderAfterMemo(); }
+    }
+    function renderAfterMemo() { if (sheet && sheet.memos) drawMemoSheet(); render(); }
+    function memoInput(anchor, m) {
+        const inp = document.createElement('input');
+        inp.className = 'mi-in in'; inp.value = m ? m.text : ''; inp.placeholder = '예: 창원 택배 발송';
+        anchor.replaceWith(inp); inp.focus();
+        let done = false;
+        const fin = async (ok) => {
+            if (done) return; done = true;
+            const v = inp.value.trim();
+            if (!ok) return renderAfterMemo();
+            if (!m) { if (v) await memoAdd(v); else renderAfterMemo(); return; }
+            if (!v) { if (await remove('sch_memos', m.id)) memos = memos.filter(x => x !== m); return renderAfterMemo(); }
+            if (v !== m.text) { const old = m.text; m.text = v; renderAfterMemo(); if (!await save('sch_memos', { id: m.id, text: v })) { m.text = old; renderAfterMemo(); } }
+            else renderAfterMemo();
+        };
+        inp.onkeydown = (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); };
+        inp.onblur = () => fin(true);
+    }
+    function drawMemoSheet() {
+        const b = $('#scOv .sc-sb'); if (!b) return;
+        b.innerHTML = `<div class="m-memos">${memos.length ? memoChips() : '<div class="hint">택배·미수금처럼 일정 아닌 것들 적어두는 곳이야</div>'}<button class="mi-add w-only" data-act="memo-add" style="padding:10px">＋ 추가</button></div>`;
+    }
+    function openMemoSheet() { openSheet('🔔 잊지 말 것', '', '', () => { sheet = { memos: true }; drawMemoSheet(); }); }
+
+    /* 출발 전 체크 · 상태 · 순서 */
+    async function toggleChk(id, key, on) {
+        const it = items.find(x => x.id === id); if (!it) return;
+        it.chk = Object.assign({}, it.chk || {}); if (on) it.chk[key] = true; else delete it.chk[key];
+        render(); await save('sch_items', { id, chk: it.chk });
+    }
+    async function setStatus(id, st) {
+        const it = items.find(x => x.id === id); if (!it) return;
+        const old = it.status; it.status = it.status === st ? '예정' : st; render();
+        if (!await save('sch_items', { id, status: it.status })) { it.status = old; render(); }
+        else if (it.status === '보류') toast('보류 이유는 ✏️ 에서 현장 메모로 남겨줘');
+    }
+    async function renumber(d, list) {   // 그 날(또는 날짜 미정) 순서를 화면 순서대로 0,1,2… 로 다시 매김
+        const changed = [];
+        list.forEach((it, i) => { if (it.ord !== i || it._dirty) { it.ord = i; changed.push(pick(it, ['day', 'grp', 'ord'])); } delete it._dirty; });
+        return changed;
+    }
+    async function moveStep(id, n) {
+        const it = items.find(x => x.id === id); if (!it || !it.day) return;
+        const list = displayOrder(it.day); const i = list.indexOf(it), j = i + n;
+        if (j < 0 || j >= list.length) return;
+        const other = list[j];
+        if (other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }   // 그룹 경계를 넘으면 그 그룹으로 들어감
+        list.splice(i, 1); list.splice(j, 0, it);
+        const rows = await renumber(it.day, list); render(); await save('sch_items', rows);
+    }
+
+    /* 끌어서 옮기기 (PC) */
+    async function dropTo(id, toDay, beforeId, toGrp) {
+        const it = items.find(x => x.id === id); if (!it) return;
+        const fromDay = it.day || null;
+        toDay = toDay === 'none' ? null : toDay;
+        const target = (toDay === null ? dayList(null) : displayOrder(toDay)).filter(x => x !== it);
+        let pos = target.length;
+        if (beforeId) { const b = target.findIndex(x => x.id === beforeId); if (b >= 0) pos = b; }
+        let grp = it.grp;
+        if (toDay === null) grp = '';
+        else if (beforeId) grp = (items.find(x => x.id === beforeId) || {}).grp || '';
+        else if (toGrp !== undefined) { grp = toGrp; const last = target.map(x => x.grp).lastIndexOf(toGrp); if (last >= 0) pos = last + 1; }
+        else if (fromDay === null) grp = '';
+        if (it.day !== toDay || it.grp !== grp) it._dirty = true;
+        it.day = toDay; it.grp = grp;
+        target.splice(pos, 0, it);
+        let rows = await renumber(toDay, target);
+        if (fromDay !== toDay) rows = rows.concat(await renumber(fromDay, fromDay === null ? dayList(null) : displayOrder(fromDay)));
+        render();
+        if (!await save('sch_items', rows)) { await loadItems(); render(); }
+    }
+    function bindDrag(root) {
+        root.addEventListener('dragstart', e => {
+            const el = e.target.closest('[draggable="true"][data-id]'); if (!el) return;
+            drag = { id: el.dataset.id }; el.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (er) { /* */ }
+        });
+        root.addEventListener('dragend', () => { drag = null; clearDrop(); document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); });
+        root.addEventListener('dragover', e => {
+            if (!drag) return; const zone = e.target.closest('[data-drop]'); if (!zone) return;
+            e.preventDefault(); clearDrop(); zone.classList.add('over');
+            const card = e.target.closest('.sc-card[data-id]'); if (card && card.dataset.id !== drag.id) card.classList.add('drop-before');
+        });
+        root.addEventListener('drop', e => {
+            if (!drag) return; const zone = e.target.closest('[data-drop]'); if (!zone) return;
+            e.preventDefault(); const id = drag.id; drag = null; clearDrop();
+            const card = e.target.closest('.sc-card[data-id]');
+            const grpBox = e.target.closest('.sc-grp[data-g]');
+            dropTo(id, zone.dataset.drop, card && card.dataset.id !== id ? card.dataset.id : null, !card && grpBox ? grpBox.dataset.g : undefined);
+        });
+    }
+    function clearDrop() { document.querySelectorAll('.over,.drop-before').forEach(x => x.classList.remove('over', 'drop-before')); }
+
+    /* 다음 주로 · 복사 · 옛 일정 */
+    async function carryOver() {
+        const list = items.filter(x => inWeek(x.day) && x.status !== '완료');
+        if (!list.length) { toast('이번 주에 넘길 일정이 없어'); return; }
+        const hold = list.filter(x => x.status === '보류').length;
+        if (!await ask(`이번 주 안 끝난 일정 ${list.length}건(보류 ${hold})을 다음 주 같은 요일로 옮길까?\n\n· 완료한 일정은 이번 주에 기록으로 남아\n· 출발 전 체크는 새로 시작해`, '다음 주로')) return;
+        const rows = list.map(it => { it.day = iso(addDays(parseISO(it.day), 7)); it.chk = {}; return pick(it, ['day', 'chk']); });
+        weekStart = addDays(weekStart, 7);
+        if (await save('sch_items', rows)) toast(`${rows.length}건 다음 주로 옮겼어`);
+        await reload();
+    }
+    function copyText() {
+        const L = [`[주간 현장 일정 ${md(weekStart)} ~ ${md(addDays(weekStart, 4))}]`];
+        weekDays().forEach(d => {
+            L.push('', `■ ${dowKo(d)} ${md(parseISO(d))}`);
+            const list = displayOrder(d);
+            if (!list.length) L.push('- 없음');
+            list.forEach((it, i) => {
+                const lab = labelOf(it), inf = infoOf(it);
+                const tags = [lab && `[${lab}]`, it.time, it.kind && `(${it.kind})`].filter(Boolean).join(' ');
+                L.push(`${i + 1}. ${it.status === '완료' ? '✔ ' : it.status === '보류' ? '⏸ ' : ''}${inf.name}${tags ? ' ' + tags : ''}${it.memo ? ' : ' + it.memo.replace(/\n+/g, ' ') : ''}${it.note ? ' → ' + it.note.replace(/\n+/g, ' ') : ''}`);
+            });
+        });
+        const pool = dayList(null);
+        if (pool.length) { L.push('', '■ 날짜 미정'); pool.forEach(it => L.push(`- ${infoOf(it).name}${it.memo ? ' : ' + it.memo.replace(/\n+/g, ' ') : ''}`)); }
+        const open = memos.filter(m => !m.done);
+        if (open.length) { L.push('', '■ 잊지 말 것'); open.forEach(m => L.push('- ' + m.text)); }
+        const txt = L.join('\n');
+        const fallback = () => {
+            const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); toast('글자로 복사했어 📋'); } catch (e) { toast('복사 실패 ㅠ', true); } ta.remove();
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast('글자로 복사했어 📋'), fallback); else fallback();
+    }
+    /* 옛 일정표(주간_현장_일정표.html)의 [📋 복사] 글자를 붙여넣으면 한 번에 옮김 — 한 번 쓰고 말 도구
+       "■ 월요일 (12/7)" 아래 "1. ✔ 업체명 [A1] 09:30 : 할 것" / 메모 그룹 "- 제목 : 내용" */
+    function parseOld(txt) {
+        const out = { items: [], memos: [] };
+        let sec = null;
+        const nameMap = new Map(); comps.forEach(c => nameMap.set(String(c.place_name || '').replace(/\s+/g, ''), c));
+        const pmap = new Map(); parts.forEach(p => pmap.set(String(p.name || '').replace(/\s+/g, ''), p));
+        String(txt || '').split(/\r?\n/).forEach(raw => {
+            const line = raw.trim(); if (!line) return;
+            const h = line.match(/^■\s*(.+)$/);
+            if (h) {
+                const d = h[1].match(/([월화수목금토일])요일?\s*\(?\s*(\d{1,2})\/(\d{1,2})/);
+                if (d) {
+                    let y = weekStart.getFullYear(); const mo = +d[2] - 1, da = +d[3];
+                    if (weekStart.getMonth() === 11 && mo === 0) y++; if (weekStart.getMonth() === 0 && mo === 11) y--;
+                    sec = { day: iso(new Date(y, mo, da)) };
+                } else sec = { memo: h[1].trim() };
+                return;
+            }
+            if (!sec || /^-\s*(없음|비어 있음)$/.test(line)) return;
+            if (sec.day) {
+                const m = line.match(/^\d+\.\s*(✔\s*)?(.*)$/); if (!m) return;
+                let rest = m[2], memo = '';
+                const ci = rest.indexOf(' : '); if (ci >= 0) { memo = rest.slice(ci + 3).trim(); rest = rest.slice(0, ci); }
+                let grp = '', time = '';
+                rest = rest.replace(/\[([A-F])\d+\]/, (_, g) => { grp = g; return ''; });
+                rest = rest.replace(/(\d{1,2}:\d{2}(?:~\d{1,2}(?::\d{2})?)?)/, (_, t) => { time = t; return ''; });
+                const name = rest.replace(/\s+/g, ' ').trim(); if (!name) return;
+                const key = name.replace(/\s+/g, '');
+                const c = nameMap.get(key), p = !c && pmap.get(key);
+                out.items.push({ day: sec.day, time, grp, memo, status: m[1] ? '완료' : '예정', target: c ? 'company' : p ? 'partner' : 'free', ref_id: c ? String(c.id) : p ? String(p.id) : null, title: name });
+            } else {
+                const m = line.match(/^-\s*(✔\s*)?(.*)$/); if (!m) return;
+                out.memos.push({ text: (sec.memo ? `[${sec.memo}] ` : '') + m[2].trim(), done: !!m[1] });
+            }
+        });
+        return out;
+    }
+    function openPaste() {
+        if (me.guest) return;
+        const body = `<div class="hint">옛 일정표에서 <b>📋 복사</b> 누른 다음 여기 붙여넣어줘. 업체 이름이 업체관리랑 똑같으면 자동으로 연결되고, 아니면 "직접"으로 들어가 (나중에 ✏️ 에서 바꾸기).</div>
+            <textarea class="in" id="pasteTx" rows="10" placeholder="[주간 현장 일정표 (12/7 ~ 12/11)]&#10;&#10;■ 월요일 (12/7)&#10;1. 덕양구청 [A1] 09:30 : AS / [케이블]"></textarea><div id="pastePv" class="hint"></div>`;
+        openSheet('📂 옛 일정표 옮기기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="pasteGo" disabled>옮기기</button>', (ov) => {
+            const tx = $('#pasteTx', ov), pv = $('#pastePv', ov), go = $('#pasteGo', ov);
+            let parsed = null;
+            tx.oninput = () => {
+                parsed = parseOld(tx.value);
+                const linked = parsed.items.filter(x => x.target !== 'free').length;
+                pv.innerHTML = parsed.items.length || parsed.memos.length ? `일정 <b>${parsed.items.length}</b>건 (업체·거래처 연결 ${linked}) · 잊지 말 것 <b>${parsed.memos.length}</b>개` : '읽을 수 있는 줄이 아직 없어';
+                go.disabled = !(parsed.items.length || parsed.memos.length);
+            };
+            go.onclick = async () => {
+                closeSheet();
+                const byDay = {};
+                const rows = parsed.items.map(x => { byDay[x.day] = (byDay[x.day] || 0); return Object.assign({ id: uid(), ord: byDay[x.day]++, kind: '', chk: {}, note: '', created_by: me.name }, x); });
+                let mo = memos.length;
+                const mrows = parsed.memos.map(m => ({ id: uid(), text: m.text, done: m.done, ord: mo++, created_by: me.name }));
+                const ok1 = await save('sch_items', rows, true), ok2 = await save('sch_memos', mrows, true);
+                if (ok2) mrows.forEach(m => memos.push(Object.assign({ created_at: nowISO() }, m)));
+                if (rows.length) weekStart = mondayOf(parseISO(rows[0].day));
+                await reload();
+                if (ok1 && ok2) toast(`일정 ${rows.length}건 · 잊지 말 것 ${mrows.length}개 옮겼어`);
+            };
+            tx.focus();
+        });
+    }
+
+    /* 전화 고르기 (번호 여러 개) */
+    function openCall(id) {
+        const it = items.find(x => x.id === id); if (!it) return;
+        const ph = phonesOf(it);
+        openSheet('누구에게 걸까요?', `<div class="imp">${ph.map((p, i) => `<a class="bt ${i === 0 ? 'call' : ''}" style="justify-content:flex-start;margin-top:5px;width:100%" href="tel:${p.tel}">📞 <span style="opacity:.75;font-size:13px">${esc(p.tag)}</span> ${esc(p.name)} · ${esc(p.shown)}</a>`).join('')}</div>`, '');
+    }
+
+    /* 폰 메뉴 */
+    function openMenu() {
+        closeMenu();
+        const m = document.createElement('div'); m.className = 'sc-menu'; m.id = 'scMenu';
+        m.innerHTML = `<a href="${DASH}">🏰 업체관리</a>
+            <button class="w-only" data-act="import">📥 업체관리에서 불러오기</button>
+            <button data-act="copy">📋 글자로 복사</button>
+            <button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>
+            <button data-act="wk" data-n="0">📅 이번 주로</button>
+            <button data-act="reload">↻ 새로고침</button>
+            <button class="w-only" data-act="paste">📂 옛 일정표 옮기기</button>`;
+        document.body.appendChild(m);
+        setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0);
+    }
+    function closeMenu() { const m = $('#scMenu'); if (m) m.remove(); }
+
+    /* ───────── 클릭 한 곳에서 처리 ───────── */
+    function onClick(e) {
+        const el = e.target.closest('[data-act]'); if (!el) return;
+        const a = el.dataset.act, id = el.dataset.id;
+        if (el.tagName === 'INPUT' && a !== 'ck' && a !== 'memo-done') return;
+        switch (a) {
+            case 'close': closeSheet(); break;
+            case 'wk': { const n = +el.dataset.n; weekStart = n ? addDays(weekStart, 7 * n) : mondayOf(new Date()); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
+            case 'add': openEdit(null, el.dataset.day || null); break;
+            case 'edit': if (!drag) openEdit(id || el.closest('[data-id]').dataset.id); break;
+            case 'import': openImport(); break;
+            case 'copy': copyText(); break;
+            case 'carry': carryOver(); break;
+            case 'paste': openPaste(); break;
+            case 'reload': reload(); break;
+            case 'menu': e.stopPropagation(); if ($('#scMenu')) closeMenu(); else openMenu(); break;
+            case 'memos': openMemoSheet(); break;
+            case 'm-day': mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
+            case 'm-open': openId = openId === id ? null : id; render(); if (openId) { const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) { const r = c.getBoundingClientRect(); if (r.bottom > window.innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } break;
+            case 'st': setStatus(id, el.dataset.st); break;
+            case 'mv': moveStep(id, +el.dataset.n); break;
+            case 'call': openCall(id); break;
+            case 'ck-toggle': { const d = el.dataset.day; ckOpen[d] = !ckOpen[d]; el.parentElement.classList.toggle('open', ckOpen[d]); break; }
+            case 'ck': toggleChk(id, el.dataset.k, el.checked); break;
+            case 'memo-done': { const m = memos.find(x => x.id === id); if (!m) break; m.done = el.checked; renderAfterMemo(); save('sch_memos', { id, done: m.done }); break; }
+            case 'memo-add': if (!me.guest) memoInput(el, null); break;
+            case 'memo-edit': if (!me.guest) memoInput(el, memos.find(x => x.id === id)); break;
+            case 'memo-del': { const m = memos.find(x => x.id === id); if (!m) break; remove('sch_memos', id).then(ok => { if (ok) { memos = memos.filter(x => x !== m); renderAfterMemo(); } }); break; }
+        }
+    }
+
+    async function reload() {
+        try { await loadItems(); } catch (e) { console.error(e); toast('불러오기 실패: ' + (e.message || e), true); }
+        render();
+    }
+
+    /* ───────── 시작 ───────── */
+    async function boot() {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let data = null;
+        try { ({ data } = await sb.auth.getSession()); } catch (e) { console.error(e); }
+        if (!data || !data.session) { location.replace('../index.html'); return; }
+        const u = data.session.user || {};
+        me.email = (u.email || '').toLowerCase();
+        me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
+        me.guest = GUEST_EMAILS.includes(me.email);
+        document.body.classList.toggle('guest', me.guest);
+        document.documentElement.classList.remove('authWait');
+        const app = $('#scApp');
+        app.innerHTML = '<div class="sc-load">📅 일정 불러오는 중…</div>';
+        try { await loadAll(); }
+        catch (e) {
+            console.error(e);
+            const msg = String(e.message || e);
+            app.innerHTML = `<div class="sc-load"><b>일정을 못 불러왔어</b><br>${/sch_items|sch_memos|does not exist|schema cache/i.test(msg) ? 'Supabase에 일정 표가 아직 없는 것 같아 (SQL 먼저)' : esc(msg)}<br><br><a class="bt" href="${DASH}">🏰 업체관리로</a></div>`;
+            return;
+        }
+        ready = true; render();
+        document.addEventListener('click', onClick);
+        bindDrag(document);
+        let lastW = isMobile();
+        window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scOv')) closeSheet(); });
+        // 다른 기기·사람이 고친 것: 화면으로 돌아올 때 다시 받아옴 (창이 열려 있으면 기다림)
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#scOv') && !document.querySelector('.mi-in')) reload(); });
+    }
+    boot();
+    // 앱 설치(바탕화면·홈 화면)용: RheaOps와 같은 빈 서비스워커(../sw.js, 아무것도 저장 안 함)
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+
+    window.RheaSchedule = { _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld };
+})();
