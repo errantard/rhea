@@ -251,7 +251,7 @@
     function poolRow(it) {
         const inf = infoOf(it);
         const tag = it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''} title="지도로 볼 곳"><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
+        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''} title="지도로 볼 곳">${it.grp ? `<span class="sc-gl g-${it.grp}">${it.grp}</span>` : ''}<span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
     }
     function ckHtml(d, cls) {
         const lines = [];
@@ -268,7 +268,7 @@
         const dt = parseISO(d);
         const body = list.length ? groupsOf(list).map(g => grpBox(g, d)).join('') : `<div class="sc-dempty">${me.guest ? '일정 없음' : '여기로 끌어다 놓기'}</div>`;
         return `<div class="sc-day ${isToday ? 'today' : ''}" data-drop="${d}">
-            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span>${list.length ? `<button class="sc-plus map" data-act="map" data-day="${d}" title="이 날 동선 지도">🗺</button>` : ''}<button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
+            <div class="sc-dh"><span class="sc-dw">${dowKo(d)}</span><span class="sc-dd">${md(dt)}</span>${isToday ? '<span class="sc-tchip">오늘</span>' : ''}<span class="sc-cnt">${list.length ? (done ? done + '/' : '') + list.length + '건' : ''}</span>${list.length ? `<button class="sc-dmap" data-act="map" data-day="${d}" title="이 날 동선 지도">🗺<span class="t"> 지도</span></button>` : ''}<button class="sc-plus w-only" data-act="add" data-day="${d}" title="이 날 일정 추가">＋</button></div>
             ${ckHtml(d, 'sc-ck')}
             <div class="sc-db">${body}</div></div>`;
     }
@@ -625,11 +625,9 @@
         const target = (toDay === null ? dayList(null) : displayOrder(toDay)).filter(x => x !== it);
         let pos = target.length;
         if (beforeId) { const b = target.findIndex(x => x.id === beforeId); if (b >= 0) pos = b; }
-        let grp = it.grp;
-        if (toDay === null) grp = '';
-        else if (beforeId) grp = (items.find(x => x.id === beforeId) || {}).grp || '';
-        else if (toGrp !== undefined) { grp = toGrp; const last = target.map(x => x.grp).lastIndexOf(toGrp); if (last >= 0) pos = last + 1; }
-        else if (fromDay === null) grp = '';
+        let grp = it.grp;   // v299: 그룹은 그대로 (날짜 미정에서 미리 A로 묶어둔 것도 지킴) — 카드·그룹 상자 위에 놓을 때만 그 그룹으로
+        if (toDay !== null && beforeId) grp = (items.find(x => x.id === beforeId) || {}).grp || '';
+        else if (toDay !== null && toGrp !== undefined) { grp = toGrp; const last = target.map(x => x.grp).lastIndexOf(toGrp); if (last >= 0) pos = last + 1; }
         if (it.day !== toDay || it.grp !== grp) it._dirty = true;
         it.day = toDay; it.grp = grp;
         target.splice(pos, 0, it);
@@ -816,7 +814,7 @@
         if (day === 'none') {
             const list = dayList(null);
             const pick = list.filter(it => mapPick.has(it.id));
-            return (pick.length ? pick : list).map((it, i) => ({ it, lab: String(i + 1), g: '' }));
+            return (pick.length ? pick : list).map((it, i) => ({ it, lab: (it.grp || '') + (i + 1), g: it.grp || '' }));
         }
         return displayOrder(day).map(it => ({ it, lab: labelOf(it) || '•', g: it.grp || '' }));
     }
@@ -828,11 +826,11 @@
         const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }); });
         const withPool = day !== 'none' && dayList(null).length;
         const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
-            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}<div class="hint">핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
+            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}<div class="hint">${day !== 'none' && !me.guest ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
-            box.innerHTML = pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}"><span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('');
+            box.innerHTML = pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('');
         };
         drawList();
         try { await loadNaver(); } catch (e) { const m = $('#mpMsg', ov); if (m) m.innerHTML = `<b>${esc(e.message)}</b>`; return; }
@@ -866,6 +864,32 @@
         await locate(pts, () => {}); pts.forEach(p => { p.done = true; });
         if (!$('#mpMap', ov)) return;
         pts.forEach(addMarker); drawList(); fit();
+        // v299: 목록 줄을 끌어서 순서 바꾸기 → 그 날 일정 순서가 바뀌고 핀 번호도 바로 다시 매김
+        let mDrag = null;
+        const listEl = $('#mpList', ov);
+        const relabel = () => {
+            const fresh = mapTargets(day), old = new Map(pts.filter(p => !p.pool).map(p => [p.it.id, p]));
+            pts.filter(p => !p.pool && p.marker).forEach(p => p.marker.setMap(null));
+            const pool = pts.filter(p => p.pool);
+            pts.length = 0;
+            fresh.forEach(t => { const o = old.get(t.it.id) || {}; const inf = infoOf(t.it); pts.push(Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf), pos: o.pos || null, done: true })); });
+            pool.forEach(p => pts.push(p));
+            pts.forEach((p, i) => { if (!p.pool) addMarker(p, i); });
+            info.close(); drawList();
+        };
+        if (day !== 'none') {
+            listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) { /* */ } });
+            listEl.addEventListener('dragend', () => { mDrag = null; listEl.querySelectorAll('.dragging,.drop-before').forEach(x => x.classList.remove('dragging', 'drop-before')); });
+            listEl.addEventListener('dragover', e => { if (!mDrag) return; e.preventDefault(); listEl.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before')); const r = e.target.closest('.mp-row'); if (r && pts[+r.dataset.i] !== mDrag && !pts[+r.dataset.i].pool) r.classList.add('drop-before'); });
+            listEl.addEventListener('drop', async e => {
+                if (!mDrag) return; e.preventDefault();
+                const src = mDrag; mDrag = null;
+                const r = e.target.closest('.mp-row'); const tgt = r ? pts[+r.dataset.i] : null;
+                if (tgt === src) return;
+                await dropTo(src.it.id, day, tgt && !tgt.pool ? tgt.it.id : null);
+                relabel();
+            });
+        }
         $('#mpList', ov).onclick = (e) => {
             const b = e.target.closest('.mp-row'); if (!b) return; const p = pts[+b.dataset.i];
             if (p && p.pos && p.marker) { map.setCenter(p.marker.getPosition()); if (map.getZoom() < 13) map.setZoom(13); showInfo(p, p.marker); }
@@ -974,6 +998,12 @@
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scOv')) closeSheet(); });
         // 다른 기기·사람이 고친 것: 화면으로 돌아올 때 다시 받아옴 (창이 열려 있으면 기다림)
+        // v299 폰 뒤로가기 = 맨 위 창 닫기 (메뉴 → 창 → 펼친 카드 순)
+        if (window.RheaBack) RheaBack.init({ layers: [
+            { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
+            { open: () => !!$('#scOv'), close: closeSheet },
+            { open: () => !!$('#scMenu'), close: closeMenu }
+        ] });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#scOv') && !document.querySelector('.mi-in')) reload(); });
     }
     boot();

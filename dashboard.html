@@ -41,6 +41,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- Supabase 연동용 SDK (테스트 버전에서 새로 추가) -->
     <script src="assets/supabase-2.117.2.js"></script>
+    <script src="assets/rhea-back.js?v=299"></script><!-- v299 폰 뒤로가기 = 맨 위 창 닫기 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <!-- ═══════════════════════════════════════════════════════════════
@@ -3590,6 +3591,26 @@ function showSyncStatus(msg, isError) {
                 updateStats();
                 updateBackupNotice();
                 maybeOfferGroupMigration();
+                // v299: 폰 뒤로가기 = 맨 위 창 닫기 (순서 = 아래 → 위). 첫 화면에선 "한 번 더 누르면 닫혀요"
+                if (window.RheaBack) {
+                    const shown = (id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; };
+                    const bodyHas = (c) => document.body.classList.contains(c);
+                    RheaBack.init({ layers: [
+                        { open: () => bodyHas('pt-open'), close: closePartners },
+                        { open: () => bodyHas('m-sheet-open'), close: closeMobileSheet },
+                        { open: () => shown('modal'), close: closeModal },
+                        { open: () => shown('detailModal'), close: closeDetailModal },
+                        { open: () => shown('locationModal'), close: closeLocationModal },
+                        { open: () => shown('groupEditModal'), close: closeGroupEditModal },
+                        { open: () => { const p = document.getElementById('rpPanel'); return !!p && !p.hidden; }, close: () => window.RheaPhoto && RheaPhoto.closePanel() },
+                        { open: () => bodyHas('um-open'), close: closeUserMenu },
+                        { open: () => { const w = document.getElementById('dlWrap'); return !!w && w.classList.contains('open'); }, close: closeDownloadMenu },
+                        { open: () => { const a = document.getElementById('rpgArmory'); return !!a && a.classList.contains('open'); }, close: () => window.closeArmory && closeArmory() },
+                        { open: () => !!document.getElementById('rpgGames'), close: () => { const x = document.querySelector('#rpgGames .rpg-gm-x'); if (x) x.click(); } },
+                        { open: () => !!document.querySelector('.pp-dim.open'), close: () => window.RheaPangpang && RheaPangpang.close() },
+                        { open: () => !!document.querySelector('.sw-dim.open'), close: () => window.RheaWall && RheaWall.close() }
+                    ] });
+                }
                 // v297 32차: 일정 페이지 [상세 ›] = dashboard.html?open=업체번호 → 그 업체 상세창 바로 열기 (주소에서 ?open은 지움)
                 try {
                     const openId = new URLSearchParams(location.search).get('open');
