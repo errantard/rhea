@@ -7,6 +7,9 @@
   "start_url": "./dashboard.html",
   "scope": "./",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "orientation": "portrait",
   "background_color": "#131F34",
   "theme_color": "#0A1626",
