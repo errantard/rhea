@@ -31,6 +31,18 @@
     let view = (() => { try { return localStorage.getItem(VIEW_KEY) === 'm' ? 'm' : 'w'; } catch (e) { return 'w'; } })();
     let monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let flashDay = null;
+    const UI_KEY = 'rheaSchUI';
+    function saveUI() {
+        try { sessionStorage.setItem(UI_KEY, JSON.stringify({ d: todayISO(), ws: iso(weekStart), ms: iso(monthStart), sel: mSel, open: openId, y: Math.round(window.scrollY) })); } catch (e) { }
+    }
+    function loadUI() {
+        try {
+            const u = JSON.parse(sessionStorage.getItem(UI_KEY) || 'null');
+            if (!u || u.d !== todayISO()) return null;
+            weekStart = parseISO(u.ws); monthStart = parseISO(u.ms); mSel = u.sel || null; openId = u.open || null;
+            return u;
+        } catch (e) { return null; }
+    }
     const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 교육: 'k-ed', 수령: 'k-rc', 기타: 'k-et' };
     const HOLI = {
         '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴', '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
@@ -216,6 +228,7 @@
         if (!ready) return;
         document.body.classList.toggle('m', isMobile());
         if (isMobile()) renderMobile(); else renderPC();
+        saveUI();
     }
 
     function stats() {
@@ -1131,6 +1144,7 @@
         document.documentElement.classList.remove('authWait');
         const app = $('#scApp');
         app.innerHTML = '<div class="sc-load">📅 일정 불러오는 중…</div>';
+        const ui = loadUI();
         try { await loadAll(); }
         catch (e) {
             console.error(e);
@@ -1139,6 +1153,10 @@
             return;
         }
         ready = true; render();
+        if (ui && ui.y) requestAnimationFrame(() => window.scrollTo(0, ui.y));
+        let scT = null;
+        window.addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(saveUI, 150); }, { passive: true });
+        window.addEventListener('pagehide', saveUI);
         document.addEventListener('click', onClick);
         bindDrag(document);
         let lastW = isMobile();
