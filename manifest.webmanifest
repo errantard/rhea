@@ -5,7 +5,7 @@
   "lang": "ko",
   "id": "./dashboard.html",
   "start_url": "./dashboard.html",
-  "scope": "./",
+  "scope": "./dashboard.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#131F34",
@@ -28,34 +28,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "업체관리",
-      "short_name": "업체관리",
-      "description": "업체관리 대시보드",
-      "url": "./dashboard.html",
-      "icons": [
-        {
-          "src": "assets/app-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "주간 현장 일정",
-      "short_name": "일정",
-      "description": "주간 현장 일정 · 동선",
-      "url": "./schedule/",
-      "icons": [
-        {
-          "src": "schedule/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }
