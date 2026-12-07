@@ -333,7 +333,8 @@
         const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
         const badge = it.status === '완료' ? '<span class="tg ty" style="color:#15803D;border-color:#86C79B">✓ 완료</span>'
             : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        const l2 = [it.status === '보류' ? '<span class="hl">보류</span>' : '', esc(regionText(inf) || ''), it.memo ? memoHtml(it.memo) : ''].filter(Boolean).join(' · ').replace('</span> · ', '</span>');
+        // v303 폰 카드: 아랫줄 = 지역 · 시간 (할 일은 펼치면 맨 위에)
+        const l2 = `<span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}`;
         let ex = '';
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
@@ -353,8 +354,8 @@
             </div>`;
         }
         return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
-            <div class="hd" data-act="m-open" data-id="${it.id}"><div class="tm"><b>${esc(it.time || '—')}</b>${lab ? `<i>${lab}</i>` : ''}</div>
-            <div class="bd"><div class="l1"><span class="nm">${esc(inf.name)}</span>${badge}<span class="ar">${open ? '▴' : '▾'}</span></div><div class="l2">${l2 || '&nbsp;'}</div></div></div>${ex}</div>`;
+            <div class="hd" data-act="m-open" data-id="${it.id}">
+            <div class="bd"><div class="l1">${lab || it.grp ? `<span class="gl2">${esc(lab || it.grp)}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}<span class="ar">${open ? '▴' : '▾'}</span></div><div class="l2">${l2}</div></div></div>${ex}</div>`;
     }
 
     /* ───────── 창 (sheet) ───────── */
@@ -689,6 +690,13 @@
         if (await save('sch_items', rows)) toast(`${rows.length}건 다음 주로 옮겼어`);
         await reload();
     }
+
+    function copyAddr(a) {
+        a = String(a || '').trim(); if (!a) return;
+        const ok = () => toast('주소 복사했어 📋 ' + (a.length > 24 ? a.slice(0, 24) + '…' : a));
+        const fb = () => { const ta = document.createElement('textarea'); ta.value = a; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('복사 실패 ㅠ', true); } ta.remove(); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(a).then(ok, fb); else fb();
+    }
     function copyText() {
         const L = [`[주간 현장 일정 ${md(weekStart)} ~ ${md(addDays(weekStart, 4))}]`];
         weekDays().forEach(d => {
@@ -849,13 +857,13 @@
         const bases = BASE_DEF.filter(d => me.bases && me.bases[d.k]).map(d => Object.assign({ base: true, addr: me.bases[d.k] }, d));
         let se = seLoad(); if (se.s && !bases.some(b => b.k === se.s)) se.s = ''; if (se.e && !bases.some(b => b.k === se.e)) se.e = '';
         const baseOf = (k) => bases.find(b => b.k === k);
-        const baseRow = (b, role) => b ? `<button class="mp-row base" data-base="${b.k}"><span class="mp-n star">${b.icon}</span><span class="nm">${b.name}</span><span class="rg">${role}${b.done && !b.pos ? ' · 위치 못 찾음' : ''}</span></button>` : '';
+        const baseRow = (b, role) => b ? `<button class="mp-row base" data-base="${b.k}"><span class="mp-n star">${b.icon}</span><span class="nm">${b.name}</span><span class="rg">${role}${b.done && !b.pos ? ' · 위치 못 찾음' : ''}</span><span class="mp-cp" title="주소 복사">📋</span></button>` : '';
         const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
             <div class="mp-side"><div class="mp-list" id="mpList"></div>${seHtml()}${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<div class="mp-routes"><button class="bt navi" id="mpRoute" disabled>🧭 네이버 경로</button><button class="bt kakao" id="mpKakao" disabled>🚗 카카오내비</button></div>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
-            box.innerHTML = baseRow(baseOf(se.s), '출발') + pts.map((p, i) => `<div class="mp-row ${p.pos === null && p.done ? 'no' : ''} ${!p.pool && !p.on ? 'off' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}${!p.pool ? `<label class="mp-on" title="경로에 넣기/빼기"><input type="checkbox" ${p.on ? 'checked' : ''}></label>` : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : (p.it.status === '완료' ? '✓ 완료' : esc(p.region))}</span></div>`).join('') + baseRow(baseOf(se.e), '도착');
+            box.innerHTML = baseRow(baseOf(se.s), '출발') + pts.map((p, i) => `<div class="mp-row ${p.pos === null && p.done ? 'no' : ''} ${!p.pool && !p.on ? 'off' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}${!p.pool ? `<label class="mp-on" title="경로에 넣기/빼기"><input type="checkbox" ${p.on ? 'checked' : ''}></label>` : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : (p.it.status === '완료' ? '✓ 완료' : esc(p.region))}</span>${p.addr ? '<span class="mp-cp" title="주소 복사 (네이버 지도 경유지에 붙여넣기)">📋</span>' : ''}</div>`).join('') + baseRow(baseOf(se.e), '도착');
         };
         function seHtml() {
             if (!bases.length) return me.guest ? '' : '<button class="mp-opt mp-addbase" data-act="bases">📍 회사·집 기준점 넣기</button>';
@@ -880,7 +888,12 @@
         };
         const showInfo = (p, m) => {
             const nav = p.addr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr)}" target="_blank" rel="noopener">길찾기</a>` : '';
-            info.setContent(`<div class="mp-info"><b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}<button class="bt" data-act="map-edit" data-id="${p.it.id}">일정</button></div></div>`);
+            const el = document.createElement('div'); el.className = 'mp-info';
+            el.innerHTML = `<b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}${p.addr ? '<button class="bt" data-k="cp">📋 주소</button>' : ''}<button class="bt" data-k="ed">✏️ 일정</button></div>`;
+            // v303: 네이버 지도가 안쪽 클릭을 밖으로 안 내보내서 버튼에 직접 연결
+            const ed = el.querySelector('[data-k=ed]'); if (ed) ed.onclick = (ev) => { ev.stopPropagation(); closeSheet(); openEdit(p.it.id); };
+            const cp = el.querySelector('[data-k=cp]'); if (cp) cp.onclick = (ev) => { ev.stopPropagation(); copyAddr(p.addr); };
+            info.setContent(el);
             info.open(map, m);
         };
         const drawBases = () => {
@@ -940,6 +953,10 @@
         }
         $('#mpList', ov).onclick = (e) => {
             const b = e.target.closest('.mp-row'); if (!b) return;
+            if (e.target.closest('.mp-cp')) {   // v303 주소 복사
+                const a = b.dataset.base ? (baseOf(b.dataset.base) || {}).addr : (pts[+b.dataset.i] || {}).addr;
+                copyAddr(a); return;
+            }
             if (e.target.closest('.mp-on')) {
                 e.preventDefault();
                 const i = +b.dataset.i, p = pts[i]; if (!p) return;
