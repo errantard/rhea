@@ -175,7 +175,7 @@ button { cursor: pointer; }
 .sc-card .sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .sc-card .sub .tg { font-size: 11px; line-height: 16px; padding: 0 4px; }
 .sc-card .sub b, .sc-mc .l2 b, .sc-job b { color: var(--ck); font-weight: 700; }
-.st-done .nm { text-decoration: line-through 2px; }
+.st-done .nm { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 80%, #fff); }
 .st-hold { border-color: #EFB0B0 !important; }
 .hl { color: var(--hold); font-weight: 800; margin-right: 3px; }
 
