@@ -224,6 +224,7 @@
             <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
             <button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
             <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>
+            <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
             <button class="nb w-only" data-act="paste" title="옛 일정표 [복사] 글자를 붙여넣어 한 번에 옮기기">📂 옛 일정</button>
             <a class="nb" href="${DASH}">🏰 업체관리</a>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
@@ -844,13 +845,24 @@
         const title = day === 'none' ? `🗺 날짜 미정 ${tg.length}곳` : `🗺 ${md(parseISO(day))} (${dowKo(day)}) 동선`;
         const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }); });
         const withPool = day !== 'none' && dayList(null).length;
+        // v301 기준점: 회사·집 ★ 핀 + 출발·도착
+        const bases = BASE_DEF.filter(d => me.bases && me.bases[d.k]).map(d => Object.assign({ base: true, addr: me.bases[d.k] }, d));
+        let se = seLoad(); if (se.s && !bases.some(b => b.k === se.s)) se.s = ''; if (se.e && !bases.some(b => b.k === se.e)) se.e = '';
+        const baseOf = (k) => bases.find(b => b.k === k);
+        const baseRow = (b, role) => b ? `<button class="mp-row base" data-base="${b.k}"><span class="mp-n star">${b.icon}</span><span class="nm">${b.name}</span><span class="rg">${role}${b.done && !b.pos ? ' · 위치 못 찾음' : ''}</span></button>` : '';
         const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
-            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<button class="bt navi mp-route" id="mpRoute" disabled>🧭 네이버 지도로 경로</button>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
+            <div class="mp-side"><div class="mp-list" id="mpList"></div>${seHtml()}${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<div class="mp-routes"><button class="bt navi" id="mpRoute" disabled>🧭 네이버 경로</button><button class="bt kakao" id="mpKakao" disabled>🚗 카카오내비</button></div>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
-            box.innerHTML = pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('');
+            box.innerHTML = baseRow(baseOf(se.s), '출발') + pts.map((p, i) => `<button class="mp-row ${p.pos === null && p.done ? 'no' : ''}" data-i="${i}" ${day !== 'none' && !p.pool && !me.guest ? 'draggable="true"' : ''}>${day !== 'none' && !p.pool && !me.guest ? '<span class="mp-h">⠿</span>' : ''}<span class="mp-n" style="background:${p.pool ? '#94A3B8' : GCOL[p.g]}">${esc(p.lab)}</span><span class="nm">${esc(p.name)}</span><span class="rg">${p.done && !p.pos ? (p.addr ? '위치 못 찾음' : '주소 없음') : esc(p.region)}</span></button>`).join('') + baseRow(baseOf(se.e), '도착');
         };
+        function seHtml() {
+            if (!bases.length) return me.guest ? '' : '<button class="mp-opt mp-addbase" data-act="bases">📍 회사·집 기준점 넣기</button>';
+            const opt = (v, t, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`;
+            const bo = (cur) => bases.map(b => opt(b.k, `${b.icon} ${b.name}`, cur)).join('');
+            return `<div class="mp-se"><label>출발<select id="mpS">${opt('', isMobile() ? '📍 내 위치' : '—', se.s)}${bo(se.s)}</select></label><label>도착<select id="mpE">${opt('', '마지막 곳', se.e)}${bo(se.e)}</select></label></div>`;
+        }
         drawList();
         try { await loadNaver(); } catch (e) { const m = $('#mpMsg', ov); if (m) m.innerHTML = `<b>${esc(e.message)}</b>`; return; }
         if (!$('#mpMap', ov)) return;
@@ -871,8 +883,17 @@
             info.setContent(`<div class="mp-info"><b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}<button class="bt" data-act="map-edit" data-id="${p.it.id}">일정</button></div></div>`);
             info.open(map, m);
         };
+        const drawBases = () => {
+            bases.forEach(b => {
+                if (b.marker) { b.marker.setMap(null); b.marker = null; }
+                if (!b.pos) return;
+                const role = [se.s === b.k ? '출발' : '', se.e === b.k ? '도착' : ''].filter(Boolean).join('·');
+                b.marker = new N.Marker({ position: new N.LatLng(b.pos[0], b.pos[1]), map, zIndex: 400,
+                    icon: { content: `<div class="mp-pin base${role ? ' on' : ''}"><span>${b.icon}</span><em>${b.name}${role ? ' · ' + role : ''}</em></div>`, anchor: new N.Point(15, 15) } });
+            });
+        };
         const fit = () => {
-            const on = pts.filter(p => p.pos && (!p.pool || ($('#mpPool', ov) || {}).checked));
+            const on = pts.filter(p => p.pos && (!p.pool || ($('#mpPool', ov) || {}).checked)).concat(bases.filter(b => b.pos && (se.s === b.k || se.e === b.k)));
             if (!on.length) return;
             if (on.length === 1) { map.setCenter(new N.LatLng(on[0].pos[0], on[0].pos[1])); map.setZoom(14); return; }
             const b = new N.LatLngBounds(new N.LatLng(on[0].pos[0], on[0].pos[1]), new N.LatLng(on[0].pos[0], on[0].pos[1]));
@@ -880,11 +901,14 @@
             map.fitBounds(b, { top: 50, right: 50, bottom: 50, left: 50 });
         };
         const msg = $('#mpMsg', ov); if (msg) msg.remove();
-        await locate(pts, () => {}); pts.forEach(p => { p.done = true; });
+        await locate(pts.concat(bases), () => {}); pts.forEach(p => { p.done = true; }); bases.forEach(b => { b.done = true; });
         if (!$('#mpMap', ov)) return;
-        pts.forEach(addMarker); drawList(); fit();
+        pts.forEach(addMarker); drawBases(); drawList(); fit();
         const rb = $('#mpRoute', ov);
-        if (rb) { rb.disabled = !pts.some(p => p.pos && !p.pool); rb.onclick = () => openNaverRoute(pts.filter(p => p.pos && !p.pool)); }
+        if (rb) { rb.disabled = !pts.some(p => p.pos && !p.pool); rb.onclick = () => openNaverRoute(pts.filter(p => p.pos && !p.pool), baseOf(se.s), baseOf(se.e)); }
+        const kb = $('#mpKakao', ov);
+        if (kb) { kb.disabled = !pts.some(p => p.pos && !p.pool); kb.onclick = () => openKakaoRoute(pts.filter(p => p.pos && !p.pool), baseOf(se.e), kb); }
+        ['mpS', 'mpE'].forEach(id => { const el = $('#' + id, ov); if (el) el.onchange = () => { se = { s: $('#mpS', ov).value, e: $('#mpE', ov).value }; seSave(se); drawBases(); drawList(); fit(); }; });
         // v299: 목록 줄을 끌어서 순서 바꾸기 → 그 날 일정 순서가 바뀌고 핀 번호도 바로 다시 매김
         let mDrag = null;
         const listEl = $('#mpList', ov);
@@ -901,18 +925,20 @@
         if (day !== 'none') {
             listEl.addEventListener('dragstart', e => { const r = e.target.closest('.mp-row[draggable]'); if (!r) return; mDrag = pts[+r.dataset.i]; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (er) { /* */ } });
             listEl.addEventListener('dragend', () => { mDrag = null; listEl.querySelectorAll('.dragging,.drop-before').forEach(x => x.classList.remove('dragging', 'drop-before')); });
-            listEl.addEventListener('dragover', e => { if (!mDrag) return; e.preventDefault(); listEl.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before')); const r = e.target.closest('.mp-row'); if (r && pts[+r.dataset.i] !== mDrag && !pts[+r.dataset.i].pool) r.classList.add('drop-before'); });
+            listEl.addEventListener('dragover', e => { if (!mDrag) return; e.preventDefault(); listEl.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before')); const r = e.target.closest('.mp-row[data-i]'); if (r && pts[+r.dataset.i] !== mDrag && !pts[+r.dataset.i].pool) r.classList.add('drop-before'); });
             listEl.addEventListener('drop', async e => {
                 if (!mDrag) return; e.preventDefault();
                 const src = mDrag; mDrag = null;
-                const r = e.target.closest('.mp-row'); const tgt = r ? pts[+r.dataset.i] : null;
+                const r = e.target.closest('.mp-row[data-i]'); const tgt = r ? pts[+r.dataset.i] : null;
                 if (tgt === src) return;
                 await dropTo(src.it.id, day, tgt && !tgt.pool ? tgt.it.id : null);
                 relabel();
             });
         }
         $('#mpList', ov).onclick = (e) => {
-            const b = e.target.closest('.mp-row'); if (!b) return; const p = pts[+b.dataset.i];
+            const b = e.target.closest('.mp-row'); if (!b) return;
+            if (b.dataset.base) { const bb = baseOf(b.dataset.base); if (bb && bb.marker) { map.setCenter(bb.marker.getPosition()); if (map.getZoom() < 12) map.setZoom(12); } return; }
+            const p = pts[+b.dataset.i];
             if (p && p.pos && p.marker) { map.setCenter(p.marker.getPosition()); if (map.getZoom() < 13) map.setZoom(13); showInfo(p, p.marker); }
         };
         const poolCk = $('#mpPool', ov);
@@ -929,22 +955,80 @@
     }
 
 
-    /* 🧭 네이버 지도 앱 길찾기 (공식 URL Scheme nmap://route/car) — 출발 = 지금 내 위치, 경유 최대 5곳, 마지막 = 도착 → 앱에서 거리·시간·통행료 */
-    function openNaverRoute(list) {
-        if (!list.length) return;
-        if (list.length > 6) toast('경유지는 5곳까지라 앞 6곳만 넣었어');
-        location.href = naverRouteUrl(list, /Android/i.test(navigator.userAgent));
+
+    /* 📍 기준점 (회사·집) — 지도에 ★ 핀 + 경로 출발·도착. 로그인 계정(user_metadata.sch_bases)에 저장 → PC·폰 같이, 사람마다 따로 */
+    const BASE_DEF = [{ k: 'office', icon: '🏢', name: '회사' }, { k: 'home', icon: '🏠', name: '집' }];
+    function openBases() {
+        if (me.guest) return;
+        const b = me.bases || {};
+        const body = `<div class="hint">지도에 ★로 뜨고, 경로 출발·도착으로 고를 수 있어. 내 계정에만 저장돼 (PC·폰 같이).</div>
+            ${BASE_DEF.map(d => `<div class="fl"><label>${d.icon} ${d.name}</label><input class="in" id="bs_${d.k}" placeholder="도로명 주소 (예: 서울 마포구 월드컵북로 400)" value="${esc(b[d.k] || '')}"></div>`).join('')}`;
+        openSheet('📍 기준점', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="bsSave">저장</button>', (ov) => {
+            $('#bsSave', ov).onclick = async () => {
+                const nb = {}; BASE_DEF.forEach(d => { const v = $('#bs_' + d.k, ov).value.trim(); if (v) nb[d.k] = v; });
+                const btn = $('#bsSave', ov); btn.disabled = true;
+                const { error } = await sb.auth.updateUser({ data: { sch_bases: nb } });
+                if (error) { btn.disabled = false; toast('저장 실패: ' + error.message, true); return; }
+                me.bases = nb; closeSheet(); toast('기준점 저장했어 📍');
+            };
+            setTimeout(() => $('#bs_office', ov).focus(), 30);
+        });
     }
-    function naverRouteUrl(list, android) {
-        const use = list.slice(0, 6);
-        const dest = use[use.length - 1], via = use.slice(0, -1);
+    const SE_KEY = 'rheaSchSE';
+    function seLoad() { try { return JSON.parse(localStorage.getItem(SE_KEY) || '{}'); } catch (e) { return {}; } }
+    function seSave(v) { try { localStorage.setItem(SE_KEY, JSON.stringify(v)); } catch (e) { /* */ } }
+
+    /* 🧭 네이버 지도 앱 길찾기 (공식 URL Scheme nmap://route/car) — 출발 = 지금 내 위치, 경유 최대 5곳, 마지막 = 도착 → 앱에서 거리·시간·통행료 */
+    function openNaverRoute(list, sBase, eBase) {
+        if (!list.length) return;
+        if (sBase && !sBase.pos) sBase = null; if (eBase && !eBase.pos) eBase = null;
+        const max = eBase ? 5 : 6;
+        if (list.length > max) toast(`경유지는 5곳까지라 앞 ${max}곳만 넣었어`);
+        location.href = naverRouteUrl(list, /Android/i.test(navigator.userAgent), sBase, eBase);
+    }
+    function naverRouteUrl(list, android, sBase, eBase) {
+        const use = list.slice(0, eBase ? 5 : 6);
+        const dest = eBase || use[use.length - 1], via = eBase ? use : use.slice(0, -1);
         const q = new URLSearchParams();
+        if (sBase) { q.set('slat', sBase.pos[0]); q.set('slng', sBase.pos[1]); q.set('sname', sBase.name); }
         q.set('dlat', dest.pos[0]); q.set('dlng', dest.pos[1]); q.set('dname', dest.name);
         via.forEach((p, i) => { q.set(`v${i + 1}lat`, p.pos[0]); q.set(`v${i + 1}lng`, p.pos[1]); q.set(`v${i + 1}name`, p.name); });
         q.set('appname', location.origin + location.pathname);
         const qs = q.toString().replace(/\+/g, '%20');
         return android ? `intent://route/car?${qs}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`
                        : `nmap://route/car?${qs}`;
+    }
+
+
+    /* 🚗 카카오내비 (실제 운전용) — 업체관리 카카오내비와 같은 키. 출발 = 지금 내 위치(내비라서), 경유 최대 3곳, 도착 = 고른 기준점 또는 마지막 곳 */
+    const KAKAO_JS_KEY = 'dc47619ab0bf7366511471a5b830c14c';
+    let kakaoP = null;
+    function loadKakao() {
+        if (window.Kakao && window.Kakao.Navi) { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); return Promise.resolve(); }
+        if (kakaoP) return kakaoP;
+        kakaoP = new Promise((res, rej) => {
+            const sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.4/kakao.min.js';
+            sc.onload = () => { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); res(); } catch (e) { rej(e); } };
+            sc.onerror = () => rej(new Error('카카오 부품을 못 불러왔어'));
+            document.head.appendChild(sc);
+        });
+        kakaoP.catch(() => { kakaoP = null; });
+        return kakaoP;
+    }
+    async function openKakaoRoute(list, eBase, btn) {
+        if (!list.length) return;
+        if (eBase && !eBase.pos) eBase = null;
+        const max = eBase ? 3 : 4;
+        if (list.length > max) toast(`카카오내비는 경유지 3곳까지라 앞 ${max}곳만 넣었어`);
+        const use = list.slice(0, max);
+        const dest = eBase || use[use.length - 1], via = eBase ? use : use.slice(0, -1);
+        if (btn) btn.disabled = true;
+        try {
+            await loadKakao();
+            Kakao.Navi.start({ name: dest.name, x: dest.pos[1], y: dest.pos[0], coordType: 'wgs84', routeInfo: true,
+                viaPoints: via.map(p => ({ name: p.name, x: p.pos[1], y: p.pos[0] })) });
+        } catch (e) { toast('카카오내비를 못 열었어: ' + (e.message || e), true); }
+        finally { if (btn) btn.disabled = false; }
     }
 
     /* 전화 고르기 (번호 여러 개) */
@@ -964,6 +1048,7 @@
             <button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>
             <button data-act="wk" data-n="0">📅 이번 주로</button>
             <button data-act="reload">↻ 새로고침</button>
+            <button class="w-only" data-act="bases">📍 기준점 (회사·집)</button>
             <button class="w-only" data-act="paste">📂 옛 일정표 옮기기</button>`;
         document.body.appendChild(m);
         setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0);
@@ -985,6 +1070,7 @@
             case 'copy': copyText(); break;
             case 'carry': carryOver(); break;
             case 'paste': openPaste(); break;
+            case 'bases': openBases(); break;
             case 'reload': reload(); break;
             case 'menu': e.stopPropagation(); if ($('#scMenu')) closeMenu(); else openMenu(); break;
             case 'memos': openMemoSheet(); break;
@@ -1023,6 +1109,7 @@
         me.email = (u.email || '').toLowerCase();
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         me.guest = GUEST_EMAILS.includes(me.email);
+        me.bases = (u.user_metadata && u.user_metadata.sch_bases) || {};   // v301 기준점(회사·집) = 로그인 계정에 저장
         document.body.classList.toggle('guest', me.guest);
         document.documentElement.classList.remove('authWait');
         const app = $('#scApp');
@@ -1053,5 +1140,5 @@
     // 앱 설치(바탕화면·홈 화면)용: RheaOps와 같은 빈 서비스워커(../sw.js, 아무것도 저장 안 함)
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 
-    window.RheaSchedule = { _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld, _routeUrl: naverRouteUrl };
+    window.RheaSchedule = { _bases: () => me.bases, _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld, _routeUrl: naverRouteUrl };
 })();
