@@ -251,7 +251,7 @@
     function poolRow(it) {
         const inf = infoOf(it);
         const tag = it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''} title="지도로 볼 곳">${it.grp ? `<span class="sc-gl g-${it.grp}">${it.grp}</span>` : ''}<span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
+        return `<div class="sc-pi ${it.status === '보류' ? 'st-hold' : ''}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><label class="mpk" data-act="mpk" title="지도로 볼 곳"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''}></label><button class="pg ${it.grp ? 'g-' + it.grp + ' on' : ''}" data-act="pgrp" data-id="${it.id}" title="그룹 고르기 (가까운 곳끼리 묶기)" ${me.guest ? 'disabled' : ''}>${it.grp || '+'}</button><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
     }
     function ckHtml(d, cls) {
         const lines = [];
@@ -559,6 +559,25 @@
         });
     }
 
+
+    /* 날짜 미정 줄 그룹 칩 → 작은 고르기 창 (A~F · 없음) */
+    function closeGrpPop() { const p = $('#pgPop'); if (p) p.remove(); }
+    function openGrpPop(btn, id) {
+        const had = $('#pgPop'); closeGrpPop(); if (had && had.dataset.id === id) return;
+        const it = items.find(x => x.id === id); if (!it) return;
+        const p = document.createElement('div'); p.id = 'pgPop'; p.className = 'pg-pop'; p.dataset.id = id;
+        p.innerHTML = GRPS.map(g => `<button class="g-${g} ${it.grp === g ? 'on' : ''}" data-act="pgrp-set" data-id="${id}" data-v="${g}">${g}</button>`).join('') + `<button class="g-N ${!it.grp ? 'on' : ''}" data-act="pgrp-set" data-id="${id}" data-v="">없음</button>`;
+        document.body.appendChild(p);
+        const r = btn.getBoundingClientRect();
+        p.style.left = Math.min(r.left, window.innerWidth - p.offsetWidth - 8) + 'px'; p.style.top = (r.bottom + 4) + 'px';
+    }
+    async function setGrp(id, g) {
+        closeGrpPop();
+        const it = items.find(x => x.id === id); if (!it || it.grp === g) return;
+        const old = it.grp; it.grp = g; render();
+        if (!await save('sch_items', { id, grp: g })) { it.grp = old; render(); }
+    }
+
     /* 잊지 말 것 */
     async function memoAdd(text) {
         text = String(text || '').trim(); if (!text) return;
@@ -826,7 +845,7 @@
         const pts = tg.map(t => { const inf = infoOf(t.it); return Object.assign(t, { name: inf.name, addr: inf.naviAddr || inf.addr, region: shortRegion(inf) }); });
         const withPool = day !== 'none' && dayList(null).length;
         const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
-            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}<div class="hint">${day !== 'none' && !me.guest ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
+            <div class="mp-side"><div class="mp-list" id="mpList"></div>${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<button class="bt navi mp-route" id="mpRoute" disabled>🧭 네이버 지도로 경로</button>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
@@ -864,6 +883,8 @@
         await locate(pts, () => {}); pts.forEach(p => { p.done = true; });
         if (!$('#mpMap', ov)) return;
         pts.forEach(addMarker); drawList(); fit();
+        const rb = $('#mpRoute', ov);
+        if (rb) { rb.disabled = !pts.some(p => p.pos && !p.pool); rb.onclick = () => openNaverRoute(pts.filter(p => p.pos && !p.pool)); }
         // v299: 목록 줄을 끌어서 순서 바꾸기 → 그 날 일정 순서가 바뀌고 핀 번호도 바로 다시 매김
         let mDrag = null;
         const listEl = $('#mpList', ov);
@@ -907,6 +928,25 @@
         };
     }
 
+
+    /* 🧭 네이버 지도 앱 길찾기 (공식 URL Scheme nmap://route/car) — 출발 = 지금 내 위치, 경유 최대 5곳, 마지막 = 도착 → 앱에서 거리·시간·통행료 */
+    function openNaverRoute(list) {
+        if (!list.length) return;
+        if (list.length > 6) toast('경유지는 5곳까지라 앞 6곳만 넣었어');
+        location.href = naverRouteUrl(list, /Android/i.test(navigator.userAgent));
+    }
+    function naverRouteUrl(list, android) {
+        const use = list.slice(0, 6);
+        const dest = use[use.length - 1], via = use.slice(0, -1);
+        const q = new URLSearchParams();
+        q.set('dlat', dest.pos[0]); q.set('dlng', dest.pos[1]); q.set('dname', dest.name);
+        via.forEach((p, i) => { q.set(`v${i + 1}lat`, p.pos[0]); q.set(`v${i + 1}lng`, p.pos[1]); q.set(`v${i + 1}name`, p.name); });
+        q.set('appname', location.origin + location.pathname);
+        const qs = q.toString().replace(/\+/g, '%20');
+        return android ? `intent://route/car?${qs}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`
+                       : `nmap://route/car?${qs}`;
+    }
+
     /* 전화 고르기 (번호 여러 개) */
     function openCall(id) {
         const it = items.find(x => x.id === id); if (!it) return;
@@ -935,6 +975,7 @@
         const el = e.target.closest('[data-act]'); if (!el) return;
         const a = el.dataset.act, id = el.dataset.id;
         if (el.tagName === 'INPUT' && a !== 'ck' && a !== 'memo-done' && a !== 'map-pick') return;
+        if (a !== 'pgrp' && a !== 'pgrp-set') closeGrpPop();
         switch (a) {
             case 'close': closeSheet(); break;
             case 'wk': { const n = +el.dataset.n; weekStart = n ? addDays(weekStart, 7 * n) : mondayOf(new Date()); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
@@ -950,6 +991,8 @@
             case 'map': openMap(el.dataset.day); break;
             case 'map-pick': e.stopPropagation(); if (el.checked) mapPick.add(id); else mapPick.delete(id); render(); break;
             case 'map-clear': mapPick.clear(); render(); break;
+            case 'pgrp': e.stopPropagation(); if (!me.guest) openGrpPop(el, id); break;
+            case 'pgrp-set': e.stopPropagation(); setGrp(id, el.dataset.v); break;
             case 'map-edit': closeSheet(); openEdit(id); break;
             case 'm-day': mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
             case 'm-open': openId = openId === id ? null : id; render(); if (openId) { const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) { const r = c.getBoundingClientRect(); if (r.bottom > window.innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } break;
@@ -1010,5 +1053,5 @@
     // 앱 설치(바탕화면·홈 화면)용: RheaOps와 같은 빈 서비스워커(../sw.js, 아무것도 저장 안 함)
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 
-    window.RheaSchedule = { _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld };
+    window.RheaSchedule = { _state: () => ({ items, memos, weekStart: iso(weekStart), mSel }), parseOld, _routeUrl: naverRouteUrl };
 })();
