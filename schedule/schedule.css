@@ -189,7 +189,7 @@ button { cursor: pointer; }
 .sc-vt button:not(.on):hover { background: rgba(255,255,255,.08); }
 .sc-hol { font-size: 11px; font-weight: 800; color: var(--hold); white-space: nowrap; }
 .sc-day.hol .sc-dw { background: var(--hold); }
-.sc-day.flash { animation: scFlash 1.6s ease-out; }
+.sc-day.flash, .mo-c.flash { animation: scFlash 1.6s ease-out; }
 @keyframes scFlash { 0%, 30% { box-shadow: 0 0 0 4px rgba(214,180,106,.75); } 100% { box-shadow: 0 0 0 0 rgba(214,180,106,0); } }
 
 .k-in { --kc: var(--k-in); } .k-as { --kc: var(--k-as); } .k-rt { --kc: var(--k-rt); } .k-ed { --kc: var(--k-ed); } .k-rc { --kc: var(--k-rc); } .k-et { --kc: var(--k-et); }
@@ -353,7 +353,6 @@ body.guest .w-only { display: none !important; }
     .m-dots em { font-style: normal; font-size: 10px; font-weight: 800; color: var(--muted); line-height: 6px; }
     .m-mo-ft { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line2); background: #F7F9FB; }
     .m-none { flex: 1; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 14px; font-weight: 800; color: var(--ink2); }
-    .m-none + .m-none { flex: 0 0 64px; }
     .m-none.on { background: var(--ink); border-color: var(--ink); color: #fff; }
     .m-dt { display: flex; align-items: baseline; gap: 6px; font-size: 16px; font-weight: 800; padding: 8px 4px 6px; }
     .m-dt em { font-style: normal; font-size: 13px; color: var(--hold); }

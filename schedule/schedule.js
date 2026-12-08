@@ -249,8 +249,8 @@
     function renderPC() {
         const s = stats(), today = todayISO(), mo = view === 'm';
         const nav = mo
-            ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="mo" data-n="0">이번 달</button>`
-            : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="wk" data-n="0">이번 주</button>`;
+            ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="today" title="오늘이 있는 달로">오늘</button>`
+            : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="today" title="오늘이 있는 주로">오늘</button>`;
         const days = mo ? null : weekDays();
         $('#scApp').innerHTML = `
         <header class="sc-head"><div class="sc-hrow">
@@ -274,7 +274,7 @@
             </div>
         </div>`;
         if (mo) fitMonth();
-        if (flashDay) { const f = document.querySelector(`.sc-day[data-drop="${flashDay}"]`); if (f) f.classList.add('flash'); flashDay = null; }
+        if (flashDay) { const f = document.querySelector(`[data-drop="${flashDay}"]`); if (f) f.classList.add('flash'); flashDay = null; }
     }
     function moChip(it) {
         const inf = infoOf(it);
@@ -388,6 +388,7 @@
                 `<div class="m-gh g-N">${esc(k)}<span class="n">${regs[k].length}곳</span></div>` + regs[k].map(it => mCard(it, '', 'g-N')).join('')).join('');
         }
         const icons = `<span class="sc-sync" id="scSync" style="min-width:0"></span>
+                <button class="ib vt" data-act="today" title="오늘로">오늘</button>
                 <button class="ib vt" data-act="view" data-v="${mo ? 'w' : 'm'}" title="${mo ? '주간 보기' : '월간 보기'}">${mo ? '주간' : '월간'}</button>
                 <button class="ib" data-act="memos" title="잊지 말 것">🔔${openMemos ? `<span class="n">${openMemos}</span>` : ''}</button>
                 <button class="ib" data-act="menu" title="메뉴">⋯</button>`;
@@ -413,7 +414,7 @@
         }).join('');
         const none = dayList(null).length;
         return `<div class="m-mo"><div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div><div class="m-mg">${cells}</div>
-            <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">📌 날짜 미정 ${none}곳</button><button class="m-none" data-act="mo" data-n="0">오늘</button></div></div>`;
+            <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">📌 날짜 미정 ${none}곳</button></div></div>`;
     }
     function mCard(it, lab, cls) {
         const inf = infoOf(it), open = openId === it.id;
@@ -1106,7 +1107,6 @@
             ${view === 'm' ? '' : '<button data-act="copy">📋 글자로 복사</button>'}
             ${view === 'm' ? '' : '<button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>'}
             <button data-act="view" data-v="${view === 'm' ? 'w' : 'm'}">${view === 'm' ? '🗓 주간 보기' : '📆 월간 보기'}</button>
-            ${view === 'm' ? '<button data-act="mo" data-n="0">📅 이번 달로</button>' : '<button data-act="wk" data-n="0">📅 이번 주로</button>'}
             <button data-act="reload">↻ 새로고침</button>
             <button class="w-only" data-act="bases">📍 기준점 (회사·집)</button>`;
         document.body.appendChild(m);
@@ -1121,8 +1121,9 @@
         if (a !== 'pgrp' && a !== 'pgrp-set') closeGrpPop();
         switch (a) {
             case 'close': closeSheet(); break;
-            case 'wk': { const n = +el.dataset.n; weekStart = n ? addDays(weekStart, 7 * n) : mondayOf(new Date()); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
-            case 'mo': { const n = +el.dataset.n; monthStart = n ? new Date(monthStart.getFullYear(), monthStart.getMonth() + n, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1); if (isMobile()) { mSel = null; openId = null; } reload(); break; }
+            case 'wk': weekStart = addDays(weekStart, 7 * +el.dataset.n); if (isMobile()) { mSel = null; openId = null; } reload(); break;
+            case 'mo': monthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() + +el.dataset.n, 1); if (isMobile()) { mSel = null; openId = null; } reload(); break;
+            case 'today': { const t = new Date(); weekStart = mondayOf(t); monthStart = new Date(t.getFullYear(), t.getMonth(), 1); mSel = todayISO(); openId = null; flashDay = isMobile() ? null : todayISO(); window.scrollTo(0, 0); reload(); break; }
             case 'view': setView(el.dataset.v); break;
             case 'mo-day': if (!drag) { const d = el.dataset.day; weekStart = mondayOf(parseISO(d)); flashDay = d; setView('w', true); } break;
             case 'add': openEdit(null, el.dataset.day || null); break;
