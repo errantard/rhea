@@ -430,7 +430,7 @@
                 ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
                 <div class="m-btns">${callBtn}${navi}${det}</div>
                 <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">✓ 완료</button><button class="bt hold ${it.status === '보류' ? 'on' : ''}" data-act="st" data-st="보류" data-id="${it.id}">보류</button>
-                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
+                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button><button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
         }
@@ -1051,6 +1051,42 @@
         finally { if (btn) btn.disabled = false; }
     }
 
+    function openMove(id) {
+        if (me.guest) return;
+        const it = items.find(x => x.id === id); if (!it) return;
+        const today = todayISO(), w0 = mondayOf(new Date());
+        const row = (label, start) => `<div class="mv-h">${label}</div><div class="mv-row">${[0, 1, 2, 3, 4].map(i => {
+            const d = iso(addDays(start, i));
+            return `<button class="mv-d ${d === it.day ? 'cur' : ''} ${d === today ? 'td' : ''} ${d < today ? 'past' : ''} ${HOLI[d] ? 'red' : ''}" data-d="${d}"><b>${DAY_KO[i]}</b><span>${parseISO(d).getDate()}</span></button>`;
+        }).join('')}</div>`;
+        const body = row('이번 주', w0) + row('다음 주', addDays(w0, 7)) +
+            `<div class="mv-ex"><label class="bt mv-pick">📅 다른 날짜<input type="date" id="mvDate" value="${it.day || ''}"></label><button class="bt ${it.day ? '' : 'on'}" data-d="">📌 날짜 미정</button></div>`;
+        openSheet(`📅 ${esc(infoOf(it).name)}`, body, '', (ov) => {
+            const go = async (d) => {
+                d = d || null; closeSheet();
+                if (d === (it.day || null)) return;
+                openId = null;
+                await dropTo(id, d || 'none', null);
+                toast(d ? `${md(parseISO(d))} (${dowKo(d)})로 옮겼어` : '날짜 미정으로 뺐어');
+            };
+            ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => go(b.dataset.d));
+            $('#mvDate', ov).onchange = (e) => { if (e.target.value) go(e.target.value); };
+        });
+    }
+    function bindHold(root) {
+        let t = null, sx = 0, sy = 0;
+        const stop = () => { clearTimeout(t); t = null; };
+        root.addEventListener('touchstart', e => {
+            const hd = e.target.closest('.sc-mc .hd'); if (!hd || me.guest || e.touches.length > 1) return;
+            const id = hd.dataset.id; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+            stop(); t = setTimeout(() => { t = null; holdFired = true; if (navigator.vibrate) navigator.vibrate(15); openMove(id); }, 480);
+        }, { passive: true });
+        root.addEventListener('touchmove', e => { if (t && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10)) stop(); }, { passive: true });
+        root.addEventListener('touchend', e => { if (holdFired) { e.preventDefault(); holdFired = false; } stop(); }, { passive: false });
+        root.addEventListener('touchcancel', stop);
+        root.addEventListener('contextmenu', e => { if (e.target.closest('.sc-mc .hd')) e.preventDefault(); });
+    }
+    let holdFired = false;
     function openCall(id) {
         const it = items.find(x => x.id === id); if (!it) return;
         const ph = phonesOf(it);
@@ -1100,6 +1136,7 @@
             case 'pgrp-set': e.stopPropagation(); setGrp(id, el.dataset.v); break;
             case 'map-edit': closeSheet(); openEdit(id); break;
             case 'm-day': mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
+            case 'move': openMove(id); break;
             case 'm-open': openId = openId === id ? null : id; render(); if (openId) { const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) { const r = c.getBoundingClientRect(); if (r.bottom > window.innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } break;
             case 'st': setStatus(id, el.dataset.st); break;
             case 'mv': moveStep(id, +el.dataset.n); break;
@@ -1160,6 +1197,7 @@
         window.addEventListener('pagehide', saveUI);
         document.addEventListener('click', onClick);
         bindDrag(document);
+        bindHold(document);
         let lastW = isMobile();
         let fitT = null;
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } else if (view === 'm' && !isMobile()) { clearTimeout(fitT); fitT = setTimeout(fitMonth, 80); } });
