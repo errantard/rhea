@@ -427,16 +427,17 @@
             const ph = phonesOf(it), p0 = ph[0];
             const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">📞 ${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">📞 ${esc(p0.name || p0.tag)}</a>`) : '<span class="bt call off">📞 번호 없음</span>';
             const naviAddr = inf.naviAddr || inf.addr;
-            const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">길찾기</a>` : '<span class="bt navi off">길찾기</span>';
-            const det = it.target === 'company' && comps.has(it.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(it.ref_id)}">상세 ›</a>` : '<span class="bt off">상세</span>';
+            const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : '<span class="bt navi off">네이버지도</span>';
+            const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}">카카오내비</button>` : '<span class="bt kakao off">카카오내비</span>';
+            const det = it.target === 'company' && comps.has(it.ref_id) ? `<a class="bt det" href="${DASH}?open=${encodeURIComponent(it.ref_id)}">상세</a>` : '<span class="bt det off">상세</span>';
             ex = `<div class="ex">
                 ${it.memo ? `<div class="sc-job">${esc(it.memo).replace(/\[([^\]]*)\]/g, '<b>[$1]</b>')}</div>` : ''}
                 ${p0 ? `<div class="r"><span class="k">${esc(p0.tag)}</span><span>${esc(p0.name)} · ${esc(p0.shown)}${ph.length > 1 ? ` <small style="color:#8792A2">외 ${ph.length - 1}</small>` : ''}</span></div>` : ''}
                 ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
                 ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
-                <div class="m-btns">${callBtn}${navi}${det}</div>
+                <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
                 <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">✓ 완료</button><button class="bt hold ${it.status === '보류' ? 'on' : ''}" data-act="st" data-st="보류" data-id="${it.id}">보류</button>
-                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button><button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
+                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button>${det}</div>
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
         }
@@ -561,7 +562,7 @@
         return `<div class="info">
             ${ph.slice(0, 3).map(p => `<div class="r"><span class="k">${esc(String(p.tag).slice(0, 4))}</span><span>${esc(p.name)} · <a href="tel:${p.tel}">${esc(p.shown)}</a></span></div>`).join('')}
             ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
-            <div class="acts">${naviAddr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">🧭 길찾기</a>` : ''}${f.target === 'company' && comps.has(f.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(f.ref_id)}" ${isMobile() ? '' : 'target="rheaops"'}>상세 ›</a>` : ''}</div></div>`;
+            <div class="acts">${naviAddr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : ''}${f.target === 'company' && comps.has(f.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(f.ref_id)}" ${isMobile() ? '' : 'target="rheaops"'}>상세 ›</a>` : ''}</div></div>`;
     }
     async function submitEdit(ov) {
         const s = sheet; if (!s) return;
@@ -863,9 +864,9 @@
         const bases = BASE_DEF.filter(d => me.bases && me.bases[d.k]).map(d => Object.assign({ base: true, addr: me.bases[d.k] }, d));
         let se = seLoad(); if (se.s && !bases.some(b => b.k === se.s)) se.s = ''; if (se.e && !bases.some(b => b.k === se.e)) se.e = '';
         const baseOf = (k) => bases.find(b => b.k === k);
-        const baseRow = (b, role) => b ? `<button class="mp-row base" data-base="${b.k}"><span class="mp-n star">${b.icon}</span><span class="nm">${b.name}</span><span class="rg">${role}${b.done && !b.pos ? ' · 위치 못 찾음' : ''}</span><span class="mp-cp" title="주소 복사">📋</span></button>` : '';
+        const baseRow = (b, role) => b ? `<button class="mp-row base" data-base="${b.k}"><label class="mp-on" data-role="${role === '출발' ? 's' : 'e'}" title="빼기"><input type="checkbox" checked></label><span class="mp-n star">${b.icon}</span><span class="nm">${b.name}</span><span class="rg">${role}${b.done && !b.pos ? ' · 위치 못 찾음' : ''}</span><span class="mp-cp" title="주소 복사">📋</span></button>` : '';
         const ov = openSheet(title, `<div class="mp-wrap"><div class="mp-map" id="mpMap"><div class="mp-msg" id="mpMsg">지도 불러오는 중…</div></div>
-            <div class="mp-side"><div class="mp-list" id="mpList"></div>${seHtml()}${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<div class="mp-routes"><button class="bt navi" id="mpRoute" disabled>🧭 네이버 경로</button><button class="bt kakao" id="mpKakao" disabled>🚗 카카오내비</button></div>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [길찾기]로</div></div></div>`, '');
+            <div class="mp-side"><div class="mp-list" id="mpList"></div>${seHtml()}${withPool ? `<label class="mp-opt"><input type="checkbox" id="mpPool"> 날짜 미정도 같이 (회색)</label>` : ''}${isMobile() ? '<div class="mp-routes"><button class="bt navi" id="mpRoute" disabled>🧭 네이버 경로</button><button class="bt kakao" id="mpKakao" disabled>🚗 카카오내비</button></div>' : ''}<div class="hint">${day !== 'none' && !me.guest && !isMobile() ? '목록을 끌어서 순서 바꾸기 · ' : ''}핀 = 대략 위치 · 길은 [네이버지도]로</div></div></div>`, '');
         ov.querySelector('.sc-sheet').classList.add('mp-sheet');
         const drawList = () => {
             const box = $('#mpList', ov); if (!box) return;
@@ -893,7 +894,7 @@
             p.marker = m; markers.push(m);
         };
         const showInfo = (p, m) => {
-            const nav = p.addr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr)}" target="_blank" rel="noopener">길찾기</a>` : '';
+            const nav = p.addr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(p.addr)}" target="_blank" rel="noopener">네이버지도</a>` : '';
             const el = document.createElement('div'); el.className = 'mp-info';
             el.innerHTML = `<b>${esc(p.lab)} ${esc(p.name)}</b><small>${esc(p.addr || '')}</small><div>${nav}${p.addr ? '<button class="bt" data-k="cp">📋 주소</button>' : ''}<button class="bt" data-k="ed">✏️ 일정</button></div>`;
             const ed = el.querySelector('[data-k=ed]'); if (ed) ed.onclick = (ev) => { ev.stopPropagation(); closeSheet(); openEdit(p.it.id); };
@@ -960,6 +961,12 @@
             if (e.target.closest('.mp-cp')) {
                 const a = b.dataset.base ? (baseOf(b.dataset.base) || {}).addr : (pts[+b.dataset.i] || {}).addr;
                 copyAddr(a); return;
+            }
+            if (e.target.closest('.mp-on') && b.dataset.base) {
+                e.preventDefault();
+                const sel = $(e.target.closest('.mp-on').dataset.role === 's' ? '#mpS' : '#mpE', ov);
+                if (sel) { sel.value = ''; sel.onchange(); }
+                return;
             }
             if (e.target.closest('.mp-on')) {
                 e.preventDefault();
@@ -1040,6 +1047,17 @@
         });
         kakaoP.catch(() => { kakaoP = null; });
         return kakaoP;
+    }
+    async function openKakaoOne(id, btn) {
+        const it = items.find(x => x.id === id); if (!it) return;
+        const inf = infoOf(it), p = { name: inf.name, addr: inf.naviAddr || inf.addr };
+        if (!p.addr) return;
+        if (btn) btn.disabled = true;
+        try { await loadNaver(); await locate([p]); }
+        catch (e) { toast('위치 찾기 실패: ' + (e.message || e), true); if (btn) btn.disabled = false; return; }
+        if (btn) btn.disabled = false;
+        if (!p.pos) { toast('주소로 위치를 못 찾았어', true); return; }
+        openKakaoRoute([p], null, btn);
     }
     async function openKakaoRoute(list, eBase, btn) {
         if (!list.length) return;
@@ -1147,6 +1165,7 @@
             case 'st': setStatus(id, el.dataset.st); break;
             case 'mv': moveStep(id, +el.dataset.n); break;
             case 'call': openCall(id); break;
+            case 'kakao1': openKakaoOne(id, el); break;
             case 'ck-toggle': { const d = el.dataset.day; ckOpen[d] = !ckOpen[d]; el.parentElement.classList.toggle('open', ckOpen[d]); break; }
             case 'ck': toggleChk(id, el.dataset.k, el.checked); break;
             case 'memo-done': { const m = memos.find(x => x.id === id); if (!m) break; m.done = el.checked; renderAfterMemo(); save('sch_memos', { id, done: m.done }); break; }

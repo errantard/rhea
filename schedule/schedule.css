@@ -390,8 +390,10 @@ body.guest .w-only { display: none !important; }
     .sc-mc .ex .r .k { width: 40px; color: #6B7684; font-weight: 700; flex-shrink: 0; font-size: 14px; padding-top: 1px; }
     .sc-mc .ex .r.note { color: #7C4A03; }
     .sc-mc .ex .by { font-size: 12.5px; color: var(--soft); margin-top: 5px; text-align: right; }
-    .m-btns { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 5px; margin-top: 9px; }
-    .m-btns2 { display: grid; grid-template-columns: 1fr 1fr 40px 40px 40px 40px; gap: 5px; margin-top: 5px; }
+    .m-btns { display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 5px; margin-top: 9px; }
+    .m-btns2 { display: grid; grid-template-columns: 1fr 1fr 40px 40px 40px 54px; gap: 5px; margin-top: 5px; }
+    .m-btns .bt.call { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 42px; text-align: center; }
+    .m-btns2 .bt.det { font-size: 14px; }
     .sc-mc .hd { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .mv-h { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: -5px; }
     .mv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
