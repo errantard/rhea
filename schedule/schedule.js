@@ -171,6 +171,8 @@
         return r.slice(0, 3).join('·');
     }
 
+    const isJwt = (e) => !!e && (e.code === 'PGRST301' || /jwt|token/i.test(String(e.message || e)));
+    async function fresh(force) { try { if (force) await sb.auth.refreshSession(); else await sb.auth.getSession(); } catch (e) { } }
     async function loadItems() {
         const [from, to] = rangeOf();
         const [a, b] = await Promise.all([
@@ -200,9 +202,10 @@
             for (const r of rows) {
                 const body = Object.assign({}, r); delete body.id; delete body.created_at;
                 body.updated_at = nowISO();
-                const q = isNew ? sb.from(table).insert(Object.assign(body, { id: r.id })).select()
-                                : sb.from(table).update(body).eq('id', r.id).select();
-                const { data, error } = await q;
+                const send = () => isNew ? sb.from(table).insert(Object.assign({}, body, { id: r.id })).select()
+                                         : sb.from(table).update(body).eq('id', r.id).select();
+                let { data, error } = await send();
+                if (error && isJwt(error)) { await fresh(true); ({ data, error } = await send()); }
                 if (error) throw error;
                 if (!data || !data.length) throw new Error('저장 권한이 없거나 이미 지워진 일정이에요');
                 Object.assign(r, data[0]);
@@ -218,7 +221,9 @@
     async function remove(table, id) {
         if (me.guest) return false;
         setSync('busy');
-        const { error } = await sb.from(table).delete().eq('id', id);
+        const del = () => sb.from(table).delete().eq('id', id);
+        let { error } = await del();
+        if (error && isJwt(error)) { await fresh(true); ({ error } = await del()); }
         if (error) { setSync('err'); toast('삭제 실패: ' + error.message, true); return false; }
         setSync(''); return true;
     }
@@ -1164,7 +1169,10 @@
         reload();
     }
     async function reload() {
-        try { await loadItems(); } catch (e) { console.error(e); toast('불러오기 실패: ' + (e.message || e), true); }
+        try {
+            await fresh();
+            try { await loadItems(); } catch (e) { if (!isJwt(e)) throw e; await fresh(true); await loadItems(); }
+        } catch (e) { console.error(e); toast('불러오기 실패: ' + (e.message || e), true); }
         render();
     }
 
