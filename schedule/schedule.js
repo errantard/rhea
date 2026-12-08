@@ -346,11 +346,12 @@
     function pcCard(it, lab) {
         const inf = infoOf(it);
         const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
-        const sub = [it.status === '보류' ? '<span class="hl">보류</span>' : '', esc(shortRegion(inf)), it.memo ? memoHtml(it.memo) : ''].filter(Boolean).join(' · ').replace('</span> · ', '</span>');
-        return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit">
-            <div class="tm">${esc(it.time || '—')}${lab ? `<i>${lab}</i>` : ''}</div>
-            <div class="nm">${esc(inf.name)}</div>
-            <div class="sub">${it.kind ? `<span class="tg ty">${esc(it.kind)}</span> ` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span> ' : '')}${sub || '&nbsp;'}</div></div>`;
+        const badge = it.status === '완료' ? '<span class="tg ty dn">✓ 완료</span>'
+            : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
+        const tip = [it.memo, it.note].filter(Boolean).join('\n');
+        return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
+            <div class="l1">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}</div>
+            <div class="l2"><span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}</div></div>`;
     }
     function memoChips() {
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
@@ -412,7 +413,7 @@
     function mCard(it, lab, cls) {
         const inf = infoOf(it), open = openId === it.id;
         const st = it.status === '완료' ? 'st-done' : it.status === '보류' ? 'st-hold' : '';
-        const badge = it.status === '완료' ? '<span class="tg ty" style="color:#15803D;border-color:#86C79B">✓ 완료</span>'
+        const badge = it.status === '완료' ? '<span class="tg ty dn">✓ 완료</span>'
             : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
         const l2 = `<span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}`;
         let ex = '';
@@ -469,7 +470,7 @@
             <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:170px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button></div></div>
             <div class="fl"><label>시간</label><input class="in" id="edTime" placeholder="예: 09:30 · 오전 · 10~12시" value="${esc(f.time)}" style="max-width:220px" ${ro ? 'disabled' : ''}></div>
             <div class="fl"><label>그룹</label><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div></div>
-            <div class="fl"><label>종류</label><div class="seg" id="edKind">${KINDS.map(k => `<button class="${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div>
+            <div class="fl"><label>종류</label><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div>
             <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="3" placeholder="예: 결제기 교체 [결제기 / 케이블]" ${ro ? 'disabled' : ''}>${esc(f.memo)}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>
             ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>
             <div class="fl top"><label>현장 메모</label><textarea class="in" id="edNote" rows="2" placeholder="보류 이유 · 다녀온 결과" ${ro ? 'disabled' : ''}>${esc(f.note)}</textarea></div>` : ''}

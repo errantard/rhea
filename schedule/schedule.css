@@ -163,18 +163,21 @@ button { cursor: pointer; }
 .g-D { --c: var(--D); --cb: var(--Db); } .g-E { --c: var(--E); --cb: var(--Eb); } .g-F { --c: var(--F); --cb: var(--Fb); }
 .g-N { --c: var(--N); --cb: var(--Nb); }
 
-.sc-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; margin-bottom: 4px; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 7px; align-items: center; cursor: pointer; }
+.sc-card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-bottom: 4px; cursor: pointer; }
 .sc-card:last-child { margin-bottom: 0; }
 .sc-card:hover { border-color: var(--gold); }
 .sc-card[draggable="true"] { cursor: grab; }
 .sc-card.dragging, .sc-pi.dragging { opacity: .35; }
 .sc-card.drop-before { box-shadow: 0 -3px 0 var(--gold); }
-.sc-card .tm { grid-row: 1 / 3; text-align: center; background: #EDF1F6; border-radius: 5px; padding: 3px 0; font-size: 12.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; }
-.sc-card .tm i { display: block; font-style: normal; font-size: 11.5px; color: var(--c); }
-.sc-card .nm { font-size: 14px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.sc-card .sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-.sc-card .sub .tg { font-size: 11px; line-height: 16px; padding: 0 4px; }
-.sc-card .sub b, .sc-mc .l2 b, .sc-job b { color: var(--ck); font-weight: 700; }
+.sc-card .l1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.sc-card .gl2 { flex-shrink: 0; background: var(--c); color: #fff; font-size: 12px; font-weight: 900; border-radius: 4px; padding: 0 5px; line-height: 18px; letter-spacing: -.3px; }
+.sc-card .nm { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.2px; }
+.sc-card .tg { flex-shrink: 0; font-size: 11px; line-height: 16px; padding: 0 4px; }
+.sc-card .l2 { display: flex; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.sc-card .l2 .rg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sc-card .l2 .mt { flex-shrink: 0; color: #1F2D3D; font-weight: 700; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+.tg.ty.dn { color: #15803D; border-color: #86C79B; }
+.sc-mc .l2 b, .sc-job b { color: var(--ck); font-weight: 700; }
 .st-done .nm { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 80%, #fff); }
 .st-hold { border-color: #EFB0B0 !important; }
 .hl { color: var(--hold); font-weight: 800; margin-right: 3px; }
@@ -272,6 +275,7 @@ textarea.in { height: auto; min-height: 70px; padding: 8px 10px; line-height: 1.
 .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .seg button { min-width: 38px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 7px; font-size: 14px; font-weight: 800; padding: 0 9px; color: var(--muted); }
 .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.seg.kind button.on { background: var(--kc); border-color: var(--kc); }
 .seg.grp button { color: var(--c); }
 .seg.grp button.on { background: var(--c); border-color: var(--c); color: #fff; }
 .hint { font-size: 12px; color: var(--soft); }
@@ -373,10 +377,7 @@ body.guest .w-only { display: none !important; }
     .sc-mc .gl2 { flex-shrink: 0; background: var(--c); color: #fff; font-size: 14px; font-weight: 900; border-radius: 5px; padding: 0 6px; line-height: 22px; letter-spacing: -.3px; }
     .sc-mc .l2 { display: flex; gap: 8px; }
     .sc-mc .l2 .rg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sc-mc .tm { background: #E9EEF5; border-right: 1px solid #D5DDE7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 0; }
-    .sc-mc .tm b { font-size: 19px; font-weight: 900; line-height: 1; white-space: nowrap; color: var(--c); letter-spacing: -.5px; }
     .sc-mc .l2 .mt { flex-shrink: 0; color: #1F2D3D; font-weight: 700; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sc-mc .tm i { font-style: normal; font-size: 13px; font-weight: 800; color: var(--c); margin-top: 2px; }
     .sc-mc .bd { padding: 7px 8px 7px 9px; min-width: 0; }
     .sc-mc .l1 { display: flex; align-items: center; gap: 6px; }
     .sc-mc .nm { font-size: 17px; font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.3px; }
