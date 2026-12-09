@@ -258,7 +258,7 @@
         const days = mo ? null : weekDays();
         $('#scApp').innerHTML = `
         <header class="sc-head"><div class="sc-hrow">
-            <a class="sc-logo" href="${DASH}" title="업체관리로">📅 현장 일정 <small>RheaOps</small></a>
+            <a class="sc-logo" href="${DASH}" target="rheaops" title="업체관리로">📅 현장 일정 <small>RheaOps</small></a>
             <div class="sc-vt"><button class="${mo ? '' : 'on'}" data-act="view" data-v="w">주간</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
             <div class="sc-wk">${nav}</div>
             <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
@@ -267,7 +267,7 @@
             ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
             <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>`}
             <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
-            <a class="nb" href="${DASH}">🏰 업체관리</a>
+            <a class="nb" href="${DASH}" target="rheaops">🏰 업체관리</a>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
         </div></header>
         <div class="sc-main">
@@ -488,7 +488,7 @@
             <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:170px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button></div></div>
             <div class="fl"><label>시간</label><input class="in" id="edTime" placeholder="예: 09:30 · 오전 · 10~12시" value="${esc(f.time)}" style="max-width:220px" ${ro ? 'disabled' : ''}></div>
             <div class="fl"><label>그룹</label><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div></div>
-            <div class="fl"><label>종류</label><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div>
+            <div class="fl top"><label>종류</label><div><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div><div class="hint sync" id="edSync"></div></div></div>
             <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="3" placeholder="예: 결제기 교체 [결제기 / 케이블]" ${ro ? 'disabled' : ''}>${esc(f.memo)}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>
             ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>
             <div class="fl top"><label>현장 메모</label><textarea class="in" id="edNote" rows="2" placeholder="보류 이유 · 다녀온 결과" ${ro ? 'disabled' : ''}>${esc(f.note)}</textarea></div>` : ''}
@@ -500,6 +500,7 @@
             const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
                 if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
                 ov.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x.dataset.v === f[key]));
+                if (key === 'kind') syncHint(ov, f);
             });
             segPick('#edGrp', 'grp'); segPick('#edKind', 'kind'); segPick('#edSt', 'status');
             const dayIn = $('#edDay', ov), noneBtn = $('#edNone', ov);
@@ -524,9 +525,11 @@
             box.innerHTML = `<div class="tgt"><span class="nm">${esc(inf.name)}</span>${tag}<span class="rg">${esc(regionText(inf))}</span>${me.guest ? '' : '<button id="edChg">바꾸기</button>'}</div>`;
             if ($('#edChg', ov)) $('#edChg', ov).onclick = () => drawTarget(ov, f, true);
             info.innerHTML = infoBlock(f);
+            syncHint(ov, f);
             return;
         }
         info.innerHTML = '';
+        syncHint(ov, f);
         box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름이나 지역" autocomplete="off"><div class="res" id="edRes" style="margin-top:6px"></div>`;
         const inp = $('#edSearch', ov), res = $('#edRes', ov);
         let hits = [];
@@ -564,6 +567,13 @@
         });
         parts.forEach(p => { if (has(p.name) || has(p.kind) || has(p.address)) out.push({ target: 'partner', ref_id: String(p.id), name: p.name, sub: String(p.address || '').split(/\s+/).slice(0, 2).join(' '), tag: '<span class="tg pt">거래처</span>', score: has(p.name) ? 0 : 2 }); });
         return out.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name)).slice(0, 40);
+    }
+    const SYNC_TXT = { AS: '업체관리 AS도 완료할지', 회수: '업체관리 회수 완료(종료)할지', 설치: '업체관리 설치날짜 넣을지' };
+    function syncHint(ov, f) {
+        const el = $('#edSync', ov); if (!el) return;
+        const t = f.target === 'company' && SYNC_TXT[f.kind];
+        el.textContent = t ? `🔗 완료하면 ${t} 물어봐` : '';
+        el.hidden = !t;
     }
     function infoBlock(f) {
         if (f.target === 'free') return '';

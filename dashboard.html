@@ -1664,6 +1664,28 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .navbar-right .action-btn { height: 38px; padding: 0 14px; border-radius: 999px; background: rgba(8,18,32,.55); border-color: rgba(255,255,255,.18); font-size: 12.5px; }
         .navbar-right .action-btn.util-icon { width: 38px; padding: 0; justify-content: center; }
         .user-profile { height: 38px; display: inline-flex; align-items: center; padding: 0 16px; background: linear-gradient(180deg, #F3D68C, #D2AA55); }
+        /* v309: 머리줄 도구 버튼 (거래처 · 모듈 · 데이터 · 로그아웃) */
+        .hb-group { display: inline-flex; align-items: center; gap: 8px; }
+        .hb-group:empty { display: none; }
+        .hb-sep { width: 1px; height: 26px; background: rgba(227,184,104,.35); margin: 0 2px; }
+        .navbar-right .hb, .hb { height: 40px; width: auto; padding: 0 15px 0 11px; border-radius: 10px; border: 1.5px solid #B8924E;
+            background: linear-gradient(180deg, #1F426F 0%, #142D4E 55%, #0E2039 100%); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em;
+            display: inline-flex; align-items: center; gap: 0; white-space: nowrap; cursor: var(--cur-hand);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.35); transition: border-color .15s, box-shadow .15s, transform .15s; }
+        .hb .hb-ic { width: 24px; height: 24px; flex-shrink: 0; display: block; }
+        .hb .hb-ic svg { width: 24px; height: 24px; display: block; }
+        .hb .hb-bar { width: 1px; height: 18px; background: rgba(255,255,255,.28); margin: 0 10px; }
+        .hb .dl-caret { margin-left: 6px; opacity: .7; }
+        .navbar-right .hb:hover, .hb:hover { border-color: #F3D68C; background: linear-gradient(180deg, #24497A 0%, #173257 55%, #10243F 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 3px rgba(243,214,140,.16), 0 2px 8px rgba(0,0,0,.4); }
+        .hb:active { transform: translateY(1px); }
+        @media (max-width: 1700px) { .hb .hb-bar { display: none; } .navbar-right .hb, .hb { padding: 0 10px; } }
+        .navbar-right .hb.hb-img, .hb.hb-img { padding: 0; border: 0; background: none; box-shadow: none; border-radius: 10px; height: 40px; }
+        .hb.hb-img img { height: 40px; width: auto; display: block; transition: filter .15s; }
+        .navbar-right .hb.hb-img:hover, .hb.hb-img:hover { background: none; box-shadow: none; }
+        .hb.hb-img:hover img { filter: brightness(1.12) drop-shadow(0 0 6px rgba(243,214,140,.45)); }
+        @media (max-width: 1700px) { .navbar-right .hb.hb-img, .hb.hb-img, .hb.hb-img img { height: 34px; } }
+        @media (max-width: 880px) { .hb-group, .hb-sep { display: none !important; } }
 
         /* ===== 작전 띠 ===== */
         .campaign { display: flex; align-items: stretch; margin: 6px 30px 0; border-radius: 12px 12px 0 0;
@@ -2354,11 +2376,14 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
                 <!-- 2026-10-06 16차-2: 다운로드 + 업로드 → "데이터" 메뉴 하나로 (내려받기 / 올리기 / 백업 3구역).
                      엑셀·PDF는 한 줄에 작은 버튼 두 개로 붙여서 메뉴 길이를 줄임 -->
+                <!-- v309: PC 머리줄 도구 = [거래처][일정 등 모듈] | [데이터][로그아웃] 같은 모양 (남색 판 · 얇은 금테 · 컬러 아이콘) · 폰은 금화 그대로 -->
+                <span class="hb-group desktop-only-action">
+                    <button type="button" class="hb hb-img" onclick="openPartners()" title="거래처 수첩 (공장·인증·부품…)" aria-label="거래처"><img src="assets/hb-partner.webp" alt="거래처" width="124" height="40"></button>
+                    <span id="modPcSlot" class="mod-slot hb-group"></span>
+                </span>
+                <span class="hb-sep desktop-only-action"></span>
                 <div class="dl-wrap desktop-only-action" id="dlWrap">
-                    <button type="button" class="action-btn" onclick="toggleDownloadMenu(event)" title="데이터 · 내려받기 / 올리기 / 백업">
-                        <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M3.5 8.5L7 5l3.5 3.5"/><path d="M17 4v15M13.5 15.5L17 19l3.5-3.5"/></svg>
-                        <span class="util-txt">데이터</span><span class="dl-caret">▾</span>
-                    </button>
+                    <button type="button" class="hb hb-img" onclick="toggleDownloadMenu(event)" title="데이터 · 내려받기 / 올리기 / 백업" aria-label="데이터"><img src="assets/hb-data.webp" alt="데이터" width="140" height="40"></button>
                     <div class="dl-menu" id="dlMenu">
                         <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>내려받기</div>
                         <div class="dl-row"><span class="dl-lbl">지금 보이는 업체 <b id="dlVisibleCount">0</b>건</span>
@@ -2389,9 +2414,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                 <button type="button" class="m-pt m-only" onclick="openPartners()" aria-label="거래처 수첩" title="거래처 수첩"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg></button>
                 <button type="button" class="m-add m-only" onclick="openModalForAdd()" aria-label="신규 업체 등록" title="신규 업체 등록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
-                <button class="action-btn util-icon lo-btn" onclick="handleLogout()" title="로그아웃" aria-label="로그아웃">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>
-                </button>
+                <button class="action-btn hb hb-img lo-btn" onclick="handleLogout()" title="로그아웃" aria-label="로그아웃"><img src="assets/hb-logout.webp" alt="로그아웃" width="64" height="40"></button>
                 <div class="user-profile" id="userProfileBadge" onclick="onUserBadgeClick(event)" title="클릭하면 모험가 수첩(장비 · 닉네임)">관리자</div>
             </div>
         </div>
@@ -2467,12 +2490,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                 </div>
                 <div class="filter-side-tools">
                     <!-- 2026-09-20: "+ 신규 업체 등록"을 그룹이동 바로 왼쪽으로 이동, 그룹이동과 같은 크기/디자인으로 축소 (대장님 요청) -->
-                    <span id="modPcSlot" class="mod-slot"></span><!-- v304: 기능 목록(modules.js) 버튼 자리 -->
-                    <!-- v292: PC 거래처 수첩 버튼 (폰은 로고줄 동전 버튼) -->
-                    <button class="icon-btn-move pt-pc-btn" onclick="openPartners()" title="거래처 수첩 (공장·인증·부품…)">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg>
-                        <span>거래처</span>
-                    </button>
                     <button class="icon-btn-move" onclick="openModalForAdd()" title="신규 업체 등록">
                         <span>+ 신규등록</span>
                     </button>
@@ -3657,9 +3674,17 @@ function showSyncStatus(msg, isError) {
             const mods = (window.RHEA_MODULES || []).filter(m => m && m.on !== false && m.url);
             const esc2 = (t) => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const pc = document.getElementById('modPcSlot'), mb = document.getElementById('modMSlot');
-            if (pc) pc.innerHTML = mods.map(m => `<button class="icon-btn-move" onclick="location.href='${esc2(m.url)}'" title="${esc2(m.title || m.name)}">${m.icon || ''}<span>${esc2(m.name)}</span></button>`).join('');
+            if (pc) pc.innerHTML = mods.map(m => `<button class="hb${m.btn ? ' hb-img' : ''}" onclick="openModuleTab('${esc2(m.url)}','rhea_${esc2(m.id)}')" title="${esc2(m.title || m.name)} · 새 탭" aria-label="${esc2(m.name)}">${m.btn ? `<img src="${esc2(m.btn)}" alt="${esc2(m.name)}" height="40">` : `<span class="hb-ic">${m.icon || ''}</span><span class="hb-bar"></span><span class="util-txt">${esc2(m.name)}</span>`}</button>`).join('');
             if (mb) mb.innerHTML = mods.map(m => `<button type="button" class="m-pt m-only" onclick="location.href='${esc2(m.url)}'" aria-label="${esc2(m.title || m.name)}" title="${esc2(m.title || m.name)}"${m.coin ? ` style="--coin:url('${esc2(m.coin)}')"` : ''}></button>`).join('');
         }
+        /* v309: PC 모듈 버튼 = 새 탭 (이미 열려 있으면 그 탭으로) · 이 창 이름 rheaops = 모듈에서 [업체관리]·[상세] 누르면 이 탭으로 돌아옴 */
+        function openModuleTab(url, name) {
+            const w = window.open('', name);
+            if (!w) { location.href = url; return; }
+            try { if (w.location.href === 'about:blank') w.location.href = url; } catch (e) { w.location.href = url; }
+            w.focus();
+        }
+        window.name = 'rheaops';
         renderModuleButtons();
 
         async function bootDashboard() {

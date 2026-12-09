@@ -4,11 +4,11 @@
      PC 검색줄 버튼 + 폰 로고줄 금화를 알아서 만듦 (dashboard 안엔 기능 이름이 없음)
    - 빼기: 줄을 지우거나 on: false  ·  더하기: 폴더 만들고 줄 추가 (README.md "모듈 붙이기")
    - 칸: id(폴더 이름) · name(버튼 글자) · title(마우스 올렸을 때) · url · coin(폰 금화 그림 96px, 모듈 폴더 안)
-         · icon(PC 버튼 앞 작은 그림 · SVG) · on
+         · btn(PC 머리줄 버튼 그림, 높이 80px · 없으면 icon+name) · icon(btn 없을 때 PC 버튼 아이콘 · SVG) · on
    ═══════════════════════════════════════════════════════════════ */
 window.RHEA_MODULES = [
     {
-        id: 'schedule', name: '일정', title: '주간 현장 일정 (동선 짜기)', url: 'schedule/', coin: 'schedule/coin.webp', on: true,
-        icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg>'
+        id: 'schedule', name: '일정', title: '주간 현장 일정 (동선 짜기)', url: 'schedule/', coin: 'schedule/coin.webp', btn: 'schedule/hb.webp', on: true,
+        icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.4" y="4.6" width="16.4" height="14.6" rx="2" fill="#ECEAE4"/><path d="M2.4 6.6a2 2 0 0 1 2-2h12.4a2 2 0 0 1 2 2v2.6H2.4z" fill="#E3B868"/><rect x="5.4" y="2.5" width="1.7" height="4.2" rx=".85" fill="#B98A35"/><rect x="14.1" y="2.5" width="1.7" height="4.2" rx=".85" fill="#B98A35"/><g fill="#8E98A6"><rect x="4.4" y="10.9" width="2.5" height="2.3" rx=".4"/><rect x="7.9" y="10.9" width="2.5" height="2.3" rx=".4"/><rect x="11.4" y="10.9" width="2.5" height="2.3" rx=".4"/><rect x="4.4" y="14.4" width="2.5" height="2.3" rx=".4"/><rect x="7.9" y="14.4" width="2.5" height="2.3" rx=".4"/></g><circle cx="17" cy="16.6" r="5.1" fill="#1D5FB8" stroke="#0B1A2E" stroke-width="1"/><circle cx="17" cy="16.6" r="3.5" fill="none" stroke="#fff" stroke-width="1.05"/><path d="M17 14.6v2.1h1.7" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     }
 ];

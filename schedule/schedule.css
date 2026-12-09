@@ -283,6 +283,8 @@ textarea.in { height: auto; min-height: 70px; padding: 8px 10px; line-height: 1.
 .seg.grp button { color: var(--c); }
 .seg.grp button.on { background: var(--c); border-color: var(--c); color: #fff; }
 .hint { font-size: 12px; color: var(--soft); }
+.hint.sync { margin-top: 5px; color: #2563EB; font-weight: 700; }
+.hint[hidden] { display: none; }
 
 .tgt { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: #F8FAFC; }
 .tgt .nm { font-weight: 800; font-size: 15.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
