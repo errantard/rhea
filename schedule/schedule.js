@@ -32,6 +32,10 @@
     let monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let flashDay = null;
     const UI_KEY = 'rheaSchUI';
+    const SKIP = '자동넘김';
+    const SORT_KEY = 'rheaSchPoolSort';
+    const SORTS = { old: '오래된순', new: '최신순', name: '이름순' };
+    let poolSort = (() => { try { const v = localStorage.getItem(SORT_KEY); return SORTS[v] ? v : 'old'; } catch (e) { return 'old'; } })();
     function saveUI() {
         try { sessionStorage.setItem(UI_KEY, JSON.stringify({ d: todayISO(), ws: iso(weekStart), ms: iso(monthStart), sel: mSel, open: openId, y: Math.round(window.scrollY) })); } catch (e) { }
     }
@@ -180,7 +184,7 @@
             sb.from('sch_items').select('*').gte('day', from).lte('day', to)
         ]);
         if (a.error) throw a.error; if (b.error) throw b.error;
-        items = (a.data || []).concat(b.data || []);
+        items = (a.data || []).concat(b.data || []).filter(x => x.note !== SKIP);
     }
     async function loadAll() {
         const [r1, r2, r3] = await Promise.all([
@@ -306,17 +310,23 @@
             while (b.scrollHeight > b.clientHeight + 1 && n < chips.length) { n++; chips[chips.length - n].hidden = true; more.hidden = false; more.textContent = `+${n}건 더`; }
         });
     }
+    function sortPool(list) {
+        const t = (x) => String(x.created_at || '');
+        const f = poolSort === 'new' ? (a, b) => t(b).localeCompare(t(a)) : poolSort === 'name' ? (a, b) => infoOf(a).name.localeCompare(infoOf(b).name, 'ko') : (a, b) => (t(a) ? 0 : 1) - (t(b) ? 0 : 1) || t(a).localeCompare(t(b));
+        return list.slice().sort(f);
+    }
+    const sortBtn = (cls) => `<button class="${cls}" data-act="pool-sort" title="날짜 미정 정렬 바꾸기">↕ ${SORTS[poolSort]}</button>`;
     function poolHtml() {
-        const list = dayList(null);
+        const list = sortPool(dayList(null));
         const regs = {}; list.forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
-        const keys = Object.keys(regs).sort((a, b) => (a === '기타') - (b === '기타') || regs[b].length - regs[a].length || a.localeCompare(b));
+        const keys = Object.keys(regs);
         const body = list.length ? keys.map(k => `<div class="sc-reg"><span>${esc(k)}</span><span>${regs[k].length}</span></div>` + regs[k].map(poolRow).join('')).join('')
             : `<div class="sc-pempty">날짜 안 정한 곳이 여기 모여.<br>요일 칸으로 끌어다 놓으면 일정이 돼.</div>`;
         return `<div class="sc-ph"><h3>📌 날짜 미정 <small>${list.length}곳</small></h3>
-            <div class="sc-ptools w-only"><button class="sc-psearch" data-act="add" data-day="none">🔍 검색해서 넣기</button><button class="sc-pbtn" data-act="import" title="업체관리의 AS 요청·회수대기 업체 골라서 넣기">📥 불러오기</button></div></div>
+            <div class="sc-ptools w-only"><button class="sc-psearch" data-act="add" data-day="none">🔍 검색해서 넣기</button>${sortBtn('sc-pbtn sc-psort')}<button class="sc-pbtn" data-act="import" title="임대 기간이 끝난 회수대기 업체 골라서 넣기">📦 회수대기</button></div></div>
             <div class="sc-plist">${body}</div>
             ${list.length ? `<div class="sc-pmap"><button class="sc-pbtn map" data-act="map" data-day="none">🗺 ${mapPick.size ? `고른 ${mapPick.size}곳 지도` : '전체 지도'}</button>${mapPick.size ? '<button class="sc-pbtn" data-act="map-clear">체크 풀기</button>' : ''}</div>` : ''}
-            <div class="sc-phint">같은 지역끼리 모여 보여 · 끌어서 요일 칸에 놓기 · 체크 = 지도로 볼 곳</div>`;
+            <div class="sc-phint">업체관리 AS 요청은 여기 자동으로 들어와 · 끌어서 요일 칸에 놓기 · 체크 = 지도로 볼 곳</div>`;
     }
     function poolRow(it) {
         const inf = infoOf(it);
@@ -383,8 +393,8 @@
                 g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', cls)).join('');
         }).join('');
         else {
-            const regs = {}; list.forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
-            body = Object.keys(regs).sort((a, b) => (a === '기타') - (b === '기타') || regs[b].length - regs[a].length).map(k =>
+            const regs = {}; sortPool(list).forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
+            body = Object.keys(regs).map(k =>
                 `<div class="m-gh g-N">${esc(k)}<span class="n">${regs[k].length}곳</span></div>` + regs[k].map(it => mCard(it, '', 'g-N')).join('')).join('');
         }
         const icons = `<span class="sc-sync" id="scSync" style="min-width:0"></span>
@@ -401,7 +411,7 @@
         <header class="sc-head">${head}</header>
         ${mo ? mMonthHtml(today) : ''}
         ${sel ? ckHtml(sel, 'm-ck') : ''}
-        <div class="m-list">${dayTitle}${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
+        <div class="m-list">${dayTitle}${!sel && list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}</div>` : ''}${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
         <button class="m-fab w-only" data-act="add" data-day="${sel || 'none'}" aria-label="일정 추가">＋</button>`;
     }
     function mMonthHtml(today) {
@@ -500,7 +510,7 @@
             if ($('#edSave', ov)) $('#edSave', ov).onclick = () => submitEdit(ov);
             if ($('#edDel', ov)) $('#edDel', ov).onclick = async () => {
                 if (!await ask(`"${infoOf(it).name}" 일정을 지울까?`, '지우기', true)) return;
-                if (await remove('sch_items', it.id)) { items = items.filter(x => x.id !== it.id); render(); toast('지웠어'); }
+                if (await deleteItem(it)) { items = items.filter(x => x.id !== it.id); render(); toast('지웠어'); }
             };
             ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'edSearch' && !e.isComposing && $('#edSave', ov)) submitEdit(ov); });
         });
@@ -619,17 +629,57 @@
         if (c.install_date && today < parseISO(String(c.install_date).slice(0, 10))) return false;
         const e = rentalEnd(c); return !!e && e < today;
     }
+    function needSkip(it) {
+        if (it.target !== 'company' || it.kind !== 'AS' || it.status === '완료') return false;
+        const c = comps.get(it.ref_id); if (!c || c.status !== '요청') return false;
+        return !items.some(x => x.id !== it.id && x.target === 'company' && x.ref_id === it.ref_id && x.status !== '완료');
+    }
+    async function deleteItem(it) {
+        if (!needSkip(it)) return remove('sch_items', it.id);
+        return save('sch_items', { id: it.id, day: null, grp: '', status: '완료', note: SKIP });
+    }
+    async function autoAddAs() {
+        if (me.guest || !ready) return;
+        try {
+            const req = [...comps.values()].filter(c => c.status === '요청').map(c => String(c.id));
+            const sk = await sb.from('sch_items').select('id,ref_id').eq('note', SKIP);
+            if (sk.error) throw sk.error;
+            for (const r of (sk.data || []).filter(r => !req.includes(String(r.ref_id)))) await sb.from('sch_items').delete().eq('id', r.id);
+            if (!req.length) return;
+            const op = await sb.from('sch_items').select('ref_id').eq('target', 'company').in('ref_id', req).or(`status.neq.완료,note.eq.${SKIP}`);
+            if (op.error) throw op.error;
+            const have = new Set((op.data || []).map(r => String(r.ref_id)));
+            const add = req.filter(r => !have.has(r));
+            if (!add.length) return;
+            const peers = dayList(null); let ord = peers.length ? Math.max(...peers.map(x => x.ord || 0)) + 1 : 0;
+            let n = 0;
+            for (const ref of add) {
+                const base = { day: null, time: '', grp: '', ord: ord++, kind: 'AS', target: 'company', ref_id: ref, title: (comps.get(ref) || {}).place_name || '', memo: '', chk: {}, status: '예정', note: '', created_by: me.name, updated_at: nowISO() };
+                for (const id of ['as_' + ref + '_' + todayISO(), 'as_' + ref + '_' + Date.now().toString(36)]) {
+                    const { data, error } = await sb.from('sch_items').insert(Object.assign({ id }, base)).select();
+                    if (!error && data && data.length) { items.push(data[0]); n++; break; }
+                    if (!error || error.code !== '23505') { if (error) throw error; break; }
+                    const ex = await sb.from('sch_items').select('status,note').eq('id', id).single();
+                    if (!ex.error && ex.data && ex.data.status !== '완료' && ex.data.note !== SKIP) break;
+                }
+            }
+            if (n) { render(); toast(`업체관리 AS 요청 ${n}곳이 날짜 미정에 들어왔어`); }
+        } catch (e) { console.error(e); }
+    }
+    async function refreshComps() {
+        const { data, error } = await sb.from('companies').select(COMP_COLS);
+        if (error || !data) return;
+        comps.clear(); data.forEach(c => comps.set(String(c.id), c));
+    }
     function openImport() {
         if (me.guest) return;
         const live = new Set(items.filter(x => x.target === 'company' && x.status !== '완료').map(x => x.ref_id));
         const all = [...comps.values()];
-        const asList = all.filter(c => c.status === '요청').sort((a, b) => String(a.region_si).localeCompare(String(b.region_si)));
         const rtList = all.filter(isAwaiting).sort((a, b) => String(a.region_si).localeCompare(String(b.region_si)));
         const row = (c, kind) => { const has = live.has(String(c.id)); return `<label class="${has ? 'has' : ''}"><input type="checkbox" data-id="${c.id}" data-kind="${kind}" ${has ? 'disabled' : ''}><span class="nm">${esc(c.place_name)}</span><span class="rg">${esc([shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '))}</span>${has ? '<span class="x">이미 있음</span>' : ''}</label>`; };
         const body = `<div class="hint">고른 업체만 <b>날짜 미정</b>에 들어가. 업체관리 쪽은 안 바뀌어.</div>
-            <div class="imp-h">🔧 AS 요청 ${asList.length}</div><div class="imp">${asList.map(c => row(c, 'AS')).join('') || '<div class="hint">없음</div>'}</div>
-            <div class="imp-h" style="margin-top:6px">📦 회수대기 ${rtList.length}</div><div class="imp">${rtList.map(c => row(c, '회수')).join('') || '<div class="hint">없음</div>'}</div>`;
-        openSheet('📥 업체관리에서 불러오기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="impGo">날짜 미정에 넣기</button>', (ov) => {
+            <div class="imp-h">📦 회수대기 ${rtList.length}</div><div class="imp">${rtList.map(c => row(c, '회수')).join('') || '<div class="hint">없음</div>'}</div>`;
+        openSheet('📦 회수대기 불러오기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="impGo">날짜 미정에 넣기</button>', (ov) => {
             const btn = $('#impGo', ov);
             const upd = () => { const n = ov.querySelectorAll('.imp input:checked').length; btn.textContent = n ? `${n}곳 날짜 미정에 넣기` : '날짜 미정에 넣기'; btn.disabled = !n; };
             ov.querySelectorAll('.imp input').forEach(i => i.onchange = upd); upd();
@@ -1142,7 +1192,7 @@
         closeMenu();
         const m = document.createElement('div'); m.className = 'sc-menu'; m.id = 'scMenu';
         m.innerHTML = `<a href="${DASH}">🏰 업체관리</a>
-            <button class="w-only" data-act="import">📥 업체관리에서 불러오기</button>
+            <button class="w-only" data-act="import">📦 회수대기 불러오기</button>
             ${view === 'm' ? '' : '<button data-act="copy">📋 글자로 복사</button>'}
             ${view === 'm' ? '' : '<button class="w-only" data-act="carry">↪ 미완료 다음 주로</button>'}
             <button data-act="view" data-v="${view === 'm' ? 'w' : 'm'}">${view === 'm' ? '🗓 주간 보기' : '📆 월간 보기'}</button>
@@ -1168,6 +1218,7 @@
             case 'add': openEdit(null, el.dataset.day || null); break;
             case 'edit': if (!drag) openEdit(id || el.closest('[data-id]').dataset.id); break;
             case 'import': openImport(); break;
+            case 'pool-sort': { const k = Object.keys(SORTS); poolSort = k[(k.indexOf(poolSort) + 1) % k.length]; try { localStorage.setItem(SORT_KEY, poolSort); } catch (e) { } render(); break; }
             case 'copy': copyText(); break;
             case 'carry': carryOver(); break;
             case 'bases': openBases(); break;
@@ -1213,8 +1264,10 @@
         try {
             await fresh();
             try { await loadItems(); } catch (e) { if (!isJwt(e)) throw e; await fresh(true); await loadItems(); }
+            await refreshComps();
         } catch (e) { console.error(e); toast('불러오기 실패: ' + (e.message || e), true); }
         render();
+        autoAddAs();
     }
 
     async function boot() {
@@ -1240,6 +1293,7 @@
             return;
         }
         ready = true; render();
+        autoAddAs();
         if (ui && ui.y) requestAnimationFrame(() => window.scrollTo(0, ui.y));
         let scT = null;
         window.addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(saveUI, 150); }, { passive: true });
