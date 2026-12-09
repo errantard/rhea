@@ -2889,13 +2889,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     </div>
                 </div>
                 <div class="detail-side">
-                    <div class="as-header"><span>AS 이력 · 메모<span class="help-tip" tabindex="0" data-help="memo" aria-label="입력 도움말">?</span></span> <span class="as-count" id="detailMemoCount"></span></div>
+                    <div class="as-header"><span>이력 · 메모<span class="help-tip" tabindex="0" data-help="memo" aria-label="입력 도움말">?</span></span> <span class="as-count" id="detailMemoCount"></span></div>
                     <div class="as-thread" id="detailMemoList"></div>
                     <div class="as-input-wrap">
                         <div class="as-date-row"><label for="detailNewMemoDate">📅 날짜</label><input type="date" id="detailNewMemoDate" max="9999-12-31" title="이 날짜로 등록돼요 (지난 일이면 먼저 바꾸고 등록)"><button type="button" class="rp-stage-btn" id="rpStageBtn" onclick="RheaPhoto.stagePick()" title="사진 같이 등록 (카드당 5장)">📷 0/5</button></div>
                         <div class="rp-staged" id="rpStaged" hidden></div>
                         <div class="as-input-row">
-                            <textarea id="detailNewMemoInput" placeholder="새 메모/AS 이력 입력... (Ctrl+Enter로 등록)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();addDetailMemoItem();}"></textarea>
+                            <textarea id="detailNewMemoInput" placeholder="새 메모/이력 입력... (Ctrl+Enter로 등록)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();addDetailMemoItem();}"></textarea>
                             <button type="button" class="as-send" onclick="addDetailMemoItem()">등록</button>
                         </div>
                     </div>
@@ -3147,7 +3147,7 @@ function showSyncStatus(msg, isError) {
         // 이후 새로 작성하는 AS메모부터 이 닉네임으로 자동 기록됨 (이미 작성된 과거 메모는 그대로 유지 — 안 바뀜).
         async function handleEditNickname() {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const newName = prompt('내 닉네임(실명)을 입력하세요.\n앞으로 새로 남기는 AS 이력에 이 이름으로 자동 기록됩니다.\n(이미 작성된 과거 이력은 그대로 유지되고 바뀌지 않아요)', currentUserNickname || '');
+            const newName = prompt('내 닉네임(실명)을 입력하세요.\n앞으로 새로 남기는 이력에 이 이름으로 자동 기록됩니다.\n(이미 작성된 과거 이력은 그대로 유지되고 바뀌지 않아요)', currentUserNickname || '');
             if (newName === null) return; // 취소
             const trimmed = newName.trim();
             try {
@@ -3965,7 +3965,7 @@ function showSyncStatus(msg, isError) {
                     const m = last(i);
                     const d = m ? parseLooseDate(m.date) : null;
                     const ago = d ? daysBetween(todayZero(), d) : null;
-                    const sub = escapeHtml([regionOf(i), m ? m.text : 'AS 이력 없음'].filter(Boolean).join(' · '));
+                    const sub = escapeHtml([regionOf(i), m ? m.text : '이력 없음'].filter(Boolean).join(' · '));
                     return rowHtml(i, sub, ago === null ? '' : (ago <= 0 ? '오늘' : `${ago}일 전`), ago !== null && ago >= 3, '');
                 }).join('');
                 return { head: `🔧 AS 요청 업체 (${items.length})`, warn: true, body: list || '<div class="hf-pop-empty">AS 요청이 없어요 ✓</div>', foot: '업체를 누르면 상세 · 패널을 누르면 표에서 모아보기' };
@@ -4054,7 +4054,7 @@ function showSyncStatus(msg, isError) {
         window.addEventListener('scroll', hidePopoverNow, true);
 
         // 회수대기 → [회수완료]: 상태를 "종료"로 바꿈 (상세팝업에서 종료로 바꾸는 것과 같은 결과)
-        // v267: 임대 업체를 종료(회수완료)할 때 AS 이력에 오늘 날짜로 "• 기기 회수 완료" 한 줄 (회수일 = 그 카드 날짜, 카드에서 고치기 가능)
+        // v267: 임대 업체를 종료(회수완료)할 때 이력에 오늘 날짜로 "• 기기 회수 완료" 한 줄 (회수일 = 그 카드 날짜, 카드에서 고치기 가능)
         function withReturnMemo(list) {
             return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• 기기 회수 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
         }
@@ -4065,7 +4065,7 @@ function showSyncStatus(msg, isError) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const item = findItemLocation(id).item;
             if (!item) return;
-            if (!confirm(`'${item.placeName}' 기기 회수를 완료했나요?\n상태가 "종료"로 바뀌고 목록에서 숨겨져요. (종료 보기에서 다시 볼 수 있어요)\nAS 이력에 오늘 날짜로 "기기 회수 완료"가 남아요.`)) return;
+            if (!confirm(`'${item.placeName}' 기기 회수를 완료했나요?\n상태가 "종료"로 바뀌고 목록에서 숨겨져요. (종료 보기에서 다시 볼 수 있어요)\n이력에 오늘 날짜로 "기기 회수 완료"가 남아요.`)) return;
             try {
                 const nowIso = new Date().toISOString();
                 const memoList = withReturnMemo(item.memoList);
@@ -4701,7 +4701,7 @@ function generateUniqueId() {
 
                 if (!item.memoList) item.memoList = [];
                 let latestMemoText = '-';
-                let fullTooltipText = '등록된 AS 이력이 없습니다.';
+                let fullTooltipText = '등록된 이력이 없습니다.';
 
                 if (item.memoList.length > 0) {
                      const latest = item.memoList[item.memoList.length - 1];
@@ -5153,7 +5153,7 @@ function generateUniqueId() {
                         ${mCardTag(item)}
                     </div>
                     <div class="mc-mid${naviBtn ? ' has-navi' : ''}"><div class="mc-sub2">${escapeHtml(sub || '-')}</div>
-                    <div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')"><span>${escapeHtml(memo ? memo.text : 'AS 이력 없음')}</span>${window.RheaPhoto ? RheaPhoto.badge(item.id) : ''}${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>${naviBtn}</div>
+                    <div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')"><span>${escapeHtml(memo ? memo.text : '이력 없음')}</span>${window.RheaPhoto ? RheaPhoto.badge(item.id) : ''}${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>${naviBtn}</div>
                     <div class="mc-acts">${callBtn}${midBtn}${lastBtn}</div>
                 </div>`;
             }).join('');
@@ -5227,7 +5227,7 @@ function generateUniqueId() {
                 const oldest = items.length ? mLatestMemo(items[0]) : null;
                 html += `<div class="m-sh"><span class="m-sh-t warn">🔥 봉화 · AS 요청</span><span class="m-sh-c">${items.length}곳 · 오래된 순</span></div>`;
                 if (oldest && oldest.ago !== null) html += `<div class="m-ssub">가장 오래된 기록 ${mAgoText(oldest.ago)}</div>`;
-                html += `<div class="m-rows">${items.map(i => { const m = mLatestMemo(i); return row(i, [mRegion(i), m ? m.text : 'AS 이력 없음'].filter(Boolean).join(' · '), m ? mAgoText(m.ago) : '', m && m.ago !== null && m.ago >= 3, callHtml(i)); }).join('') || '<div class="m-empty">AS 요청이 없어요 ✓</div>'}</div>`;
+                html += `<div class="m-rows">${items.map(i => { const m = mLatestMemo(i); return row(i, [mRegion(i), m ? m.text : '이력 없음'].filter(Boolean).join(' · '), m ? mAgoText(m.ago) : '', m && m.ago !== null && m.ago >= 3, callHtml(i)); }).join('') || '<div class="m-empty">AS 요청이 없어요 ✓</div>'}</div>`;
                 html += `<div class="m-sf"><button type="button" class="a" onclick="mSheetCollect()">${asOnly ? '모아보기 해제' : '목록에서 모아보기'}</button><button type="button" class="b" onclick="closeMobileSheet()">닫기</button></div>`;
             } else {
                 const cnt = (st) => all.filter(i => passesHeaderFilters(i, { division: 'lease', group: ALL_GROUP_KEY, stage: st, ended: false, nw: false, as: false })).length;
@@ -6111,7 +6111,7 @@ function generateUniqueId() {
             countEl.textContent = list.length ? `${list.length}건 · 오래된순` : '';
 
             if (!list.length) {
-                listEl.innerHTML = '<div class="as-empty">등록된 AS 이력이 없습니다.</div>';
+                listEl.innerHTML = '<div class="as-empty">등록된 이력이 없습니다.</div>';
                 return;
             }
             // memoList는 등록순(오래된 게 먼저)으로 저장되므로 그대로 위→아래 렌더링하면 "오래된 기록이 위,
@@ -6316,7 +6316,7 @@ function generateUniqueId() {
             const memoIndex = item.memoList.findIndex(m => m.id === memoId);
             if (memoIndex === -1) return;
 
-            if (!confirm('이 AS 이력을 삭제하시겠습니까?')) return;
+            if (!confirm('이 이력을 삭제하시겠습니까?')) return;
             const removed = item.memoList.splice(memoIndex, 1);
             try {
                 await persistMemoList(item);
@@ -6380,7 +6380,7 @@ function generateUniqueId() {
             const req = val === '요청';
             const asBtn = document.getElementById('detailPickAs');
             asBtn.classList.toggle('is-req', req);
-            asBtn.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 AS 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요';
+            asBtn.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요';
             document.getElementById('detailPickAsTxt').textContent = req ? 'AS 완료' : 'AS 요청';
             document.getElementById('detailAsLive').classList.toggle('show', req);
             document.getElementById('detailPickEnd').classList.toggle('active', val === '종료');
@@ -6540,7 +6540,7 @@ function generateUniqueId() {
             const keys = new Set(Object.keys(a).concat(Object.keys(b)));
             for (const k of keys) {
                 if (skip[k]) continue;
-                // AS 이력의 id는 불러올 때마다 새로 붙을 수 있어서 비교에서 뺌
+                // 이력의 id는 불러올 때마다 새로 붙을 수 있어서 비교에서 뺌
                 const norm = (v) => (v === undefined || v === null) ? '' : (k === 'memoList' && Array.isArray(v) ? v.map(m => { const { id, ...rest } = m || {}; return rest; }) : v);
                 const va = norm(a[k]), vb = norm(b[k]);
                 if (JSON.stringify(va) !== JSON.stringify(vb)) return false;
@@ -6582,9 +6582,9 @@ function generateUniqueId() {
                 checked: targetItem.checked
             };
             if (!formItem.placeName.trim()) { alert('장소명을 입력해주세요.'); return; }
-            // v267: 임대 업체를 이번 저장으로 종료하면(상세 [종료]) AS 이력에 회수 기록
+            // v267: 임대 업체를 이번 저장으로 종료하면(상세 [종료]) 이력에 회수 기록
             if (isLeaseItem(formItem) && targetItem.status !== '종료' && formItem.status === '종료') formItem.memoList = withReturnMemo(formItem.memoList);
-            // v308: 요청 → [AS 완료]로 저장하면 AS 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
+            // v308: 요청 → [AS 완료]로 저장하면 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
             if (targetItem.status === '요청' && formItem.status === '정상') formItem.memoList = withAsDoneMemo(formItem.memoList);
 
             const saveBtn = document.getElementById('detailSaveBtn');

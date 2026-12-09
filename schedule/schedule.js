@@ -7,7 +7,7 @@
     const MOBILE_MAX = 880;
     const DAY_KO = ['월', '화', '수', '목', '금', '토', '일'];
     const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
-    const KINDS = ['설치', 'AS', '회수', '교육', '수령', '기타'];
+    const KINDS = ['설치', 'AS', '회수', '방문', '기타'];
     const STATUS = ['예정', '완료', '보류'];
     const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date,memo_list,devices';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
@@ -47,7 +47,7 @@
             return u;
         } catch (e) { return null; }
     }
-    const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 교육: 'k-ed', 수령: 'k-rc', 기타: 'k-et' };
+    const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 방문: 'k-vi', 기타: 'k-et' };
     const HOLI = {
         '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴', '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
         '2026-05-01': '노동절', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날', '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일',
@@ -485,17 +485,15 @@
         const ro = me.guest;
         const body = `
             <div class="fl"><label>어디</label><div id="edTgt"></div></div>
-            <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:170px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button></div></div>
-            <div class="fl"><label>시간</label><input class="in" id="edTime" placeholder="예: 09:30 · 오전 · 10~12시" value="${esc(f.time)}" style="max-width:220px" ${ro ? 'disabled' : ''}></div>
-            <div class="fl"><label>그룹</label><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div></div>
-            <div class="fl top"><label>종류</label><div><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div><div class="hint sync" id="edSync"></div></div></div>
-            <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="3" placeholder="예: 결제기 교체 [결제기 / 케이블]" ${ro ? 'disabled' : ''}>${esc(f.memo)}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>
-            ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>
-            <div class="fl top"><label>현장 메모</label><textarea class="in" id="edNote" rows="2" placeholder="보류 이유 · 다녀온 결과" ${ro ? 'disabled' : ''}>${esc(f.note)}</textarea></div>` : ''}
-            <div id="edInfo"></div>`;
+            <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:160px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button><input class="in ed-time" id="edTime" placeholder="시간 예: 09:30 · 오전" value="${esc(f.time)}" ${ro ? 'disabled' : ''}></div></div>
+            <div class="fl top"><label>그룹</label><div><div class="row ed-gk"><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div><span class="ed-k">종류</span><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div><div class="hint sync" id="edSync"></div></div></div>
+            ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>` : ''}
+            <div id="edInfo"></div>
+            <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="2" placeholder="예: 결제기 교체 [결제기 / 케이블] · 보류 이유 (이 일정에만)" ${ro ? 'disabled' : ''}>${esc([f.memo, f.note].filter(Boolean).join('\n'))}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>`;
         const foot = `${it && it.created_by ? `<span class="by">넣은 사람 ${esc(it.created_by)}</span>` : '<span class="by"></span>'}
             ${it && !ro ? '<button class="bt del" id="edDel">삭제</button>' : ''}<button class="bt" data-act="close">${ro ? '닫기' : '취소'}</button>${ro ? '' : `<button class="bt pri" id="edSave">${it ? '저장' : '넣기'}</button>`}`;
         openSheet(it ? '일정' : '＋ 일정 넣기', body, foot, (ov) => {
+            ov.querySelector('.sc-sheet').classList.add('ed-sheet');
             sheet = { f, isNew: !it };
             const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
                 if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
@@ -596,7 +594,7 @@
         if (!f.target) { toast('어디 가는지 먼저 골라줘', true); return; }
         f.time = $('#edTime', ov).value.trim();
         f.memo = $('#edMemo', ov).value.replace(/\s+$/, '');
-        if ($('#edNote', ov)) f.note = $('#edNote', ov).value.trim();
+        f.note = '';
         const fields = ['day', 'time', 'grp', 'kind', 'target', 'ref_id', 'title', 'memo', 'chk', 'status', 'note'];
         if (s.isNew) {
             const peers = dayList(f.day);
@@ -768,7 +766,7 @@
         const it = items.find(x => x.id === id); if (!it) return;
         const old = it.status; it.status = it.status === st ? '예정' : st; render();
         if (!await save('sch_items', { id, status: it.status })) { it.status = old; render(); }
-        else if (it.status === '보류') toast('보류 이유는 ✏️ 에서 현장 메모로 남겨줘');
+        else if (it.status === '보류') toast('보류 이유는 ✏️ 할 것에 남겨줘');
         else if (it.status === '완료') syncCompany(it);
     }
     const doneDay = (it) => it.day && it.day <= todayISO() ? it.day : todayISO();
@@ -813,7 +811,7 @@
         if (c.status !== '요청') return;
         const d = doneDay(it);
         const others = items.filter(x => x.id !== it.id && x.target === 'company' && x.ref_id === it.ref_id && x.kind === 'AS' && x.status !== '완료').length;
-        const msg = `업체관리 "${c.place_name}"도 AS 완료할까?\n\n· 업체관리: AS 진행 중 → 정상\n· AS 이력에 ${dayTxt(d)} "• AS 완료" 기록` + (others ? `\n\n⚠ 이 업체 안 끝난 AS 일정이 ${others}개 더 있어` : '');
+        const msg = `업체관리 "${c.place_name}"도 AS 완료할까?\n\n· 업체관리: AS 진행 중 → 정상\n· 이력에 ${dayTxt(d)} "• AS 완료" 기록` + (others ? `\n\n⚠ 이 업체 안 끝난 AS 일정이 ${others}개 더 있어` : '');
         if (!await ask(msg, 'AS 완료')) return;
         synced(await compWrite(it.ref_id, 'status,memo_list', row => row.status !== '요청' ? '업체관리는 이미 AS 완료돼 있어'
             : { status: '정상', memo_list: memoPut(row.memo_list, '• AS 완료', d) }), '업체관리도 AS 완료했어 ✅');
@@ -821,7 +819,7 @@
     async function syncReturn(it, c) {
         if (c.division !== '임대' || c.status === '종료') return;
         const d = doneDay(it);
-        const msg = `업체관리 "${c.place_name}"도 회수 완료할까?\n\n· 업체관리: 임대 → 종료 (목록에서 빠지고 종료 보기에 남아)\n· AS 이력에 ${dayTxt(d)} "• 기기 회수 완료" 기록`;
+        const msg = `업체관리 "${c.place_name}"도 회수 완료할까?\n\n· 업체관리: 임대 → 종료 (목록에서 빠지고 종료 보기에 남아)\n· 이력에 ${dayTxt(d)} "• 기기 회수 완료" 기록`;
         if (!await ask(msg, '회수 완료')) return;
         synced(await compWrite(it.ref_id, 'status,division,memo_list', row => row.status === '종료' ? '업체관리는 이미 종료돼 있어'
             : { status: '종료', memo_list: memoPut(row.memo_list, '• 기기 회수 완료', d) }), '업체관리도 회수 완료했어 ✅');
@@ -836,7 +834,7 @@
         const body = `<div class="ask"><p>업체관리 "${esc(c.place_name)}"에 설치날짜 <b>${dayTxt(d)}</b> 넣을까?</p></div>
             ${empty.length ? `<div class="imp">${empty.map(o => `<label><input type="checkbox" data-i="${o.i}" checked><span class="nm">기기 ${o.n}${[o.x.model, o.x.type].filter(Boolean).length ? ' · ' + esc([o.x.model, o.x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">설치날짜 빈 칸</span></label>`).join('')}</div>` : ''}
             ${lease ? `<div class="hint">· 임대 시작 ${dayTxt(d)}${end ? ` → 끝 ${dayTxt(iso(end))} (${esc(c.rental_period || '1개월')})` : ''}</div>` : ''}
-            <div class="hint">· AS 이력에 "• 기기 설치 완료" 기록</div>`;
+            <div class="hint">· 이력에 "• 기기 설치 완료" 기록</div>`;
         const picks = await new Promise(res => {
             const ov = openSheet('확인', body, '<button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">설치날짜 넣기</button>');
             const yes = ov.querySelector('[data-k=yes]');
@@ -877,11 +875,10 @@
         }).join('');
     }
     function asRow(ref) {
-        const l = asOf(ref), last = l[l.length - 1];
-        const line = last ? String(last.text || '').split('\n').map(x => x.replace(/^\s*[•-]\s?/, '').trim()).find(Boolean) || '' : '';
-        const d = last ? ymd(last.date) : '';
-        const dd = /^\d{4}-/.test(d) ? d.slice(5).replace('-', '/') : d;
-        return `<button class="as-row" data-act="as" data-id="${esc(ref)}" data-as-row="${esc(ref)}"><span class="k">AS</span><span class="t">${last ? `<small>${esc(dd)}</small> ${esc(line)}` : '<em>AS 이력 없음</em>'}</span><span class="n">${l.length ? l.length + '건 ' : ''}›</span></button>`;
+        const l = asOf(ref);
+        const md2 = (d) => /^\d{4}-/.test(d) ? d.slice(5).replace('-', '/') : d;
+        const body = l.length ? l.slice(-5).reverse().map(m => `<div class="ab-it"><b>${esc(md2(ymd(m.date)))}</b><div class="tx">${asView(m.text)}</div></div>`).join('') : '<div class="ab-none">아직 이력이 없어</div>';
+        return `<div class="as-blk" data-act="as" data-id="${esc(ref)}" data-as-row="${esc(ref)}"><div class="ab-h"><span class="k">📝 이력 · 메모</span>${l.length ? `<span class="n">${l.length}건</span>` : ''}<span class="go">${me.guest ? '전체 보기' : '전체 · 쓰기'} ›</span></div><div class="ab-b">${body}</div></div>`;
     }
     function asSync(ref) {
         render();
@@ -907,7 +904,7 @@
             return `<div class="as-it ${own ? 'own' : ''}" data-mid="${esc(m.id || '')}"><div class="mt"><b>${esc(ymd(m.date))}</b>${m.author ? `<span>· ${esc(m.author)}</span>` : ''}${own && !ed ? '<button class="as-e" data-k="edit">✏️ 고치기</button>' : ''}</div>${ed
                 ? `<textarea class="in as-ta" rows="2">${esc(m.text || '')}</textarea><div class="as-eb"><button class="bt del" data-k="del">지우기</button><span></span><button class="bt" data-k="cancel">취소</button><button class="bt pri" data-k="save">저장</button></div>`
                 : `<div class="tx">${asView(m.text)}</div>`}</div>`;
-        }).join('') + (others ? '<div class="hint as-ft">내가 쓴 것만 여기서 고칠 수 있어 · 나머지는 업체관리에서</div>' : '') : '<div class="hint as-ft">아직 AS 이력이 없어</div>';
+        }).join('') + (others ? '<div class="hint as-ft">내가 쓴 것만 여기서 고칠 수 있어 · 나머지는 업체관리에서</div>' : '') : '<div class="hint as-ft">아직 이력이 없어</div>';
         const ta = $('.as-it textarea', box);
         if (ta) { asGrow(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
         else if (toEnd) box.scrollTop = box.scrollHeight;
@@ -917,13 +914,13 @@
         asClose(); asRef = ref;
         const ov = document.createElement('div');
         ov.className = 'sc-ov as-ov'; ov.id = 'scAsOv';
-        ov.innerHTML = `<div class="sc-sheet as-sheet" role="dialog" aria-label="AS 이력"><div class="sc-sh"><h3>🛠 ${esc(c.place_name || '')} · AS 이력</h3><button class="sc-x" data-k="x" aria-label="닫기">✕</button></div><div class="sc-sb as-list"></div>${me.guest ? '' : `<div class="as-new"><div class="row"><input class="in" type="date" id="asDate" max="9999-12-31" value="${todayISO()}"><span class="hint">- 스페이스 → • · Tab → 하위 줄</span></div><div class="as-nr"><textarea class="in as-ta" id="asText" rows="1" placeholder="• 오늘 한 일"></textarea><button class="bt pri" data-k="add">등록</button></div></div>`}</div>`;
+        ov.innerHTML = `<div class="sc-sheet as-sheet" role="dialog" aria-label="이력 · 메모"><div class="sc-sh"><h3>📝 ${esc(c.place_name || '')} · 이력 · 메모</h3><button class="sc-x" data-k="x" aria-label="닫기">✕</button></div><div class="sc-sb as-list"></div>${me.guest ? '' : `<div class="as-new"><div class="row"><input class="in" type="date" id="asDate" max="9999-12-31" value="${todayISO()}"><span class="hint">- 스페이스 → • · Tab → 하위 줄</span></div><div class="as-nr"><textarea class="in as-ta" id="asText" rows="1" placeholder="• 오늘 한 일"></textarea><button class="bt pri" data-k="add">등록</button></div></div>`}</div>`;
         ov.addEventListener('mousedown', e => { if (e.target === ov) ov._down = true; });
         ov.addEventListener('click', e => { if (e.target === ov && ov._down) { asClose(); return; } ov._down = false; asClick(e); });
         bindBullets(ov);
         document.body.appendChild(ov);
         drawAs(true);
-        try { await asFetch(ref); if (asRef === ref && !asEdit) drawAs(true); } catch (e) { console.error(e); toast('AS 이력을 새로 못 받았어', true); }
+        try { await asFetch(ref); if (asRef === ref && !asEdit) drawAs(true); } catch (e) { console.error(e); toast('이력을 새로 못 받았어', true); }
     }
     async function asWrite(mutate) {
         if (me.guest) { toast('🔒 게스트는 보기만 할 수 있어요', true); return false; }
@@ -969,7 +966,7 @@
             if (blank(t)) { ta.focus(); return; }
             b.disabled = true;
             if (await asWrite(l => { let at = l.findIndex(m => ymd(m.date) > d); if (at < 0) at = l.length; l.splice(at, 0, { id: memoId(), date: d, text: t, author: me.name }); })) {
-                ta.value = ''; asGrow(ta); dt.value = todayISO(); drawAs(true); toast('업체관리 AS 이력에 들어갔어 ✅');
+                ta.value = ''; asGrow(ta); dt.value = todayISO(); drawAs(true); toast('업체관리 이력에 들어갔어 ✅');
             }
             b.disabled = false;
         }
