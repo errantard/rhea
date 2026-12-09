@@ -781,8 +781,14 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .detail-pick-opt:hover:not(.active) { background: rgba(255,255,255,0.12); color: #dde6ee; }
         .detail-pick-opt.active.pick-sale { background: linear-gradient(145deg, #55aaff, #1f6feb); color: #fff; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(70,150,255,0.65), 0 2px 8px rgba(20,80,180,0.5); }
         .detail-pick-opt.active.pick-rent { background: linear-gradient(145deg, #b28aff, #7c4fe0); color: #fff; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(160,110,255,0.6), 0 2px 8px rgba(90,40,170,0.5); }
-        .detail-pick-opt.active.pick-ok { background: linear-gradient(145deg, #57e6a8, #17a870); color: #06331f; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(60,220,150,0.6), 0 2px 8px rgba(10,110,70,0.5); }
-        .detail-pick-opt.active.pick-req { background: linear-gradient(145deg, #ffab5c, #ff7a1f); color: #3a1400; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(255,150,60,0.6), 0 2px 8px rgba(180,70,10,0.5); }
+        .detail-pick-opt.pick-as { color: #ffc89a; border-color: rgba(255,160,90,0.45); }
+        .detail-pick-opt.pick-as:hover { background: rgba(255,140,60,0.16); color: #ffe2c8; }
+        .detail-pick-opt.pick-as.is-req { background: linear-gradient(145deg, #57e6a8, #17a870); color: #06331f; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(60,220,150,0.6), 0 2px 8px rgba(10,110,70,0.5); }
+        .detail-as-live { display: none; align-items: center; gap: 0; font-size: 13px; font-weight: 800; color: #fff; padding: 7px 12px; border-radius: 9px; white-space: nowrap; background: linear-gradient(145deg, #ff5a5f, #d62828); border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 0 14px rgba(255,70,70,0.55); }
+        .detail-as-live::after { content: '...'; display: inline-block; width: 1.3em; text-align: left; overflow: hidden; vertical-align: bottom; animation: asLiveDots 1.4s steps(4, end) infinite; margin-left: -3px; }
+        @keyframes asLiveDots { from { width: 0; } to { width: 1.3em; } }
+        @media (prefers-reduced-motion: reduce) { .detail-as-live::after { animation: none; } }
+        .detail-as-live.show { display: inline-flex; }
         .detail-pick-opt.active.pick-end { background: linear-gradient(145deg, #ff7b7f, #e0323a); color: #fff; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(255,90,90,0.6), 0 2px 8px rgba(150,20,20,0.5); }
         .detail-place-name {
             font-size: 29px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;
@@ -1573,6 +1579,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .detail-hero-group-icon svg { width: 17px; height: 17px; }
             .detail-hero-group-name { font-size: 13px; }
             .detail-pick-opt { font-size: 11px; padding: 5px 10px; gap: 4px; }
+            .detail-as-live { font-size: 11px; padding: 5px 9px; gap: 5px; }
             .detail-pick-opt svg { width: 11px; height: 11px; }
             .detail-pick-opt.pick-sale, .detail-pick-opt.pick-rent { font-size: 13px; padding: 6px 13px; }
             .detail-pick-opt.pick-sale svg, .detail-pick-opt.pick-rent svg { width: 13px; height: 13px; }
@@ -2724,13 +2731,10 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                             <span class="detail-hero-group-name" id="detailGroupTag">-</span>
                         </div>
                         <div class="detail-pick-badge">
-                            <span class="detail-pick-opt pick-ok" id="detailPickOk" onclick="setDetailStatus('정상')">
-                                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.3l2.6 2.6L16 9.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>정상</span>
-                            </span>
-                            <span class="detail-pick-opt pick-req" id="detailPickReq" onclick="setDetailStatus('요청')">
+                            <span class="detail-as-live" id="detailAsLive">AS 진행 중</span>
+                            <span class="detail-pick-opt pick-as" id="detailPickAs" onclick="toggleDetailAs()">
                                 <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>요청</span>
+                                <span id="detailPickAsTxt">AS 요청</span>
                             </span>
                         </div>
                     </div>
@@ -4034,6 +4038,9 @@ function showSyncStatus(msg, isError) {
         // v267: 임대 업체를 종료(회수완료)할 때 AS 이력에 오늘 날짜로 "• 기기 회수 완료" 한 줄 (회수일 = 그 카드 날짜, 카드에서 고치기 가능)
         function withReturnMemo(list) {
             return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• 기기 회수 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
+        }
+        function withAsDoneMemo(list) {
+            return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• AS 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
         }
         async function markLeaseReturned(id) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
@@ -6348,11 +6355,19 @@ function generateUniqueId() {
             if (val === '임대') { syncRentalStartFromDevice('detail'); handleDetailRentalDateChange(); }
         }
 
+        // v308 (대장님): 정상/요청 두 버튼 → [AS 요청] 하나. 요청이면 버튼이 [AS 완료]로 바뀌고 옆에 빨간 "AS 진행 중"
         function setDetailStatus(val) {
             document.getElementById('detailStatusValue').value = val;
-            document.getElementById('detailPickOk').classList.toggle('active', val === '정상');
-            document.getElementById('detailPickReq').classList.toggle('active', val === '요청');
+            const req = val === '요청';
+            const asBtn = document.getElementById('detailPickAs');
+            asBtn.classList.toggle('is-req', req);
+            asBtn.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 AS 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요';
+            document.getElementById('detailPickAsTxt').textContent = req ? 'AS 완료' : 'AS 요청';
+            document.getElementById('detailAsLive').classList.toggle('show', req);
             document.getElementById('detailPickEnd').classList.toggle('active', val === '종료');
+        }
+        function toggleDetailAs() {
+            setDetailStatus(document.getElementById('detailStatusValue').value === '요청' ? '정상' : '요청');
         }
 
         /* v218 (대장님): 임대면 첫 번째 기기 설치날짜를 넣을 때 임대시작일 자동 채움 (그다음 종료일도 자동 계산)
@@ -6550,6 +6565,8 @@ function generateUniqueId() {
             if (!formItem.placeName.trim()) { alert('장소명을 입력해주세요.'); return; }
             // v267: 임대 업체를 이번 저장으로 종료하면(상세 [종료]) AS 이력에 회수 기록
             if (isLeaseItem(formItem) && targetItem.status !== '종료' && formItem.status === '종료') formItem.memoList = withReturnMemo(formItem.memoList);
+            // v308: 요청 → [AS 완료]로 저장하면 AS 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
+            if (targetItem.status === '요청' && formItem.status === '정상') formItem.memoList = withAsDoneMemo(formItem.memoList);
 
             const saveBtn = document.getElementById('detailSaveBtn');
             saveBtn.disabled = true; saveBtn.textContent = '저장 중...';
