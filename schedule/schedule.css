@@ -37,6 +37,8 @@ button { cursor: pointer; }
 .sc-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 @media (max-width: 1600px) { .sc-main { grid-template-columns: 240px minmax(0, 1fr); padding: 10px 12px; gap: 10px; } .sc-board { gap: 8px; } .sc-hrow { gap: 10px; padding: 0 14px; } .sc-stat { gap: 9px; } }
 @media (max-width: 1280px) { .sc-stat { display: none; } }
+.sc-weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.sc-weeks .sc-board { flex: 1 1 0; }
 .sc-board { display: grid; gap: 10px; flex: 1; min-height: 0; grid-template-columns: repeat(var(--cols, 5), minmax(190px, 1fr)); overflow-x: auto; }
 
 .sc-pool { background: #fff; border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }

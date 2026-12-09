@@ -138,10 +138,16 @@
         return [...new Set(out)];
     }
 
-    function weekDays() {
-        const days = [0, 1, 2, 3, 4].map(i => iso(addDays(weekStart, i)));
-        [5, 6].forEach(i => { const d = iso(addDays(weekStart, i)); if (items.some(x => x.day === d)) days.push(d); });
+    function weekDays(start) {
+        start = start || weekStart;
+        const days = [0, 1, 2, 3, 4].map(i => iso(addDays(start, i)));
+        [5, 6].forEach(i => { const d = iso(addDays(start, i)); if (items.some(x => x.day === d)) days.push(d); });
         return days;
+    }
+    function pcWeeks() {
+        const starts = [weekStart, addDays(weekStart, 7)];
+        const offs = [0, 1, 2, 3, 4].concat([5, 6].filter(i => starts.some(st => items.some(x => x.day === iso(addDays(st, i))))));
+        return starts.map(st => offs.map(i => iso(addDays(st, i))));
     }
     const inWeek = (d) => d && d >= iso(weekStart) && d <= iso(addDays(weekStart, 6));
     function gridDays() {
@@ -152,7 +158,7 @@
     }
     function rangeOf() {
         if (view === 'm') { const g = gridDays(); return [g[0], g[g.length - 1]]; }
-        return [iso(weekStart), iso(addDays(weekStart, 6))];
+        return [iso(weekStart), iso(addDays(weekStart, 13))];
     }
     const inRange = (d) => { const [a, b] = rangeOf(); return !!d && d >= a && d <= b; };
     const ymKey = (d) => iso(d).slice(0, 7);
@@ -242,11 +248,11 @@
 
     function stats() {
         const mk = ymKey(monthStart);
-        const wk = items.filter(x => view === 'm' ? x.day && x.day.slice(0, 7) === mk : inWeek(x.day));
+        const wk = items.filter(x => view === 'm' ? x.day && x.day.slice(0, 7) === mk : isMobile() ? inWeek(x.day) : inRange(x.day));
         return { all: wk.length, done: wk.filter(x => x.status === '완료').length, hold: wk.filter(x => x.status === '보류').length, none: items.filter(x => !x.day).length };
     }
     function weekLabel() {
-        const a = weekStart, b = addDays(weekStart, 4);
+        const a = weekStart, b = addDays(weekStart, 11);
         return a.getMonth() === b.getMonth() ? `${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getDate()}일` : `${md(a)} ~ ${md(b)}`;
     }
 
@@ -255,7 +261,6 @@
         const nav = mo
             ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="today" title="오늘이 있는 달로">오늘</button>`
             : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="today" title="오늘이 있는 주로">오늘</button>`;
-        const days = mo ? null : weekDays();
         $('#scApp').innerHTML = `
         <header class="sc-head"><div class="sc-hrow">
             <a class="sc-logo" href="${DASH}" target="rheaops" title="업체관리로">📅 현장 일정 <small>RheaOps</small></a>
@@ -273,7 +278,7 @@
         <div class="sc-main">
             <section class="sc-pool" data-drop="none">${poolHtml()}</section>
             <div class="sc-right">
-                ${mo ? monthHtml(today) : `<div class="sc-board" style="--cols:${days.length}">${days.map(d => dayHtml(d, d === today)).join('')}</div>`}
+                ${mo ? monthHtml(today) : `<div class="sc-weeks">${pcWeeks().map(ds => `<div class="sc-board" style="--cols:${ds.length}">${ds.map(d => dayHtml(d, d === today)).join('')}</div>`).join('')}</div>`}
                 <div class="sc-memo"><h4>🔔 잊지 말 것</h4>${memoChips()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
             </div>
         </div>`;
