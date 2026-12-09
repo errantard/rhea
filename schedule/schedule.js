@@ -9,7 +9,7 @@
     const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
     const KINDS = ['설치', 'AS', '회수', '교육', '수령', '기타'];
     const STATUS = ['예정', '완료', '보류'];
-    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date';
+    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date,memo_list';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
     const DASH = '../dashboard.html';
     const NAVER_KEY = 'c8b50rp3at';
@@ -444,6 +444,7 @@
                 ${it.memo ? `<div class="sc-job">${esc(it.memo).replace(/\[([^\]]*)\]/g, '<b>[$1]</b>')}</div>` : ''}
                 ${p0 ? `<div class="r"><span class="k">${esc(p0.tag)}</span><span>${esc(p0.name)} · ${esc(p0.shown)}${ph.length > 1 ? ` <small style="color:#8792A2">외 ${ph.length - 1}</small>` : ''}</span></div>` : ''}
                 ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
+                ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
                 ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
                 <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
                 <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">✓ 완료</button><button class="bt hold ${it.status === '보류' ? 'on' : ''}" data-act="st" data-st="보류" data-id="${it.id}">보류</button>
@@ -567,11 +568,13 @@
     function infoBlock(f) {
         if (f.target === 'free') return '';
         const inf = infoOf(f), ph = phonesOf(f);
-        if (!inf.addr && !ph.length) return '';
+        const asr = f.target === 'company' && comps.has(f.ref_id) ? asRow(f.ref_id) : '';
+        if (!inf.addr && !ph.length && !asr) return '';
         const naviAddr = inf.naviAddr || inf.addr;
         return `<div class="info">
             ${ph.slice(0, 3).map(p => `<div class="r"><span class="k">${esc(String(p.tag).slice(0, 4))}</span><span>${esc(p.name)} · <a href="tel:${p.tel}">${esc(p.shown)}</a></span></div>`).join('')}
             ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
+            ${asr}
             <div class="acts">${naviAddr ? `<a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : ''}${f.target === 'company' && comps.has(f.ref_id) ? `<a class="bt" href="${DASH}?open=${encodeURIComponent(f.ref_id)}" ${isMobile() ? '' : 'target="rheaops"'}>상세 ›</a>` : ''}</div></div>`;
     }
     async function submitEdit(ov) {
@@ -768,12 +771,173 @@
             const { data: row, error } = await sb.from('companies').select('id,status,memo_list,updated_at').eq('id', it.ref_id).single();
             if (error) throw error;
             if (row.status !== '요청') { c.status = row.status; setSync(''); toast('업체관리는 이미 AS 완료돼 있어'); render(); return; }
-            const memo = (Array.isArray(row.memo_list) ? row.memo_list : []).concat({ id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11), date: todayISO(), text: '• AS 완료', author: me.name });
+            const memo = (Array.isArray(row.memo_list) ? row.memo_list : []).concat({ id: memoId(), date: todayISO(), text: '• AS 완료', author: me.name });
             const { data, error: e2 } = await sb.from('companies').update({ status: '정상', memo_list: memo, updated_at: nowISO() }).eq('id', it.ref_id).eq('updated_at', row.updated_at).select('id,status');
             if (e2) throw e2;
             if (!data || !data.length) throw new Error('업체관리에서 방금 누가 고쳐서 못 바꿨어. 업체관리에서 [AS 완료] 눌러줘');
-            c.status = '정상'; setSync(''); toast('업체관리도 AS 완료했어 ✅'); render();
+            c.status = '정상'; c.memo_list = memo; setSync(''); toast('업체관리도 AS 완료했어 ✅'); render();
         } catch (e) { console.error(e); setSync('err'); toast('업체관리 AS 완료 실패: ' + (e.message || e), true); }
+    }
+    const memoId = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11);
+    const asOf = (ref) => { const c = comps.get(ref); return c && Array.isArray(c.memo_list) ? c.memo_list : []; };
+    const mine = (m) => !me.guest && !!m.id && !!m.author && (m.author === me.name || m.author === me.email);
+    const ymd = (s) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : String(s || ''); };
+    const blank = (t) => /^[•\-\s]*$/.test(t);
+    let asRef = null, asEdit = null;
+    function asView(t) {
+        return String(t || '').split('\n').map(line => {
+            let m = line.match(/^ {2}-\s?(.*)$/);
+            if (m) return `<div class="bl sub"><i>-</i><span>${esc(m[1]) || '&nbsp;'}</span></div>`;
+            m = line.match(/^•\s?(.*)$/);
+            return m ? `<div class="bl"><i>•</i><span>${esc(m[1]) || '&nbsp;'}</span></div>` : `<div>${esc(line) || '&nbsp;'}</div>`;
+        }).join('');
+    }
+    function asRow(ref) {
+        const l = asOf(ref), last = l[l.length - 1];
+        const line = last ? String(last.text || '').split('\n').map(x => x.replace(/^\s*[•-]\s?/, '').trim()).find(Boolean) || '' : '';
+        const d = last ? ymd(last.date) : '';
+        const dd = /^\d{4}-/.test(d) ? d.slice(5).replace('-', '/') : d;
+        return `<button class="as-row" data-act="as" data-id="${esc(ref)}" data-as-row="${esc(ref)}"><span class="k">AS</span><span class="t">${last ? `<small>${esc(dd)}</small> ${esc(line)}` : '<em>AS 이력 없음</em>'}</span><span class="n">${l.length ? l.length + '건 ' : ''}›</span></button>`;
+    }
+    function asSync(ref) {
+        render();
+        document.querySelectorAll('[data-as-row]').forEach(el => { if (el.dataset.asRow === ref) el.outerHTML = asRow(ref); });
+    }
+    function asClose() { const o = $('#scAsOv'); if (o) o.remove(); asRef = null; asEdit = null; }
+    async function asFetch(ref) {
+        await fresh();
+        const get = () => sb.from('companies').select('memo_list,updated_at').eq('id', ref).single();
+        let r = await get();
+        if (r.error && isJwt(r.error)) { await fresh(true); r = await get(); }
+        if (r.error) throw r.error;
+        const c = comps.get(ref); if (c) c.memo_list = Array.isArray(r.data.memo_list) ? r.data.memo_list : [];
+        return r.data;
+    }
+    function asGrow(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+    function drawAs(toEnd) {
+        const box = $('#scAsOv .as-list'); if (!box) return;
+        const l = asOf(asRef);
+        const others = !me.guest && l.some(m => !mine(m));
+        box.innerHTML = l.length ? l.map(m => {
+            const own = mine(m), ed = own && asEdit === m.id;
+            return `<div class="as-it ${own ? 'own' : ''}" data-mid="${esc(m.id || '')}"><div class="mt"><b>${esc(ymd(m.date))}</b>${m.author ? `<span>· ${esc(m.author)}</span>` : ''}${own && !ed ? '<button class="as-e" data-k="edit">✏️ 고치기</button>' : ''}</div>${ed
+                ? `<textarea class="in as-ta" rows="2">${esc(m.text || '')}</textarea><div class="as-eb"><button class="bt del" data-k="del">지우기</button><span></span><button class="bt" data-k="cancel">취소</button><button class="bt pri" data-k="save">저장</button></div>`
+                : `<div class="tx">${asView(m.text)}</div>`}</div>`;
+        }).join('') + (others ? '<div class="hint as-ft">내가 쓴 것만 여기서 고칠 수 있어 · 나머지는 업체관리에서</div>' : '') : '<div class="hint as-ft">아직 AS 이력이 없어</div>';
+        const ta = $('.as-it textarea', box);
+        if (ta) { asGrow(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        else if (toEnd) box.scrollTop = box.scrollHeight;
+    }
+    async function openAs(ref) {
+        const c = comps.get(ref); if (!c) return;
+        asClose(); asRef = ref;
+        const ov = document.createElement('div');
+        ov.className = 'sc-ov as-ov'; ov.id = 'scAsOv';
+        ov.innerHTML = `<div class="sc-sheet as-sheet" role="dialog" aria-label="AS 이력"><div class="sc-sh"><h3>🛠 ${esc(c.place_name || '')} · AS 이력</h3><button class="sc-x" data-k="x" aria-label="닫기">✕</button></div><div class="sc-sb as-list"></div>${me.guest ? '' : `<div class="as-new"><div class="row"><input class="in" type="date" id="asDate" max="9999-12-31" value="${todayISO()}"><span class="hint">- 스페이스 → • · Tab → 하위 줄</span></div><div class="as-nr"><textarea class="in as-ta" id="asText" rows="1" placeholder="• 오늘 한 일"></textarea><button class="bt pri" data-k="add">등록</button></div></div>`}</div>`;
+        ov.addEventListener('mousedown', e => { if (e.target === ov) ov._down = true; });
+        ov.addEventListener('click', e => { if (e.target === ov && ov._down) { asClose(); return; } ov._down = false; asClick(e); });
+        bindBullets(ov);
+        document.body.appendChild(ov);
+        drawAs(true);
+        try { await asFetch(ref); if (asRef === ref && !asEdit) drawAs(true); } catch (e) { console.error(e); toast('AS 이력을 새로 못 받았어', true); }
+    }
+    async function asWrite(mutate) {
+        if (me.guest) { toast('🔒 게스트는 보기만 할 수 있어요', true); return false; }
+        const ref = asRef; setSync('busy');
+        try {
+            for (let n = 0; n < 3; n++) {
+                const row = await asFetch(ref);
+                const l = (Array.isArray(row.memo_list) ? row.memo_list : []).map(m => Object.assign({}, m));
+                const bad = mutate(l); if (bad) throw new Error(bad);
+                const { data, error } = await sb.from('companies').update({ memo_list: l, updated_at: nowISO() }).eq('id', ref).eq('updated_at', row.updated_at).select('id');
+                if (error) throw error;
+                if (data && data.length) { const c = comps.get(ref); if (c) c.memo_list = l; setSync(''); asSync(ref); return true; }
+            }
+            throw new Error('업체관리에서 계속 고치는 중이야. 잠깐 뒤에 다시 해줘');
+        } catch (e) { console.error(e); setSync('err'); toast('AS 이력 저장 실패: ' + (e.message || e), true); return false; }
+    }
+    async function asNoPhoto(mid) {
+        const { count, error } = await sb.from('photos').select('id', { count: 'exact', head: true }).eq('company_id', asRef).eq('memo_id', mid);
+        if (error) { console.error(error); toast('사진 확인을 못 해서 안 지웠어', true); return false; }
+        if (count) { toast(`사진 ${count}장 붙은 이력은 업체관리에서 지워줘`, true); return false; }
+        return true;
+    }
+    async function asClick(e) {
+        const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
+        const k = b.dataset.k, box = b.closest('.as-it'), mid = box && box.dataset.mid;
+        const gone = '이 이력이 없어졌거나 내가 쓴 게 아니야';
+        if (k === 'x') { asClose(); return; }
+        if (k === 'edit') { asEdit = mid; drawAs(); return; }
+        if (k === 'cancel') { asEdit = null; drawAs(); return; }
+        if (k === 'save') {
+            const t = $('textarea', box).value.replace(/\s+$/, '');
+            if (blank(t)) { toast('빈 칸은 저장 안 돼. 없애려면 지우기 눌러', true); return; }
+            b.disabled = true;
+            if (await asWrite(l => { const m = l.find(x => x.id === mid); if (!m || !mine(m)) return gone; m.text = t; })) { asEdit = null; drawAs(); toast('고쳤어'); }
+            else b.disabled = false;
+            return;
+        }
+        if (k === 'del') {
+            if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '정말 지울까?'; return; }
+            b.disabled = true;
+            if (await asNoPhoto(mid) && await asWrite(l => { const i = l.findIndex(x => x.id === mid); if (i < 0 || !mine(l[i])) return gone; l.splice(i, 1); })) { asEdit = null; drawAs(); toast('지웠어'); }
+            else b.disabled = false;
+            return;
+        }
+        if (k === 'add') {
+            const ta = $('#asText'), dt = $('#asDate'), t = ta.value.replace(/\s+$/, ''), d = dt.value || todayISO();
+            if (blank(t)) { ta.focus(); return; }
+            b.disabled = true;
+            if (await asWrite(l => { let at = l.findIndex(m => ymd(m.date) > d); if (at < 0) at = l.length; l.splice(at, 0, { id: memoId(), date: d, text: t, author: me.name }); })) {
+                ta.value = ''; asGrow(ta); dt.value = todayISO(); drawAs(true); toast('업체관리 AS 이력에 들어갔어 ✅');
+            }
+            b.disabled = false;
+        }
+    }
+    const BL = '• ', SBL = '  - ', UP = { [SBL]: BL, [BL]: '' };
+    const markOf = (line) => line.startsWith(SBL) ? SBL : line.startsWith(BL) ? BL : '';
+    function taPut(ta, s, e, txt) {
+        ta.focus(); ta.setSelectionRange(s, e);
+        let ok = false;
+        try { ok = document.execCommand(txt ? 'insertText' : 'delete', false, txt); } catch (x) { }
+        if (!ok) { ta.setRangeText(txt, s, e, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    function taMark(ta, ls, o, n) {
+        const s = ta.selectionStart, e = ta.selectionEnd, d = n.length - o.length;
+        taPut(ta, ls, ls + o.length, n);
+        ta.setSelectionRange(Math.max(ls + n.length, s + d), Math.max(ls + n.length, e + d));
+    }
+    function bindBullets(root) {
+        const isTa = (t) => t && t.classList && t.classList.contains('as-ta');
+        root.addEventListener('focusin', e => { const ta = e.target; if (isTa(ta) && !ta.value) { ta.value = BL; ta.setSelectionRange(2, 2); } });
+        root.addEventListener('keydown', e => {
+            const ta = e.target; if (!isTa(ta)) return;
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const b = ta.id === 'asText' ? $('[data-k=add]', root) : $('[data-k=save]', ta.closest('.as-it')); if (b) b.click(); return; }
+            if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, ls = v.lastIndexOf('\n', s - 1) + 1, before = v.slice(ls, s);
+            let le = v.indexOf('\n', en); if (le < 0) le = v.length;
+            const mk = markOf(v.slice(ls, le));
+            if (e.key === 'Enter' && !e.shiftKey) {
+                if (!mk || s < ls + mk.length) return;
+                e.preventDefault();
+                if (before === mk && s === en && !v.slice(en, le).trim()) taMark(ta, ls, mk, UP[mk]);
+                else taPut(ta, s, en, '\n' + mk);
+            } else if (e.key === 'Tab' && mk) {
+                e.preventDefault();
+                if (e.shiftKey) taMark(ta, ls, mk, UP[mk]);
+                else if (mk === BL) taMark(ta, ls, mk, SBL);
+            } else if (e.key === 'Backspace' && s === en && mk && before === mk) {
+                e.preventDefault(); taMark(ta, ls, mk, UP[mk]);
+            }
+        });
+        root.addEventListener('input', e => {
+            const ta = e.target; if (!isTa(ta)) return;
+            asGrow(ta);
+            if (e.isComposing || e.data !== ' ') return;
+            const s = ta.selectionStart, ls = ta.value.lastIndexOf('\n', s - 1) + 1, before = ta.value.slice(ls, s);
+            if (before === '- ') taPut(ta, ls, s, BL);
+            else if (before === BL + '- ') taPut(ta, ls, s, SBL);
+        });
     }
     async function renumber(d, list) {
         const changed = [];
@@ -1238,6 +1402,7 @@
             case 'mv': moveStep(id, +el.dataset.n); break;
             case 'call': openCall(id); break;
             case 'kakao1': openKakaoOne(id, el); break;
+            case 'as': openAs(id); break;
             case 'ck-toggle': { const d = el.dataset.day; ckOpen[d] = !ckOpen[d]; el.parentElement.classList.toggle('open', ckOpen[d]); break; }
             case 'ck': toggleChk(id, el.dataset.k, el.checked); break;
             case 'memo-done': { const m = memos.find(x => x.id === id); if (!m) break; m.done = el.checked; renderAfterMemo(); save('sch_memos', { id, done: m.done }); break; }
@@ -1304,13 +1469,14 @@
         let lastW = isMobile();
         let fitT = null;
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } else if (view === 'm' && !isMobile()) { clearTimeout(fitT); fitT = setTimeout(fitMonth, 80); } });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scOv')) closeSheet(); });
+        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#scAsOv')) asClose(); else if ($('#scOv')) closeSheet(); });
         if (window.RheaBack) RheaBack.init({ layers: [
             { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
             { open: () => !!$('#scOv'), close: closeSheet },
+            { open: () => !!$('#scAsOv'), close: asClose },
             { open: () => !!$('#scMenu'), close: closeMenu }
         ] });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#scOv') && !document.querySelector('.mi-in')) reload(); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#scOv') && !$('#scAsOv') && !document.querySelector('.mi-in')) reload(); });
     }
     boot();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
