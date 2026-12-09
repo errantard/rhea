@@ -591,6 +591,7 @@
             Object.assign(it, pick(f, fields), { ord: moved ? f.ord : it.ord });
             closeSheet(); render();
             if (!await save('sch_items', pick(it, fields.concat('ord')))) { Object.assign(it, before); render(); }
+            else if (before.status !== '완료' && it.status === '완료') syncCompanyAsDone(it);
         }
         if (isMobile() && f.day && mSel !== f.day && inRange(f.day)) { mSel = f.day; render(); }
     }
@@ -703,6 +704,26 @@
         const old = it.status; it.status = it.status === st ? '예정' : st; render();
         if (!await save('sch_items', { id, status: it.status })) { it.status = old; render(); }
         else if (it.status === '보류') toast('보류 이유는 ✏️ 에서 현장 메모로 남겨줘');
+        else if (it.status === '완료') syncCompanyAsDone(it);
+    }
+    async function syncCompanyAsDone(it) {
+        if (me.guest || it.target !== 'company' || it.kind !== 'AS') return;
+        const c = comps.get(it.ref_id); if (!c || c.status !== '요청') return;
+        const others = items.filter(x => x.id !== it.id && x.target === 'company' && x.ref_id === it.ref_id && x.kind === 'AS' && x.status !== '완료').length;
+        const msg = `업체관리 "${c.place_name}"도 AS 완료할까?\n\n· 업체관리: AS 진행 중 → 정상\n· AS 이력에 오늘 날짜로 "• AS 완료" 기록` + (others ? `\n\n⚠ 이 업체 안 끝난 AS 일정이 ${others}개 더 있어` : '');
+        if (!await ask(msg, 'AS 완료')) return;
+        setSync('busy');
+        try {
+            await fresh();
+            const { data: row, error } = await sb.from('companies').select('id,status,memo_list,updated_at').eq('id', it.ref_id).single();
+            if (error) throw error;
+            if (row.status !== '요청') { c.status = row.status; setSync(''); toast('업체관리는 이미 AS 완료돼 있어'); render(); return; }
+            const memo = (Array.isArray(row.memo_list) ? row.memo_list : []).concat({ id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11), date: todayISO(), text: '• AS 완료', author: me.name });
+            const { data, error: e2 } = await sb.from('companies').update({ status: '정상', memo_list: memo, updated_at: nowISO() }).eq('id', it.ref_id).eq('updated_at', row.updated_at).select('id,status');
+            if (e2) throw e2;
+            if (!data || !data.length) throw new Error('업체관리에서 방금 누가 고쳐서 못 바꿨어. 업체관리에서 [AS 완료] 눌러줘');
+            c.status = '정상'; setSync(''); toast('업체관리도 AS 완료했어 ✅'); render();
+        } catch (e) { console.error(e); setSync('err'); toast('업체관리 AS 완료 실패: ' + (e.message || e), true); }
     }
     async function renumber(d, list) {
         const changed = [];
