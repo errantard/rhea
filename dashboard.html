@@ -44,6 +44,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
     <script src="assets/rhea-back.js?v=299"></script><!-- v299 폰 뒤로가기 = 맨 위 창 닫기 -->
     <script src="modules.js?v=304"></script><!-- v304 기능 목록(추가 기능 모듈) — 파일이 없어도 업체관리는 정상 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"> <!-- v313: 상세창 글꼴 (쓰는 글자만 받음) -->
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
     <!-- ═══════════════════════════════════════════════════════════════
          [PART 1] STYLE — 전체 디자인/레이아웃 CSS
@@ -858,7 +859,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dtag.dc-mgr     { background: linear-gradient(160deg, #e0559a 0%, #b03470 55%, #7c2350 100%); }
         .dtag.dc-dev     { background: linear-gradient(160deg, #62c473 0%, #3f8f4a 55%, #2a6532 100%); }
         .dtag.dc-sw      { background: linear-gradient(160deg, #4fb8d6 0%, #2f7fa0 55%, #1e5a73 100%); }
-        .dtag.dc-rental  { background: linear-gradient(160deg, #9b7fd6 0%, #6b4ea6 55%, #4a3576 100%); }
         .dfields {
             flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end;
             background: #ffffff; border: none; border-radius: 12px;
@@ -876,28 +876,114 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dfield input:hover, .dfield select:hover { border-bottom-color: var(--teal); background: rgba(15,110,92,0.04); }
         .dfield input:focus, .dfield select:focus { border-bottom-color: var(--teal); background: rgba(15,110,92,0.07); }
         /* 15차: 기기 여러 대 — 왼쪽 [+]/번호, 모델명 넓게 · 옵션 · 설치날짜 좁게 */
-        .dev-fields { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+        /* v313: 라우터 펼친 줄(.dev-line.dev-router)만 옛 줄 모양 그대로 */
         .dev-line { display: flex; align-items: flex-end; gap: 8px; }
-        .dev-line + #detailExtraDevices:empty { display: none; }
-        #detailExtraDevices { display: flex; flex-direction: column; gap: 8px; }
         .dev-line .dfield { min-width: 0; }
-        .dev-line .dev-model { flex: 0 1 167px; } /* v258: 모델명은 그대로, 늘어난 폭은 옵션 칸으로 */
-        .dev-line .dev-opt { flex: 1 1 0; }
-        .dev-line .dev-date { flex: 0 0 120px; }
-        /* 15차-6: [+]는 첫 줄 맨 끝(설치날짜 뒤), 아이콘은 SVG라 원 정중앙. 왼쪽 ①②… 번호 칸은 기기가 2대 이상일 때만 */
-        .dev-add, .dev-num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2px; box-sizing: border-box; }
-        .dev-add { border: 1px solid #3f8f4a; background: linear-gradient(180deg, #62c473, #3f8f4a); color: #fff; cursor: var(--cur-hand);
-            box-shadow: 0 2px 6px rgba(63,143,74,.35); padding: 0; }
-        .dev-add svg, .dev-del svg { display: block; }
-        .dev-num1 { display: none; }
-        .dev-fields.has-extra .dev-num1 { display: inline-flex; }
-        .dev-add:hover { filter: brightness(1.08); }
-        .dev-num { background: #E9F4EA; color: #2a6532; font: 800 14px/1 'Public Sans', sans-serif; }
-        .dev-no { color: #2a6532; font-weight: 800; }
+        .dev-num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2px; box-sizing: border-box; background: #E9F4EA; color: #2a6532; font: 800 14px/1 'Public Sans', sans-serif; }
         .dev-del { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; border: none; background: #F3EEE4; color: #8a8578; cursor: var(--cur-hand); margin-bottom: 2px; padding: 0;
             display: inline-flex; align-items: center; justify-content: center; }
+        .dev-del svg { display: block; width: 12px; height: 12px; }
         .dev-del:hover { background: #F7E2D8; color: #A54823; }
-        .dev-br { display: none; }
+        /* ===== v313: 상세창 글꼴 Pretendard + 기기 카드 (판매 = 파랑 · 임대 = 초록 · 라우터 한 줄) ===== */
+        #detailModal, #detailModal * { font-family: 'Pretendard Variable', Pretendard, 'Public Sans', 'Malgun Gothic', sans-serif; letter-spacing: -.1px; }
+        #detailModal .detail-place-name { letter-spacing: -.5px; }
+        .dv-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .dvc { background: #fff; border-radius: 12px; border: 1px solid #E7E2D6; box-shadow: 0 1px 6px rgba(58,56,48,.09); }
+        .dvc.sale { border-color: #CFE0F6; } .dvc.lease { border-color: #CDE7D6; }
+        .dvc > :last-child { border-radius: 0 0 11px 11px; }
+        .dvc-hd { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 7px 0 13px; color: #fff; font-size: 14.5px; font-weight: 800; border-radius: 11px 11px 0 0; }
+        .dvc.sale .dvc-hd { background: linear-gradient(90deg, #2F8BE6, #1A5FB4); }
+        .dvc.lease .dvc-hd { background: linear-gradient(90deg, #22A363, #12703F); }
+        .dvc-hd svg { width: 17px; height: 17px; flex: none; }
+        .dvc-n { font-weight: 600; opacity: .92; }
+        .dvc-plus { margin-left: auto; width: 24px; height: 24px; padding: 0; border-radius: 7px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); color: #fff; display: flex; align-items: center; justify-content: center; cursor: var(--cur-hand); }
+        .dvc-plus:hover { background: rgba(255,255,255,.34); }
+        .dvc-plus svg { width: 12px; height: 12px; }
+        .dvr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 6px; padding: 8px 10px; border-top: 1px solid #EEF1F4; position: relative; }
+        .dvc-hd + .dvr { border-top: 0; }
+        .dvc.sale .dvr { background: linear-gradient(90deg, #F3F8FE, #fff 70%); }
+        .dvc.lease .dvr { background: linear-gradient(90deg, #F2F9F4, #fff 70%); }
+        .dvr-num { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; }
+        .dvc.sale .dvr-num { background: #E3EEFC; color: #1A5FB4; } .dvc.lease .dvr-num { background: #DFF1E6; color: #12703F; }
+        .dvr-kio { flex: 0 0 27px; width: 27px; height: 25px; }
+        .dvr-f { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+        .dvr-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+        .dvr-model { flex: 1 1 88px; }
+        .dvr-opt { flex: 0 0 80px; border-left: 1px solid #E3E7EB; padding-left: 9px; }
+        .dvc.lease .dvr-opt { flex-basis: 64px; }
+        .dvr-date { flex: 0 0 116px; border-left: 1px solid #E3E7EB; padding-left: 9px; }
+        .dvr input, .dvr select, .dvr-pop input, .dvr-pop select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid transparent; background: transparent; padding: 2px 2px 3px; font-size: 13px; font-weight: 700; color: #26323E; outline: none; border-radius: 0; font-variant-numeric: tabular-nums; }
+        .dvr-model input { font-size: 14px; font-weight: 800; color: #18222D; }
+        .dvr input:hover, .dvr-pop input:hover, .dvr-pop select:hover { border-bottom-color: rgba(58,56,48,.2); }
+        .dvr input:focus, .dvr-pop input:focus, .dvr-pop select:focus { border-bottom-color: var(--teal); background: rgba(15,110,92,.06); }
+        .dvr input[type="date"]::-webkit-calendar-picker-indicator, .dvr-pop input[type="date"]::-webkit-calendar-picker-indicator { width: 11px; height: 11px; padding: 0; margin-left: 2px; opacity: .5; }
+        .dvr-ic, .dvr-del { flex: none; display: flex; align-items: center; justify-content: center; padding: 0; cursor: var(--cur-hand); }
+        .dvr-ic { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #D7DEE6; background: #fff; color: #5E6E7E; }
+        .dvr-ic:hover { border-color: #7AA7DA; color: #1A5FB4; }
+        .dvr-ic svg { width: 14px; height: 14px; }
+        .dvr-del { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #F3EEE4; color: #8a8578; }
+        .dvr-del:hover { background: #F7E2D8; color: #A54823; }
+        .dvr-del svg { width: 11px; height: 11px; }
+        /* 임대 상태 알약 (상태 | 남은 날) → 누르면 기간 말풍선 */
+        .dvr-stw { position: relative; flex: 0 0 auto; min-width: 116px; display: flex; justify-content: flex-end; margin-left: auto; } /* 폭 고정 → 줄마다 칸이 같은 자리 */
+        .dvr-st { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: var(--cur-hand); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+        .dvr-st > span { padding: 5px 8px; display: flex; align-items: center; gap: 4px; }
+        .dvr-st > span + span { border-left: 1px solid rgba(0,0,0,.06); }
+        .dvr-st svg { width: 8px; height: 8px; opacity: .6; }
+        .dvr-st.ok > span:first-child { background: #1FA463; color: #fff; } .dvr-st.ok > span + span { background: #E2F4EA; color: #12703F; }
+        .dvr-st.up > span:first-child { background: #2F8BE6; color: #fff; } .dvr-st.up > span + span { background: #E3EEFC; color: #1A5FB4; }
+        .dvr-st.due > span:first-child { background: #F0A21A; color: #fff; } .dvr-st.due > span + span { background: #FFE9A8; color: #7A5300; }
+        .dvr-st.late > span:first-child { background: #E5484D; color: #fff; } .dvr-st.late > span + span { background: #FDE2E3; color: #A3262B; }
+        .dvr-st.open > span:first-child { background: #7C4FE0; color: #fff; } .dvr-st.open > span + span { background: #EFE7FF; color: #5B36B8; }
+        .dvr-pop { display: none; position: absolute; right: -4px; top: calc(100% + 8px); z-index: 40; width: 290px; background: #fff; border: 1px solid #D9E7DE; border-radius: 12px; box-shadow: 0 14px 34px rgba(20,60,40,.2); padding: 11px 12px 9px; flex-direction: column; gap: 9px; cursor: default; }
+        .dvr-pop::before { content: ''; position: absolute; top: -6px; right: 26px; width: 10px; height: 10px; background: #fff; border-left: 1px solid #D9E7DE; border-top: 1px solid #D9E7DE; transform: rotate(45deg); }
+        .dvr-stw.open .dvr-pop { display: flex; }
+        .dvr-pl { display: flex; align-items: flex-end; gap: 12px; }
+        .dvr-per { flex: 0 0 auto; }
+        .dvr-perbox { display: flex; align-items: center; gap: 2px; }
+        .dvr-perbox input { width: 30px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+        .dvr-perbox input::-webkit-inner-spin-button, .dvr-perbox input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .dvr-perbox select { width: auto; }
+        .dvr-end { flex: 1; }
+        .dvr-pop.is-open .dvr-perbox input, .dvr-pop.is-open .dvr-end { display: none; }
+        .dvr-pf { display: flex; align-items: center; gap: 6px; border-top: 1px solid #EEF1F4; padding-top: 8px; font-size: 11px; font-weight: 600; color: #7d8a83; }
+        .dvr-pf span { margin-right: auto; }
+        .dvr-pf button { border: 1px solid #DDE4DF; background: #fff; border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #4f5d55; cursor: var(--cur-hand); }
+        .dvr-pf button:hover { border-color: #9DC7AE; color: #12703F; }
+        .dvr-pf button.del:hover { border-color: #E8B4A6; color: #A54823; }
+        .dvr-ret { flex: none; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #A9D5BB; background: #fff; color: #12703F; font-size: 12px; font-weight: 800; cursor: var(--cur-hand); }
+        .dvr-ret:hover { background: #12703F; color: #fff; border-color: #12703F; }
+        /* 회수 끝 (접힘) */
+        .dvc-done { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 13px; border: 0; border-top: 1px solid #ECE8DE; background: #F6F4EF; font-size: 12px; font-weight: 700; color: #8a8578; cursor: var(--cur-hand); text-align: left; }
+        .dvc-done svg { width: 11px; height: 11px; transition: transform .15s; transform: rotate(-90deg); }
+        .dvc-done.open svg { transform: none; }
+        .dvc.lease .dvr.gone { background: #FAF9F6; }
+        .dvr.gone .dvr-f, .dvr.gone .dvr-kio, .dvr.gone .dvr-num { opacity: .5; }
+        .dvr-retw { margin-left: auto; }
+        .dvr-endc { height: 26px; padding: 0 11px; border-radius: 8px; border: 1px solid #d6d0c2; background: #F3EEE4; color: #8a8578; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: default; }
+        /* 없는 쪽 = 점선 한 줄 · 라우터 */
+        .dvc-add { display: flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1.5px dashed #C6DAF3; border-radius: 12px; background: rgba(243,248,254,.6); color: #2F6FB0; font-size: 12.5px; font-weight: 700; cursor: var(--cur-hand); text-align: left; }
+        .dvc-add.lease { border-color: #BFE0CB; background: rgba(242,249,244,.6); color: #2F8A57; }
+        .dvc-add:hover { background: #fff; }
+        .dvc-add svg { width: 12px; height: 12px; }
+        .dvc-rt { background: #fff; border: 1px solid #E7E2D6; border-radius: 12px; box-shadow: 0 1px 6px rgba(58,56,48,.08); }
+        .dvc-rth { display: flex; align-items: center; gap: 11px; padding: 7px 8px 7px 12px; font-size: 12.5px; color: #55606b; flex-wrap: wrap; row-gap: 4px; }
+        .dvc-rth .ri { width: 28px; height: 28px; border-radius: 8px; background: #E6F0FA; color: #2F6FB0; display: flex; align-items: center; justify-content: center; flex: none; }
+        .dvc-rth .ri svg { width: 17px; height: 17px; }
+        .dvc-rth strong { font-size: 13.5px; font-weight: 800; color: #18222D; }
+        .dvc-rth .sep { width: 1px; height: 14px; background: #DDE2E7; }
+        .dvc-rth b { color: #26323E; font-weight: 700; }
+        .dvc-rth .warn { color: #C0571B; font-weight: 800; }
+        .dvc-rth .more { margin-left: auto; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid #9DBEDF; background: #EEF5FC; color: #2F6FB0; font-size: 12px; font-weight: 800; cursor: var(--cur-hand); }
+        .dvc-rth .more:hover { background: #2F6FB0; color: #fff; }
+        .dvc-rtb { border-top: 1px solid #EEF1F4; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .dvc-rtadd { align-self: flex-start; border: 0; background: none; padding: 2px 4px; font-size: 12px; font-weight: 700; color: #2F6FB0; cursor: var(--cur-hand); }
+        .dvc-rtadd:hover { text-decoration: underline; }
+        #detailPickSale, #detailPickRent { cursor: default; }
+        #detailPickSale:not(.active), #detailPickRent:not(.active) { opacity: .45; }
+        #detailPickSale:hover:not(.active), #detailPickRent:hover:not(.active) { background: rgba(15,18,26,0.45); color: #8ea0b4; }
+        .dp-n { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.26); border-radius: 6px; padding: 2px 6px; margin-left: 1px; }
+        .detail-pick-opt:not(.active) .dp-n { display: none; }
         .brand-home { cursor: var(--cur-hand); }
         /* 15차-8: 로고에 마우스를 올리면 — 금빛 고리가 엠블럼 둘레를 돌고, 엠블럼이 은은하게 빛남 (RHEAVISION 글자에 올려도 같이) */
         .brand-logo-wrap.brand-home { overflow: visible; }
@@ -930,13 +1016,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .code-chip b { color: #2a6532; font-weight: 800; margin-right: 2px; }
         .code-chip b.warn { color: #C97A2E; }
         /* v252: 라우터 줄 (기기 칸 + 메뉴의 "라우터") · 목록 📶 뱃지 · + 메뉴 */
-        .dev-add-wrap { position: relative; flex: 0 0 26px; display: inline-flex; margin-bottom: 2px; }
-        .dev-add-wrap .dev-add { margin-bottom: 0; }
-        .dev-add-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: none; flex-direction: column; min-width: 112px; padding: 5px;
-            background: #fff; border: 1px solid #E3D8BE; border-radius: 10px; box-shadow: 0 10px 24px rgba(60,50,30,.16); }
-        .dev-add-menu.open { display: flex; }
-        .dev-add-menu button { border: 0; background: none; text-align: left; padding: 7px 10px; border-radius: 7px; font: 700 12.5px inherit; font-family: inherit; color: #3a3830; cursor: var(--cur-hand); white-space: nowrap; }
-        .dev-add-menu button:hover { background: #F4EFE3; }
         .dev-router .dev-num { background: #E6F0FA; color: #2F6FB0; font-size: 13px; }
         .dev-router { flex-wrap: nowrap; }
         /* v258: 라우터 한 줄 — 제공일 · 기간 · 임대종료 · 임대료(무상/1만/2만) · 회수(→종료) · × */
@@ -988,20 +1067,19 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .dev-router .dfield.rx-feecol { margin-left: 30px; }
         }
         @media (max-width: 880px) {
-            .dev-line { flex-wrap: wrap; row-gap: 6px; }
-            .dev-br { display: block; flex: 0 0 100%; height: 0; }
-            .dev-line { position: relative; }
-            .dev-line .dev-model { flex: 1 1 0; margin-right: 40px; }
-            .dev-line .dev-opt { flex: 1 1 0; }
-            .dev-fields.has-extra .dev-line .dev-opt { margin-left: 40px; }
-            .dev-line .dev-date { flex: 0 0 138px; }
-            .dev-extra { padding-top: 8px; border-top: 1px dashed #E3D8BE; }
-            /* 폰: [+]·[×]는 모델명 줄 오른쪽 끝 */
-            .dev-line .dev-add { position: absolute; right: 0; top: 4px; }
-            .dev-extra .dev-del { position: absolute; right: 0; top: 12px; }
-            .dev-add, .dev-num, .dev-del { flex-basis: 32px; width: 32px; height: 32px; }
-            .dev-line .dev-add-wrap { position: absolute; right: 0; top: 4px; flex-basis: 32px; }
-            .dev-line .dev-add-wrap .dev-add { position: static; }
+            .dev-line { flex-wrap: wrap; row-gap: 6px; position: relative; }
+            .dev-router .dev-del { position: absolute; right: 0; top: 12px; }
+            .dev-num, .dev-del { flex-basis: 32px; width: 32px; height: 32px; }
+            /* v313 폰: 기기 카드 = [번호·그림·모델명·⇄·×] / [옵션·설치날짜] / [상태·회수] */
+            .dvr-model { flex: 1 1 calc(100% - 130px); }
+            .dvr-ic, .dvr-del { order: 1; }
+            .dvc.lease .dvr-model { flex-basis: calc(100% - 68px); }
+            .dvr-opt, .dvc.lease .dvr-opt { order: 2; flex: 1 1 90px; border-left: 0; padding-left: 0; }
+            .dvr-date { order: 2; flex: 0 0 122px; }
+            .dvr-stw, .dvr-ret, .dvr-retw { order: 3; }
+            .dvr-stw { position: static; } /* 폰: 말풍선은 줄 폭 가득 (그 줄 바로 아래) */
+            .dvr-pop { left: 8px; right: 8px; top: calc(100% - 4px); width: auto; }
+            .dvr-pop::before { display: none; }
             .dev-router { flex-wrap: wrap; row-gap: 6px; }
             .dev-router .dfield.rx-startcol { flex: 0 0 calc(100% - 80px); margin-right: 40px; }
             .dev-router .rx-start, .dev-router .rx-end { width: 100%; }
@@ -1010,8 +1088,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .dev-router .dfield.rx-endcol { flex: 1 1 60px; }
             .dev-router .dfield.rx-feecol { margin-left: 40px; flex: 1 0 45%; } /* 폰: 임대료·회수는 셋째 줄 */
         }
-        .drental-row { display: none; }
-        .drental-row.show { display: flex; }
 
         .as-header { padding: 14px 18px 8px; font-size: 12.5px; font-weight: 800; color: #4a463a; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
         .as-count { font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -1412,7 +1488,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .hf-pop-foot { padding: 8px 16px 12px; font-size: 11px; color: #6F849A; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; }
         .hf-pop-empty { padding: 14px 16px 18px; color: #8EA3B8; font-size: 12.5px; }
         @media (max-width: 880px), (hover: none) { .hf-pop { display: none !important; } }
-        .group-name-pill.group-pill-lease { background-color: #8E7CF0; color: #fff; }
         .reg-group-select { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #D8D2C0; background: #fff; font-weight: 700; font-size: 13px; color: #1B2A3A; }
         .hf-lbl { font: 700 11px 'Public Sans', sans-serif; color: #9FB3C6; letter-spacing: .5px; margin-right: 2px; white-space: nowrap; }
         .hf-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; cursor: var(--cur-hand);
@@ -1475,22 +1550,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dl-menu .dl-foot { display: flex; align-items: center; gap: 6px; padding: 6px 14px 12px; font-size: 11px; color: #8EA3B8; white-space: nowrap; }
         .dl-menu .dl-dot { width: 7px; height: 7px; border-radius: 50%; background: #7BEBC4; box-shadow: 0 0 6px rgba(123,235,196,.7); }
 
-        /* 1회성 그룹 정리 도우미 팝업 */
-        .mig-modal { position: fixed; inset: 0; background: rgba(5,12,22,0.62); display: none; align-items: center; justify-content: center; z-index: 5000; }
-        .mig-card { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; background: #FBF8F0; color: #1B2A3A; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.4); padding: 22px 24px; font-size: 13.5px; }
-        .mig-card h3 { margin: 0 0 4px; font-size: 18px; color: #0F1B2A; }
-        .mig-card .mig-sub { color: #5B6B7B; margin-bottom: 14px; }
-        .mig-step { border: 1px solid #E2DDD0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
-        .mig-step h4 { margin: 0 0 6px; font-size: 14px; }
-        .mig-step ul { margin: 4px 0 0; padding-left: 18px; }
-        .mig-step li { margin: 3px 0; }
-        .mig-warn { color: #B4442F; font-weight: 700; }
-        .mig-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
-        .mig-actions button { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: var(--cur-hand); font-size: 13px; }
-        .mig-btn-ghost { background: #EEE9DC; color: #3A4A5A; }
-        .mig-btn-backup { background: #1F4E79; color: #fff; }
-        .mig-btn-run { background: #E0B83F; color: #1B2A3A; }
-        .mig-btn-run:disabled { opacity: .45; cursor: not-allowed; }
 
         @media (max-width: 880px) {
             .navbar-line-top { gap: 10px; }
@@ -2204,10 +2263,33 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .detail-pick-opt.pick-end.ds-glow:not(.active) { color: #FFD3C4; border-color: rgba(255,120,90,.8); animation: dsEndPulse 1.8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .detail-pick-opt.pick-end.ds-glow:not(.active) { animation: none; box-shadow: 0 0 12px rgba(255,110,90,.6); } }
         @media (max-width: 880px) {
-            .detail-stage { position: static; order: 5; width: 100%; align-items: flex-end; margin-top: 2px; }
+            .detail-stage { position: static; order: 7; width: 100%; align-items: flex-end; margin-top: 2px; }
             .detail-hero.has-stage .detail-hero-titlewrap { margin-right: 0; }
             .detail-stage .ds-chip { font-size: 12.5px; padding: 5px 11px 5px 9px; }
+            /* v313 폰 머리 (대장님): 1줄 = [그룹][AS 완료] … [AS 진행중][×] / 2줄 = 장소명 + 오른쪽에 작게 [판매 N][임대 N][종료] (없는 쪽은 숨김) */
+            .detail-hero { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 10px; }
+            .detail-hero-topbar, .detail-hero-topbar-right { display: contents; }
+            .detail-hero-topbar-left { order: 1; gap: 6px; }
+            .detail-as-center { order: 2; flex: 1 1 auto; flex-basis: auto; justify-content: flex-end; padding: 0 4px 0 0; }
+            .detail-hero-topbar-right .detail-close { order: 3; }
+            .detail-hero::after { content: ''; order: 3; flex-basis: 100%; height: 0; } /* 1줄 끝 (장소명은 늘 둘째 줄) */
+            .detail-hero-titlewrap { order: 4; flex: 1 1 170px; min-width: 0; } /* 장소명이 170px도 안 남으면 버튼이 다음 줄 오른쪽으로 */
+            .detail-hero-topbar-right .detail-pick-badge { order: 5; gap: 4px; margin-left: auto; }
+            .detail-hero-topbar-right .detail-pick-badge + .detail-pick-badge { order: 6; margin-left: 0; }
+            .detail-pick-opt.pick-sale, .detail-pick-opt.pick-rent, .detail-pick-opt.pick-end { font-size: 12px; padding: 5px 8px; gap: 3px; }
+            .detail-hero-topbar-right .detail-pick-opt svg { display: none; }
+            #detailPickSale:not(.active), #detailPickRent:not(.active) { display: none; }
+            .dp-n { font-size: 10.5px; padding: 1px 5px; }
+            .detail-place-name { font-size: 20px; margin-bottom: 2px; }
+            .detail-as-live { gap: 6px; height: 30px; padding: 0 10px 0 3px; border-width: 1.2px; }
+            .detail-as-live::before, .detail-as-live .al-orbit, .detail-as-live .al-bar { display: none; }
+            .detail-as-live .al-ic { width: 23px; height: 23px; }
+            .detail-as-live .al-ic svg { width: 13px; height: 13px; }
+            .detail-as-live .al-tx { font-size: 12px; }
+            .detail-as-live .al-dots { gap: 4px; margin-left: 2px; }
+            .detail-as-live .al-dots i { width: 5px; height: 5px; }
         }
+        @media (max-width: 380px) { .detail-as-live .al-tx { display: none; } .detail-hero-titlewrap { flex-basis: 100%; } } /* 좁은 폰: 스패너 + 점만 · 버튼은 장소명 아래 오른쪽 */
 
         /* ===== 26차 (2026-10-21): 헤더 로고 교체 — 룬 링 + 흰 말 + 칼 (assets/nav-logo.webp, 배경 투명)
            파일 이름은 그대로 두고 그림만 바꿈 (v2 같은 새 이름 안 만듦). ?v=260은 브라우저가 옛 그림을 기억하지 않게 하는 꼬리표
@@ -2571,7 +2653,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                             <th class="sys-group sortable-th" data-field-label="kioId" data-sort-key="kioId">키오에듀ID</th>
                             <th class="sys-group sortable-th" data-field-label="reaCode" data-sort-key="reaCode">레아코드</th>
                             <th class="rental-group sortable-th" data-sort-key="division">구분</th>
-                            <th class="rental-group sortable-th" data-sort-key="rentalEnd">임대만료일</th>
+                            <th class="rental-group sortable-th" data-sort-key="rentalEnd">임대종료일</th>
                             <th class="sortable-th" data-field-label="memo" data-sort-key="memo">메모</th>
                         </tr>
                         <!-- 2026-09-18: "상태"/"수정" 컬럼 제거 — 수정은 장소명 클릭(상세팝업)으로 이미 가능하고,
@@ -2603,8 +2685,8 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                 <div class="modal-header">
                     <span id="modalTitle">업체 등록</span>
                     <div style="display:flex; align-items:center; gap:16px;">
-                        <select id="regGroupSelect" class="reg-group-select" title="판매 그룹 (임대는 그룹 없음)"></select>
-                        <div class="division-switch">
+                        <select id="regGroupSelect" class="reg-group-select" title="그룹"></select>
+                        <div class="division-switch" title="이 기기를 판매 / 임대">
                             <label><input type="radio" name="division" value="판매" checked onchange="handleDivisionChange()"><span>판매</span></label>
                             <label><input type="radio" name="division" value="임대" onchange="handleDivisionChange()"><span>임대</span></label>
                         </div>
@@ -2646,24 +2728,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     </div>
                 </div>
 
-                <div class="form-section" id="secRentalBlock" style="display:none;">
-                    <div class="section-tab section-rental">임대</div>
-                    <div class="section-fields">
-                        <div class="form-group">
-                            <label title="설치날짜(첫 기기)를 넣으면 자동으로 채워짐 · 직접 고치기 가능">임대시작일</label>
-                            <input type="date" id="installDate" onchange="markRentalStartManual(this); handleRentalDateInputsChange()">
-                        </div>
-                        <div class="form-group">
-                            <label>임대 기간</label>
-                            <div class="rental-period-row"><input type="number" id="rentalPeriodNum" min="1" step="1" value="1" oninput="handleRentalDateInputsChange()"><select id="rentalPeriodUnit" onchange="handleRentalDateInputsChange()"><option value="개월">개월</option><option value="년">년</option><option value="주일">주일</option><option value="일">일</option></select></div>
-                        </div>
-                        <div class="form-group">
-                            <label title="자동계산, 직접수정 가능">임대종료일</label>
-                            <input type="date" id="rentalEndDate">
-                        </div>
-                    </div>
-                </div>
-
                 <div class="form-section">
                     <div class="section-tab section-address" data-group-label="address">주소</div>
                     <div class="section-fields">
@@ -2697,7 +2761,21 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     <div class="section-fields">
                         <div class="form-group"><label><span data-field-label="deviceModel">모델명</span></label><input type="text" id="deviceModel"></div>
                         <div class="form-group"><label><span data-field-label="deviceType">옵션</span></label><input type="text" id="deviceType"></div>
-                        <div class="form-group"><label><span data-field-label="deviceOption">설치날짜</span></label><input type="date" id="deviceOption" onchange="syncRentalStartFromDevice('reg')"></div>
+                        <div class="form-group"><label><span data-field-label="deviceOption">설치날짜</span></label><input type="date" id="deviceOption" onchange="handleRentalDateInputsChange()"></div>
+                    </div>
+                </div>
+
+                <div class="form-section" id="secRentalBlock" style="display:none;"> <!-- v313: 이 기기 임대 · 시작일 = 설치날짜 -->
+                    <div class="section-tab section-rental">임대</div>
+                    <div class="section-fields">
+                        <div class="form-group">
+                            <label>임대 기간</label>
+                            <div class="rental-period-row"><input type="number" id="rentalPeriodNum" min="1" step="1" value="1" oninput="handleRentalDateInputsChange()"><select id="rentalPeriodUnit" onchange="handleRentalDateInputsChange()"><option value="개월">개월</option><option value="년">년</option><option value="주일">주일</option><option value="일">일</option><option value="무기한">무기한</option></select></div>
+                        </div>
+                        <div class="form-group" id="rentalEndGroup">
+                            <label title="설치날짜 + 기간으로 자동계산, 직접수정 가능">임대종료일</label>
+                            <input type="date" id="rentalEndDate">
+                        </div>
                     </div>
                 </div>
 
@@ -2743,7 +2821,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
     <div id="detailModal" class="modal">
         <div class="modal-content detail-modal-content">
             <input type="hidden" id="detailTargetId" value="">
-            <input type="hidden" id="detailDivisionValue" value="판매">
             <input type="hidden" id="detailStatusValue" value="정상">
             <div class="detail-hero" id="detailHeroDragHandle">
                 <div class="detail-hero-glow"></div>
@@ -2776,13 +2853,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     <div class="detail-as-center"><span class="detail-as-live" id="detailAsLive" role="status"><span class="al-orbit" aria-hidden="true"><b></b></span><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(24 0) scale(-1 1)" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="al-bar"></span><span class="al-tx">AS 진행중</span><span class="al-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
                     <div class="detail-hero-topbar-right">
                         <div class="detail-pick-badge">
-                            <span class="detail-pick-opt pick-sale" id="detailPickSale" onclick="setDetailDivision('판매')">
+                            <span class="detail-pick-opt pick-sale" id="detailPickSale" title="판매 기기 (기기 칸 보고 자동)">
                                 <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/><path d="M2.5 3h2l2.3 12a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 7.5H6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>판매</span>
+                                <span>판매</span><span class="dp-n" id="detailSaleN"></span>
                             </span>
-                            <span class="detail-pick-opt pick-rent" id="detailPickRent" onclick="setDetailDivision('임대')">
+                            <span class="detail-pick-opt pick-rent" id="detailPickRent" title="임대 중인 기기 (기기 칸 보고 자동)">
                                 <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                                <span>임대</span>
+                                <span>임대</span><span class="dp-n" id="detailLeaseN"></span>
                             </span>
                         </div>
                         <div class="detail-pick-badge">
@@ -2832,21 +2909,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                         </div>
                     </div>
 
-                    <div class="dtag-row drental-row" id="detailRentalRow">
-                        <div class="dtag dc-rental">
-                            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            <span>임대</span>
-                        </div>
-                        <div class="dfields">
-                            <div class="dfield"><label title="설치날짜(첫 기기)를 넣으면 자동으로 채워짐 · 직접 고치기 가능">임대시작일</label><input type="date" id="detailInstallDate" onchange="markRentalStartManual(this); handleDetailRentalDateChange()"></div>
-                            <div class="dfield">
-                                <label>임대 기간</label>
-                                <div class="rental-period-row"><input type="number" id="detailRentalPeriodNum" min="1" step="1" value="1" oninput="handleDetailRentalDateChange()"><select id="detailRentalPeriodUnit" onchange="handleDetailRentalDateChange()"><option value="개월">개월</option><option value="년">년</option><option value="주일">주일</option><option value="일">일</option></select></div>
-                            </div>
-                            <div class="dfield"><label title="자동계산, 직접수정 가능">임대종료일</label><input type="date" id="detailRentalEndDate"></div>
-                        </div>
-                    </div>
-
                     <div class="dtag-row">
                         <div class="dtag dc-addr">
                             <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="9.3" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
@@ -2888,18 +2950,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                             <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                             <span>기기</span>
                         </div><button type="button" class="rp-dev-pill" id="rpDevPill" hidden onclick="RheaPhoto.devPill()" title="기기 사진"></button></div> <!-- v290 기기 사진 알약 (초록 태그 아래) -->
-                        <!-- 15차: 기기 여러 대 — 첫 줄은 기존 칸 그대로(①), [+]로 2대째부터 줄 추가(②③…, 각자 설치날짜) -->
-                        <div class="dfields dev-fields" id="detailDevFields">
-                            <div class="dev-line">
-                                <span class="dev-num dev-num1" title="1번째 기기">①</span>
-                                <div class="dfield dev-model"><label>모델명</label><input type="text" id="detailDeviceModel"></div><span class="dev-br"></span>
-                                <div class="dfield dev-opt"><label>옵션</label><input type="text" id="detailDeviceType"></div>
-                                <div class="dfield dev-date"><label>설치날짜</label><input type="date" id="detailDeviceOption" onchange="syncRentalStartFromDevice('detail')"></div>
-                                <span class="dev-add-wrap"><span class="dev-add-menu" id="devAddMenu"></span><button type="button" class="dev-add" onclick="toggleDevAddMenu(event)" title="기기 추가 (키오스크 / 라우터)" aria-label="기기 추가"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
-                            </div>
-                            <div id="detailExtraDevices"></div>
-                        </div>
+                        <div class="dv-wrap" id="detailDevFields"></div> <!-- v313: 판매 카드 · 임대 카드 · 라우터 (renderDetailDevices) -->
                     </div>
+                    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+                        <linearGradient id="dvKioScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FC3F7"/><stop offset=".55" stop-color="#1E6FD9"/><stop offset="1" stop-color="#0B3B7A"/></linearGradient>
+                        <linearGradient id="dvKioBez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C4A59"/><stop offset="1" stop-color="#18212B"/></linearGradient>
+                        <symbol id="dvKio" viewBox="0 0 30 28"><rect x="1" y="1" width="28" height="19" rx="2.6" fill="url(#dvKioBez)"/><rect x="3" y="3" width="24" height="15" rx="1.4" fill="url(#dvKioScr)"/><path d="M3 3h24L3 14z" fill="#fff" opacity=".16"/><rect x="12.5" y="20" width="5" height="4" fill="#3C4A59"/><rect x="8" y="24" width="14" height="2.6" rx="1.3" fill="#26313D"/></symbol>
+                    </defs></svg>
 
                     <div class="dtag-row">
                         <div class="dtag dc-sw">
@@ -3423,12 +3480,8 @@ function showSyncStatus(msg, isError) {
                 kioId: row.kio_id || '',
                 kioAdminId: row.kio_admin_id || '',
                 reaCode: row.rea_code || '',
-                division: row.division || '판매',
-                installDate: row.install_date || '',
-                rentalPeriod: row.rental_period || '1개월',
-                rentalEndDate: row.rental_end_date || '',
                 memoList: (Array.isArray(row.memo_list) ? row.memo_list : []).map(m => m.id ? m : Object.assign({}, m, { id: generateUniqueId() })),
-                devices: Array.isArray(row.devices) ? row.devices : [], // v250: 기기 전부(1대째 포함) [{model, type, date}] — 옛 device_* 칸은 안 씀
+                devices: Array.isArray(row.devices) ? row.devices : [], // v250: 기기 전부(1대째 포함) · v313: 판매/임대도 기기마다 (업체 division·rental_* 칸은 안 씀)
                 status: row.status || '정상',
                 updatedAt: row.updated_at || null, // 동시편집 충돌 감지용 - 서버에 저장된 마지막 수정시각
                 checked: false // 체크 선택 상태는 항상 화면(브라우저)에서만 관리하고 DB에는 저장하지 않음
@@ -3454,10 +3507,6 @@ function showSyncStatus(msg, isError) {
                 kio_id: item.kioId || null,
                 kio_admin_id: item.kioAdminId || null,
                 rea_code: item.reaCode || null,
-                division: item.division || '판매',
-                install_date: item.installDate || null,
-                rental_period: item.rentalPeriod || '1개월',
-                rental_end_date: item.rentalEndDate || null,
                 memo_list: item.memoList || [],
                 status: item.status || '정상',
                 updated_at: new Date().toISOString(),
@@ -3627,7 +3676,6 @@ function showSyncStatus(msg, isError) {
                 renderTable();
                 updateStats();
                 updateBackupNotice();
-                maybeOfferGroupMigration();
                 // v299: 폰 뒤로가기 = 맨 위 창 닫기 (순서 = 아래 → 위). 첫 화면에선 "한 번 더 누르면 닫혀요"
                 if (window.RheaBack) {
                     const shown = (id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; };
@@ -3726,17 +3774,32 @@ function showSyncStatus(msg, isError) {
 
         /* ===================== 2026-10-03 12차: 헤더 필터(구분 탭 · 그룹 · 임대 단계 · 신규 · 종료 · AS 요청) ===================== */
         function isEndedItem(item) { return item.status === '종료'; }
-        function isLeaseItem(item) { return item.division === '임대'; }
-
-        // 임대 단계: 종료(status)가 아닌 임대 업체만 대상. 기간이 끝났는데 아직 "종료" 처리 안 된 업체 = 회수대기
-        function getLeaseStage(item) {
-            if (!isLeaseItem(item) || isEndedItem(item)) return null;
-            const cat = getRentalCategory(item);
-            if (cat === 'upcoming') return 'upcoming';
-            if (cat === 'expiring') return 'expiring';
-            if (cat === 'expired') return 'awaiting';
-            return 'ongoing'; // 진행중 + 종료일 미입력
+        /* v313: 판매/임대 = 기기 단위 — 키오스크 {model, type, date(설치날짜 = 임대 시작)} + 임대면 {lease:true, period("2개월"·"무기한"), end(임대종료), returned(회수일)}
+           업체 구분(판매/임대)·임대 단계는 전부 기기 보고 계산 · 판매+임대 섞인 업체는 판매 탭·임대 탭 둘 다 */
+        const OPEN_LEASE = '무기한';
+        function saleKiosks(item) { return kioskDevices(item).filter(d => !d.lease); }
+        function leaseKiosks(item) { return kioskDevices(item).filter(d => d.lease && !d.returned); } // 회수 안 된 임대만
+        function isLeaseItem(item) { return leaseKiosks(item).length > 0; }
+        function isSaleItem(item) { return saleKiosks(item).length > 0 || !isLeaseItem(item); } // 기기 없는 업체는 판매 쪽
+        function divisionText(item) { const l = leaseKiosks(item).length; return l ? (saleKiosks(item).length ? '판매+임대' : '임대') : '판매'; }
+        function leaseDevEnd(d) { return (!d || d.period === OPEN_LEASE) ? null : parseLooseDate(d.end || calcRentalEndDate(d.date, d.period || '1개월')); }
+        // 임대 기기 한 대 상태 · rank 0 회수대기 · 1 종료임박(7일 안) · 2 임대중 · 3 예정 · 4 무기한 (알림 없음)
+        function leaseDevState(d) {
+            const t = todayZero(), start = parseLooseDate(d.date);
+            if (start && start > t) return { stage: 'upcoming', rank: 3, start, end: leaseDevEnd(d), dd: daysBetween(start, t) };
+            if (d.period === OPEN_LEASE) return { stage: 'ongoing', open: true, rank: 4, start, end: null, dd: null };
+            const end = leaseDevEnd(d);
+            if (!end) return { stage: 'ongoing', rank: 2, start, end: null, dd: null };
+            const dd = daysBetween(end, t);
+            return dd < 0 ? { stage: 'awaiting', rank: 0, start, end, dd } : dd <= 7 ? { stage: 'expiring', rank: 1, start, end, dd } : { stage: 'ongoing', rank: 2, start, end, dd };
         }
+        // 업체 임대 요약 = 제일 급한 임대 기기 (종료된 업체·임대 없는 업체는 null)
+        function leaseInfo(item) {
+            if (isEndedItem(item)) return null;
+            const list = leaseKiosks(item).map(d => Object.assign({ dev: d }, leaseDevState(d))).sort((a, b) => a.rank - b.rank);
+            return list[0] ? Object.assign({ count: list.length }, list[0]) : null;
+        }
+        function getLeaseStage(item) { const s = leaseInfo(item); return s ? s.stage : null; }
 
         // "2026-08-01", "2026.8.1", "20260801" 등 느슨한 날짜 문자열 → Date (실패 시 null)
         function parseLooseDate(str) {
@@ -3746,9 +3809,9 @@ function showSyncStatus(msg, isError) {
             return isNaN(d.getTime()) ? null : d;
         }
 
-        // 신규(NEW): 판매 업체 + 설치날짜가 오늘 기준 NEW_BADGE_MONTHS 이내. 임대는 기간이 짧아 의미가 없어 제외
+        // 신규(NEW): 판매 기기 설치날짜가 오늘 기준 NEW_BADGE_MONTHS 이내 (v313: 임대 기기는 안 셈)
         function isNewSaleItem(item) {
-            if (isLeaseItem(item) || isEndedItem(item)) return false;
+            if (isEndedItem(item)) return false;
             const d = getLatestInstallDate(item); // 15차: 기기 여러 대면 가장 최근(오늘 이전) 설치일 기준 (대장님 결정)
             if (!d) return false;
             const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -3758,8 +3821,10 @@ function showSyncStatus(msg, isError) {
         }
 
         function matchesDivision(item, div) {
-            if (div === 'sale') return !isLeaseItem(item);
-            if (div === 'lease') return isLeaseItem(item);
+            // 종료된 업체는 회수 끝난 기기까지 보고 (종료 보기에서도 판매/임대 탭이 맞게)
+            const had = isEndedItem(item) && kioskDevices(item).some(d => d.lease);
+            if (div === 'sale') return isEndedItem(item) ? (saleKiosks(item).length > 0 || !had) : isSaleItem(item);
+            if (div === 'lease') return isEndedItem(item) ? had : isLeaseItem(item);
             return true;
         }
 
@@ -3774,8 +3839,8 @@ function showSyncStatus(msg, isError) {
             const as = ('as' in o) ? o.as : asOnly;
             const rt = ('router' in o) ? o.router : (Object.keys(o).length ? false : routerOnly); // 숫자 계산(o 있음)엔 안 섞이게
             if (rt) return activeRouters(item).length > 0; // v252: 라우터 보기 = 구분·그룹·종료 상관없이 반납 안 된 라우터가 있는 곳 전부
-            // 12차-2: 그룹은 판매 업체에만 있음 (임대는 그룹 없이 "임대" 하나로 묶음) → 그룹을 고르면 판매 업체만
-            if (grp && grp !== ALL_GROUP_KEY && (isLeaseItem(item) || item.groupId !== grp)) return false;
+            if (grp && grp !== ALL_GROUP_KEY && item.groupId !== grp) return false; // v313: 그룹은 판매·임대 상관없이 모든 업체
+
             if (!matchesDivision(item, div)) return false;
             if (ended) { if (!isEndedItem(item)) return false; }
             else if (isEndedItem(item)) return false;
@@ -3796,7 +3861,7 @@ function showSyncStatus(msg, isError) {
 
         // 12차-2: 선택 경로를 하나로 단순화
         //  - 전체 탭: 모든 조건 초기화  - 판매 탭: 임대 단계 해제  - 임대 탭: 그룹·신규 해제
-        //  - 그룹 칩 → 판매 탭으로 이동  - 임대 단계 → 임대 탭으로 이동
+        //  - 그룹 칩 → 구분 전체로 (v313: 그룹은 모든 업체)  - 임대 단계 → 임대 탭으로 이동
         // 13차-2: AS 요청 · 신규 · 종료 보기는 "특수 보기" — 다른 버튼(깃발·그룹·임대 단계)을 누르면 자동으로 풀림
         function clearSpecialViews() { asOnly = false; newOnly = false; endedOnly = false; routerOnly = false; }
 
@@ -3894,19 +3959,19 @@ function showSyncStatus(msg, isError) {
                 asPanel.innerHTML = `<div class="bc-fire">${fireSvg}</div><div class="bc-txt"><div class="bc-t1"><span class="bc-pre">봉화 · </span>AS 요청</div><div class="bc-t2">${days === null ? '<span class="bc-long">마우스를 올리면 목록</span>' : (days === 0 ? '<span class="bc-long">가장 오래된 기록 </span>오늘' : `<span class="bc-long">가장 오래된 기록 </span>${days}일 전`)}</div></div><span class="bc-cnt">${asItems.length}</span>`;
             }
 
-            // 2줄: 판매 그룹 (문장 배너)
+            // 2줄: 그룹 (문장 배너) · v313: 판매·임대 상관없이 그 그룹 업체 전부
             const groupBox = document.getElementById('hfGroupBox');
             const groupChips = groupOrder.map(g => {
-                const n = count(Object.assign({}, base, { division: 'sale', group: g })); // 판매 업체 수 (항상 고정)
+                const n = count(Object.assign({}, base, { division: 'all', group: g })); // 그룹 업체 수 (항상 고정)
                 const col = getGroupColor(g);
                 return `<button type="button" class="banner ${currentGroup === g ? 'active' : ''} ${n ? '' : 'is-zero'}" onclick="switchGroup('${g}')">
                     <span class="bn-sig" style="background:${col};color:${col};"></span><span class="bn-lbl">${escapeHtml(groupNames[g] || '-')}</span><span class="bn-n">${n}</span></button>`;
             }).join('');
             const addBtn = isAdminUser() ? `<button type="button" class="banner banner-add" id="groupAddBtn" onclick="openGroupEditModal()" title="그룹 추가 · 이름 · 순서 · 색 편집" aria-label="그룹 편집">+</button>` : '';
             const saleAll = count(Object.assign({}, base, { division: 'sale', group: ALL_GROUP_KEY }));
-            groupBox.innerHTML = `<div class="sect-h">SALES BANNERS <b>판매 그룹</b></div><div class="banners">
+            groupBox.innerHTML = `<div class="sect-h">BANNERS <b>그룹</b></div><div class="banners">
                 <button type="button" class="banner ${currentGroup === ALL_GROUP_KEY && currentDivision === 'sale' ? 'active' : ''}" onclick="switchGroup('${ALL_GROUP_KEY}'); setDivision('sale')"><span class="bn-lbl">전체</span><span class="bn-n">${saleAll}</span></button>${groupChips}${addBtn}</div>`;
-            groupBox.classList.toggle('lit', currentDivision === 'sale');
+            groupBox.classList.toggle('lit', currentDivision === 'sale' || currentGroup !== ALL_GROUP_KEY);
             groupBox.classList.toggle('hush', currentDivision === 'lease');
 
             // 2줄: 임대 여정 (지도 위 이정표)
@@ -4022,12 +4087,13 @@ function showSyncStatus(msg, isError) {
             items.sort((a, b) => ((endOf(a) || t) - (endOf(b) || t)));
             const label = { upcoming: '예정', ongoing: '임대중', expiring: '종료임박', awaiting: '회수대기' }[kind];
             const list = items.map(i => {
-                const end = endOf(i);
-                const start = i.installDate ? parseLooseDate(i.installDate) : null;
+                const li = leaseInfo(i) || {}, end = li.end, start = li.start;
                 let sub, tag = '', warn = false, btn = '';
                 if (kind === 'upcoming') {
                     sub = `설치 ${start ? formatDateYMD(start).slice(5).replace('-', '/') : '미정'}`;
                     if (start) tag = `D-${daysBetween(start, t)}`;
+                } else if (li.open) {
+                    sub = '무기한';
                 } else {
                     sub = `임대종료 ${end ? formatDateYMD(end).slice(5).replace('-', '/') : '미입력'}`;
                     if (end) { const dd = daysBetween(end, t); tag = dd >= 0 ? `D-${dd}` : `D+${-dd}`; warn = kind !== 'ongoing'; }
@@ -4035,7 +4101,7 @@ function showSyncStatus(msg, isError) {
                 }
                 return rowHtml(i, escapeHtml([regionOf(i), sub].filter(Boolean).join(' · ')), tag, warn, btn);
             }).join('');
-            const foot = kind === 'awaiting' ? '[회수완료]를 누르면 상태가 "종료"로 바뀌어요' : '업체를 누르면 상세 · 칩을 누르면 표에서 모아보기';
+            const foot = kind === 'awaiting' ? '[회수완료] = 기한 지난 임대 기기 회수 (기기가 다 빠지면 업체도 종료)' : '업체를 누르면 상세 · 칩을 누르면 표에서 모아보기';
             return { head: `${STAGE_ICONS[kind]} ${label} (${items.length})`, warn: kind === 'expiring' || kind === 'awaiting', body: list || `<div class="hf-pop-empty">${label} 업체가 없어요</div>`, foot };
         }
 
@@ -4078,25 +4144,39 @@ function showSyncStatus(msg, isError) {
         });
         window.addEventListener('scroll', hidePopoverNow, true);
 
-        // 회수대기 → [회수완료]: 상태를 "종료"로 바꿈 (상세팝업에서 종료로 바꾸는 것과 같은 결과)
-        // v267: 임대 업체를 종료(회수완료)할 때 이력에 오늘 날짜로 "• 기기 회수 완료" 한 줄 (회수일 = 그 카드 날짜, 카드에서 고치기 가능)
-        function withReturnMemo(list) {
-            return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• 기기 회수 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
+        // v267: 회수하면 이력에 "• 기기 회수 완료" 한 줄 (회수일 = 그 카드 날짜, 카드에서 고치기 가능) · v313: 기기 번호도 (②③)
+        function withReturnMemo(list, nums, date) {
+            return (list || []).concat({ id: generateUniqueId(), date: date || formatDateYMD(todayZero()), text: '• 기기 회수 완료' + (nums ? ` (${nums})` : ''), author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
         }
         function withAsDoneMemo(list) {
             return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• AS 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
         }
+        // v313: 기기 번호 글자 ①②③ (키오스크 순서 · 키오스크가 1대면 빈 글자)
+        function devNumsText(devices, picks) {
+            const ks = (devices || []).filter(d => devKind(d) === 'kiosk');
+            return ks.length < 2 ? '' : picks.map(d => DEV_NUMS[ks.indexOf(d)] || '').join('');
+        }
+        // 회수대기 → [회수완료] (v313): 기한 지난 임대 기기만 오늘 회수 · 키오스크가 하나도 안 남으면 업체도 "종료"
         async function markLeaseReturned(id) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const item = findItemLocation(id).item;
             if (!item) return;
-            if (!confirm(`'${item.placeName}' 기기 회수를 완료했나요?\n상태가 "종료"로 바뀌고 목록에서 숨겨져요. (종료 보기에서 다시 볼 수 있어요)\n이력에 오늘 날짜로 "기기 회수 완료"가 남아요.`)) return;
+            const today = formatDateYMD(todayZero());
+            const devices = (item.devices || []).map(d => Object.assign({}, d));
+            const picks = devices.filter(d => devKind(d) === 'kiosk' && d.lease && !d.returned && leaseDevState(d).stage === 'awaiting');
+            if (!picks.length) return;
+            const nums = devNumsText(devices, picks);
+            picks.forEach(d => { d.returned = today; });
+            const allBack = !devices.some(d => devKind(d) === 'kiosk' && !d.returned);
+            if (!confirm(`'${item.placeName}' 임대 기기${nums ? ' ' + nums : ''} 회수를 완료했나요?\n이력에 오늘 날짜로 "기기 회수 완료"가 남아요.` + (allBack ? '\n남은 기기가 없어서 업체도 "종료"로 바뀌어요. (종료 보기에서 다시 볼 수 있어요)' : ''))) return;
             try {
                 const nowIso = new Date().toISOString();
-                const memoList = withReturnMemo(item.memoList);
-                const { data, error } = await sb.from('companies').update({ status: '종료', memo_list: memoList, updated_at: nowIso }).eq('id', id).select().single();
+                const memoList = withReturnMemo(item.memoList, nums);
+                const patch = { devices: cleanDevices(devices), memo_list: memoList, updated_at: nowIso };
+                if (allBack) patch.status = '종료';
+                const { data, error } = await sb.from('companies').update(patch).eq('id', id).select().single();
                 if (error) throw error;
-                item.status = '종료'; item.memoList = memoList;
+                item.devices = patch.devices; item.memoList = memoList; if (allBack) item.status = '종료';
                 item.updatedAt = (data && data.updated_at) || nowIso;
                 hidePopoverNow();
                 renderTable();
@@ -4141,141 +4221,6 @@ function showSyncStatus(msg, isError) {
                 else exportSelectedToExcel();
             } finally {
                 exportVisibleMode = false; // 두 함수 모두 첫 await 전에 대상 목록을 다 읽어가므로 바로 해제해도 안전
-            }
-        }
-
-        /* ===================== 2026-10-03 12차: 1회성 그룹 정리 도우미 (관리자 전용) =====================
-           기존/신규 → "개별" 하나로 합침, "임대"·"종료" 그룹 업체 → "개별"로 옮기고 그룹 삭제.
-           임대는 이제 구분 탭, 종료는 상태(종료 보기 칩)로 관리하기 때문. 니아 등 다른 그룹은 건드리지 않음.
-           자동 실행 아님 — 백업을 먼저 받아야 [정리 실행] 버튼이 켜지고, 실행 전 무엇이 바뀌는지 미리 보여줌. */
-        const GROUP_MIGRATION_FLAG = 'groupMigration12Done';
-        let groupMigrationPlan = null;
-
-        function planGroupMigration() {
-            const norm = (n) => String(n || '').replace(/\s/g, '');
-            const byName = (name) => groupOrder.find(k => norm(groupNames[k]) === name);
-            const gInd = byName('개별'), gOld = byName('기존'), gNew = byName('신규'), gRent = byName('임대'), gEnd = byName('종료');
-            const target = gInd || gOld || gNew;
-            if (!target) return null;
-            const sources = [gOld, gNew, gRent, gEnd].filter(k => k && k !== target);
-            const renameTarget = norm(groupNames[target]) !== '개별';
-            if (!sources.length && !renameTarget) return null;
-            const rentItems = gRent ? (allGroupsData[gRent] || []) : [];
-            const endItems = gEnd ? (allGroupsData[gEnd] || []) : [];
-            return {
-                target, sources, renameTarget, gRent, gEnd,
-                rentMismatch: rentItems.filter(i => i.division !== '임대'),
-                endToMark: endItems.filter(i => i.status !== '종료'),
-                untouched: groupOrder.filter(k => k !== target && !sources.includes(k))
-            };
-        }
-
-        function maybeOfferGroupMigration() {
-            if (!isAdminUser()) return;
-            if (dashboardSettings && dashboardSettings[GROUP_MIGRATION_FLAG]) return;
-            groupMigrationPlan = planGroupMigration();
-            if (!groupMigrationPlan) return;
-            openGroupMigrationModal();
-        }
-
-        function openGroupMigrationModal() {
-            const p = groupMigrationPlan;
-            if (!p) return;
-            const nm = (k) => escapeHtml(groupNames[k] || '-');
-            const cnt = (k) => (allGroupsData[k] || []).length;
-            const srcLines = p.sources.map(k => `<li><b>${nm(k)}</b> 그룹 업체 ${cnt(k)}곳 → <b>개별</b>로 옮긴 뒤 "${nm(k)}" 그룹 삭제</li>`).join('');
-            const renameLine = p.renameTarget ? `<li><b>${nm(p.target)}</b> 그룹 이름을 <b>개별</b>로 변경 (업체 ${cnt(p.target)}곳 그대로)</li>` : '';
-            const keepLine = p.untouched.length ? `<li>그대로 둠: ${p.untouched.map(k => `<b>${nm(k)}</b>(${cnt(k)})`).join(', ')}</li>` : '';
-            const endLine = p.endToMark.length ? `<li>"종료" 그룹 업체 중 상태가 종료가 아닌 ${p.endToMark.length}곳 → 상태를 <b>종료</b>로 맞춤</li>` : '';
-            const mismatch = p.rentMismatch.length ? `
-                <div class="mig-step"><h4>2. 확인할 업체 <span class="mig-warn">${p.rentMismatch.length}곳</span></h4>
-                    "임대" 그룹에 있는데 구분이 <b>판매</b>로 되어 있어요. 이대로 두면 정리 후 <b>판매</b> 탭에 나와요.
-                    <ul>${p.rentMismatch.map(i => `<li>${escapeHtml(i.placeName || '-')} <span style="color:#7A8794">(${escapeHtml(((i.regionSi || '') + ' ' + (i.regionGu || '')).trim())})</span></li>`).join('')}</ul>
-                    <label style="display:flex;gap:6px;align-items:center;margin-top:8px;cursor:var(--cur-hand);"><input type="checkbox" id="migFixDivision"> 이 업체들의 구분을 <b>임대</b>로 바꾸기 (매입한 업체면 체크하지 마세요)</label>
-                </div>` : `<div class="mig-step"><h4>2. 확인할 업체</h4>"임대" 그룹 업체는 모두 구분이 임대로 맞게 되어 있어요 ✓</div>`;
-            let modal = document.getElementById('groupMigrationModal');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'groupMigrationModal';
-                modal.className = 'mig-modal';
-                document.body.appendChild(modal);
-            }
-            modal.innerHTML = `
-                <div class="mig-card" role="dialog" aria-modal="true" aria-labelledby="migTitle">
-                    <h3 id="migTitle">그룹 정리 (1회)</h3>
-                    <div class="mig-sub">새 화면 구조에 맞게 그룹을 정리해요. 임대는 위쪽 <b>판매/임대 탭</b>, 종료는 <b>[종료 보기]</b>로 관리하게 돼요.</div>
-                    <div class="mig-step"><h4>1. 백업 먼저</h4>지금 데이터를 통째로 백업 파일(JSON)로 받아둬요. 백업을 받아야 [정리 실행]이 켜져요.</div>
-                    ${mismatch}
-                    <div class="mig-step"><h4>3. 바뀌는 내용</h4><ul>${renameLine}${srcLines}${endLine}${keepLine}</ul></div>
-                    <div class="mig-actions">
-                        <button type="button" class="mig-btn-ghost" onclick="closeGroupMigrationModal()">나중에</button>
-                        <button type="button" class="mig-btn-backup" onclick="backupData(); document.getElementById('migRunBtn').disabled = false; this.textContent = '✓ 백업 받음';">백업 받기</button>
-                        <button type="button" class="mig-btn-run" id="migRunBtn" disabled onclick="runGroupMigration()">정리 실행</button>
-                    </div>
-                </div>`;
-            modal.style.display = 'flex';
-        }
-
-        function closeGroupMigrationModal() {
-            const modal = document.getElementById('groupMigrationModal');
-            if (modal) modal.style.display = 'none';
-        }
-
-        async function runGroupMigration() {
-            const p = groupMigrationPlan;
-            if (!p) return;
-            const btn = document.getElementById('migRunBtn');
-            const fixDivision = !!(document.getElementById('migFixDivision') || {}).checked;
-            if (btn) { btn.disabled = true; btn.textContent = '정리 중...'; }
-            try {
-                // ① 대상 그룹 이름을 "개별"로
-                if (p.renameTarget) {
-                    const { error } = await sb.from('groups').update({ name: '개별' }).eq('id', p.target);
-                    if (error) throw error;
-                }
-                // ② 업체 옮기기 (임대·종료 그룹 업체 포함)
-                const movingIds = p.sources.flatMap(k => (allGroupsData[k] || []).map(i => i.id));
-                if (movingIds.length) {
-                    const { error } = await sb.from('companies').update({ group_id: p.target }).in('id', movingIds);
-                    if (error) throw error;
-                }
-                // ③ "종료" 그룹 업체 상태 맞추기 / ④ 선택 시 구분 맞추기
-                if (p.endToMark.length) {
-                    const { error } = await sb.from('companies').update({ status: '종료' }).in('id', p.endToMark.map(i => i.id));
-                    if (error) throw error;
-                }
-                if (fixDivision && p.rentMismatch.length) {
-                    const { error } = await sb.from('companies').update({ division: '임대' }).in('id', p.rentMismatch.map(i => i.id));
-                    if (error) throw error;
-                }
-                // ⑤ 안전 확인: 지울 그룹에 업체가 정말 하나도 안 남았는지 서버에서 다시 세어본 뒤에만 그룹 삭제
-                if (p.sources.length) {
-                    const { count, error: cntErr } = await sb.from('companies').select('id', { count: 'exact', head: true }).in('group_id', p.sources);
-                    if (cntErr) throw cntErr;
-                    if (count && count > 0) throw new Error(`옮기지 못한 업체가 ${count}곳 남아 있어서 그룹 삭제를 멈췄어요. (데이터는 안전해요)`);
-                    const { error } = await sb.from('groups').delete().in('id', p.sources);
-                    if (error) throw error;
-                }
-                // 화면 상태 반영
-                if (p.renameTarget) groupNames[p.target] = '개별';
-                p.endToMark.forEach(i => { i.status = '종료'; });
-                if (fixDivision) p.rentMismatch.forEach(i => { i.division = '임대'; });
-                p.sources.forEach(k => {
-                    (allGroupsData[k] || []).forEach(i => { i.groupId = p.target; allGroupsData[p.target].push(i); });
-                    delete allGroupsData[k]; delete groupNames[k]; delete groupColors[k];
-                });
-                groupOrder = groupOrder.filter(k => !p.sources.includes(k));
-                if (!groupOrder.includes(currentGroup)) currentGroup = ALL_GROUP_KEY;
-
-                dashboardSettings = Object.assign({}, dashboardSettings, { [GROUP_MIGRATION_FLAG]: true, groupColors });
-                await persistAppSettings({ dashboard_settings: dashboardSettings }, '☁️ 그룹 정리 완료');
-                closeGroupMigrationModal();
-                renderTable();
-                alert('그룹 정리가 끝났어요! 이제 그룹은 ' + groupOrder.map(k => groupNames[k]).join(' · ') + ' 입니다.');
-            } catch (err) {
-                console.error(err);
-                alert('그룹 정리 중 문제가 생겨 멈췄어요: ' + (err.message || err) + '\n\n새로고침하면 실제 저장된 상태가 보여요. 필요하면 방금 받은 백업으로 되돌릴 수 있어요.');
-                if (btn) { btn.disabled = false; btn.textContent = '정리 실행'; }
             }
         }
 
@@ -4446,7 +4391,7 @@ function generateUniqueId() {
         function switchGroup(groupKey, element) {
             currentGroup = (currentGroup === groupKey && groupKey !== ALL_GROUP_KEY) ? ALL_GROUP_KEY : groupKey;
             clearSpecialViews();
-            if (currentGroup !== ALL_GROUP_KEY) { currentDivision = 'sale'; leaseStage = null; } // 그룹은 판매 전용
+            if (currentGroup !== ALL_GROUP_KEY) { currentDivision = 'all'; leaseStage = null; } // v313: 그룹은 판매·임대 모든 업체
             renderTable();
         }
 
@@ -4560,7 +4505,7 @@ function generateUniqueId() {
 
         /* ===================== ⑦ 메인 테이블 렌더링 (검색/필터/정렬 포함) ===================== */
         function getColumnSortValue(item, key) {
-            if (key === 'division') return item.division || '판매'; // v224: 구분(판매/임대)
+            if (key === 'division') return divisionText(item); // v313: 기기 보고
             if (key === 'rentalEnd') { const d = getRentalEndDateObj(item); return d ? formatDateYMD(d) : ''; } // v224: 임대만료일 (판매 = 빈칸)
             if (devField(key)) return (firstDevice(item)[devField(key)] || '').toString(); // v250: 표의 기기 칸 = 1대째 기준
             if (key === 'memo') {
@@ -4610,7 +4555,7 @@ function generateUniqueId() {
                     item.installLocation, item.orgDept, item.orgName, item.orgTitle,
                     item.orgContact, item.orgEmail, item.managerContact, item.managerEmail, item.managerNote,
                     item.kioId, item.kioAdminId, item.reaCode,
-                    kioskDevices(item).map(d => [d.model, d.type].join(' ')).join(' '), activeRouters(item).length ? '라우터' : '', // v250: 기기 전부 · v252: 라우터 나간 곳은 '라우터'로도 검색
+                    kioskDevices(item).map(d => [d.model, d.type].join(' ')).join(' '), activeRouters(item).length ? '라우터' : '', leaseKiosks(item).some(d => d.period === OPEN_LEASE) ? '무기한' : '', // v250: 기기 전부 · v252: 라우터 나간 곳은 '라우터'로도 검색
                     (item.memoList || []).map(m => m.text).join(' ')
                 ];
                 if (!fields.filter(Boolean).join(' ').toLowerCase().includes(f.search)) return false;
@@ -4739,7 +4684,7 @@ function generateUniqueId() {
 
                 tr.innerHTML = `
                     <td class="sticky-col-0">${isUrgent ? '<span class="wax-seal" title="AS 요청중" aria-label="AS 요청중">!</span>' : (index + 1)}</td>
-                    <td class="sticky-col-group">${isLeaseItem(item) ? '<span class="group-name-pill group-pill-lease">임대</span>' : `<span class="group-name-pill" style="background-color:${getGroupColor(item.groupId)};">${escapeHtml(groupNames[item.groupId] || '-')}</span>`}</td>
+                    <td class="sticky-col-group"><span class="group-name-pill" style="background-color:${getGroupColor(item.groupId)};">${escapeHtml(groupNames[item.groupId] || '-')}</span></td>
                     <td class="sticky-col-1" style="text-align: center;">
                         <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)">
                     </td>
@@ -4758,7 +4703,7 @@ function generateUniqueId() {
                     <td class="org-group copy-cell org-email-cell"><span class="email-display">${formatEmailForDisplay(item.orgEmail || '-')}</span></td>
                     <td class="manager-group">${escapeHtml(item.managerContact || '-')}</td>
                     <td class="manager-group copy-cell manager-email-cell"><span class="email-display">${formatEmailForDisplay(item.managerEmail || '-')}</span></td>
-                    <td class="device-group" title="${escapeHtml(deviceListText(item))}">${kioskDevices(item).length > 1 ? `<span class="dev-more">${kioskDevices(item).length}대</span>` : ''}${escapeHtml(firstDevice(item).model || '-')}</td>
+                    <td class="device-group" title="${escapeHtml(deviceListText(item))}">${kioskDevices(item).filter(d => !d.returned).length > 1 ? `<span class="dev-more">${kioskDevices(item).filter(d => !d.returned).length}대</span>` : ''}${escapeHtml(firstDevice(item).model || '-')}</td>
                     <td class="device-group">${escapeHtml(firstDevice(item).type || '-')}</td>
                     <td class="device-group">${escapeHtml(firstDevice(item).date || '-')}</td>
                     <td class="sys-group clamp-cell"><span class="clamp-inner">${escapeHtml(item.kioId || '-')}</span></td>
@@ -4836,17 +4781,20 @@ function generateUniqueId() {
         // 표·엑셀 칸 이름 → 기기 목록 안 이름 (함수 선언이라 파일 어디서 불러도 안전)
         function devField(key) { return { deviceModel: 'model', deviceType: 'type', deviceOption: 'date' }[key]; }
         /* v252: 기기 종류 — devices 목록 한 줄마다 kind (없으면 키오스크). 새 장비는 여기 한 줄 + 줄 모양(…LineHtml)·읽기만 추가
-           키오스크 {model, type, date} · 라우터 {kind:'router', start(제공일), period(기간 "12개월"/"2년", v258), end(임대종료), fee('free' 또는 월 금액), returned(반납일)} */
+           키오스크 {model, type, date} (+ v313 임대면 lease·period·end·returned) · 라우터 {kind:'router', start(제공일), period(기간 "12개월"/"2년", v258), end(임대종료), fee('free' 또는 월 금액), returned(반납일)} */
         const DEVICE_KINDS = { kiosk: { label: '키오스크', icon: '🖥️' }, router: { label: '라우터', icon: '📶' } }; // v253: 키오스크도 아이콘
         function devKind(d) { return (d && d.kind) || 'kiosk'; }
         function devFilled(d) {
             if (!d) return false;
-            return devKind(d) === 'router' ? !!(d.start || d.end || d.returned) : !!(d.model || d.type || d.date);
+            return devKind(d) === 'router' ? !!(d.start || d.end || d.returned) : !!(d.model || d.type || d.date || (d.lease && (d.end || d.returned)));
         }
-        function cleanDevices(list) {
-            return (list || []).filter(devFilled).map(d => devKind(d) === 'router'
-                ? { kind: 'router', start: d.start || '', period: d.period || '', end: d.end || '', fee: d.fee || 'free', returned: d.returned || '' }
-                : { model: d.model || '', type: d.type || '', date: d.date || '' });
+        function cleanDevices(list) { // v313: 키오스크 임대면 lease·period·end·returned 같이 (판매는 model·type·date만)
+            return (list || []).filter(devFilled).map(d => {
+                if (devKind(d) === 'router') return { kind: 'router', start: d.start || '', period: d.period || '', end: d.end || '', fee: d.fee || 'free', returned: d.returned || '' };
+                const k = { model: String(d.model || '').trim(), type: String(d.type || '').trim(), date: d.date || '' };
+                if (d.lease) Object.assign(k, { lease: true, period: d.period || '1개월', end: d.period === OPEN_LEASE ? '' : (d.end || ''), returned: d.returned || '' });
+                return k;
+            });
         }
         function kioskDevices(item) { return (item.devices || []).filter(d => devKind(d) === 'kiosk'); }
         function allDevices(item) { return kioskDevices(item); } // 표·엑셀·NEW 판정은 키오스크만 (라우터는 설치 대수에서 뺌)
@@ -4882,90 +4830,217 @@ function generateUniqueId() {
         function deviceListText(item) {
             const list = allDevices(item);
             if (list.length < 2) return '';
-            return list.map((d, i) => `${'①②③④⑤⑥⑦⑧⑨⑩'[i] || (i + 1)} ${[d.model, d.type, d.date].filter(Boolean).join(' · ')}`).join('\n');
+            return list.map((d, i) => `${'①②③④⑤⑥⑦⑧⑨⑩'[i] || (i + 1)} ${[d.model, d.type, d.date, d.lease ? (d.returned ? '임대 회수 ' + d.returned : '임대') : ''].filter(Boolean).join(' · ')}`).join('\n'); // v313: 임대·회수 표시
         }
         // 가장 최근 설치일 (오늘 이후 날짜는 빼고) — NEW 표시 기준
         function getLatestInstallDate(item) {
             const today = new Date(); today.setHours(0, 0, 0, 0);
-            return allDevices(item).map(d => parseLooseDate(d.date)).filter(d => d && d <= today).sort((a, b) => b - a)[0] || null;
+            return saleKiosks(item).map(d => parseLooseDate(d.date)).filter(d => d && d <= today).sort((a, b) => b - a)[0] || null; // v313: 판매 기기만
         }
         const DEV_NUMS = '①②③④⑤⑥⑦⑧⑨⑩';
-        function extraDeviceLineHtml(d, i) {
-            return `<div class="dev-line dev-extra">
-                <span class="dev-num" title="${i + 2}번째 기기">${DEV_NUMS[i + 1] || (i + 2)}</span>
-                <div class="dfield dev-model"><label>모델명</label><input type="text" class="dx-model" value="${escapeHtml(d.model || '')}"></div><span class="dev-br"></span>
-                <div class="dfield dev-opt"><label>옵션</label><input type="text" class="dx-type" value="${escapeHtml(d.type || '')}"></div>
-                <div class="dfield dev-date"><label>설치날짜</label><input type="date" class="dx-date" value="${escapeHtml(d.date || '')}"></div>
-                <button type="button" class="dev-del" onclick="removeExtraDevice(this)" title="이 기기 줄 지우기" aria-label="기기 줄 지우기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-            </div>`;
+        /* ===================== v313: 상세창 기기 칸 = 판매 카드(파랑) · 임대 카드(초록) · 라우터 한 줄 =====================
+           화면은 detailDevs(작업본)에서 그림 · 칸을 고치면 작업본에 바로 적힘(data-k) · [저장]을 눌러야 서버에 감
+           번호 ①②③ = 키오스크 순서(카드 상관없이 · 레아코드 순서랑 같게) · 임대 시작일 = 그 줄 설치날짜 */
+        let detailDevs = [];
+        let devBackOpen = false, devRouterOpen = false;
+        const DEV_UNITS = ['개월', '년', '주일', '일', OPEN_LEASE];
+        const DV_ICON = {
+            sale: '<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/><path d="M2.5 3h2l2.3 12a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 7.5H6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            lease: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+            plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+            x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>',
+            move: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            caret: '<svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>',
+            wifi: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor"/></svg>'
+        };
+        function dvKiosks() { return detailDevs.filter(d => devKind(d) === 'kiosk'); }
+        // 제공일부터 지난 기간 글자 (무기한 알약 · "8개월째")
+        function elapsedText(start) {
+            if (!start) return '날짜 없음';
+            const t = todayZero(), days = daysBetween(t, start);
+            if (days < 0) return `D-${-days}`;
+            const months = (t.getFullYear() - start.getFullYear()) * 12 + t.getMonth() - start.getMonth() - (t.getDate() < start.getDate() ? 1 : 0);
+            return days === 0 ? '오늘 시작' : months < 1 ? `${days}일째` : `${months}개월째`;
         }
-        // v252: 라우터 줄 · v258: 한 줄로 — 제공일 · 기간(N개월/N년) · 임대종료(자동, 고치기 가능) · 임대료(무상/1만/2만) · 회수(→종료) · ×
-        // v258: 임대료 선택 — 무상 / 1만 / 2만 (월). 목록은 RX_FEES 한 곳
+        function devPill(d) {
+            const s = leaseDevState(d);
+            const [cls, a, b] = s.stage === 'upcoming' ? ['up', '예정', `D-${s.dd}`]
+                : s.open ? ['open', '무기한', elapsedText(s.start)]
+                : s.stage === 'awaiting' ? ['late', '회수대기', `D+${-s.dd}`]
+                : s.stage === 'expiring' ? ['due', '종료임박', `D-${s.dd}`]
+                : ['ok', '임대중', s.end ? `D-${s.dd}` : '종료 미정'];
+            return { cls, html: `<span>${a}</span><span>${b}${DV_ICON.caret}</span>` };
+        }
+        function dvFields(d, i) {
+            const v = (x) => escapeHtml(x || '');
+            return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><svg class="dvr-kio" aria-hidden="true"><use href="#dvKio"/></svg>
+                <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}"></label>
+                <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}"></label>
+                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}"></label>`;
+        }
+        function dvSaleRow(d) {
+            const i = detailDevs.indexOf(d);
+            return `<div class="dvr" data-i="${i}">${dvFields(d, i)}
+                <button type="button" class="dvr-ic" onclick="devMove(${i})" title="임대로 옮기기" aria-label="임대로 옮기기">${DV_ICON.move}</button>
+                <button type="button" class="dvr-del" onclick="devDel(${i})" title="이 줄 지우기 (저장해야 반영)" aria-label="줄 지우기">${DV_ICON.x}</button></div>`;
+        }
+        function dvLeaseRow(d) {
+            const i = detailDevs.indexOf(d), p = devPill(d), open = d.period === OPEN_LEASE;
+            const m = String(d.period || '').match(/^(\d+)\s*(개월|년|주일|일)$/);
+            const unit = open ? OPEN_LEASE : (m ? m[2] : '개월');
+            return `<div class="dvr" data-i="${i}">${dvFields(d, i)}
+                <span class="dvr-stw"><button type="button" class="dvr-st ${p.cls}" onclick="devPopToggle(this)" title="기간 · 임대종료 고치기">${p.html}</button>
+                    <span class="dvr-pop ${open ? 'is-open' : ''}">
+                        <span class="dvr-pl"><label class="dvr-f dvr-per"><small>기간</small><span class="dvr-perbox"><input type="number" min="1" step="1" data-k="pn" value="${m ? m[1] : 1}"><select data-k="pu">${DEV_UNITS.map(u => `<option ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}</select></span></label>
+                        <label class="dvr-f dvr-end"><small>임대종료 (자동 · 고치기 가능)</small><input type="date" max="9999-12-31" data-k="end" value="${escapeHtml(d.end || '')}"></label></span>
+                        <span class="dvr-pf"><span>시작 = 설치날짜</span><button type="button" onclick="devMove(${i})">판매로 옮기기</button><button type="button" class="del" onclick="devDel(${i})">줄 지우기</button></span>
+                    </span></span>
+                <button type="button" class="dvr-ret" onclick="devReturn(${i})" title="돌려받았을 때 (오늘 날짜로 회수 · 저장하면 이력에 기록)">회수</button></div>`;
+        }
+        function dvBackRow(d) {
+            const i = detailDevs.indexOf(d), r = d.returned || '';
+            return `<div class="dvr gone" data-i="${i}">${dvFields(d, i)}
+                <span class="rx-retwrap dvr-retw"><button type="button" class="dvr-endc" onclick="this.focus()">종료 · ${escapeHtml(r.slice(2).replace(/-/g, '.'))}</button><span class="rx-retpop"><b>기기 회수일</b><input type="date" max="9999-12-31" data-k="returned" value="${escapeHtml(r)}"><button type="button" class="rx-unret" onclick="devUnreturn(${i})">회수 취소</button></span></span></div>`;
+        }
+        function dvCard(kind, rows, n, extra) {
+            const lbl = kind === 'sale' ? '판매' : '임대';
+            return `<section class="dvc ${kind}"><div class="dvc-hd">${DV_ICON[kind]}${lbl} 기기 <span class="dvc-n">(${n}대)</span><button type="button" class="dvc-plus" onclick="devAdd('${kind}')" title="${lbl} 기기 추가" aria-label="${lbl} 기기 추가">${DV_ICON.plus}</button></div>${rows}${extra || ''}</section>`;
+        }
+        // 라우터 = 요약 한 줄 + [상세 ›] 누르면 옛 라우터 줄(제공일·기간·종료·임대료·회수) 펼침
+        function dvRouterHtml() {
+            const rs = detailDevs.filter(d => devKind(d) === 'router');
+            if (!rs.length) return `<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터</button>`;
+            const live = rs.filter(r => !r.returned), sm = routerSummary({ devices: detailDevs });
+            const top = live.length ? sm.router : null;
+            const info = top ? `<span class="sep"></span><span>제공일 <b>${escapeHtml(top.start || '-')}</b></span><span class="sep"></span><span>${top.end ? `<b>${escapeHtml(top.end)}</b>까지` : '종료일 없음'} · ${routerFeeText(top.fee)}</span>${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}`
+                : `<span class="sep"></span><span>회수 끝 ${rs.length}대</span>`;
+            return `<div class="dvc-rt"><div class="dvc-rth"><span class="ri">${DV_ICON.wifi}</span><strong>라우터 ${live.length}대</strong>${info}<button type="button" class="more" onclick="devToggleRouter()">${devRouterOpen ? '접기' : '상세 ›'}</button></div>
+                ${devRouterOpen ? `<div class="dvc-rtb">${rs.map(r => routerLineHtml(r, detailDevs.indexOf(r))).join('')}<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터 추가</button></div>` : ''}</div>`;
+        }
+        function renderDetailDevices() {
+            const box = document.getElementById('detailDevFields');
+            if (!box) return;
+            const ks = dvKiosks(), sale = ks.filter(d => !d.lease), live = ks.filter(d => d.lease && !d.returned), back = ks.filter(d => d.lease && d.returned);
+            const addRow = (kind) => `<button type="button" class="dvc-add ${kind}" onclick="devAdd('${kind}')">${DV_ICON.plus}${kind === 'sale' ? '판매' : '임대'} 기기 추가</button>`;
+            const saleHtml = sale.length ? dvCard('sale', sale.map(dvSaleRow).join(''), sale.length) : '';
+            const backHtml = back.length ? `<button type="button" class="dvc-done ${devBackOpen ? 'open' : ''}" onclick="devToggleBack()">${DV_ICON.caret}회수 끝 ${back.length}대</button>${devBackOpen ? back.map(dvBackRow).join('') : ''}` : '';
+            const leaseHtml = (live.length || back.length) ? dvCard('lease', live.map(dvLeaseRow).join(''), live.length, backHtml) : '';
+            box.innerHTML = (saleHtml || '') + (leaseHtml || '') + (saleHtml ? '' : addRow('sale')) + (leaseHtml ? '' : addRow('lease')) + dvRouterHtml();
+            devSummaryRefresh();
+        }
+        // 머리줄 [판매 N][임대 N] 자동 표시 · 임대 단계 칩 · 레아코드 번호
+        function devSummaryRefresh() {
+            const tmp = { devices: detailDevs, status: (document.getElementById('detailStatusValue') || {}).value };
+            const sn = saleKiosks(tmp).length, ln = leaseKiosks(tmp).length;
+            [['detailPickSale', 'detailSaleN', sn], ['detailPickRent', 'detailLeaseN', ln]].forEach(([b, n, v]) => {
+                const el = document.getElementById(b); if (el) el.classList.toggle('active', v > 0);
+                const t = document.getElementById(n); if (t) t.textContent = v;
+            });
+            updateDetailStageChip();
+            renderReaCodeView();
+        }
+        // 칸 고침 → 작업본에 바로 (기간 숫자·단위는 합쳐서 period · 시작일/기간 바뀌면 임대종료 자동)
+        function onDevField(e) {
+            const el = e.target, k = el && el.dataset ? el.dataset.k : null;
+            if (!k) return;
+            const row = el.closest('#detailDevFields [data-i]');
+            if (!row) return;
+            const d = detailDevs[+row.dataset.i];
+            if (!d) return;
+            const isRouter = devKind(d) === 'router';
+            if (k === 'pn' || k === 'pu') {
+                const n = parseInt(row.querySelector('[data-k="pn"]').value, 10), u = row.querySelector('[data-k="pu"]').value;
+                d.period = isRouter ? (n > 0 ? `${n}${u}` : '') : (u === OPEN_LEASE ? OPEN_LEASE : `${n > 0 ? n : 1}${u}`);
+                const pop = row.querySelector('.dvr-pop'); if (pop) pop.classList.toggle('is-open', d.period === OPEN_LEASE);
+                devAutoEnd(d, row);
+            } else {
+                d[k] = el.value;
+                if (k === 'date' || k === 'start') devAutoEnd(d, row);
+            }
+            if (!isRouter && d.lease && !d.returned) {
+                const st = row.querySelector('.dvr-st'), p = devPill(d);
+                if (st) { st.className = 'dvr-st ' + p.cls; st.innerHTML = p.html; }
+            }
+            if (k === 'returned' && el.value) { const b = row.querySelector('.dvr-endc'); if (b) b.textContent = '종료 · ' + el.value.slice(2).replace(/-/g, '.'); }
+            devSummaryRefresh();
+        }
+        function devAutoEnd(d, row) {
+            const start = devKind(d) === 'router' ? d.start : d.date;
+            if (d.period === OPEN_LEASE) d.end = '';
+            else if (d.period && start) d.end = calcRentalEndDate(start, d.period);
+            else return;
+            const e = row.querySelector('[data-k="end"]'); if (e) e.value = d.end;
+        }
+        document.addEventListener('input', onDevField);
+        document.addEventListener('change', onDevField);
+        function devAdd(kind) {
+            const today = formatDateYMD(todayZero());
+            let d;
+            if (kind === 'router') { d = { kind: 'router', start: today, period: '', end: '', fee: 'free', returned: '' }; detailDevs.push(d); devRouterOpen = true; }
+            else {
+                d = kind === 'lease' ? { model: '', type: '', date: '', lease: true, period: '1개월', end: '', returned: '' } : { model: '', type: '', date: '' };
+                const last = detailDevs.map(devKind).lastIndexOf('kiosk');
+                detailDevs.splice(last + 1, 0, d); // 키오스크 줄은 라우터보다 앞 (번호 이어서)
+            }
+            renderDetailDevices();
+            const row = document.querySelector(`#detailDevFields [data-i="${detailDevs.indexOf(d)}"]`);
+            const inp = row && row.querySelector(kind === 'router' ? '[data-k="start"]' : '[data-k="model"]');
+            if (inp) inp.focus();
+        }
+        function devMove(i) { // 판매 ↔ 임대 (잘못 넣었을 때)
+            const d = detailDevs[i]; if (!d) return;
+            if (d.lease) { delete d.lease; delete d.period; delete d.end; delete d.returned; }
+            else Object.assign(d, { lease: true, period: '1개월', end: d.date ? calcRentalEndDate(d.date, '1개월') : '', returned: '' });
+            renderDetailDevices();
+        }
+        function devDel(i) {
+            const d = detailDevs[i]; if (!d) return;
+            const router = devKind(d) === 'router';
+            const filled = router ? !!(d.start || d.end) : !!(d.model || d.type || d.date);
+            const msg = router ? '이 라우터 줄을 기록 없이 지울까요?\n(돌려받은 거면 [회수]를 누르면 기록이 남아요 · 저장을 눌러야 반영)'
+                : d.lease ? '이 임대 기기 줄을 기록 없이 지울까요?\n(돌려받은 거면 [회수]를 누르면 이력에 남아요 · 저장을 눌러야 반영)' : '이 기기 줄을 지울까요? (저장을 눌러야 실제로 반영돼요)';
+            if (filled && !confirm(msg)) return;
+            detailDevs.splice(i, 1);
+            renderDetailDevices();
+        }
+        function devReturn(i) { const d = detailDevs[i]; if (!d) return; d.returned = formatDateYMD(todayZero()); renderDetailDevices(); }
+        function devUnreturn(i) { const d = detailDevs[i]; if (!d) return; d.returned = ''; renderDetailDevices(); }
+        function devToggleBack() { devBackOpen = !devBackOpen; renderDetailDevices(); }
+        function devToggleRouter() { devRouterOpen = !devRouterOpen; renderDetailDevices(); }
+        function devPopToggle(btn) {
+            const w = btn.closest('.dvr-stw'), on = !w.classList.contains('open');
+            document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open'));
+            w.classList.toggle('open', on);
+        }
+        document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dvr-stw'))) document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
+
+        // v252: 라우터 줄 · v258: 한 줄 — 제공일 · 기간(N개월/N년) · 임대종료(자동, 고치기 가능) · 임대료(무상/1만/2만) · 회수(→종료) · × (v313: 라우터 [상세 ›] 안에서만)
         const RX_FEES = ['free', '10000', '20000'];
         function rxFeeLabel(f) { return f === 'free' ? '무상' : `${Number(f) / 10000}만`; }
         function rxFeeOptions(fee) {
             const cur = fee && fee !== 'free' ? String(fee) : 'free';
             return RX_FEES.map(f => `<option value="${f}" ${f === cur ? 'selected' : ''}>${rxFeeLabel(f)}</option>`).join('');
         }
-        function routerLineHtml(d) {
+        function routerLineHtml(d, i) {
             const tm = String(d.period || '').match(/^(\d+)(개월|년)$/);
-            return `<div class="dev-line dev-extra dev-router ${d.returned ? 'returned' : ''}">
+            return `<div class="dev-line dev-router ${d.returned ? 'returned' : ''}" data-i="${i}">
                 <span class="dev-num" title="라우터">📶</span>
-                <div class="dfield rx-startcol"><label>제공일</label><input type="date" class="rx-start" value="${escapeHtml(d.start || '')}" onchange="routerCalcEnd(this)"></div>
-                <div class="dfield rx-term"><label title="숫자 넣으면 종료일 자동 계산 · 비우면 종료일 직접 입력">기간</label><div class="rx-termbox"><input type="number" class="rx-tn" min="1" step="1" placeholder="-" value="${tm ? tm[1] : ''}" oninput="routerCalcEnd(this)"><select class="rx-tu" onchange="routerCalcEnd(this)"><option value="개월">개월</option><option value="년" ${tm && tm[2] === '년' ? 'selected' : ''}>년</option></select></div></div>
-                <div class="dfield rx-endcol"><label title="기간 넣으면 자동 계산 · 직접 고치기 가능">임대종료</label><input type="date" class="rx-end" value="${escapeHtml(d.end || '')}"></div>
-                <div class="dfield rx-feecol"><label title="월 임대료">임대료</label><select class="rx-fee">${rxFeeOptions(d.fee)}</select></div>
-                <span class="rx-retwrap">${rxReturnHtml(d.returned)}</span>
-                <button type="button" class="dev-del" onclick="removeExtraDevice(this)" title="이 줄 지우기 (기록 없이 삭제 · 돌려받았으면 [회수]를 누르세요)" aria-label="줄 지우기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="dfield rx-startcol"><label>제공일</label><input type="date" class="rx-start" data-k="start" value="${escapeHtml(d.start || '')}"></div>
+                <div class="dfield rx-term"><label title="숫자 넣으면 종료일 자동 계산 · 비우면 종료일 직접 입력">기간</label><div class="rx-termbox"><input type="number" class="rx-tn" data-k="pn" min="1" step="1" placeholder="-" value="${tm ? tm[1] : ''}"><select class="rx-tu" data-k="pu"><option value="개월">개월</option><option value="년" ${tm && tm[2] === '년' ? 'selected' : ''}>년</option></select></div></div>
+                <div class="dfield rx-endcol"><label title="기간 넣으면 자동 계산 · 직접 고치기 가능">임대종료</label><input type="date" class="rx-end" data-k="end" value="${escapeHtml(d.end || '')}"></div>
+                <div class="dfield rx-feecol"><label title="월 임대료">임대료</label><select class="rx-fee" data-k="fee">${rxFeeOptions(d.fee)}</select></div>
+                <span class="rx-retwrap">${d.returned
+                    ? `<button type="button" class="rx-return done" onclick="this.focus()" aria-label="종료 (회수일 ${escapeHtml(d.returned)})">종료</button><span class="rx-retpop"><b>기기 회수일</b><input type="date" class="rx-ret" data-k="returned" value="${escapeHtml(d.returned)}"><button type="button" class="rx-unret" onclick="devUnreturn(${i})">회수 취소</button></span>`
+                    : `<button type="button" class="rx-return" onclick="devReturn(${i})" title="돌려받았을 때 누르기 (오늘 날짜로 회수 · 날짜는 종료에 마우스 올려서 고치기)">회수</button>`}</span>
+                <button type="button" class="dev-del" onclick="devDel(${i})" title="이 줄 지우기 (기록 없이 삭제 · 돌려받았으면 [회수]를 누르세요)" aria-label="줄 지우기">${DV_ICON.x}</button>
             </div>`;
-        }
-        // v258: 제공일 + 기간 → 종료 자동 (기간 비우면 안 건드림 = 직접 입력)
-        function routerTerm(line) {
-            const n = parseInt(line.querySelector('.rx-tn').value, 10);
-            return n > 0 ? `${n}${line.querySelector('.rx-tu').value}` : '';
-        }
-        function routerCalcEnd(el) {
-            const line = el.closest('.dev-router'), term = routerTerm(line), start = line.querySelector('.rx-start').value;
-            if (!term || !start) return;
-            line.querySelector('.rx-end').value = calcRentalEndDate(start, term);
-        }
-        // v261: [회수] 누르면 버튼이 회색 [종료]로 (v262: 입고 → 종료) (줄도 회색) · 종료에 마우스 올리면 말풍선 "기기 회수일 [날짜칸]" — 날짜 고치기 · 회수 취소 · [저장] 눌러야 반영
-        function rxReturnHtml(ret) {
-            return ret
-                ? `<button type="button" class="rx-return done" onclick="this.focus()" aria-label="종료 (회수일 ${escapeHtml(ret)})">종료</button><span class="rx-retpop"><b>기기 회수일</b><input type="date" class="rx-ret" value="${escapeHtml(ret)}"><button type="button" class="rx-unret" onclick="setRouterReturn(this, '')">회수 취소</button></span>`
-                : `<button type="button" class="rx-return" onclick="setRouterReturn(this, formatDateYMD(todayZero()))" title="돌려받았을 때 누르기 (오늘 날짜로 회수 · 날짜는 종료에 마우스 올려서 고치기)">회수</button>`;
-        }
-        function setRouterReturn(el, ret) {
-            const line = el.closest('.dev-router');
-            line.classList.toggle('returned', !!ret);
-            line.querySelector('.rx-retwrap').innerHTML = rxReturnHtml(ret);
-        }
-        function renderExtraDevices(list) {
-            const box = document.getElementById('detailExtraDevices');
-            if (!box) return;
-            const ks = (list || []).filter(d => devKind(d) === 'kiosk'), rs = (list || []).filter(d => devKind(d) === 'router');
-            box.innerHTML = ks.map((d, i) => extraDeviceLineHtml(d, i)).join('') + rs.map(routerLineHtml).join(''); // 키오스크 먼저, 라우터는 아래
-            renumberDevices();
-        }
-        function readExtraDevices() {
-            return Array.from(document.querySelectorAll('#detailExtraDevices .dev-extra')).map(line => line.classList.contains('dev-router') ? {
-                kind: 'router',
-                start: line.querySelector('.rx-start').value,
-                end: line.querySelector('.rx-end').value,
-                period: routerTerm(line),
-                fee: line.querySelector('.rx-fee').value || 'free',
-                returned: (line.querySelector('.rx-ret') || {}).value || ''
-            } : {
-                model: line.querySelector('.dx-model').value.trim(),
-                type: line.querySelector('.dx-type').value.trim(),
-                date: line.querySelector('.dx-date').value
-            }).filter(devFilled);
         }
         // 15차-2: 레아코드 번호 보기 — 기기가 2대 이상이면 평소엔 "①qr54 ②55"로 보이고, 칸을 누르면 원래 글자("qr54, 55")로.
         //  저장되는 값은 원래 글자 그대로(①② 기호는 화면에만). 코드 개수가 기기 수와 다르면 번호를 주황색으로
         //  키오에듀ID도 같은 방식 (대장님 요청)
         function renderReaCodeView() {
-            const devCount = 1 + document.querySelectorAll('#detailExtraDevices .dev-extra:not(.dev-router)').length; // 코드는 키오스크 대수 기준
+            const devCount = Math.max(1, dvKiosks().length); // 코드는 키오스크 대수 기준 (회수 끝난 것도 자리 그대로)
             ['detailKioId', 'detailReaCode'].forEach(id => {
                 const inp = document.getElementById(id), view = document.getElementById(id + 'View');
                 if (!inp || !view) return;
@@ -4978,57 +5053,6 @@ function generateUniqueId() {
                 view.innerHTML = codes.map((c, i) => `<span class="code-chip"><b class="${mismatch ? 'warn' : ''}">${DEV_NUMS[i] || (i + 1)}</b>${escapeHtml(c)}</span>`).join('');
                 view.title = mismatch ? `기기 ${devCount}대인데 코드는 ${codes.length}개예요` : '';
             });
-        }
-        function renumberDevices() {
-            const lines = document.querySelectorAll('#detailExtraDevices .dev-extra:not(.dev-router)');
-            lines.forEach((l, i) => { l.querySelector('.dev-num').textContent = DEV_NUMS[i + 1] || (i + 2); });
-            // 15차-6: 기기가 2대 이상일 때만 왼쪽 번호 칸(①②…)을 보여줌
-            const box = document.getElementById('detailDevFields');
-            if (box) box.classList.toggle('has-extra', lines.length > 0);
-            renderReaCodeView();
-        }
-        // v252: [+] → 작은 메뉴 (키오스크 / 라우터 …) — 메뉴 항목은 DEVICE_KINDS에서 만듦
-        function toggleDevAddMenu(ev) {
-            ev.stopPropagation();
-            const m = document.getElementById('devAddMenu');
-            if (!m.innerHTML) m.innerHTML = Object.entries(DEVICE_KINDS).map(([k, v]) => `<button type="button" onclick="event.stopPropagation(); closeDevAddMenu(); addExtraDevice('${k}')">${v.icon ? v.icon + ' ' : ''}${v.label}</button>`).join('');
-            m.classList.toggle('open');
-        }
-        function closeDevAddMenu() { const m = document.getElementById('devAddMenu'); if (m) m.classList.remove('open'); }
-        document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dev-add-wrap'))) closeDevAddMenu(); });
-        function addExtraDevice(kind) {
-            const box = document.getElementById('detailExtraDevices');
-            if (kind === 'router') {
-                box.insertAdjacentHTML('beforeend', routerLineHtml({ kind: 'router', start: formatDateYMD(todayZero()), fee: 'free' }));
-                renumberDevices();
-                const st = box.lastElementChild && box.lastElementChild.querySelector('.rx-start');
-                if (st) st.focus();
-                return;
-            }
-            const firstRouter = box.querySelector('.dev-router');
-            const i = box.querySelectorAll('.dev-extra:not(.dev-router)').length;
-            if (firstRouter) firstRouter.insertAdjacentHTML('beforebegin', extraDeviceLineHtml({}, i)); // 키오스크 줄은 라우터 줄 위로
-            else box.insertAdjacentHTML('beforeend', extraDeviceLineHtml({}, i));
-            renumberDevices();
-            const line = firstRouter ? firstRouter.previousElementSibling : box.lastElementChild;
-            const inp = line && line.querySelector('.dx-model');
-            if (inp) inp.focus();
-        }
-        function removeExtraDevice(btn) {
-            const line = btn.closest('.dev-extra');
-            const filled = Array.from(line.querySelectorAll('input')).some(x => x.value);
-            const msg = line.classList.contains('dev-router') ? '이 라우터 줄을 기록 없이 지울까요?\n(돌려받은 거면 [회수]를 누르면 기록이 남아요 · 저장을 눌러야 반영)' : '이 기기 줄을 지울까요? (저장을 눌러야 실제로 반영돼요)';
-            if (filled && !confirm(msg)) return;
-            line.remove();
-            renumberDevices();
-        }
-        if (typeof openDetailModal === 'function') {
-            const _devOpenDetail = openDetailModal;
-            openDetailModal = function(id) {
-                const r = _devOpenDetail.apply(this, arguments);
-                try { const it = (findItemLocation(id) || {}).item; renderExtraDevices(it ? (it.devices || []).filter(d => d !== firstDevice(it)) : []); /* 맨 위 줄 = 첫 키오스크, 나머지(키오스크·라우터)는 아래 줄 */ } catch (e) { console.error(e); }
-                return r;
-            };
         }
 
         /* ===================== 📱 14차 모바일 전용 구역 — "지휘소 수첩" (2026-10-03) =====================
@@ -5127,21 +5151,17 @@ function generateUniqueId() {
         function mAgoText(ago) { return ago === null ? '' : (ago <= 0 ? '오늘' : `${ago}일 전`); }
         function mRegion(item) { return `${item.regionSi || ''} ${item.regionGu || ''}`.trim(); }
 
-        // 카드 오른쪽 위 꼬리표: 판매 = 그룹명 / 임대 = 여정 단계 + D-day / 종료 = 종료
+        // 카드 오른쪽 위 꼬리표: 판매 = 그룹명 / 임대 = 제일 급한 임대 기기 단계 + D-day / 종료 = 종료
         function mCardTag(item) {
             if (isEndedItem(item)) return '<span class="mc-tag t-ended">종료</span>';
-            if (!isLeaseItem(item)) return `<span class="mc-tag t-sale">${escapeHtml(groupNames[item.groupId] || '판매')}</span>`;
-            const st = getLeaseStage(item), t = todayZero();
-            if (st === 'upcoming') {
-                const s = parseLooseDate(item.installDate);
-                return `<span class="mc-tag t-lease">예정${s ? ' D-' + daysBetween(s, t) : ''}</span>`;
-            }
-            const end = getRentalEndDateObj(item);
-            if (!end) return '<span class="mc-tag t-lease">임대</span>';
-            const dd = daysBetween(end, t);
-            if (st === 'awaiting') return `<span class="mc-tag t-warn">회수대기 D+${-dd}</span>`;
-            if (st === 'expiring') return `<span class="mc-tag t-warn">종료임박 D-${dd}</span>`;
-            return `<span class="mc-tag t-lease">임대중 D-${dd}</span>`;
+            const s = leaseInfo(item);
+            if (!s) return `<span class="mc-tag t-sale">${escapeHtml(groupNames[item.groupId] || '판매')}</span>`;
+            if (s.stage === 'upcoming') return `<span class="mc-tag t-lease">예정${s.start ? ' D-' + s.dd : ''}</span>`;
+            if (s.open) return '<span class="mc-tag t-lease">무기한</span>';
+            if (!s.end) return '<span class="mc-tag t-lease">임대</span>';
+            if (s.stage === 'awaiting') return `<span class="mc-tag t-warn">회수대기 D+${-s.dd}</span>`;
+            if (s.stage === 'expiring') return `<span class="mc-tag t-warn">종료임박 D-${s.dd}</span>`;
+            return `<span class="mc-tag t-lease">임대중 D-${s.dd}</span>`;
         }
 
         function renderMobileCards(filteredData, hiddenByText, widerCount) {
@@ -5262,14 +5282,15 @@ function generateUniqueId() {
                 html += `<div class="m-sh"><span class="m-sh-t">🗺 임대 여정</span><span class="m-sh-c">${M_STAGE_LABEL[kind]} ${items.length}곳</span></div>`;
                 html += `<div class="m-seg">${['upcoming', 'ongoing', 'expiring', 'awaiting'].map(st => { const n = cnt(st); return `<button type="button" class="${st === kind ? 'on' : ''} ${(st === 'expiring' || st === 'awaiting') && n ? 'warn' : ''}" onclick="openMobileSheet('${st}')">${M_STAGE_LABEL[st]}<b>${n}</b></button>`; }).join('')}</div>`;
                 html += `<div class="m-rows">${items.map(i => {
-                    const end = getRentalEndDateObj(i), start = parseLooseDate(i.installDate);
+                    const li = leaseInfo(i) || {}, end = li.end, start = li.start;
                     let sub, tag = '', warn = false;
                     if (kind === 'upcoming') { sub = `설치 ${start ? formatDateYMD(start).slice(5).replace('-', '/') : '미정'}`; if (start) tag = `D-${daysBetween(start, t0)}`; }
+                    else if (li.open) sub = '무기한';
                     else { sub = `임대종료 ${end ? formatDateYMD(end).slice(5).replace('-', '/') : '미입력'}`; if (end) { const dd = daysBetween(end, t0); tag = dd >= 0 ? `D-${dd}` : `D+${-dd}`; warn = kind !== 'ongoing'; } }
                     const right = kind === 'awaiting' ? `<button type="button" class="m-rb" onclick="mMarkReturned('${i.id}')">회수완료</button>` : callHtml(i);
                     return row(i, [mRegion(i), sub].filter(Boolean).join(' · '), tag, warn, right);
                 }).join('') || `<div class="m-empty">${M_STAGE_LABEL[kind]} 업체가 없어요</div>`}</div>`;
-                if (kind === 'awaiting' && items.length) html += `<div class="m-ssub" style="padding-top:10px">[회수완료]를 누르면 확인창 → 상태가 "종료"로 바뀌어요</div>`;
+                if (kind === 'awaiting' && items.length) html += `<div class="m-ssub" style="padding-top:10px">[회수완료] = 기한 지난 임대 기기 회수 (기기가 다 빠지면 업체도 종료)</div>`;
                 html += `<div class="m-sf"><button type="button" class="a" onclick="mSheetCollect()">${leaseStage === kind ? '모아보기 해제' : '목록에서 모아보기'}</button><button type="button" class="b" onclick="closeMobileSheet()">닫기</button></div>`;
             }
             sheet.innerHTML = html;
@@ -5576,37 +5597,24 @@ function generateUniqueId() {
             openDetailModal = function(id) { const r = _mOpenDetail.apply(this, arguments); try { mRenderDetailCalls(); } catch (e) {} return r; };
         }
 
-        /* ===== 16차-11: 상세 팝업 임대 단계 칩 — 폼에 지금 입력된 값(구분·상태·날짜)으로 바로 계산 ===== */
+        /* ===== 16차-11: 상세 팝업 임대 단계 칩 — v313: 기기 작업본으로 바로 계산 (제일 급한 임대 기기) ===== */
         function updateDetailStageChip() {
             const box = document.getElementById('detailStageChip');
             const hero = box ? box.closest('.detail-hero') : null;
             const endBtn = document.getElementById('detailPickEnd');
             if (!box) return;
-            const v = (id) => (document.getElementById(id) || {}).value || '';
-            const tmp = {
-                division: v('detailDivisionValue'), status: v('detailStatusValue'),
-                installDate: v('detailInstallDate'), rentalEndDate: v('detailRentalEndDate'),
-                rentalPeriod: (typeof readRentalPeriodValue === 'function') ? readRentalPeriodValue('detailRentalPeriod') : '1개월'
-            };
+            const tmp = { status: (document.getElementById('detailStatusValue') || {}).value, devices: detailDevs };
             const hide = () => { box.style.display = 'none'; box.innerHTML = ''; if (hero) hero.classList.remove('has-stage'); if (endBtn) { endBtn.classList.remove('ds-glow'); endBtn.title = ''; } };
-            if (tmp.division !== '임대') return hide();
-            // 16차-11b: 대장님 "복잡하다" → 안내 문구 없이 칩 하나 + [종료] 빛남만. [종료] 누르면 칩은 그냥 사라짐
-            if (tmp.status === '종료') return hide();
-            const st = getLeaseStage(tmp);
-            if (!st) return hide();
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            const end = getRentalEndDateObj(tmp);
-            const dd = end ? Math.round((end - today) / 86400000) : null;
-            let d = '';
-            if (st === 'upcoming') { const s0 = parseLooseDate(tmp.installDate); const n = s0 ? Math.round((s0 - today) / 86400000) : null; d = n != null ? `시작 D-${n}` : ''; }
-            else if (st === 'awaiting') d = dd != null ? `만료 D+${-dd}` : '';
-            else if (dd != null) d = dd === 0 ? '오늘 종료' : `D-${dd}`;
-            else d = '종료일 미입력';
+            const s = leaseInfo(tmp); // 종료(status)면 null
+            if (!s) return hide();
+            const st = s.stage;
+            const d = st === 'upcoming' ? `시작 D-${s.dd}` : s.open ? '무기한' : st === 'awaiting' ? `만료 D+${-s.dd}` : s.end ? (s.dd === 0 ? '오늘 종료' : `D-${s.dd}`) : '종료일 미입력';
             const label = { upcoming: '예정', ongoing: '임대중', expiring: '종료임박', awaiting: '회수대기' }[st];
             box.className = 'detail-stage st-' + st;
             box.innerHTML = `<span class="ds-chip">${STAGE_ICONS[st]}${label}${d ? `<span class="ds-sep">·</span><span class="ds-d">${d}</span>` : ''}</span>`;
             box.style.display = ''; if (hero) hero.classList.add('has-stage');
-            if (endBtn) { endBtn.classList.toggle('ds-glow', st === 'awaiting'); endBtn.title = st === 'awaiting' ? '기기 회수가 끝나면 눌러서 저장' : ''; }
+            const glow = st === 'awaiting' && !saleKiosks(tmp).length; // 임대만 있는 업체 = 회수 끝나면 [종료]
+            if (endBtn) { endBtn.classList.toggle('ds-glow', glow); endBtn.title = glow ? '기기 회수가 끝나면 눌러서 저장' : ''; }
         }
         (function wireDetailStageChip() {
             const wrap = (name, before) => {
@@ -5626,7 +5634,7 @@ function generateUniqueId() {
                 } catch (e) { console.error(e); }
                 return r;
             };
-            wrap('setDetailDivision'); wrap('setDetailStatus'); wrap('handleDetailRentalDateChange');
+            wrap('setDetailStatus');
             // 16차-12: 상세 팝업 열면 브라우저 탭 제목 = 업체 이름 (작업표시줄·다른 탭에서도 어느 업체인지 보이게). 닫으면 원래대로
             const BASE_TITLE = document.title || 'RheaOps';
             const setTitle = () => { const n = (document.getElementById('detailPlaceName') || {}).value || ''; document.title = n.trim() ? `${n.trim()} - ${BASE_TITLE}` : BASE_TITLE; };
@@ -5634,9 +5642,6 @@ function generateUniqueId() {
             openDetailModal = function() { const r = openForTitle.apply(this, arguments); try { setTitle(); } catch (e) {} return r; };
             const origClose = closeDetailModal;
             closeDetailModal = function() { const r = origClose.apply(this, arguments); document.title = BASE_TITLE; return r; };
-            const endInp = document.getElementById('detailRentalEndDate');
-            if (endInp) endInp.addEventListener('change', () => { try { updateDetailStageChip(); } catch (e) {} });
-            ['detailRentalPeriodNum', 'detailRentalPeriodUnit'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => { try { updateDetailStageChip(); } catch (e) {} }); });
         })();
 
         // 폰에서 봉화·이정표를 누르면 표 필터 대신 시트를 엶 (캡처 단계에서 가로채서 원래 onclick은 실행 안 됨)
@@ -5735,21 +5740,24 @@ function generateUniqueId() {
         }
 
         function isValidRentalPeriod(str) {
-            return /^\d+\s*(개월|년|주일?|일)$/.test(String(str || '').trim());
+            const t = String(str || '').trim();
+            return t === OPEN_LEASE || /^\d+\s*(개월|년|주일?|일)$/.test(t); // v313: 무기한도
         }
 
-        // v258: 임대기간 = 항상 [숫자][개월/년/주일/일] 하나 (옛 "프리셋 선택 ↔ 직접입력" 두 모드 없앰). prefix = 'rentalPeriod'(등록) / 'detailRentalPeriod'(상세)
+        // v258: 임대기간 = 항상 [숫자][개월/년/주일/일] 하나 (옛 "프리셋 선택 ↔ 직접입력" 두 모드 없앰). prefix = 'rentalPeriod' (v313: 등록창만 · 단위에 무기한도)
         const RENTAL_UNIT_NAMES = { month: '개월', year: '년', week: '주일', day: '일' };
         function readRentalPeriodValue(prefix) {
+            const u = document.getElementById(prefix + 'Unit').value || '개월';
+            if (u === OPEN_LEASE) return OPEN_LEASE; // v313
             const n = Math.max(1, parseInt(document.getElementById(prefix + 'Num').value, 10) || 1);
-            return `${n}${document.getElementById(prefix + 'Unit').value || '개월'}`;
+            return `${n}${u}`;
         }
         function applyRentalPeriodValue(prefix, value) {
             const num = document.getElementById(prefix + 'Num'), unit = document.getElementById(prefix + 'Unit');
             if (!num || !unit) return;
             const p = parseRentalPeriod(value);
             num.value = p.value;
-            unit.value = RENTAL_UNIT_NAMES[p.unit];
+            unit.value = value === OPEN_LEASE ? OPEN_LEASE : RENTAL_UNIT_NAMES[p.unit];
         }
 
         function calcRentalEndDate(installDateStr, period) {
@@ -5777,10 +5785,11 @@ function generateUniqueId() {
             return formatDateYMD(d);
         }
 
-        function handleRentalDateInputsChange() {
-            const installDate = document.getElementById('installDate').value;
-            const period = readRentalPeriodValue('rentalPeriod');
-            document.getElementById('rentalEndDate').value = calcRentalEndDate(installDate, period);
+        function handleRentalDateInputsChange() { // v313 등록창: 설치날짜 + 기간 → 임대종료 (무기한이면 숫자·종료칸 숨김)
+            const period = readRentalPeriodValue('rentalPeriod'), open = period === OPEN_LEASE;
+            document.getElementById('rentalPeriodNum').style.display = open ? 'none' : '';
+            document.getElementById('rentalEndGroup').style.display = open ? 'none' : '';
+            document.getElementById('rentalEndDate').value = open ? '' : calcRentalEndDate(document.getElementById('deviceOption').value, period);
         }
 
         function formatDateYMD(d) {
@@ -5798,70 +5807,23 @@ function generateUniqueId() {
             return `${parseInt(m[2], 10)}.${parseInt(m[3], 10)}`;
         }
 
-        function getRentalEndDateObj(item) {
-            if (!item || item.division !== '임대') return null;
-            const raw = item.rentalEndDate || calcRentalEndDate(item.installDate, item.rentalPeriod || '1개월');
-            if (!raw) return null;
-            const d = new Date(raw + 'T00:00:00');
-            return isNaN(d.getTime()) ? null : d;
-        }
+        function getRentalEndDateObj(item) { const s = leaseInfo(item); return s ? s.end : null; } // 제일 급한 임대 기기의 종료일
 
-        function getRentalCategory(item) {
-            if (!item || item.division !== '임대') return null;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            if (item.installDate) {
-                const start = new Date(item.installDate + 'T00:00:00');
-                if (!isNaN(start.getTime()) && today < start) return 'upcoming';
-            }
-
-            const endDate = getRentalEndDateObj(item);
-            if (!endDate) return null;
-            const diffDays = Math.round((endDate - today) / 86400000);
-            if (diffDays < 0) return 'expired';
-            if (diffDays <= 7) return 'expiring';
-            return 'ongoing';
-        }
-
-        function renderDivisionBadge(item) {
-            if (item.division === '임대') {
-                return `<span class="division-badge division-rental">임대</span>`;
-            }
-            return `<span class="division-badge division-sale">판매</span>`;
+        function renderDivisionBadge(item) { // v313: 기기 보고 — 판매 / 임대 N / 둘 다
+            const l = leaseKiosks(item).length;
+            if (!l) return '<span class="division-badge division-sale">판매</span>';
+            return (saleKiosks(item).length ? '<span class="division-badge division-sale">판매</span>' : '') + `<span class="division-badge division-rental">임대${l > 1 ? ' ' + l : ''}</span>`;
         }
 
         function renderRentalExpiry(item) {
-            if (item.division !== '임대') return '-';
-            const endDate = getRentalEndDateObj(item);
-            if (!endDate) return '<span style="color:#b2bec3;">종료일 미입력</span>';
-
-            const category = getRentalCategory(item);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            let ddayClass = 'dday-ongoing';
-            let ddayText = '';
-
-            if (category === 'upcoming') {
-                const start = new Date(item.installDate + 'T00:00:00');
-                const startDiff = Math.round((start - today) / 86400000);
-                ddayClass = 'dday-upcoming';
-                ddayText = `예정 D-${startDiff}`;
-            } else {
-                const diffDays = Math.round((endDate - today) / 86400000);
-                if (category === 'expired') {
-                    ddayClass = 'dday-expired';
-                    ddayText = `만료 D+${Math.abs(diffDays)}`;
-                } else if (category === 'expiring') {
-                    ddayClass = 'dday-expiring';
-                    ddayText = `만료예정 D-${diffDays}`;
-                } else {
-                    ddayClass = 'dday-ongoing';
-                    ddayText = `진행 D-${diffDays}`;
-                }
-            }
-            return `${escapeHtml(formatDateYMD(endDate))}<span class="dday ${ddayClass}">${ddayText}</span>`;
+            const s = leaseInfo(item);
+            if (!s) return '-';
+            if (s.open) return '<span class="dday dday-open">무기한</span>';
+            if (s.stage === 'upcoming') return `${s.end ? escapeHtml(formatDateYMD(s.end)) : ''}<span class="dday dday-upcoming">예정 D-${s.dd}</span>`;
+            if (!s.end) return '<span style="color:#b2bec3;">종료일 미입력</span>';
+            const cls = { awaiting: 'dday-expired', expiring: 'dday-expiring', ongoing: 'dday-ongoing' }[s.stage];
+            const txt = s.stage === 'awaiting' ? `만료 D+${-s.dd}` : s.stage === 'expiring' ? `만료예정 D-${s.dd}` : `진행 D-${s.dd}`;
+            return `${escapeHtml(formatDateYMD(s.end))}<span class="dday ${cls}">${txt}</span>`;
         }
 
         // 체크박스 선택 상태는 브라우저(화면)에서만 관리 - 여러 사람이 같이 쓸 때 서로 선택이 겹치지 않도록 DB에는 저장하지 않음
@@ -6355,31 +6317,29 @@ function generateUniqueId() {
         }
 
         /* ===================== ⑭ 업체 등록/수정 모달 (신규등록 진입부) ===================== */
+        // v313: 등록창 [판매|임대] = 첫 기기가 판매/임대 (임대면 기간 칸 · 시작일 = 설치날짜)
         function handleDivisionChange() {
             const division = document.querySelector('input[name="division"]:checked').value;
             document.getElementById('secRentalBlock').style.display = (division === '임대') ? 'flex' : 'none';
-            const gs = document.getElementById('regGroupSelect');
-            if (gs) gs.style.display = (division === '임대') ? 'none' : '';
-            if (division === '임대') syncRentalStartFromDevice('reg');
+            if (division === '임대') handleRentalDateInputsChange();
         }
 
-        // 12차-2: 임대 업체는 그룹이 없지만 DB상 group_id가 필요해서 "개별"(없으면 첫 그룹)에 넣어둠 — 화면엔 "임대"로만 보임
-        function getLeaseStorageGroupKey() {
+        // 기본 그룹 = "개별" (없으면 첫 그룹) — 엑셀에 그룹 칸이 없을 때 등
+        function getDefaultGroupKey() {
             return groupOrder.find(k => String(groupNames[k] || '').replace(/\s/g, '') === '개별') || groupOrder[0];
         }
 
         function openModalForAdd() {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            // 12차-2: 어느 화면에서든 등록 가능. 판매면 그룹을 고르고(기본: 지금 선택한 그룹), 임대면 그룹 없음
+            // 어느 화면에서든 등록 가능 · 그룹 기본 = 지금 고른 그룹 (v313: 판매·임대 상관없이)
             document.getElementById('modalTitle').innerText = '신규 업체 등록';
             const gs = document.getElementById('regGroupSelect');
             gs.innerHTML = groupOrder.map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
-            gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getLeaseStorageGroupKey();
+            gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getDefaultGroupKey();
             document.getElementById('dataForm').reset();
             setSelectedRegionSi('');
             document.getElementById('editTargetId').value = "";
             document.querySelector('input[name="division"][value="' + (currentDivision === 'lease' ? '임대' : '판매') + '"]').checked = true;
-            document.getElementById('installDate').value = ''; document.getElementById('installDate').dataset.auto = '';
             applyRentalPeriodValue('rentalPeriod', '1개월');
             document.getElementById('rentalEndDate').value = '';
             handleDivisionChange();
@@ -6390,15 +6350,6 @@ function generateUniqueId() {
         /* 2026-09-18 9차: 읽기전용 상세보기 + 별도 수정폼 + 별도 AS이력 모달, 이렇게 3개로 나뉘어 있던 걸
            이 팝업 하나로 통합 — 모든 값이 처음부터 input/select라서 클릭하면 그 자리에서 바로 고칠 수 있고,
            상단 판매/임대·정상/요청/종료도 배지 클릭 한 번으로 바뀜. */
-        function setDetailDivision(val) {
-            document.getElementById('detailDivisionValue').value = val;
-            document.getElementById('detailPickSale').classList.toggle('active', val === '판매');
-            document.getElementById('detailPickRent').classList.toggle('active', val === '임대');
-            const rentalRow = document.getElementById('detailRentalRow');
-            rentalRow.classList.toggle('show', val === '임대');
-            if (val === '임대') { syncRentalStartFromDevice('detail'); handleDetailRentalDateChange(); }
-        }
-
         // v308 (대장님): 정상/요청 두 버튼 → [AS 요청] 하나. 요청이면 버튼이 [AS 완료]로 바뀌고 옆에 빨간 "AS 진행 중"
         function setDetailStatus(val) {
             document.getElementById('detailStatusValue').value = val;
@@ -6412,29 +6363,6 @@ function generateUniqueId() {
         }
         function toggleDetailAs() {
             setDetailStatus(document.getElementById('detailStatusValue').value === '요청' ? '정상' : '요청');
-        }
-
-        /* v218 (대장님): 임대면 첫 번째 기기 설치날짜를 넣을 때 임대시작일 자동 채움 (그다음 종료일도 자동 계산)
-           - 임대시작일이 비어 있거나, 이번에 자동으로 넣은 값 그대로일 때만 따라감 (data-auto = 자동으로 넣은 값)
-           - 임대시작일을 직접 고치면 그 뒤로는 안 따라감 (설치 후 일주일 뒤 임대 시작 같은 경우)
-           - 2대째부터(②③… 설치날짜)는 절대 안 건드림 → 몇 달 뒤 기기 추가해도 임대시작일이 몰래 바뀌지 않음 */
-        function markRentalStartManual(el) { el.dataset.auto = ''; }
-        function syncRentalStartFromDevice(scope) {
-            const reg = scope !== 'detail';
-            const isRent = reg ? (document.querySelector('input[name="division"]:checked') || {}).value === '임대'
-                               : document.getElementById('detailDivisionValue').value === '임대';
-            if (!isRent) return;
-            const dev = document.getElementById(reg ? 'deviceOption' : 'detailDeviceOption').value;
-            const st = document.getElementById(reg ? 'installDate' : 'detailInstallDate');
-            if (!dev || (st.value && st.value !== st.dataset.auto)) return;
-            st.value = dev; st.dataset.auto = dev;
-            if (reg) handleRentalDateInputsChange(); else handleDetailRentalDateChange();
-        }
-
-        function handleDetailRentalDateChange() {
-            const installDate = document.getElementById('detailInstallDate').value;
-            const period = readRentalPeriodValue('detailRentalPeriod');
-            document.getElementById('detailRentalEndDate').value = calcRentalEndDate(installDate, period);
         }
 
         function syncDetailRegionSummary() {
@@ -6479,9 +6407,8 @@ function generateUniqueId() {
             if (window.RheaPhoto && document.getElementById('detailTargetId').value !== id) { RheaPhoto.closePanel(); RheaPhoto.clearStaged(); } // v288
 
             document.getElementById('detailTargetId').value = id;
-            document.getElementById('detailGroupTag').textContent = isLeaseItem(item) ? '임대' : (groupNames[loc.groupKey] || '-');
+            document.getElementById('detailGroupTag').textContent = groupNames[loc.groupKey] || '-'; // v313: 그룹은 모든 업체
 
-            setDetailDivision(item.division === '임대' ? '임대' : '판매');
             setDetailStatus(item.status === '요청' ? '요청' : (item.status === '종료' ? '종료' : '정상'));
 
             document.getElementById('detailPlaceName').value = item.placeName || '';
@@ -6503,18 +6430,15 @@ function generateUniqueId() {
             document.getElementById('detailManagerEmail').value = item.managerEmail || '';
             document.getElementById('detailManagerNote').value = item.managerNote || '';
 
-            const d0 = firstDevice(item);
-            document.getElementById('detailDeviceModel').value = d0.model || '';
-            document.getElementById('detailDeviceType').value = d0.type || '';
-            document.getElementById('detailDeviceOption').value = d0.date || '';
 
             document.getElementById('detailKioId').value = item.kioId || '';
             document.getElementById('detailReaCode').value = item.reaCode || '';
             document.getElementById('detailKioAdminId').value = item.kioAdminId || '';
 
-            document.getElementById('detailInstallDate').value = item.installDate || ''; document.getElementById('detailInstallDate').dataset.auto = '';
-            applyRentalPeriodValue('detailRentalPeriod', item.rentalPeriod);
-            document.getElementById('detailRentalEndDate').value = item.rentalEndDate || '';
+            // v313: 기기 작업본 (_ret0 = 열 때 회수일 → 저장할 때 "이번에 회수한 기기"만 이력에)
+            detailDevs = cleanDevices(item.devices).map(d => Object.assign(d, { _ret0: d.returned || '' }));
+            devBackOpen = false; devRouterOpen = false;
+            renderDetailDevices();
 
             document.getElementById('detailNewMemoInput').value = '';
             document.getElementById('detailNewMemoDate').value = formatDateYMD(todayZero()); // v264
@@ -6597,18 +6521,25 @@ function generateUniqueId() {
                 kioId: document.getElementById('detailKioId').value,
                 kioAdminId: document.getElementById('detailKioAdminId').value,
                 reaCode: document.getElementById('detailReaCode').value,
-                division: document.getElementById('detailDivisionValue').value,
-                installDate: document.getElementById('detailInstallDate').value,
-                rentalPeriod: readRentalPeriodValue('detailRentalPeriod'),
-                rentalEndDate: document.getElementById('detailRentalEndDate').value,
-                devices: cleanDevices([{ model: document.getElementById('detailDeviceModel').value.trim(), type: document.getElementById('detailDeviceType').value.trim(), date: document.getElementById('detailDeviceOption').value }].concat(readExtraDevices())), // v250: 맨 위 줄 + 추가 줄 전부
+                devices: [], // v313: 아래에서 기기 작업본으로
                 memoList: targetItem.memoList || [], // AS이력은 이미 각자 즉시 저장되므로 현재 메모리 상태 그대로 실어보냄
                 status: document.getElementById('detailStatusValue').value,
                 checked: targetItem.checked
             };
             if (!formItem.placeName.trim()) { alert('장소명을 입력해주세요.'); return; }
-            // v267: 임대 업체를 이번 저장으로 종료하면(상세 [종료]) 이력에 회수 기록
-            if (isLeaseItem(formItem) && targetItem.status !== '종료' && formItem.status === '종료') formItem.memoList = withReturnMemo(formItem.memoList);
+            // v313: [종료]로 저장 = 아직 안 돌려받은 임대 기기도 오늘 회수
+            const today = formatDateYMD(todayZero());
+            const isLive = (d) => devKind(d) === 'kiosk' && d.lease && !d.returned;
+            if (targetItem.status !== '종료' && formItem.status === '종료') detailDevs.filter(isLive).forEach(d => { d.returned = today; });
+            // 이번에 회수한 임대 기기 → 이력에 "• 기기 회수 완료 (②)" (회수일 날짜로, 날짜별 한 줄)
+            const newlyBack = detailDevs.filter(d => devKind(d) === 'kiosk' && d.lease && d.returned && !d._ret0);
+            [...new Set(newlyBack.map(d => d.returned))].sort().forEach(day => {
+                formItem.memoList = withReturnMemo(formItem.memoList, devNumsText(detailDevs, newlyBack.filter(d => d.returned === day)), day);
+            });
+            // 키오스크가 다 회수돼서 남은 게 없으면 업체도 종료할지
+            const kk = detailDevs.filter(d => devKind(d) === 'kiosk' && devFilled(d));
+            if (newlyBack.length && formItem.status !== '종료' && kk.length && kk.every(d => d.returned) && confirm('키오스크가 다 회수됐어요.\n업체도 "종료"로 바꿀까요? (종료 보기에서 다시 볼 수 있어요)')) formItem.status = '종료';
+            formItem.devices = cleanDevices(detailDevs);
             // v308: 요청 → [AS 완료]로 저장하면 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
             if (targetItem.status === '요청' && formItem.status === '정상') formItem.memoList = withAsDoneMemo(formItem.memoList);
 
@@ -6780,8 +6711,8 @@ function generateUniqueId() {
         async function saveData(event) {
             if (guestBlocked()) { if (event) event.preventDefault(); return; } // 17차-2 게스트 읽기 전용
             event.preventDefault();
-            const regDivision = document.querySelector('input[name="division"]:checked').value;
-            const targetGroupKey = (regDivision === '임대') ? getLeaseStorageGroupKey() : (document.getElementById('regGroupSelect').value || getLeaseStorageGroupKey());
+            const regLease = document.querySelector('input[name="division"]:checked').value === '임대';
+            const targetGroupKey = document.getElementById('regGroupSelect').value || getDefaultGroupKey();
             const memoList = [];
 
             const initVersionText = document.getElementById('version').value.trim();
@@ -6803,14 +6734,11 @@ function generateUniqueId() {
                 managerContact: document.getElementById('managerContact').value,
                 managerEmail: document.getElementById('managerEmail').value,
                 managerNote: document.getElementById('managerNote').value,
-                devices: cleanDevices([{ model: document.getElementById('deviceModel').value.trim(), type: document.getElementById('deviceType').value.trim(), date: document.getElementById('deviceOption').value }]), // v250
+                devices: cleanDevices([Object.assign({ model: document.getElementById('deviceModel').value.trim(), type: document.getElementById('deviceType').value.trim(), date: document.getElementById('deviceOption').value },
+                    regLease ? { lease: true, period: readRentalPeriodValue('rentalPeriod'), end: document.getElementById('rentalEndDate').value } : {})]), // v250 · v313: 임대면 기기에
                 kioId: document.getElementById('kioId').value,
                 kioAdminId: document.getElementById('kioAdminId').value,
                 reaCode: document.getElementById('reaCode').value,
-                division: document.querySelector('input[name="division"]:checked').value,
-                installDate: document.getElementById('installDate').value,
-                rentalPeriod: readRentalPeriodValue('rentalPeriod'),
-                rentalEndDate: document.getElementById('rentalEndDate').value,
                 memoList: memoList,
                 status: document.getElementById('status').value,
                 checked: false
@@ -6921,7 +6849,7 @@ function generateUniqueId() {
         /* ===================== ⑰ 내보내기(PDF/엑셀) 공통 준비 — 컬럼 정의, 표시컬럼 필터링, 내보낼 데이터 가공 ===================== */
         const EXPORT_COLUMN_DEFS = [
             { key: 'no',              label: 'No',       group: null,            width: 5,  align: 'center', pdfWeight: 4,  pdfFixedPercent: 4  },
-            { key: 'groupName',       label: '그룹',      group: null,            width: 9,  align: 'center', pdfWeight: 8 }, // 16차: 판매=그룹명, 임대="임대"
+            { key: 'groupName',       label: '그룹',      group: null,            width: 9,  align: 'center', pdfWeight: 8 }, // v313: 판매·임대 모두 그룹명
             { key: 'region',          label: '지역',      group: 'region-group',  width: 14, pdfWeight: 10 },
             { key: 'placeName',       label: '장소명',     group: 'region-group',  width: 20, pdfWeight: 12, pdfFixedPercent: 13, compact: false },
             { key: 'installAddress',  label: '설치주소',   group: 'address-group', width: 28, pdfWeight: 14 },
@@ -6940,9 +6868,9 @@ function generateUniqueId() {
             { key: 'kioId',           label: '키오에듀번호', group: 'sys-group',    width: 14, pdfWeight: 8,  compact: true },
             { key: 'kioAdminId',      label: '키오드민번호', group: 'sys-group',    width: 14, pdfWeight: 8,  compact: true },
             { key: 'reaCode',         label: '레아코드',   group: 'sys-group',     width: 10, pdfWeight: 8,  compact: true },
-            { key: 'division',        label: '구분',       group: 'rental-group',  width: 8,  pdfWeight: 6,  align: 'center' },
-            { key: 'installDate',     label: '임대시작일', group: 'rental-group',  width: 13, pdfWeight: 11 }, // 16차: 임대 시작일
-            { key: 'rentalExpiry',    label: '임대만료일', group: 'rental-group',  width: 14, pdfWeight: 11 },
+            { key: 'division',        label: '구분',       group: 'rental-group',  width: 12, pdfWeight: 7,  align: 'center' }, // v313: 기기마다 "판매 / 임대"
+            { key: 'rentalPeriod',    label: '임대기간',   group: 'rental-group',  width: 12, pdfWeight: 8 },
+            { key: 'rentalEndDate',   label: '임대종료일', group: 'rental-group',  width: 16, pdfWeight: 11 },
             { key: 'memo',            label: '메모',       group: null,           width: 24, pdfWeight: 13 },
             { key: 'status',          label: '상태',       group: null,           width: 10, align: 'center', pdfWeight: 8 }
         ];
@@ -6994,7 +6922,6 @@ function generateUniqueId() {
             return m;
         }
         function exportGroupName(item, gmap) {
-            if (item.division === '임대') return '임대';
             const gk = (gmap && gmap.get(item.id)) || item.groupId;
             return groupNames[gk] || '-';
         }
@@ -7039,9 +6966,9 @@ function generateUniqueId() {
                     kioId: item.kioId || '-',
                     kioAdminId: item.kioAdminId || '-',
                     reaCode: item.reaCode || '-',
-                    division: item.division || '판매',
-                    installDate: item.division === '임대' ? (item.installDate || '-') : '-',
-                    rentalExpiry: item.division === '임대' ? (formatDateYMD(getRentalEndDateObj(item)) || '종료일 미입력') : '-',
+                    division: allDevices(item).map(d => !d.lease ? '판매' : d.returned ? '임대(회수)' : '임대').join(' / ') || '판매', // v313: 기기 순서대로
+                    rentalPeriod: allDevices(item).some(d => d.lease) ? allDevices(item).map(d => d.lease ? (d.period || '1개월') : '-').join(' / ') : '-',
+                    rentalEndDate: allDevices(item).some(d => d.lease) ? allDevices(item).map(d => !d.lease || d.period === OPEN_LEASE ? '-' : (formatDateYMD(leaseDevEnd(d)) || '-')).join(' / ') : '-',
                     memo: latestMemo || '-',
                     status: item.status || '정상'
                 };
@@ -7328,12 +7255,10 @@ function generateUniqueId() {
             const hasStatusCol = columns.some(col => col.key === 'status');
             const usedSheetNames = new Set();
 
-            // 16차: 판매 업체는 그룹별 시트, 임대 업체는 어느 그룹에 저장돼 있든 "임대" 시트 하나로 모음 (화면 구분과 똑같이)
+            // 그룹별 시트 (v313: 판매·임대 상관없이 그룹대로)
             const sheetsPlan = groupOrder
-                .map(gk => ({ name: groupNames[gk] || gk, items: (allGroupsData[gk] || []).filter(i => i.division !== '임대') }))
+                .map(gk => ({ name: groupNames[gk] || gk, items: (allGroupsData[gk] || []) }))
                 .filter(sp => sp.items.length > 0);
-            const leaseItems = getAllGroupsFlatData().filter(i => i.division === '임대');
-            if (leaseItems.length) sheetsPlan.push({ name: '임대', items: leaseItems });
 
             sheetsPlan.forEach(sp => {
                 const rows = mapItemsForExport(sp.items);
@@ -7434,29 +7359,37 @@ function generateUniqueId() {
             }
 
             const groupCell = clean(row['그룹'] || row['groupName']);
-            const divCell = clean(row['구분'] || row['division']);
-            const division = (divCell === '임대' || groupCell === '임대') ? '임대' : '판매';
 
             const splitDev = (v) => String(v).split(/\s+\/\s+/).map(clean);
             const models = splitDev(txt('deviceModel'));
             const types = splitDev(txt('deviceType'));
             const rawDate = rf('deviceOption');
             const dates = (rawDate instanceof Date || typeof rawDate === 'number') ? [rawDate] : splitDev(rawDate);
+            // v313: 구분·임대기간·임대종료일도 기기 순서대로 "판매 / 임대" (칸에 하나만 적으면 모든 기기에)
+            const divs = splitDev(clean(row['구분'] || row['division']));
+            const pers = splitDev(clean(row['임대기간'] || row['rentalPeriod']));
+            const rawEnd = row['임대종료일'] !== undefined ? row['임대종료일'] : row['rentalEndDate'];
+            const ends = (rawEnd instanceof Date || typeof rawEnd === 'number') ? [rawEnd] : splitDev(clean(rawEnd));
+            const at = (arr, i) => arr[i] || (arr.length === 1 ? arr[0] : '');
             const n = Math.max(models.length, types.length, dates.length);
             const devs = [];
             for (let i = 0; i < n; i++) {
                 const d = { model: models[i] || '', type: types[i] || '', date: nd(dates[i] || '', 'deviceOption') };
+                const dv = at(divs, i);
+                if (dv) d._div = dv.startsWith('임대') ? '임대' : '판매'; // 대량 수정에서 "적힌 칸만" 바꾸려고 (저장 땐 빠짐)
+                if (d._div === '임대') {
+                    const p = at(pers, i);
+                    d.lease = true;
+                    d.period = isValidRentalPeriod(p) ? p.replace(/\s+/g, '') : '1개월';
+                    d.end = d.period === OPEN_LEASE ? '' : nd(at(ends, i), 'rentalEndDate');
+                }
                 if (i === 0 || d.model || d.type || d.date) devs.push(d);
             }
 
             const status = txt('status');
             const memoText = txt('memo');
-            const period = clean(row['임대기간'] || row['rentalPeriod']);
-            // 16차-9: 임대시작일·임대종료일은 구분과 상관없이 한 번만 읽어둠 (대량 수정에서 기존 임대 업체에 쓰려고)
-            const instD = nd(row['임대시작일'] || row['installDate'] || '', 'installDate');
-            const endD = nd(row['임대종료일'] || row['임대만료일'] || row['rentalEndDate'] || '', 'rentalEndDate');
             return {
-                groupCell, isCont, instD, endD, rawStatus: status, rawPeriod: period,
+                groupCell, isCont, rawStatus: status,
                 item: {
                     regionSi, regionGu, placeName,
                     installAddress: txt('installAddress'),
@@ -7473,10 +7406,6 @@ function generateUniqueId() {
                     kioId: txt('kioId'),
                     kioAdminId: txt('kioAdminId'),
                     reaCode: txt('reaCode'),
-                    division,
-                    installDate: division === '임대' ? instD : '',
-                    rentalPeriod: isValidRentalPeriod(period) ? period : '1개월',
-                    rentalEndDate: division === '임대' ? endD : '',
                     memoList: memoText ? [{ id: generateUniqueId(), date: '엑셀 대량등록', text: memoText }] : [],
                     status: ['정상', '요청', '종료'].includes(status) ? status : '정상',
                     checked: false
@@ -7508,30 +7437,26 @@ function generateUniqueId() {
             });
             const DATE_HEADERS = {
                 deviceOption: [getLabel('deviceOption'), DEFAULT_FIELD_LABELS.deviceOption, 'deviceOption', ...(LEGACY_HEADER_ALIASES.deviceOption || [])],
-                installDate: ['임대시작일', 'installDate'],
-                rentalEndDate: ['임대종료일', '임대만료일', 'rentalEndDate']
+                rentalEndDate: ['임대종료일', 'rentalEndDate']
             };
-            const FIELD_NAME = { deviceOption: getLabel('deviceOption'), installDate: '임대시작일', rentalEndDate: '임대종료일' };
+            const FIELD_NAME = { deviceOption: getLabel('deviceOption'), rentalEndDate: '임대종료일' };
             const res = { totalRows: jsonData.length, companies: [], badDates: [], dataSheets: new Set(), mergedRows: 0, orphanRows: 0 };
             let lastCo = null;
             const sameRegion = (a, b) => (!a.regionSi || !b.regionSi || xlNorm(a.regionSi) === xlNorm(b.regionSi)) && (!a.regionGu || !b.regionGu || xlNorm(a.regionGu) === xlNorm(b.regionGu));
             const mergeInto = (co, r) => {
                 const t = co.item, src = r.item;
-                t.devices = cleanDevices(t.devices).concat(cleanDevices(src.devices)); // v250: 다음 줄 기기를 뒤에 이어붙임
+                t.devices = (t.devices || []).concat(src.devices || []); // v250: 다음 줄 기기를 뒤에 이어붙임 (빈 자리는 저장할 때 빠짐)
                 ['kioId', 'reaCode'].forEach(k => { // 기기별 코드 → 쉼표로 이어붙임 (같은 값 반복이면 한 번만)
                     const have = String(t[k] || '').split(',').map(x => x.trim()).filter(Boolean);
                     String(src[k] || '').split(',').map(x => x.trim()).filter(Boolean).forEach(c => { if (!have.includes(c)) have.push(c); });
                     t[k] = have.join(', ');
                 });
                 Object.keys(src).forEach(k => { // 나머지 칸은 비어 있을 때만 채움
-                    if (['devices', 'memoList', 'kioId', 'reaCode', 'division', 'status', 'rentalPeriod', 'checked'].includes(k)) return;
+                    if (['devices', 'memoList', 'kioId', 'reaCode', 'status', 'checked'].includes(k)) return;
                     if (!t[k] && src[k]) t[k] = src[k];
                 });
                 if (src.status === '요청') t.status = '요청';
                 if (!co.rawStatus && r.rawStatus) co.rawStatus = r.rawStatus;
-                if (!co.rawPeriod && r.rawPeriod) co.rawPeriod = r.rawPeriod;
-                if (!co.instD && r.instD) co.instD = r.instD;
-                if (!co.endD && r.endD) co.endD = r.endD;
                 if (!co.groupCell && r.groupCell) co.groupCell = r.groupCell;
                 (src.memoList || []).forEach(m => { if (!t.memoList.some(x => x.text === m.text)) t.memoList.push(m); });
                 co.rowCount = (co.rowCount || 1) + 1;
@@ -7549,7 +7474,7 @@ function generateUniqueId() {
                     res.badDates.push({ sheet, where: (h ? colOf[h] : '') + rowNum, who, field: FIELD_NAME[b.field], raw: b.raw });
                 });
                 if (r.isCont) { if (lastCo) mergeInto(lastCo, r); else res.orphanRows++; return; }
-                const same = res.companies.find(c => xlNorm(c.item.placeName) === xlNorm(r.item.placeName) && c.item.division === r.item.division && sameRegion(c.item, r.item));
+                const same = res.companies.find(c => xlNorm(c.item.placeName) === xlNorm(r.item.placeName) && sameRegion(c.item, r.item));
                 if (same) { mergeInto(same, r); lastCo = same; return; }
                 r.rowCount = 1;
                 res.companies.push(r); lastCo = r;
@@ -7588,24 +7513,23 @@ function generateUniqueId() {
                 const p = parseUploadWorkbook(workbook);
                 if (p.totalRows === 0) { alert('엑셀 파일에 데이터가 없습니다.'); return; }
 
-                // 그룹 정하기: 임대 → 임대 보관 그룹(화면엔 "임대") / 판매 → "그룹" 칸 이름 → 없으면 지금 고른 그룹 칩
+                // 그룹 정하기: "그룹" 칸 이름 → 없으면 지금 고른 그룹 칩 (v313: 판매·임대 똑같이)
                 const groupByName = (name) => groupOrder.find(k => xlNorm(groupNames[k]) === xlNorm(name));
                 const parsed = [], unresolved = [], unknownGroups = new Set();
                 p.companies.forEach(r => {
                     let gk = null;
-                    if (r.item.division === '임대') gk = getLeaseStorageGroupKey();
-                    else if (r.groupCell && groupByName(r.groupCell)) gk = groupByName(r.groupCell);
+                    if (r.groupCell && groupByName(r.groupCell)) gk = groupByName(r.groupCell);
                     else if (currentGroup && currentGroup !== ALL_GROUP_KEY) gk = currentGroup;
-                    if (r.groupCell && r.item.division !== '임대' && !groupByName(r.groupCell)) unknownGroups.add(r.groupCell);
+                    if (r.groupCell && !groupByName(r.groupCell)) unknownGroups.add(r.groupCell);
                     if (!gk) { unresolved.push(r.item.placeName); return; }
                     parsed.push({ gk, item: r.item, rowCount: r.rowCount || 1 });
                 });
 
                 if (unresolved.length) {
                     const names = groupOrder.map(k => groupNames[k]).join(', ');
-                    alert(`판매 업체 ${unresolved.length}곳은 어느 그룹에 넣을지 몰라서 등록을 멈췄어요.\n` +
+                    alert(`업체 ${unresolved.length}곳은 어느 그룹에 넣을지 몰라서 등록을 멈췄어요.\n` +
                         `(${unresolved.slice(0, 5).join(', ')}${unresolved.length > 5 ? ' 외' : ''})\n\n` +
-                        `엑셀 "그룹" 칸에 ${names} 중 하나를 적거나,\n판매 그룹 칩을 하나 누른 뒤 다시 올려주세요.` +
+                        `엑셀 "그룹" 칸에 ${names} 중 하나를 적거나,\n그룹 칩을 하나 누른 뒤 다시 올려주세요.` +
                         (unknownGroups.size ? `\n\n※ 없는 그룹 이름: ${[...unknownGroups].join(', ')}` : ''));
                     return;
                 }
@@ -7615,7 +7539,7 @@ function generateUniqueId() {
                 }
 
                 const counts = {};
-                parsed.forEach(x => { const lbl = x.item.division === '임대' ? '임대' : (groupNames[x.gk] || '-'); counts[lbl] = (counts[lbl] || 0) + 1; });
+                parsed.forEach(x => { const lbl = groupNames[x.gk] || '-'; counts[lbl] = (counts[lbl] || 0) + 1; });
                 const existingNames = new Set(getAllGroupsFlatData().map(i => xlNorm(i.placeName)));
                 const dupNames = parsed.filter(x => existingNames.has(xlNorm(x.item.placeName))).map(x => x.item.placeName);
                 const multiDevCos = parsed.filter(x => cleanDevices(x.item.devices).length > 1);
@@ -7668,7 +7592,7 @@ function generateUniqueId() {
                 const all = getAllGroupsFlatData();
                 const TEXT_KEYS = ['regionSi', 'regionGu', 'installAddress', 'installLocation', 'orgDept', 'orgName', 'orgTitle', 'orgContact', 'orgEmail',
                     'managerContact', 'managerEmail', 'managerNote', 'kioId', 'kioAdminId', 'reaCode'];
-                const labelOf = (k) => ({ regionSi: '지역 시', installDate: '임대시작일', rentalEndDate: '임대종료일', rentalPeriod: '임대기간' }[k] || getLabel(k));
+                const labelOf = (k) => ({ regionSi: '지역 시' }[k] || getLabel(k));
                 const short = (v) => { const t = String(v || '').replace(/\s+/g, ' ').trim(); return t ? `"${t.length > 22 ? t.slice(0, 22) + '…' : t}"` : '(없음)'; };
                 const today = formatDateYMD(new Date());
                 const plans = [], notFound = [], ambiguous = [], noChange = [];
@@ -7692,20 +7616,23 @@ function generateUniqueId() {
                     nw.devices = nw.devices.filter(d => devKind(d) === 'kiosk');
                     const multi = srcDevs.length > 1 || nw.devices.length > 1;
                     srcDevs.forEach((d, i) => {
-                        if (!devFilled(d)) return;
+                        if (!devFilled(d) && !d._div) return;
                         const num = multi ? (DEV_NUMS[i] || (i + 1)) + ' ' : '';
                         while (nw.devices.length <= i) nw.devices.push({ model: '', type: '', date: '' });
                         const td = nw.devices[i];
                         [['model', 'deviceModel'], ['type', 'deviceType'], ['date', 'deviceOption']].forEach(([f, lk]) => {
                             if (d[f] && d[f] !== td[f]) { changes.push(`${num}${getLabel(lk)}: ${short(td[f])} → ${short(d[f])}`); td[f] = d[f]; }
                         });
+                        // v313: 구분 칸이 적힌 기기만 판매/임대 바꿈 · 임대면 기간·종료도
+                        if (d._div === '판매' && td.lease) { changes.push(`${num}구분: 임대 → 판매`); delete td.lease; delete td.period; delete td.end; delete td.returned; }
+                        if (d._div === '임대') {
+                            if (!td.lease) { changes.push(`${num}구분: 판매 → 임대`); Object.assign(td, { lease: true, period: '', end: '', returned: '' }); }
+                            if (d.period !== td.period) { changes.push(`${num}임대기간: ${short(td.period)} → ${short(d.period)}`); td.period = d.period; }
+                            const end = d.end || (d.period === OPEN_LEASE ? '' : calcRentalEndDate(td.date, d.period));
+                            if (end !== (td.end || '')) { changes.push(`${num}임대종료일: ${short(td.end)} → ${short(end)}`); td.end = end; }
+                        }
                     });
                     nw.devices = nw.devices.concat(nwRouters);
-                    if (ex.division === '임대') {
-                        setF('installDate', r.instD);
-                        setF('rentalEndDate', r.endD);
-                        if (r.rawPeriod && isValidRentalPeriod(r.rawPeriod)) setF('rentalPeriod', r.rawPeriod);
-                    }
                     if (['정상', '요청', '종료'].includes(r.rawStatus)) setF('status', r.rawStatus, '상태');
                     (src.memoList || []).forEach(m => {
                         if (nw.memoList.some(x => x.text === m.text)) return; // 같은 메모가 이미 있으면 또 안 넣음
@@ -7767,10 +7694,9 @@ function generateUniqueId() {
                 { header: '키오에듀번호', key: 'kioId',           group: 'sys-group',     width: 16, example: 'a1b2c3d4' },
                 { header: '키오드민번호', key: 'kioAdminId',      group: 'sys-group',     width: 16, example: 'e5f6g7h8' },
                 { header: '레아코드',    key: 'reaCode',         group: 'sys-group',     width: 14, example: 'qr99, qr100' },
-                { header: '구분',        key: 'division',        group: 'rental-group',  width: 8,  example: '판매 또는 임대' },
-                { header: '임대시작일',  key: 'installDate',     group: 'rental-group',  width: 14, example: '2026-08-01 (임대일 때만 입력, YYYY-MM-DD)' },
-                { header: '임대기간',    key: 'rentalPeriod',    group: 'rental-group',  width: 10, example: '숫자+단위 (예: 1개월, 2년, 1주일, 15일)' },
-                { header: '임대종료일',  key: 'rentalEndDate',   group: 'rental-group',  width: 14, example: '비워두면 도입일+임대기간으로 자동계산' },
+                { header: '구분',        key: 'division',        group: 'rental-group',  width: 14, example: '판매 / 임대' }, // v313: 기기 순서대로
+                { header: '임대기간',    key: 'rentalPeriod',    group: 'rental-group',  width: 14, example: '- / 2개월' },
+                { header: '임대종료일',  key: 'rentalEndDate',   group: 'rental-group',  width: 22, example: '- / 2026-03-02 (비우면 설치날짜+기간)' },
                 { header: '메모',        key: 'memo',            group: null,            width: 26, example: '초기 점검 완료' },
                 { header: '상태',        key: 'status',          group: null,            width: 10, example: '정상 / 요청 / 종료' }
             ];
@@ -7822,19 +7748,19 @@ function generateUniqueId() {
                 ['작성 방법', ''],
                 ['시트', '시트가 여러 개면 전부 읽어요 (이 작성방법 시트는 저절로 건너뜀).'],
                 ['예시 줄', `회색 예시 줄(장소명 "${TEMPLATE_EXAMPLE_PLACE}")은 지우지 않아도 자동으로 건너뛰어요.`],
-                ['그룹', `판매 업체가 들어갈 그룹 이름 (${gname}). 비우면 업로드할 때 골라둔 그룹 칩으로 들어가요.`],
-                ['구분', '"임대"라고 적으면 임대 업체 (그룹 칸은 무시). 비우거나 다른 값이면 판매.'],
+                ['그룹', `업체가 들어갈 그룹 이름 (${gname}). 비우면 업로드할 때 골라둔 그룹 칩으로 들어가요.`],
+                ['구분', '기기마다 판매/임대 — 기기 순서대로 " / "로 (예: 판매 / 임대). 하나만 적으면 모든 기기에. 비우면 판매.'],
                 ['기기 여러 대', '① 한 줄에: 모델명·옵션·설치날짜 칸에 " / " (띄어쓰기+슬래시+띄어쓰기)로 이어 적기'],
                 ['', '② 여러 줄로: 아래 줄에 장소명을 비우거나(셀 병합 OK) 같은 장소명을 다시 적고 기기 칸만 채우기 → 한 업체로 합쳐져요'],
                 ['', '   장소명이 완전히 같아야 합쳐져요. ○○캠퍼스(1), ○○캠퍼스(2)처럼 조금이라도 다르면 다른 업체로 등록돼요'],
                 ['키오에듀ID·레아코드', '기기마다 다르면 쉼표(,)로 이어 적기 — 예: qr99, qr100 (기기 순서대로)'],
                 ['날짜', '2026-01-15 처럼 연-월-일. 5월15일, 5/15처럼 연도 없이 쓰면 올해로 들어가요. 엑셀 날짜 서식도 괜찮아요.'],
                 ['', '날짜로 못 읽는 글(15일 오후, 다음주 등)은 등록 전 확인창에 몇 번 칸·장소명을 알려주고 빈칸으로 들어가요.'],
-                ['임대', '임대시작일 = 임대 시작일. 임대종료일을 비우면 시작일+임대기간으로 자동 계산.'],
+                ['임대', '임대 시작일 = 그 기기 설치날짜. 임대기간 = 1개월·2년·1주일·15일·무기한. 임대종료일을 비우면 설치날짜+기간으로 자동 계산 (무기한은 끝나는 날 없음).'],
                 ['상태', '정상 / 요청 / 종료 중 하나. 비우면 정상.'],
                 ['대량 수정', '데이터 → 엑셀 대량 수정: 장소명이 완전히 같은 기존 업체를 찾아 엑셀에 적힌 칸만 고쳐요. 빈칸은 안 건드림.'],
                 ['', '고칠 칸만 남겨도 돼요 (예: 장소명 + 담당자 연락처). 1번 줄 칸 이름으로 읽어서 칸 순서는 상관없어요.'],
-                ['', '그룹·구분은 안 바뀌고, 메모는 기존 메모에 새로 추가돼요. 바뀔 내용을 먼저 보여주고 확인 후 저장해요.'],
+                ['', '그룹은 안 바뀌고, 구분은 적힌 기기만 바뀌어요. 메모는 기존 메모에 새로 추가돼요. 바뀔 내용을 먼저 보여주고 확인 후 저장해요.'],
                 ['다시 올리기', '이 시스템에서 받은 엑셀(체크/보이는 업체/전체)도 이 양식처럼 그대로 다시 올릴 수 있어요. "-"는 빈칸으로 처리돼요.']
             ].forEach((r, i) => {
                 const row = guide.addRow(r);

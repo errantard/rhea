@@ -9,7 +9,7 @@
     const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
     const KINDS = ['설치', 'AS', '회수', '방문', '기타'];
     const STATUS = ['예정', '완료', '보류'];
-    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,division,status,install_date,rental_period,rental_end_date,memo_list,devices';
+    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,status,memo_list,devices';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
     const DASH = '../dashboard.html';
     const NAVER_KEY = 'c8b50rp3at';
@@ -113,12 +113,14 @@
         }
         return out;
     }
+    const kiosksOf = (c) => (Array.isArray(c.devices) ? c.devices : []).filter(x => !x.kind || x.kind === 'kiosk');
+    const leaseLive = (c) => kiosksOf(c).filter(x => x.lease && !x.returned);
     const SI_SHORT = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북', 강원도: '강원', 강원특별자치도: '강원', 제주도: '제주', 제주특별자치도: '제주', 세종특별자치시: '세종' };
     function shortSi(s) { s = String(s || '').trim(); return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
     function infoOf(it) {
         if (it.target === 'company') {
             const c = comps.get(it.ref_id);
-            if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: c.division === '임대' ? '임대' : '' };
+            if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: leaseLive(c).length ? '임대' : '' };
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id);
             if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
@@ -565,13 +567,13 @@
         comps.forEach(c => {
             if (has(c.place_name) || has(c.region_gu) || has(c.install_address)) {
                 const nameHit = has(c.place_name);
-                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg fr">종료</span>' : c.division === '임대' ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
+                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg fr">종료</span>' : leaseLive(c).length ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
             }
         });
         parts.forEach(p => { if (has(p.name) || has(p.kind) || has(p.address)) out.push({ target: 'partner', ref_id: String(p.id), name: p.name, sub: String(p.address || '').split(/\s+/).slice(0, 2).join(' '), tag: '<span class="tg pt">거래처</span>', score: has(p.name) ? 0 : 2 }); });
         return out.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name)).slice(0, 40);
     }
-    const SYNC_TXT = { AS: '업체관리 AS도 완료할지', 회수: '업체관리 회수 완료(종료)할지', 설치: '업체관리 설치날짜 넣을지' };
+    const SYNC_TXT = { AS: '업체관리 AS도 완료할지', 회수: '업체관리 기기 회수 넣을지', 설치: '업체관리 설치날짜 넣을지' };
     function syncHint(ov, f) {
         const el = $('#edSync', ov); if (!el) return;
         const t = f.target === 'company' && SYNC_TXT[f.kind];
@@ -630,9 +632,15 @@
         if ((m = s.match(/^(\d+)\s*일$/))) return [+m[1] || 1, 'd'];
         return [1, 'm'];
     }
-    function rentalEnd(c) {
-        if (c.rental_end_date) return parseISO(String(c.rental_end_date).slice(0, 10));
-        return c.install_date ? endOf(c.install_date, c.rental_period) : null;
+    function devEnd(x) {
+        if (x.period === '무기한') return null;
+        if (x.end) return parseISO(String(x.end).slice(0, 10));
+        return x.date ? endOf(x.date, x.period) : null;
+    }
+    function overdue(x) {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        if (x.date && today < parseISO(String(x.date).slice(0, 10))) return false;
+        const e = devEnd(x); return !!e && e < today;
     }
     function endOf(start, period) {
         const d = parseISO(String(start).slice(0, 10)); if (isNaN(d)) return null;
@@ -642,10 +650,7 @@
         d.setFullYear(ty, tm, Math.min(day, new Date(ty, tm + 1, 0).getDate())); return d;
     }
     function isAwaiting(c) {
-        if (c.division !== '임대' || c.status === '종료') return false;
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        if (c.install_date && today < parseISO(String(c.install_date).slice(0, 10))) return false;
-        const e = rentalEnd(c); return !!e && e < today;
+        return c.status !== '종료' && leaseLive(c).some(overdue);
     }
     function needSkip(it) {
         if (it.target !== 'company' || it.kind !== 'AS' || it.status === '완료') return false;
@@ -821,45 +826,68 @@
         synced(await compWrite(it.ref_id, 'status,memo_list', row => row.status !== '요청' ? '업체관리는 이미 AS 완료돼 있어'
             : { status: '정상', memo_list: memoPut(row.memo_list, '• AS 완료', d) }), '업체관리도 AS 완료했어 ✅');
     }
+    const NUMS = '①②③④⑤⑥⑦⑧⑨⑩';
     async function syncReturn(it, c) {
-        if (c.division !== '임대' || c.status === '종료') return;
-        const d = doneDay(it);
-        const msg = `업체관리 "${c.place_name}"도 회수 완료할까?\n\n· 업체관리: 임대 → 종료 (목록에서 빠지고 종료 보기에 남아)\n· 이력에 ${dayTxt(d)} "• 기기 회수 완료" 기록`;
-        if (!await ask(msg, '회수 완료')) return;
-        synced(await compWrite(it.ref_id, 'status,division,memo_list', row => row.status === '종료' ? '업체관리는 이미 종료돼 있어'
-            : { status: '종료', memo_list: memoPut(row.memo_list, '• 기기 회수 완료', d) }), '업체관리도 회수 완료했어 ✅');
+        if (c.status === '종료') return;
+        const ks = kiosksOf(c), live = leaseLive(c);
+        if (!live.length) return;
+        const d = doneDay(it), late = live.some(overdue);
+        const body = `<div class="ask"><p>업체관리 "${esc(c.place_name)}"에서 회수한 임대 기기 골라줘 (${dayTxt(d)})</p></div>
+            <div class="imp">${live.map(x => { const n = ks.indexOf(x); return `<label><input type="checkbox" data-n="${n}" ${!late || overdue(x) ? 'checked' : ''}><span class="nm">기기 ${n + 1}${[x.model, x.type].filter(Boolean).length ? ' · ' + esc([x.model, x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">${x.period === '무기한' ? '무기한' : overdue(x) ? '기한 지남' : '임대중'}</span></label>`; }).join('')}</div>
+            <div class="hint">· 이력에 "• 기기 회수 완료" 기록 · 남은 기기가 없으면 업체도 종료</div>`;
+        const picks = await new Promise(res => {
+            const ov = openSheet('확인', body, '<button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">회수 완료</button>');
+            const yes = ov.querySelector('[data-k=yes]');
+            const upd = () => { yes.disabled = !ov.querySelector('.imp input:checked'); };
+            ov.querySelectorAll('.imp input').forEach(x => x.onchange = upd); upd();
+            ov.querySelector('[data-k=no]').onclick = () => { closeSheet(); res(null); };
+            ov.querySelector('[data-act=close]').onclick = () => { closeSheet(); res(null); };
+            yes.onclick = () => { const p = [...ov.querySelectorAll('.imp input:checked')].map(x => +x.dataset.n); closeSheet(); res(p); };
+        });
+        if (!picks) return;
+        let ended = false;
+        const r = await compWrite(it.ref_id, 'status,devices,memo_list', row => {
+            if (row.status === '종료') return '업체관리는 이미 종료돼 있어';
+            const dv = (Array.isArray(row.devices) ? row.devices : []).map(x => Object.assign({}, x));
+            const k = dv.filter(x => !x.kind || x.kind === 'kiosk');
+            const got = picks.map(n => k[n]).filter(x => x && x.lease && !x.returned);
+            if (!got.length) return '업체관리에서 이미 회수돼 있어';
+            got.forEach(x => { x.returned = d; });
+            const nums = k.length > 1 ? ` (${got.map(x => NUMS[k.indexOf(x)] || '').join('')})` : '';
+            const patch = { devices: dv, memo_list: memoPut(row.memo_list, '• 기기 회수 완료' + nums, d) };
+            if (!k.some(x => !x.returned)) { patch.status = '종료'; ended = true; }
+            return patch;
+        });
+        synced(r, ended ? '업체관리도 회수 완료 · 업체 종료했어 ✅' : '업체관리에 기기 회수 넣었어 ✅');
     }
     async function syncInstall(it, c) {
         const d = doneDay(it);
         const kiosk = (Array.isArray(c.devices) ? c.devices : []).map((x, i) => ({ x, i })).filter(o => !o.x.kind || o.x.kind === 'kiosk');
         const empty = kiosk.map((o, k) => Object.assign({ n: k + 1 }, o)).filter(o => !o.x.date);
-        const lease = c.division === '임대' && !c.install_date;
-        if (!empty.length && !lease) return;
-        const end = lease && !c.rental_end_date ? endOf(d, c.rental_period) : null;
+        if (!empty.length) return;
         const body = `<div class="ask"><p>업체관리 "${esc(c.place_name)}"에 설치날짜 <b>${dayTxt(d)}</b> 넣을까?</p></div>
-            ${empty.length ? `<div class="imp">${empty.map(o => `<label><input type="checkbox" data-i="${o.i}" checked><span class="nm">기기 ${o.n}${[o.x.model, o.x.type].filter(Boolean).length ? ' · ' + esc([o.x.model, o.x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">설치날짜 빈 칸</span></label>`).join('')}</div>` : ''}
-            ${lease ? `<div class="hint">· 임대 시작 ${dayTxt(d)}${end ? ` → 끝 ${dayTxt(iso(end))} (${esc(c.rental_period || '1개월')})` : ''}</div>` : ''}
+            ${empty.length ? `<div class="imp">${empty.map(o => `<label><input type="checkbox" data-i="${o.i}" checked><span class="nm">기기 ${o.n}${[o.x.model, o.x.type].filter(Boolean).length ? ' · ' + esc([o.x.model, o.x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">${o.x.lease ? `임대 ${esc(o.x.period || '1개월')}${o.x.period !== '무기한' && !o.x.end && endOf(d, o.x.period) ? ' → 끝 ' + dayTxt(iso(endOf(d, o.x.period))) : ''}` : '설치날짜 빈 칸'}</span></label>`).join('')}</div>` : ''}
             <div class="hint">· 이력에 "• 기기 설치 완료" 기록</div>`;
         const picks = await new Promise(res => {
             const ov = openSheet('확인', body, '<button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">설치날짜 넣기</button>');
             const yes = ov.querySelector('[data-k=yes]');
-            const upd = () => { yes.disabled = !lease && !ov.querySelector('.imp input:checked'); };
+            const upd = () => { yes.disabled = !ov.querySelector('.imp input:checked'); };
             ov.querySelectorAll('.imp input').forEach(x => x.onchange = upd); upd();
             ov.querySelector('[data-k=no]').onclick = () => { closeSheet(); res(null); };
             ov.querySelector('[data-act=close]').onclick = () => { closeSheet(); res(null); };
             yes.onclick = () => { const p = [...ov.querySelectorAll('.imp input:checked')].map(x => +x.dataset.i); closeSheet(); res(p); };
         });
         if (!picks) return;
-        synced(await compWrite(it.ref_id, 'devices,division,install_date,rental_period,rental_end_date,memo_list', row => {
+        synced(await compWrite(it.ref_id, 'devices,memo_list', row => {
             const dv = (Array.isArray(row.devices) ? row.devices : []).map(x => Object.assign({}, x));
             const patch = {};
             let n = 0;
-            picks.forEach(i => { const x = dv[i]; if (x && (!x.kind || x.kind === 'kiosk') && !x.date) { x.date = d; n++; } });
+            picks.forEach(i => {
+                const x = dv[i]; if (!x || (x.kind && x.kind !== 'kiosk') || x.date) return;
+                x.date = d; n++;
+                if (x.lease && x.period !== '무기한' && !x.end) { const e = endOf(d, x.period); if (e) x.end = iso(e); }
+            });
             if (n) patch.devices = dv;
-            if (row.division === '임대' && !row.install_date) {
-                patch.install_date = d;
-                if (!row.rental_end_date) { const e = endOf(d, row.rental_period); if (e) patch.rental_end_date = iso(e); }
-            }
             if (!Object.keys(patch).length) return '업체관리에 설치날짜가 이미 들어가 있어';
             patch.memo_list = memoPut(row.memo_list, '• 기기 설치 완료', d);
             return patch;
