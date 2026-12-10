@@ -910,7 +910,8 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dvr-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
         .dvr-model { flex: 1 1 88px; }
         .dvr-opt { flex: 0 0 80px; border-left: 1px solid #E3E7EB; padding-left: 9px; }
-        .dvc.lease .dvr-opt { flex-basis: 64px; }
+        .dvc.lease .dvr-opt { flex-basis: 60px; }
+        .dvc.lease .dvr-model { flex-basis: 60px; } /* v314: 임대 줄 × 들어갈 자리 */
         .dvr-date { flex: 0 0 116px; border-left: 1px solid #E3E7EB; padding-left: 9px; }
         .dvr input, .dvr select, .dvr-pop input, .dvr-pop select { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid transparent; background: transparent; padding: 2px 2px 3px; font-size: 13px; font-weight: 700; color: #26323E; outline: none; border-radius: 0; font-variant-numeric: tabular-nums; }
         .dvr-model input { font-size: 14px; font-weight: 800; color: #18222D; }
@@ -925,7 +926,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dvr-del:hover { background: #F7E2D8; color: #A54823; }
         .dvr-del svg { width: 11px; height: 11px; }
         /* 임대 상태 알약 (상태 | 남은 날) → 누르면 기간 말풍선 */
-        .dvr-stw { position: relative; flex: 0 0 auto; min-width: 116px; display: flex; justify-content: flex-end; margin-left: auto; } /* 폭 고정 → 줄마다 칸이 같은 자리 */
+        .dvr-stw { position: relative; flex: 0 0 auto; min-width: 108px; display: flex; justify-content: flex-end; margin-left: auto; } /* 폭 고정 → 줄마다 칸이 같은 자리 */
         .dvr-st { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: var(--cur-hand); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
         .dvr-st > span { padding: 5px 8px; display: flex; align-items: center; gap: 4px; }
         .dvr-st > span + span { border-left: 1px solid rgba(0,0,0,.06); }
@@ -1074,6 +1075,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .dvr-model { flex: 1 1 calc(100% - 130px); }
             .dvr-ic, .dvr-del { order: 1; }
             .dvc.lease .dvr-model { flex-basis: calc(100% - 68px); }
+            .dvc.lease .dvr-del { order: 3; } /* v314: 임대 줄 × = 상태·회수 옆 */
             .dvr-opt, .dvc.lease .dvr-opt { order: 2; flex: 1 1 90px; border-left: 0; padding-left: 0; }
             .dvr-date { order: 2; flex: 0 0 122px; }
             .dvr-stw, .dvr-ret, .dvr-retw { order: 3; }
@@ -4786,7 +4788,7 @@ function generateUniqueId() {
         function devKind(d) { return (d && d.kind) || 'kiosk'; }
         function devFilled(d) {
             if (!d) return false;
-            return devKind(d) === 'router' ? !!(d.start || d.end || d.returned) : !!(d.model || d.type || d.date || (d.lease && (d.end || d.returned)));
+            return devKind(d) === 'router' ? !!(d.start || d.end || d.returned) : !!(d.model || d.type || d.date); // v314: 빈 키오스크 줄은 임대·회수 표시가 있어도 버림
         }
         function cleanDevices(list) { // v313: 키오스크 임대면 lease·period·end·returned 같이 (판매는 model·type·date만)
             return (list || []).filter(devFilled).map(d => {
@@ -4893,9 +4895,10 @@ function generateUniqueId() {
                     <span class="dvr-pop ${open ? 'is-open' : ''}">
                         <span class="dvr-pl"><label class="dvr-f dvr-per"><small>기간</small><span class="dvr-perbox"><input type="number" min="1" step="1" data-k="pn" value="${m ? m[1] : 1}"><select data-k="pu">${DEV_UNITS.map(u => `<option ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}</select></span></label>
                         <label class="dvr-f dvr-end"><small>임대종료 (자동 · 고치기 가능)</small><input type="date" max="9999-12-31" data-k="end" value="${escapeHtml(d.end || '')}"></label></span>
-                        <span class="dvr-pf"><span>시작 = 설치날짜</span><button type="button" onclick="devMove(${i})">판매로 옮기기</button><button type="button" class="del" onclick="devDel(${i})">줄 지우기</button></span>
+                        <span class="dvr-pf"><span>시작 = 설치날짜</span><button type="button" onclick="devMove(${i})">판매로 옮기기</button></span>
                     </span></span>
-                <button type="button" class="dvr-ret" onclick="devReturn(${i})" title="돌려받았을 때 (오늘 날짜로 회수 · 저장하면 이력에 기록)">회수</button></div>`;
+                <button type="button" class="dvr-ret" onclick="devReturn(${i})" title="돌려받았을 때 (오늘 날짜로 회수 · 저장하면 이력에 기록)">회수</button>
+                <button type="button" class="dvr-del" onclick="devDel(${i})" title="이 줄 지우기 (기록 없이 · 저장해야 반영)" aria-label="줄 지우기">${DV_ICON.x}</button></div>`; // v314: 임대 줄도 × 바로 보이게
         }
         function dvBackRow(d) {
             const i = detailDevs.indexOf(d), r = d.returned || '';
@@ -5003,7 +5006,11 @@ function generateUniqueId() {
             detailDevs.splice(i, 1);
             renderDetailDevices();
         }
-        function devReturn(i) { const d = detailDevs[i]; if (!d) return; d.returned = formatDateYMD(todayZero()); renderDetailDevices(); }
+        function devReturn(i) {
+            const d = detailDevs[i]; if (!d) return;
+            if (devKind(d) === 'kiosk' && !devFilled(d)) { alert('빈 줄이라 회수할 기기가 없어요.\n잘못 만든 줄이면 [×]로 지워주세요.'); return; } // v314
+            d.returned = formatDateYMD(todayZero()); renderDetailDevices();
+        }
         function devUnreturn(i) { const d = detailDevs[i]; if (!d) return; d.returned = ''; renderDetailDevices(); }
         function devToggleBack() { devBackOpen = !devBackOpen; renderDetailDevices(); }
         function devToggleRouter() { devRouterOpen = !devRouterOpen; renderDetailDevices(); }
@@ -6532,9 +6539,9 @@ function generateUniqueId() {
             const isLive = (d) => devKind(d) === 'kiosk' && d.lease && !d.returned;
             if (targetItem.status !== '종료' && formItem.status === '종료') detailDevs.filter(isLive).forEach(d => { d.returned = today; });
             // 이번에 회수한 임대 기기 → 이력에 "• 기기 회수 완료 (②)" (회수일 날짜로, 날짜별 한 줄)
-            const newlyBack = detailDevs.filter(d => devKind(d) === 'kiosk' && d.lease && d.returned && !d._ret0);
+            const newlyBack = detailDevs.filter(d => devKind(d) === 'kiosk' && devFilled(d) && d.lease && d.returned && !d._ret0);
             [...new Set(newlyBack.map(d => d.returned))].sort().forEach(day => {
-                formItem.memoList = withReturnMemo(formItem.memoList, devNumsText(detailDevs, newlyBack.filter(d => d.returned === day)), day);
+                formItem.memoList = withReturnMemo(formItem.memoList, devNumsText(detailDevs.filter(d => devKind(d) !== 'kiosk' || devFilled(d)), newlyBack.filter(d => d.returned === day)), day);
             });
             // 키오스크가 다 회수돼서 남은 게 없으면 업체도 종료할지
             const kk = detailDevs.filter(d => devKind(d) === 'kiosk' && devFilled(d));
