@@ -371,7 +371,7 @@
         const tip = [it.memo, it.note].filter(Boolean).join('\n');
         return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
             <div class="l1">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}</div>
-            <div class="l2"><span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}</div></div>`;
+            <div class="l2"><span class="rg">${it.status === '보류' ? '<span class="hl">보류</span>' : ''}${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
     }
     function memoChips() {
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
