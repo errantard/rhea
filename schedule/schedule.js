@@ -269,7 +269,7 @@
             <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
             <div class="sc-sp"></div>
             <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
-            ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
+            ${mo ? '' : `<button class="nb" data-act="print" title="A4 한 장 보고서로 인쇄 · PDF 저장">🖨 인쇄</button><button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
             <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>`}
             <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
             <a class="nb" href="${DASH}" target="rheaops">🏰 업체관리</a>
@@ -1093,6 +1093,48 @@
         const fb = () => { const ta = document.createElement('textarea'); ta.value = a; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('복사 실패 ㅠ', true); } ta.remove(); };
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(a).then(ok, fb); else fb();
     }
+    function openPrint() {
+        const w1 = `${md(weekStart)} ~ ${md(addDays(weekStart, 4))}`, w2 = `${md(weekStart)} ~ ${md(addDays(weekStart, 11))}`;
+        openSheet('🖨 인쇄 (A4 한 장)', `<div class="hint">인쇄 창에서 대상을 <b>PDF로 저장</b>으로 고르면 파일로도 남길 수 있어.</div>
+            <div class="pr-pick"><button class="bt pri" data-w="1">이번 주<small>${w1}</small></button><button class="bt" data-w="2">두 주<small>${w2}</small></button></div>`, '', (ov) => {
+            ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { closeSheet(); printWeeks(+b.dataset.w); });
+        });
+    }
+    function printWeeks(n) {
+        const weeks = pcWeeks().slice(0, n), today = todayISO();
+        const last = weeks[weeks.length - 1];
+        const all = weeks.flat().flatMap(d => dayList(d));
+        const cnt = { all: all.length, done: all.filter(x => x.status === '완료').length, hold: all.filter(x => x.status === '보류').length };
+        const cell = (d) => {
+            const list = displayOrder(d), hol = HOLI[d];
+            const body = list.length ? list.map(it => {
+                const inf = infoOf(it), lab = labelOf(it);
+                const st = it.status === '완료' ? '<em class="ok">완료</em>' : it.status === '보류' ? '<em class="hd">보류</em>' : '';
+                const sub = [regionText(inf), it.time].filter(Boolean).join(' · ');
+                return `<div class="pi ${it.status === '완료' ? 'dn' : ''}"><div class="p1">${lab ? `<b class="pl g-${esc(it.grp)}">${lab}</b>` : ''}<span class="pn">${esc(inf.name)}</span>${it.kind ? `<span class="pk ${KCLS[it.kind] || 'k-et'}">${esc(it.kind)}</span>` : ''}${st}</div>${sub ? `<div class="p2">${esc(sub)}</div>` : ''}${it.memo ? `<div class="p3">${esc(it.memo).replace(/\n+/g, ' · ')}</div>` : ''}</div>`;
+            }).join('') : '<div class="pe">–</div>';
+            return `<td class="${d === today ? 'td' : ''}"><div class="ph"><b>${dowKo(d)}</b> ${md(parseISO(d))}${hol ? ` <span class="hl">${esc(hol)}</span>` : ''}<span class="pc">${list.length ? list.length + '건' : ''}</span></div>${body}</td>`;
+        };
+        const box = document.createElement('div'); box.id = 'scPrint';
+        box.innerHTML = `<div class="pt"><h1>주간 현장 일정</h1><span class="pr">${weeks[0][0].slice(0, 4)}년 ${md(parseISO(weeks[0][0]))} ~ ${md(parseISO(last[Math.min(4, last.length - 1)]))}</span><span class="ps">일정 ${cnt.all} · 완료 ${cnt.done} · 보류 ${cnt.hold}</span><span class="pw">(주)레아비전 · ${esc(me.name)} · ${todayISO().replace(/-/g, '.')} 출력</span></div>
+            <table class="w${weeks.length}">${weeks.map(ds => `<tr>${ds.map(cell).join('')}</tr>`).join('')}</table>`;
+        document.querySelectorAll('#scPrint').forEach(x => x.remove());
+        document.body.appendChild(box);
+        box.classList.add('mz');
+        const W = 1050, H = 690;
+        let z = 1;
+        for (let i = 0; i < 4; i++) {
+            box.style.width = Math.round(W / z) + 'px';
+            const h = box.scrollHeight;
+            if (h <= H / z) break;
+            z = Math.max(0.35, z * H / (h * z));
+        }
+        box.classList.remove('mz');
+        box.style.zoom = z < 1 ? String(z) : '';
+        const done = () => { box.remove(); window.removeEventListener('afterprint', done); };
+        window.addEventListener('afterprint', done);
+        setTimeout(() => window.print(), 60);
+    }
     function copyText() {
         const L = [`[주간 현장 일정 ${md(weekStart)} ~ ${md(addDays(weekStart, 4))}]`];
         weekDays().forEach(d => {
@@ -1466,6 +1508,7 @@
             case 'import': openImport(); break;
             case 'pool-sort': { const k = Object.keys(SORTS); poolSort = k[(k.indexOf(poolSort) + 1) % k.length]; try { localStorage.setItem(SORT_KEY, poolSort); } catch (e) { } render(); break; }
             case 'copy': copyText(); break;
+            case 'print': openPrint(); break;
             case 'carry': carryOver(); break;
             case 'bases': openBases(); break;
             case 'reload': reload(); break;
