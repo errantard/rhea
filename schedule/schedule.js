@@ -271,7 +271,8 @@
             <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
             <div class="sc-sp"></div>
             <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
-            ${mo ? '' : `<button class="nb" data-act="print" title="A4 한 장 보고서로 인쇄 · PDF 저장">🖨 인쇄</button><button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
+            <button class="nb" data-act="print" title="${mo ? '월간 일정 인쇄 (주 고르기)' : '보이는 두 주 그대로 A4 한 장 인쇄'} · PDF 저장">🖨 인쇄</button>
+            ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
             <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>`}
             <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
             <a class="nb" href="${DASH}" target="rheaops">🏰 업체관리</a>
@@ -476,6 +477,28 @@
         return ov;
     }
     function closeSheet() { const o = $('#scOv'); if (o) o.remove(); sheet = null; }
+    function floatOf() {
+        const o = $('#scOv'), s = o && o.classList.contains('float') && $('.sc-sheet', o);
+        if (!s) return null;
+        const r = s.getBoundingClientRect(); return { x: r.left, y: r.top };
+    }
+    function setFloat(ov, p) {
+        const s = $('.sc-sheet', ov); ov.classList.add('float');
+        s.style.left = Math.max(0, Math.min(window.innerWidth - s.offsetWidth, p.x)) + 'px';
+        s.style.top = Math.max(0, Math.min(window.innerHeight - 60, p.y)) + 'px';
+    }
+    function bindFloat(ov) {
+        const head = $('.sc-sh', ov), s = $('.sc-sheet', ov); if (!head || !s) return;
+        head.addEventListener('mousedown', e => {
+            if (isMobile() || e.button !== 0 || e.target.closest('button,input,a,select,textarea')) return;
+            const r = s.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+            setFloat(ov, { x: r.left, y: r.top });
+            const mv = ev => setFloat(ov, { x: ev.clientX - dx, y: ev.clientY - dy });
+            const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+            document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+            e.preventDefault();
+        });
+    }
     function ask(msg, yes, danger) {
         return new Promise(res => {
             const ov = openSheet('확인', `<div class="ask"><p>${esc(msg)}</p></div>`, `<button class="bt" data-k="no">취소</button><button class="bt ${danger ? 'del' : 'pri'}" data-k="yes">${esc(yes || '확인')}</button>`);
@@ -488,6 +511,7 @@
     function openEdit(id, day) {
         const it = id ? items.find(x => x.id === id) : null;
         if (!it && me.guest) return;
+        const fp = floatOf();
         const f = it ? Object.assign({}, it) : { id: uid(), day: day && day !== 'none' ? day : null, time: '', grp: '', kind: '', target: '', ref_id: null, title: '', memo: '', chk: {}, status: '예정', note: '' };
         const ro = me.guest;
         const body = `
@@ -501,6 +525,7 @@
             ${it && !ro ? '<button class="bt del" id="edDel">삭제</button>' : ''}<button class="bt" data-act="close">${ro ? '닫기' : '취소'}</button>${ro ? '' : `<button class="bt pri" id="edSave">${it ? '저장' : '넣기'}</button>`}`;
         openSheet(it ? '일정' : '＋ 일정 넣기', body, foot, (ov) => {
             ov.querySelector('.sc-sheet').classList.add('ed-sheet');
+            bindFloat(ov); if (fp) setFloat(ov, fp);
             sheet = { f, isNew: !it };
             const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
                 if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
@@ -1122,30 +1147,56 @@
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(a).then(ok, fb); else fb();
     }
     function openPrint() {
-        const w1 = `${md(weekStart)} ~ ${md(addDays(weekStart, 4))}`, w2 = `${md(weekStart)} ~ ${md(addDays(weekStart, 11))}`;
-        openSheet('🖨 인쇄 (A4 한 장)', `<div class="hint">인쇄 창에서 대상을 <b>PDF로 저장</b>으로 고르면 파일로도 남길 수 있어.</div>
-            <div class="pr-pick"><button class="bt pri" data-w="1">이번 주<small>${w1}</small></button><button class="bt" data-w="2">두 주<small>${w2}</small></button></div>`, '', (ov) => {
-            ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { closeSheet(); printWeeks(+b.dataset.w); });
+        if (view !== 'm') { printDays(pcWeeks(), '주간 일정'); return; }
+        const g = gridDays(), mk = ymKey(monthStart), NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째'];
+        const wk = []; for (let i = 0; i < g.length; i += 7) wk.push(g.slice(i, i + 7));
+        const row = (w, i) => { const n = w.reduce((a, d) => a + (d.slice(0, 7) === mk ? dayList(d).length : 0), 0); return `<label><input type="checkbox" data-w="${i}" checked><span class="nm">${NTH[i]} 주</span><span class="rg">${md(parseISO(w[0]))} ~ ${md(parseISO(w[6]))}${n ? ` · ${n}건` : ''}</span></label>`; };
+        openSheet(`🖨 ${monthLabel()} 인쇄`, `<div class="hint">빼고 싶은 주는 체크 풀기 · 남은 주가 A4 한 장에 맞게 커져 · 인쇄 창에서 <b>PDF로 저장</b>도 돼</div><div class="imp">${wk.map(row).join('')}</div>`,
+            '<button class="bt" data-act="close">취소</button><button class="bt pri" id="prGo">인쇄</button>', (ov) => {
+            const go = $('#prGo', ov);
+            const pick = () => [...ov.querySelectorAll('.imp input:checked')].map(x => wk[+x.dataset.w]);
+            const upd = () => { const n = pick().length; go.disabled = !n; go.textContent = n === wk.length ? '전체 인쇄' : `${n}주 인쇄`; };
+            ov.querySelectorAll('.imp input').forEach(x => x.onchange = upd); upd();
+            go.onclick = () => { const p = pick(); closeSheet(); printMonth(p); };
         });
     }
-    function printWeeks(n) {
-        const weeks = pcWeeks().slice(0, n), today = todayISO();
-        const last = weeks[weeks.length - 1];
+    function prItem(it) {
+        const inf = infoOf(it), lab = labelOf(it);
+        const st = it.status === '완료' ? '<em class="ok">완료</em>' : it.status === '보류' ? '<em class="hd">보류</em>' : '';
+        return { inf, lab, st, p1: `${lab ? `<b class="pl g-${esc(it.grp)}">${lab}</b>` : ''}<span class="pn">${esc(inf.name)}</span>${it.kind ? `<span class="pk ${KCLS[it.kind] || 'k-et'}">${esc(it.kind)}</span>` : ''}${st}` };
+    }
+    function prHead(title, range, list) {
+        const cnt = { all: list.length, done: list.filter(x => x.status === '완료').length, hold: list.filter(x => x.status === '보류').length };
+        return `<div class="pt"><h1>${title}</h1><span class="pr">${range}</span><span class="ps">일정 ${cnt.all} · 완료 ${cnt.done} · 보류 ${cnt.hold}</span><span class="pw">(주)레아비전 · ${esc(me.name)} · ${todayISO().replace(/-/g, '.')} 출력</span></div>`;
+    }
+    function printDays(weeks, title) {
+        const today = todayISO(), last = weeks[weeks.length - 1];
         const all = weeks.flat().flatMap(d => dayList(d));
-        const cnt = { all: all.length, done: all.filter(x => x.status === '완료').length, hold: all.filter(x => x.status === '보류').length };
         const cell = (d) => {
             const list = displayOrder(d), hol = HOLI[d];
             const body = list.length ? list.map(it => {
-                const inf = infoOf(it), lab = labelOf(it);
-                const st = it.status === '완료' ? '<em class="ok">완료</em>' : it.status === '보류' ? '<em class="hd">보류</em>' : '';
-                const sub = [regionText(inf), it.time].filter(Boolean).join(' · ');
-                return `<div class="pi ${it.status === '완료' ? 'dn' : ''}"><div class="p1">${lab ? `<b class="pl g-${esc(it.grp)}">${lab}</b>` : ''}<span class="pn">${esc(inf.name)}</span>${it.kind ? `<span class="pk ${KCLS[it.kind] || 'k-et'}">${esc(it.kind)}</span>` : ''}${st}</div>${sub ? `<div class="p2">${esc(sub)}</div>` : ''}${it.memo ? `<div class="p3">${esc(it.memo).replace(/\n+/g, ' · ')}</div>` : ''}</div>`;
+                const p = prItem(it), sub = [regionText(p.inf), it.time].filter(Boolean).join(' · ');
+                return `<div class="pi ${it.status === '완료' ? 'dn' : ''}"><div class="p1">${p.p1}</div>${sub ? `<div class="p2">${esc(sub)}</div>` : ''}${it.memo ? `<div class="p3">${esc(it.memo).replace(/\n+/g, ' · ')}</div>` : ''}</div>`;
             }).join('') : '<div class="pe">–</div>';
             return `<td class="${d === today ? 'td' : ''}"><div class="ph"><b>${dowKo(d)}</b> ${md(parseISO(d))}${hol ? ` <span class="hl">${esc(hol)}</span>` : ''}<span class="pc">${list.length ? list.length + '건' : ''}</span></div>${body}</td>`;
         };
+        const range = `${weeks[0][0].slice(0, 4)}년 ${md(parseISO(weeks[0][0]))} ~ ${md(parseISO(last[Math.min(4, last.length - 1)]))}`;
+        printBox(prHead(title, range, all) + `<table class="w${weeks.length}">${weeks.map(ds => `<tr>${ds.map(cell).join('')}</tr>`).join('')}</table>`);
+    }
+    function printMonth(weeks) {
+        const today = todayISO(), mk = ymKey(monthStart);
+        const all = weeks.flat().filter(d => d.slice(0, 7) === mk).flatMap(d => dayList(d));
+        const cell = (d) => {
+            const out = d.slice(0, 7) !== mk, list = out ? [] : displayOrder(d), dw = parseISO(d).getDay(), hol = HOLI[d];
+            const body = list.map(it => `<div class="mi ${it.status === '완료' ? 'dn' : ''}">${prItem(it).p1}</div>`).join('');
+            return `<td class="${out ? 'out' : ''} ${d === today ? 'td' : ''}"><div class="ph ${dw === 0 || hol ? 'red' : dw === 6 ? 'sat' : ''}"><b>${parseISO(d).getDate()}</b>${hol ? ` <span class="hl">${esc(hol)}</span>` : ''}<span class="pc">${list.length ? list.length + '건' : ''}</span></div>${body}</td>`;
+        };
+        const h = Math.floor(640 / weeks.length);
+        printBox(prHead('월간 일정', monthLabel(), all) + `<table class="mo"><tr class="dw">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<th>${x}</th>`).join('')}</tr>${weeks.map(ds => `<tr style="height:${h}px">${ds.map(cell).join('')}</tr>`).join('')}</table>`);
+    }
+    function printBox(html) {
         const box = document.createElement('div'); box.id = 'scPrint';
-        box.innerHTML = `<div class="pt"><h1>주간 현장 일정</h1><span class="pr">${weeks[0][0].slice(0, 4)}년 ${md(parseISO(weeks[0][0]))} ~ ${md(parseISO(last[Math.min(4, last.length - 1)]))}</span><span class="ps">일정 ${cnt.all} · 완료 ${cnt.done} · 보류 ${cnt.hold}</span><span class="pw">(주)레아비전 · ${esc(me.name)} · ${todayISO().replace(/-/g, '.')} 출력</span></div>
-            <table class="w${weeks.length}">${weeks.map(ds => `<tr>${ds.map(cell).join('')}</tr>`).join('')}</table>`;
+        box.innerHTML = html;
         document.querySelectorAll('#scPrint').forEach(x => x.remove());
         document.body.appendChild(box);
         box.classList.add('mz');

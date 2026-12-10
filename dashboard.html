@@ -905,7 +905,14 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dvc.lease .dvr { background: linear-gradient(90deg, #F2F9F4, #fff 70%); }
         .dvr-num { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; }
         .dvc.sale .dvr-num { background: #E3EEFC; color: #1A5FB4; } .dvc.lease .dvr-num { background: #DFF1E6; color: #12703F; }
-        .dvr-kio { flex: 0 0 27px; width: 27px; height: 25px; }
+        .dvr-kio { flex: 0 0 27px; width: 27px; height: 27px; display: block; }
+        .dvr-kiob { flex: none; padding: 1px; border: 0; background: none; border-radius: 7px; cursor: var(--cur-hand); }
+        .dvr-kiob:hover { background: rgba(47,139,230,.12); outline: 1.5px solid #9CC4F0; }
+        .dv-icpop { position: fixed; z-index: 4000; display: grid; grid-template-columns: repeat(3, 76px); gap: 5px; padding: 9px; background: #fff; border: 1px solid #D8DEE6; border-radius: 12px; box-shadow: 0 14px 34px rgba(20,40,70,.22); font-family: 'Pretendard Variable', Pretendard, 'Public Sans', 'Malgun Gothic', sans-serif; }
+        .dv-icpop button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 5px; border: 0; background: none; border-radius: 9px; font-size: 11px; font-weight: 700; color: #55606b; cursor: var(--cur-hand); }
+        .dv-icpop button:hover { background: #F2F6FA; }
+        .dv-icpop button.on { background: #EAF3FE; color: #1A5FB4; outline: 1.5px solid #9CC4F0; }
+        .dv-icpop svg { width: 36px; height: 36px; }
         .dvr-f { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
         .dvr-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
         .dvr-model { flex: 1 1 88px; }
@@ -959,7 +966,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dvc-done svg { width: 11px; height: 11px; transition: transform .15s; transform: rotate(-90deg); }
         .dvc-done.open svg { transform: none; }
         .dvc.lease .dvr.gone { background: #FAF9F6; }
-        .dvr.gone .dvr-f, .dvr.gone .dvr-kio, .dvr.gone .dvr-num { opacity: .5; }
+        .dvr.gone .dvr-f, .dvr.gone .dvr-kiob, .dvr.gone .dvr-num { opacity: .5; }
         .dvr-retw { margin-left: auto; }
         .dvr-endc { height: 26px; padding: 0 11px; border-radius: 8px; border: 1px solid #d6d0c2; background: #F3EEE4; color: #8a8578; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: default; }
         /* 없는 쪽 = 점선 한 줄 · 라우터 */
@@ -2957,7 +2964,15 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
                         <linearGradient id="dvKioScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FC3F7"/><stop offset=".55" stop-color="#1E6FD9"/><stop offset="1" stop-color="#0B3B7A"/></linearGradient>
                         <linearGradient id="dvKioBez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C4A59"/><stop offset="1" stop-color="#18212B"/></linearGradient>
-                        <symbol id="dvKio" viewBox="0 0 30 28"><rect x="1" y="1" width="28" height="19" rx="2.6" fill="url(#dvKioBez)"/><rect x="3" y="3" width="24" height="15" rx="1.4" fill="url(#dvKioScr)"/><path d="M3 3h24L3 14z" fill="#fff" opacity=".16"/><rect x="12.5" y="20" width="5" height="4" fill="#3C4A59"/><rect x="8" y="24" width="14" height="2.6" rx="1.3" fill="#26313D"/></symbol>
+                        <linearGradient id="dvKioWht" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E9EDF1"/><stop offset="1" stop-color="#C9D1D9"/></linearGradient>
+                        <linearGradient id="dvKioBlk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46525F"/><stop offset="1" stop-color="#1B232C"/></linearGradient>
+                        <linearGradient id="dvKioSlv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E9EE"/><stop offset="1" stop-color="#9AA6B2"/></linearGradient>
+                        <symbol id="dvI-table" viewBox="0 0 32 32"><rect x="6.5" y="1" width="19" height="29" rx="2.6" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".8"/><rect x="8.3" y="2.8" width="15.4" height="16" rx="1.2" fill="url(#dvKioBez)"/><rect x="9.3" y="3.8" width="13.4" height="14" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 3.8h13.4L9.3 12.5z" fill="#fff" opacity=".18"/><rect x="9" y="21.4" width="5.2" height="1.3" rx=".6" fill="#3C4A59"/><rect x="16.2" y="20.6" width="6.4" height="3" rx=".6" fill="#26313D"/><rect x="17.6" y="25" width="3.6" height="3.4" rx=".6" fill="#2F8BE6" stroke="#fff" stroke-width=".6"/><rect x="5.5" y="29.4" width="21" height="1.8" rx=".9" fill="#B7C1CB"/></symbol>
+                        <symbol id="dvI-stand" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="13.4" rx="1.4" fill="url(#dvKioBez)"/><rect x="9.3" y="2.3" width="13.4" height="10.8" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 2.3h13.4L9.3 9.4z" fill="#fff" opacity=".18"/><rect x="8" y="14.2" width="16" height="5.6" rx=".8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><rect x="9.5" y="15.6" width="2.8" height="2.8" rx=".4" fill="#3C4A59"/><rect x="13.6" y="17.6" width="3" height=".9" rx=".45" fill="#3C4A59"/><rect x="17.8" y="15.3" width="4.8" height="3.4" rx=".5" fill="#26313D"/><rect x="9.6" y="19.8" width="12.8" height="8.8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><path d="M6.6 31 L8.8 28.4 H23.2 L25.4 31 Z" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7" stroke-linejoin="round"/></symbol>
+                        <symbol id="dvI-mobile" viewBox="0 0 32 32"><path d="M22 14l6 15" stroke="#8C98A5" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="6" width="27" height="18" rx="2" fill="url(#dvKioSlv)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioBez)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioScr)" opacity=".55"/><path d="M3 7.5h24L3 18z" fill="#fff" opacity=".14"/><rect x="3" y="24.6" width="24" height="1.6" rx=".8" fill="#B7C1CB"/></symbol>
+                        <symbol id="dvI-large" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="27.4" rx="1.8" fill="url(#dvKioBlk)" stroke="#C3CBD3" stroke-width=".8"/><rect x="9.5" y="2.5" width="13" height="16.5" rx=".8" fill="url(#dvKioScr)"/><path d="M9.5 2.5h13L9.5 12z" fill="#fff" opacity=".18"/><rect x="9.5" y="20" width="13" height="7" rx=".6" fill="#10161C"/><rect x="6.5" y="28.4" width="19" height="2.6" rx=".8" fill="#26313D"/></symbol>
+                        <symbol id="dvI-edu" viewBox="0 0 32 32"><rect x="5" y="17" width="22" height="13" rx="1.6" fill="url(#dvKioBlk)"/><rect x="8" y="25" width="9" height="1.6" rx=".8" fill="#6B7886"/><rect x="3" y="2" width="26" height="17" rx="2.2" fill="url(#dvKioBez)"/><rect x="5" y="4" width="22" height="13" rx="1" fill="url(#dvKioScr)"/><path d="M5 4h22L5 13z" fill="#fff" opacity=".16"/><rect x="28.5" y="7" width="1.6" height="6" rx=".6" fill="#26313D"/></symbol>
+                        <symbol id="dvI-etc" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="2.6" fill="url(#dvKioBez)"/><rect x="4" y="6" width="24" height="15" rx="1.4" fill="url(#dvKioScr)"/><path d="M4 6h24L4 17z" fill="#fff" opacity=".16"/><rect x="13.5" y="23" width="5" height="4" fill="#3C4A59"/><rect x="9" y="27" width="14" height="2.6" rx="1.3" fill="#26313D"/></symbol>
                     </defs></svg>
 
                     <div class="dtag-row">
@@ -4794,6 +4809,7 @@ function generateUniqueId() {
             return (list || []).filter(devFilled).map(d => {
                 if (devKind(d) === 'router') return { kind: 'router', start: d.start || '', period: d.period || '', end: d.end || '', fee: d.fee || 'free', returned: d.returned || '' };
                 const k = { model: String(d.model || '').trim(), type: String(d.type || '').trim(), date: d.date || '' };
+                if (d.icon && d.icon !== 'table') k.icon = d.icon; // v315 아이콘 (테이블 = 기본이라 안 적음)
                 if (d.lease) Object.assign(k, { lease: true, period: d.period || '1개월', end: d.period === OPEN_LEASE ? '' : (d.end || ''), returned: d.returned || '' });
                 return k;
             });
@@ -4856,6 +4872,28 @@ function generateUniqueId() {
             wifi: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor"/></svg>'
         };
         function dvKiosks() { return detailDevs.filter(d => devKind(d) === 'kiosk'); }
+        // v315: 키오스크 아이콘 (줄 아이콘 누르면 고르기 · 안 고르면 테이블 · 저장값 d.icon, 테이블이면 안 적음)
+        const DEV_ICONS = [['table', '테이블'], ['stand', '스탠드'], ['mobile', '이동식'], ['large', '대형'], ['edu', '테이블에듀'], ['etc', '기타']];
+        const devIconKey = (d) => DEV_ICONS.some(x => x[0] === d.icon) ? d.icon : 'table';
+        const devIconSvg = (k, cls) => `<svg class="${cls}" aria-hidden="true"><use href="#dvI-${k}"/></svg>`;
+        function devIconPop(btn, i) {
+            const old = document.getElementById('devIconPop'); if (old) { old.remove(); if (old.dataset.i === String(i)) return; }
+            const d = detailDevs[i]; if (!d) return;
+            const cur = devIconKey(d), pop = document.createElement('div');
+            pop.id = 'devIconPop'; pop.className = 'dv-icpop'; pop.dataset.i = i;
+            pop.innerHTML = DEV_ICONS.map(([k, n]) => `<button type="button" class="${k === cur ? 'on' : ''}" data-k="${k}">${devIconSvg(k, '')}<span>${n}</span></button>`).join('');
+            document.body.appendChild(pop);
+            const r = btn.getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left - 10)) + 'px';
+            pop.style.top = (r.bottom + pop.offsetHeight + 12 > window.innerHeight ? r.top - pop.offsetHeight - 8 : r.bottom + 8) + 'px';
+            pop.addEventListener('click', (e) => {
+                const b = e.target.closest('button[data-k]'); if (!b) return;
+                if (b.dataset.k === 'table') delete d.icon; else d.icon = b.dataset.k;
+                pop.remove(); renderDetailDevices();
+            });
+        }
+        document.addEventListener('mousedown', (e) => { const p = document.getElementById('devIconPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.dvr-kiob'))) p.remove(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('devIconPop'); if (p) p.remove(); } });
         // 제공일부터 지난 기간 글자 (무기한 알약 · "8개월째")
         function elapsedText(start) {
             if (!start) return '날짜 없음';
@@ -4875,7 +4913,7 @@ function generateUniqueId() {
         }
         function dvFields(d, i) {
             const v = (x) => escapeHtml(x || '');
-            return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><svg class="dvr-kio" aria-hidden="true"><use href="#dvKio"/></svg>
+            return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><button type="button" class="dvr-kiob" onclick="devIconPop(this, ${i})" title="아이콘 바꾸기 (${(DEV_ICONS.find(x => x[0] === devIconKey(d)) || [])[1]})">${devIconSvg(devIconKey(d), 'dvr-kio')}</button>
                 <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}"></label>
                 <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}"></label>
                 <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}"></label>`;
