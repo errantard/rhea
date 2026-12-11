@@ -103,7 +103,7 @@
         const add = (arr, tag) => arr.forEach(p => { if (!seen.has(p.tel)) { seen.add(p.tel); out.push(Object.assign(p, { tag })); } });
         if (it.target === 'company') {
             const c = comps.get(it.ref_id); if (!c) return out;
-            (Array.isArray(c.contacts) ? c.contacts : []).forEach(x => add(parsePhones(x.tel).map(p => Object.assign(p, { name: x.name || p.name || '' })), x.title || '담당'));
+            (Array.isArray(c.contacts) ? c.contacts : []).forEach(x => add(parsePhones([x.tel, x.tel2].filter(Boolean).join(' / ')).map(p => Object.assign(p, { name: x.name || p.name || '' })), x.title || '담당'));
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id); if (!p) return out;
             const ph = parsePhones(p.phone); if (ph[0] && !ph[0].name) ph[0].name = p.contact_name || '';

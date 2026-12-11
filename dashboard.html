@@ -937,7 +937,8 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .ct-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
         .ct-ex .ct-f small { color: #B03470; }
         .ct-nm { flex: 0 0 82px; } .ct-tt { flex: 0 0 92px; } .ct-tel { flex: 1 1 0; }
-        .ct-em { flex: 0 0 42%; } .ct-mm { flex: 1 1 0; }
+        .ct-t2 { flex: 0 0 130px; } .ct-em { flex: 0 0 42%; } .ct-mm { flex: 1 1 0; min-width: 140px; }
+        .ct-ex { flex-wrap: wrap; } .ct-t2 input { font-variant-numeric: tabular-nums; }
         .ct-f input { width: 100%; min-width: 0; box-sizing: border-box; border: 0; border-bottom: 1px solid rgba(58,56,48,.10); background: transparent; padding: 2px 2px 3px; font: inherit; font-size: 13px; font-weight: 700; color: #26323E; outline: none; border-radius: 0; }
         .ct-nm input { font-size: 14px; font-weight: 800; color: #18222D; }
         .ct-tel input { font-variant-numeric: tabular-nums; }
@@ -967,7 +968,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .ct-nm { flex: 0 0 46px; } .ct-tt { flex: 0 0 52px; }
             .ct-f input { font-size: 12.5px; } .ct-nm input { font-size: 13px; }
             .ct-tel input { letter-spacing: -.2px; }
-            .ct-ex { flex-direction: column; gap: 6px; }
+            .ct-ex { flex-direction: column; gap: 6px; } .ct-ex .ct-f { flex: none; min-width: 0; }
             .ct-calls { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
             .ct-calls:empty { display: none; }
             .ct-call { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: #E9F3EF; color: #1F7A63; text-decoration: none; font-size: 13px; }
@@ -4713,7 +4714,7 @@ function generateUniqueId() {
                             ${escapeHtml(locationVal)}
                         </div>
                     </td>
-                    <td class="manager-group ct-name-cell" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${c.tel}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
+                    <td class="manager-group ct-name-cell" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="manager-group copy-cell manager-email-cell"><span class="email-display">${formatEmailForDisplay((ct0 && ct0.email) || '-')}</span></td>
                     <td class="manager-group clamp-cell"><span class="clamp-inner">${escapeHtml((ct0 && ct0.memo) || '-')}</span></td>
@@ -4811,8 +4812,8 @@ function generateUniqueId() {
                 return k;
             });
         }
-        /* v316: 담당 연락처 = 사람 여러 명 {name,title,tel,email,memo} · 위 = 전화 1순위 · 다 빈 사람은 저장 안 함 */
-        const CT_KEYS = ['name', 'title', 'tel', 'email', 'memo'];
+        /* v316: 담당 연락처 = 사람 여러 명 {name,title,tel,tel2,email,memo} · 위 = 전화 1순위 · 다 빈 사람은 저장 안 함 */
+        const CT_KEYS = ['name', 'title', 'tel', 'tel2', 'email', 'memo']; // v318: tel2 = 두 번째 번호 (사무실 등 · 넣은 사람만)
         const CT_COL = { ctName: 'name', ctTitle: 'title', ctTel: 'tel', ctEmail: 'email', ctMemo: 'memo' };
         function cleanContacts(list) {
             return (Array.isArray(list) ? list : []).map(c => { const o = {}; CT_KEYS.forEach(k => { o[k] = String((c && c[k]) || '').trim(); }); return o; }).filter(c => CT_KEYS.some(k => c[k]));
@@ -5072,23 +5073,23 @@ function generateUniqueId() {
         let detailCts = [];
         const CT_ICON_CALL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
         function ctCallsHtml(c, i) {
-            return mParsePhones(c.tel).map(p => { const nm = c.name || p.name; return `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(nm ? nm + (c.title ? ' ' + c.title : '') : (c.title || '담당자'))}</b><span>${escapeHtml(p.shown)}</span></a>`; }).join('');
+            return mParsePhones([c.tel, c.tel2].filter(Boolean).join(' / ')).map(p => { const nm = c.name || p.name; return `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(nm ? nm + (c.title ? ' ' + c.title : '') : (c.title || '담당자'))}</b><span>${escapeHtml(p.shown)}</span></a>`; }).join('');
         }
         function renderDetailContacts() {
             const box = document.getElementById('detailCtFields');
             if (!box) return;
             const v = (x) => escapeHtml(x || ''), n = detailCts.length;
             box.innerHTML = detailCts.map((c, i) => {
-                const em = c.email || c._em, mm = c.memo || c._mm;
-                const ex = (em || mm) ? `<div class="ct-ex">${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모"></label>` : ''}</div>` : '';
+                const t2 = c.tel2 || c._t2, em = c.email || c._em, mm = c.memo || c._mm;
+                const ex = (t2 || em || mm) ? `<div class="ct-ex">${t2 ? `<label class="ct-f ct-t2"><small>연락처 2</small><input type="text" data-c="tel2" value="${v(c.tel2)}" inputmode="tel" placeholder="사무실 번호 등"></label>` : ''}${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모"></label>` : ''}</div>` : '';
                 return `<div class="ct-card ${i ? '' : 'first'}" data-ci="${i}">
-                    <button type="button" class="ct-no" onclick="ctMenu(this, ${i})" title="${i ? '' : '전화 1순위 · '}순서 · 이메일 · 참고 · 삭제">${i ? i + 1 : CT_ICON_CALL}</button>
+                    <button type="button" class="ct-no" onclick="ctMenu(this, ${i})" title="${i ? '' : '전화 1순위 · '}순서 · 연락처 2 · 이메일 · 참고 · 삭제">${i ? i + 1 : CT_ICON_CALL}</button>
                     <div class="ct-body"><div class="ct-line">
                         <label class="ct-f ct-nm"><small>이름</small><input type="text" data-c="name" value="${v(c.name)}" placeholder="담당자"></label>
                         <label class="ct-f ct-tt"><small>직책</small><input type="text" data-c="title" value="${v(c.title)}"></label>
                         <label class="ct-f ct-tel"><small>연락처</small><input type="text" data-c="tel" value="${v(c.tel)}" inputmode="tel"></label>
                     </div>${ex}<div class="ct-calls">${ctCallsHtml(c, i)}</div></div>
-                    <span class="ct-act"><button type="button" class="pl" onclick="ctMenu(this, ${i})" title="이메일 · 참고 넣기/빼기">＋</button><button type="button" onclick="ctMove(${i}, -1)" ${i ? '' : 'disabled'} title="위로 (전화 순서)">▲</button><button type="button" onclick="ctMove(${i}, 1)" ${i < n - 1 ? '' : 'disabled'} title="아래로">▼</button><button type="button" class="x" onclick="ctDel(${i})" title="이 사람 지우기 (저장해야 반영)">✕</button></span>
+                    <span class="ct-act"><button type="button" class="pl" onclick="ctMenu(this, ${i})" title="연락처 2 · 이메일 · 참고 넣기/빼기">＋</button><button type="button" onclick="ctMove(${i}, -1)" ${i ? '' : 'disabled'} title="위로 (전화 순서)">▲</button><button type="button" onclick="ctMove(${i}, 1)" ${i < n - 1 ? '' : 'disabled'} title="아래로">▼</button><button type="button" class="x" onclick="ctDel(${i})" title="이 사람 지우기 (저장해야 반영)">✕</button></span>
                 </div>`;
             }).join('') + `<button type="button" class="ct-add" onclick="ctAdd()">＋ 사람 추가</button>`;
         }
@@ -5102,7 +5103,7 @@ function generateUniqueId() {
             if (k !== 'email' && k !== 'memo') { const calls = card.querySelector('.ct-calls'); if (calls) calls.innerHTML = ctCallsHtml(c, i); }
         });
         function ctAdd() {
-            detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            detailCts.push({ name: '', title: '', tel: '', tel2: '', email: '', memo: '' });
             renderDetailContacts();
             const inp = document.querySelector(`#detailCtFields [data-ci="${detailCts.length - 1}"] [data-c="name"]`);
             if (inp) inp.focus();
@@ -5118,13 +5119,13 @@ function generateUniqueId() {
             if (!c) return;
             if (CT_KEYS.some(k => String(c[k] || '').trim()) && !confirm(`${ctLabel(c)}${c.tel ? ' (' + c.tel + ')' : ''} 을(를) 지울까요?\n(저장을 눌러야 실제로 반영돼요)`)) return;
             detailCts.splice(i, 1);
-            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', tel2: '', email: '', memo: '' });
             renderDetailContacts();
         }
         function ctToggleExtra(i, k) {
             const c = detailCts[i];
             if (!c) return;
-            const flag = k === 'email' ? '_em' : '_mm';
+            const flag = { tel2: '_t2', email: '_em', memo: '_mm' }[k];
             const on = !!(c[k] || c[flag]);
             c[k] = ''; c[flag] = !on;
             renderDetailContacts();
@@ -5135,11 +5136,11 @@ function generateUniqueId() {
             if (old) { old.remove(); if (old.dataset.i === String(i)) return; }
             const c = detailCts[i];
             if (!c) return;
-            const n = detailCts.length, hasE = !!(c.email || c._em), hasM = !!(c.memo || c._mm);
+            const n = detailCts.length, hasT = !!(c.tel2 || c._t2), hasE = !!(c.email || c._em), hasM = !!(c.memo || c._mm);
             const pop = document.createElement('div');
             pop.id = 'ctMenuPop'; pop.className = 'ct-menu'; pop.dataset.i = i;
             pop.innerHTML = (i ? '<button type="button" data-a="up">▲ 위로</button>' : '') + (i < n - 1 ? '<button type="button" data-a="down">▼ 아래로</button>' : '') + (n > 1 ? '<hr>' : '') +
-                `<button type="button" class="add" data-a="email">${hasE ? '－ 이메일 빼기' : '＋ 이메일'}</button><button type="button" class="add" data-a="memo">${hasM ? '－ 참고 빼기' : '＋ 참고'}</button><hr><button type="button" class="x" data-a="del">✕ 이 사람 삭제</button>`;
+                `<button type="button" class="add" data-a="tel2">${hasT ? '－ 연락처 2 빼기' : '＋ 연락처 2'}</button><button type="button" class="add" data-a="email">${hasE ? '－ 이메일 빼기' : '＋ 이메일'}</button><button type="button" class="add" data-a="memo">${hasM ? '－ 참고 빼기' : '＋ 참고'}</button><hr><button type="button" class="x" data-a="del">✕ 이 사람 삭제</button>`;
             document.body.appendChild(pop);
             const r = btn.getBoundingClientRect();
             pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
@@ -5241,7 +5242,7 @@ function generateUniqueId() {
         // v316: 전화 = 담당 연락처 사람 순서대로 (위 = 1순위) · 한 사람 연락처 칸에 번호가 여럿이면 그 자리에 이어서 · 같은 번호는 한 번만
         function mContacts(src) {
             const seen = new Set(), out = [];
-            (src.contacts || []).forEach(c => mParsePhones(c.tel).forEach(p => {
+            (src.contacts || []).forEach(c => mParsePhones([c.tel, c.tel2].filter(Boolean).join(' / ')).forEach(p => {
                 if (seen.has(p.tel)) return;
                 seen.add(p.tel);
                 const nm = c.name || p.name;
@@ -6520,7 +6521,7 @@ function generateUniqueId() {
             syncDetailNaverMapLink();
 
             detailCts = cleanContacts(item.contacts); // v316: 담당 연락처 작업본 (없으면 빈 카드 하나)
-            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', tel2: '', email: '', memo: '' });
             renderDetailContacts();
 
 
@@ -7238,7 +7239,7 @@ function generateUniqueId() {
         /* ===================== ⑲ 엑셀 내보내기 (ExcelJS로 서식 포함해서 선택/전체그룹 다운로드) ===================== */
         // v316: 담당 연락처는 사람 1명 = 1줄로 "담당연락처" 시트 따로 (업체 시트 칸이 안 늘어나게 · 다시 올릴 때도 이 시트로 읽음)
         const CT_SHEET = '담당연락처';
-        const CT_SHEET_COLS = [['groupName', '그룹', 12], ['placeName', '장소명', 24], ['rank', '순위', 6], ['name', '이름', 10], ['title', '직책', 12], ['tel', '연락처', 16], ['email', '이메일', 26], ['memo', '참고', 30]];
+        const CT_SHEET_COLS = [['groupName', '그룹', 12], ['placeName', '장소명', 24], ['rank', '순위', 6], ['name', '이름', 10], ['title', '직책', 12], ['tel', '연락처', 16], ['tel2', '연락처2', 16], ['email', '이메일', 26], ['memo', '참고', 30]];
         function addContactsSheet(workbook, rows) {
             if (!document.getElementById('toggleManager').checked) return;
             const list = [];
@@ -7523,7 +7524,7 @@ function generateUniqueId() {
                     const cv = (v) => { const t = (v === undefined || v === null) ? '' : String(v).trim(); return t === '-' ? '' : t; };
                     XLSX.utils.sheet_to_json(ws, { raw: false }).forEach((row, n) => {
                         const pl = xlNorm(cv(row['장소명']));
-                        const c = cleanContacts([{ name: cv(row['이름']), title: cv(row['직책']), tel: cv(row['연락처']), email: cv(row['이메일']), memo: cv(row['참고']) }])[0];
+                        const c = cleanContacts([{ name: cv(row['이름']), title: cv(row['직책']), tel: cv(row['연락처']), tel2: cv(row['연락처2']), email: cv(row['이메일']), memo: cv(row['참고']) }])[0];
                         if (!pl || !c) return;
                         if (!ctMap.has(pl)) ctMap.set(pl, []);
                         ctMap.get(pl).push({ c, rank: parseInt(cv(row['순위']), 10) || 999, n });
@@ -7725,7 +7726,7 @@ function generateUniqueId() {
                             nw.contacts = src.contacts;
                         }
                     } else if ((src.contacts || []).length) {
-                        const c0 = Object.assign({ name: '', title: '', tel: '', email: '', memo: '' }, ctOld[0]);
+                        const c0 = Object.assign({ name: '', title: '', tel: '', tel2: '', email: '', memo: '' }, ctOld[0]);
                         CT_KEYS.forEach(k => { const v = src.contacts[0][k]; if (v && v !== c0[k]) { changes.push(`1순위 ${getLabel('ct' + k[0].toUpperCase() + k.slice(1))}: ${short(c0[k])} → ${short(v)}`); c0[k] = v; } });
                         nw.contacts = cleanContacts([c0].concat(ctOld.slice(1)));
                     }
@@ -7875,7 +7876,7 @@ function generateUniqueId() {
                 ['키오에듀ID·레아코드', '기기마다 다르면 쉼표(,)로 이어 적기 — 예: qr99, qr100 (기기 순서대로)'],
                 ['날짜', '2026-01-15 처럼 연-월-일. 5월15일, 5/15처럼 연도 없이 쓰면 올해로 들어가요. 엑셀 날짜 서식도 괜찮아요.'],
                 ['', '날짜로 못 읽는 글(15일 오후, 다음주 등)은 등록 전 확인창에 몇 번 칸·장소명을 알려주고 빈칸으로 들어가요.'],
-                ['담당', `업체 시트의 담당자·직책·연락처·이메일·참고 = 전화 1순위 한 명. 여러 명이면 "${CT_SHEET}" 시트에 사람 1명 = 1줄 (장소명·순위·이름·직책·연락처·이메일·참고).`],
+                ['담당', `업체 시트의 담당자·직책·연락처·이메일·참고 = 전화 1순위 한 명. 여러 명이면 "${CT_SHEET}" 시트에 사람 1명 = 1줄 (장소명·순위·이름·직책·연락처·연락처2·이메일·참고).`],
                 ['', `"${CT_SHEET}" 시트에 있는 업체는 그 시트 사람들로 통째로 들어가요 (순위 = 전화 순서). 우리 시스템에서 받은 엑셀에도 이 시트가 같이 나와요.`],
                 ['임대', '임대 시작일 = 그 기기 설치날짜. 임대기간 = 1개월·2년·1주일·15일·무기한. 임대종료일을 비우면 설치날짜+기간으로 자동 계산 (무기한은 끝나는 날 없음).'],
                 ['상태', '정상 / 요청 / 종료 중 하나. 비우면 정상.'],
