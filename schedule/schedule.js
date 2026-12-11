@@ -381,10 +381,10 @@
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
     }
 
+    const mSync = () => '<span class="sc-sync" id="scSync" style="min-width:0"></span>';
     function mIcons() {
         const openMemos = memos.filter(m => !m.done).length, mo = view === 'm', wk = !mo && mWeek;
-        return `<span class="sc-sync" id="scSync" style="min-width:0"></span>
-                <button class="ib vt" data-act="today" title="오늘로">오늘</button>
+        return `<button class="ib vt" data-act="today" title="오늘로">오늘</button>
                 <span class="m-vseg"><button class="${!mo && !wk ? 'on' : ''}" data-act="mview" data-v="d" title="일간">일</button><button class="${wk ? 'on' : ''}" data-act="mview" data-v="w" title="주간">주</button><button class="${mo ? 'on' : ''}" data-act="mview" data-v="m" title="월간">월</button></span>
                 <button class="ib" data-act="memos" title="잊지 말 것">🔔${openMemos ? `<span class="n">${openMemos}</span>` : ''}</button>
                 <button class="ib" data-act="menu" title="메뉴">⋯</button>`;
@@ -402,7 +402,7 @@
             return `<section class="mw-day ${d === today ? 'td' : ''} ${list.length ? '' : 'empty'}"><button class="mw-h ${dw === 0 || hol ? 'red' : dw === 6 ? 'sat' : ''}" data-act="m-day-go" data-day="${d}"><b>${dowKo(d)}</b><span>${md(dt)}</span>${hol ? `<em>${esc(hol)}</em>` : ''}${d === today ? '<span class="sc-tchip">오늘</span>' : ''}<small>${list.length ? list.length + '건' : '일정 없음'}</small><i>›</i></button>${rows}</section>`;
         }).join('');
         $('#scApp').innerHTML = `
-        <header class="sc-head"><div class="sc-hrow"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button><span class="m-title mw-t">${(() => { const a = weekStart, b = parseISO(days[days.length - 1]); return a.getMonth() === b.getMonth() ? `${md(a)}~${b.getDate()}` : `${md(a)}~${md(b)}`; })()}</span><button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button><span class="sc-sp"></span>${mIcons()}</div>
+        <header class="sc-head"><div class="sc-hrow"><div class="m-hl"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button><span class="m-title mw-t">${(() => { const a = weekStart, b = parseISO(days[days.length - 1]); return a.getMonth() === b.getMonth() ? `${md(a)}~${b.getDate()}` : `${md(a)}~${md(b)}`; })()}</span><button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button>${mSync()}</div><div class="m-hi">${mIcons()}</div></div>
         <div class="m-wsub">이 주 <b>${all.length}</b>건 · 완료 <b>${done}</b>${all.length - done ? ` · 남은 <b>${all.length - done}</b>` : ''}</div></header>
         <div class="m-list mw">${body}${none ? `<button class="mw-none" data-act="m-day-go" data-day="none">📌 날짜 미정 <b>${none}</b>곳<i>›</i></button>` : ''}</div>
         <button class="m-fab w-only" data-act="add" data-day="none" aria-label="일정 추가">＋</button>`;
@@ -415,7 +415,7 @@
         const sel = mSel === 'none' ? null : mSel;
         const list = dayList(sel);
         const done = list.filter(x => x.status === '완료').length;
-        const title = sel ? `📅 ${md(parseISO(sel))} (${dowKo(sel)})` : '📌 날짜 미정';
+        const title = sel ? `${md(parseISO(sel))} (${dowKo(sel)})` : '날짜 미정';
         const tabs = days.map(d => {
             const n = dayList(d).length;
             return `<button class="m-tab ${d === mSel ? 'on' : ''} ${d === today ? 'td' : ''}" data-act="m-day" data-day="${d}"><b>${dowKo(d)} ${parseISO(d).getDate()}</b><span>${n ? n + '건' : '–'}</span></button>`;
@@ -434,8 +434,8 @@
         }
         const icons = mIcons();
         const head = mo
-            ? `<div class="sc-hrow"><button class="m-arr" data-act="mo" data-n="-1" aria-label="지난달">◀</button><span class="m-title">${monthLabel()}</span><button class="m-arr" data-act="mo" data-n="1" aria-label="다음 달">▶</button><span class="sc-sp"></span>${icons}</div><div style="height:8px"></div>`
-            : `<div class="sc-hrow"><span class="m-title">${title}</span><span class="m-sub">${list.length}건${sel ? ` · 완료 <b>${done}</b>` : ''}</span><span class="sc-sp"></span>${icons}</div>
+            ? `<div class="sc-hrow"><div class="m-hl"><button class="m-arr" data-act="mo" data-n="-1" aria-label="지난달">◀</button><span class="m-title">${monthStart.getMonth() + 1}월${monthStart.getFullYear() !== new Date().getFullYear() ? ` <small>${monthStart.getFullYear()}</small>` : ''}</span><button class="m-arr" data-act="mo" data-n="1" aria-label="다음 달">▶</button>${mSync()}</div><div class="m-hi">${icons}</div></div><div style="height:8px"></div>`
+            : `<div class="sc-hrow"><div class="m-hl"><span class="m-title">${title}</span><span class="m-sub">${sel && done ? `<b>${done}</b>/` : ''}${list.length}건</span>${mSync()}</div><div class="m-hi">${icons}</div></div>
             <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>`;
         const dayTitle = mo ? `<div class="m-dt">${sel ? `${md(parseISO(sel))} (${dowKo(sel)})${HOLI[sel] ? ` <em>${esc(HOLI[sel])}</em>` : ''}` : '📌 날짜 미정'}<small>${list.length}건${sel && list.length ? ` · 완료 ${done}` : ''}</small></div>` : '';
         $('#scApp').innerHTML = `
