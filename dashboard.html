@@ -4713,7 +4713,7 @@ function generateUniqueId() {
                             ${escapeHtml(locationVal)}
                         </div>
                     </td>
-                    <td class="manager-group ct-name-cell" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${c.tel}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || '담당자')}${ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
+                    <td class="manager-group ct-name-cell" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${c.tel}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="manager-group copy-cell manager-email-cell"><span class="email-display">${formatEmailForDisplay((ct0 && ct0.email) || '-')}</span></td>
                     <td class="manager-group clamp-cell"><span class="clamp-inner">${escapeHtml((ct0 && ct0.memo) || '-')}</span></td>
@@ -4817,7 +4817,7 @@ function generateUniqueId() {
         function cleanContacts(list) {
             return (Array.isArray(list) ? list : []).map(c => { const o = {}; CT_KEYS.forEach(k => { o[k] = String((c && c[k]) || '').trim(); }); return o; }).filter(c => CT_KEYS.some(k => c[k]));
         }
-        function ctLabel(c) { return c && c.name ? (c.title ? `${c.name} ${c.title}` : c.name) : '담당자'; }
+        function ctLabel(c) { return c && c.name ? (c.title ? `${c.name} ${c.title}` : c.name) : ((c && c.title) || '담당자'); } // v317: 이름 없으면 직책이 이름 자리 · 둘 다 없을 때만 "담당자"
         function ctFirst(item) { return (item.contacts || [])[0] || null; }
         function ctText(item) { return (item.contacts || []).map(c => CT_KEYS.map(k => c[k]).join(' ')).join(' '); }
         function kioskDevices(item) { return (item.devices || []).filter(d => devKind(d) === 'kiosk'); }
@@ -5072,7 +5072,7 @@ function generateUniqueId() {
         let detailCts = [];
         const CT_ICON_CALL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
         function ctCallsHtml(c, i) {
-            return mParsePhones(c.tel).map(p => `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(c.name || p.name || '담당자')}${c.title ? ' ' + escapeHtml(c.title) : ''}</b><span>${escapeHtml(p.shown)}</span></a>`).join('');
+            return mParsePhones(c.tel).map(p => { const nm = c.name || p.name; return `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(nm ? nm + (c.title ? ' ' + c.title : '') : (c.title || '담당자'))}</b><span>${escapeHtml(p.shown)}</span></a>`; }).join('');
         }
         function renderDetailContacts() {
             const box = document.getElementById('detailCtFields');
@@ -5244,7 +5244,8 @@ function generateUniqueId() {
             (src.contacts || []).forEach(c => mParsePhones(c.tel).forEach(p => {
                 if (seen.has(p.tel)) return;
                 seen.add(p.tel);
-                out.push({ tel: p.tel, shown: p.shown, name: c.name || p.name || '담당자', title: c.title || '', memo: c.memo || '' });
+                const nm = c.name || p.name;
+                out.push({ tel: p.tel, shown: p.shown, name: nm || c.title || '담당자', title: nm ? c.title : '', memo: c.memo || '' }); // v317: 이름 없으면 직책이 이름 자리 (작은 꼬리표 X)
             }));
             return out;
         }
