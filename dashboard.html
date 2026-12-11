@@ -640,6 +640,20 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         }
         td.device-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* v253: 긴 모델명이 옆 칸으로 넘치지 않게 (…) — 전체는 마우스 올리면 */
 
+        /* v320: 종료 보기 중 — 표 위 줄무늬 띠 · 그룹 숫자 앞 "종료" · 폰 목록 위 띠 */
+        .ended-strip:empty { display: none; }
+        .ended-strip { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 9px 14px; border-radius: 10px; font-size: 13.5px; color: #4A3B1C;
+            background: repeating-linear-gradient(135deg, #FBE9B7 0 14px, #F6DE9C 14px 28px); border: 1px solid #E2C06A; box-shadow: 0 2px 8px rgba(120,90,20,.15); }
+        .ended-strip .es-ic { font-size: 16px; } .ended-strip > b { font-weight: 800; color: #7A4E00; }
+        .ended-strip .es-t { color: #6B5A35; } .ended-strip .es-t b { color: #3A2E14; }
+        .ended-strip button { margin-left: auto; border: 1px solid #C9A24A; background: #fff; color: #7A4E00; font-weight: 800; font-size: 12.5px; padding: 5px 12px; border-radius: 8px; cursor: var(--cur-hand); }
+        .ended-strip button:hover { background: #FFF6DC; }
+        body.ended-view .banners .banner .bn-n::before { content: '종료 '; font-size: 10.5px; font-weight: 700; opacity: .75; }
+        body.ended-view .banners .banner:not(.active) .bn-n { color: #C9CED6; }
+        @media (max-width: 880px) { .ended-strip { display: none !important; } }
+        .mc-ended { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: #4A3B1C; background: repeating-linear-gradient(135deg, #FBE9B7 0 12px, #F6DE9C 12px 24px); border: 1px solid #E2C06A; }
+        .mc-ended b { color: #7A4E00; }
+        .mc-ended button { margin-left: auto; border: 1px solid #C9A24A; background: #fff; color: #7A4E00; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 8px; }
         td.ct-name-cell { white-space: nowrap; } /* v316 담당자 = 1순위 이름 직책 + 외 N */
         td.ct-name-cell em { font-style: normal; color: var(--muted); font-weight: 600; margin-left: 2px; }
         .ct-more { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: #b03470; background: #F8E6EE; border-radius: 9px; padding: 1px 6px; vertical-align: 1px; }
@@ -2689,6 +2703,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
     <div class="main-content">
         <div class="container">
+            <div class="ended-strip" id="endedStrip"></div> <!-- v320: 종료 보기 중 알림 띠 -->
             <div class="table-container">
                 <table id="customerTable">
                     <thead>
@@ -3984,13 +3999,13 @@ function showSyncStatus(msg, isError) {
             // 2줄: 그룹 (문장 배너) · v313: 판매·임대 상관없이 그 그룹 업체 전부
             const groupBox = document.getElementById('hfGroupBox');
             const groupChips = groupOrder.map(g => {
-                const n = count(Object.assign({}, base, { division: 'all', group: g })); // 그룹 업체 수 (항상 고정)
+                const n = count(Object.assign({}, base, { division: 'all', group: g, ended: endedOnly })); // 그룹 업체 수 · v320: 종료 보기 중이면 그 그룹 종료 업체 수
                 const col = getGroupColor(g);
                 return `<button type="button" class="banner ${currentGroup === g ? 'active' : ''} ${n ? '' : 'is-zero'}" onclick="switchGroup('${g}')">
                     <span class="bn-sig" style="background:${col};color:${col};"></span><span class="bn-lbl">${escapeHtml(groupNames[g] || '-')}</span><span class="bn-n">${n}</span></button>`;
             }).join('');
             const addBtn = isAdminUser() ? `<button type="button" class="banner banner-add" id="groupAddBtn" onclick="openGroupEditModal()" title="그룹 추가 · 이름 · 순서 · 색 편집" aria-label="그룹 편집">+</button>` : '';
-            const saleAll = count(Object.assign({}, base, { division: 'sale', group: ALL_GROUP_KEY }));
+            const saleAll = count(Object.assign({}, base, { division: endedOnly ? 'all' : 'sale', group: ALL_GROUP_KEY, ended: endedOnly }));
             groupBox.innerHTML = `<div class="sect-h">BANNERS <b>그룹</b></div><div class="banners">
                 <button type="button" class="banner ${currentGroup === ALL_GROUP_KEY && currentDivision === 'sale' ? 'active' : ''}" onclick="switchGroup('${ALL_GROUP_KEY}'); setDivision('sale')"><span class="bn-lbl">전체</span><span class="bn-n">${saleAll}</span></button>${groupChips}${addBtn}</div>`;
             groupBox.classList.toggle('lit', currentDivision === 'sale' || currentGroup !== ALL_GROUP_KEY);
@@ -4030,6 +4045,10 @@ function showSyncStatus(msg, isError) {
                 rtChip.classList.toggle('warn', rtItems.some(i => routerSummary(i).warn));
             }
             if (archiveBox) archiveBox.classList.toggle('lit', !!(newOnly || endedOnly || routerOnly));
+            // v320: 종료 보기 켜져 있으면 표 위 줄무늬 띠 + 그룹 숫자 회색 "종료 N" (깜빡하고 켜둔 거 바로 보이게)
+            document.body.classList.toggle('ended-view', endedOnly);
+            const strip = document.getElementById('endedStrip');
+            if (strip) strip.innerHTML = endedOnly ? `<span class="es-ic">📦</span><b>종료 보기 중</b><span class="es-t">종료된 업체만 보여요${currentGroup !== ALL_GROUP_KEY ? ` · 그룹 <b>${escapeHtml(groupNames[currentGroup] || '')}</b>` : ''}</span><button type="button" onclick="toggleEndedFilter()">✕ 종료 보기 끄기</button>` : '';
         }
 
 
@@ -4412,7 +4431,9 @@ function generateUniqueId() {
         // 그룹 칩 클릭 (같은 칩을 다시 누르면 전체로). 검색어·지역필터는 유지 — 칩은 필터를 좁히는 용도라 초기화하지 않음
         function switchGroup(groupKey, element) {
             currentGroup = (currentGroup === groupKey && groupKey !== ALL_GROUP_KEY) ? ALL_GROUP_KEY : groupKey;
+            const keepEnded = endedOnly; // v320: 종료 보기는 그룹 눌러도 안 꺼짐 → "평생학습관 + 종료"
             clearSpecialViews();
+            endedOnly = keepEnded;
             if (currentGroup !== ALL_GROUP_KEY) { currentDivision = 'all'; leaseStage = null; } // v313: 그룹은 판매·임대 모든 업체
             renderTable();
         }
@@ -5330,7 +5351,7 @@ function generateUniqueId() {
             const wrap = document.getElementById('mobileCardList');
             if (!wrap) return;
             const list = filteredData || [];
-            const head = `<div class="mc-meta"><span><b>${list.length}곳</b>${endedOnly ? ' · 종료 업체' : ''}</span><span>${asOnly ? 'AS 요청만' : (leaseStage ? M_STAGE_LABEL[leaseStage] + '만' : '')}</span></div>`;
+            const head = `${endedOnly ? '<div class="mc-ended"><span>📦 <b>종료 보기 중</b> · 종료된 업체만</span><button type="button" onclick="toggleEndedFilter()">끄기</button></div>' : ''}<div class="mc-meta"><span><b>${list.length}곳</b>${endedOnly ? ' · 종료 업체' : ''}</span><span>${asOnly ? 'AS 요청만' : (leaseStage ? M_STAGE_LABEL[leaseStage] + '만' : '')}</span></div>`;
             const hidden = (hiddenByText > 0 || widerCount > 0) // 25차: 다른 곳에 더 있으면 [전체에서 보기]
                 ? `<div class="mc-hidden"><span>🔎 ${widerCount > 0 ? `다른 곳에 <b>${widerCount}곳</b> 더 있어요` : `검색·지역필터로 <b>${hiddenByText}곳</b> 숨겨짐`}</span><span class="hbf-btns">${widerCount > 0 ? `<button type="button" class="hbf-wide" onclick="widenSearchToAll()">전체에서 보기</button>` : ''}${hiddenByText > 0 ? `<button type="button" onclick="clearTextFilters()">필터 풀기</button>` : ''}</span></div>` : '';
             if (!list.length) {
