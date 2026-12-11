@@ -9,7 +9,7 @@
     const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
     const KINDS = ['설치', 'AS', '회수', '방문', '기타'];
     const STATUS = ['예정', '완료', '보류'];
-    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,manager_contact,manager_note,org_name,org_title,org_dept,org_contact,status,memo_list,devices';
+    const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,contacts,status,memo_list,devices';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
     const DASH = '../dashboard.html';
     const NAVER_KEY = 'c8b50rp3at';
@@ -103,9 +103,7 @@
         const add = (arr, tag) => arr.forEach(p => { if (!seen.has(p.tel)) { seen.add(p.tel); out.push(Object.assign(p, { tag })); } });
         if (it.target === 'company') {
             const c = comps.get(it.ref_id); if (!c) return out;
-            add(parsePhones(c.manager_contact), '담당');
-            add(parsePhones(c.manager_note), '비고');
-            add(parsePhones(c.org_contact).map(p => Object.assign(p, { name: p.name || c.org_name || '' })), c.org_title || c.org_dept || '소속');
+            (Array.isArray(c.contacts) ? c.contacts : []).forEach(x => add(parsePhones(x.tel).map(p => Object.assign(p, { name: x.name || p.name || '' })), x.title || '담당'));
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id); if (!p) return out;
             const ph = parsePhones(p.phone); if (ph[0] && !ph[0].name) ph[0].name = p.contact_name || '';

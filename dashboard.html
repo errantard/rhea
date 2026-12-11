@@ -446,7 +446,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
            칸 안에서는 얼룩/세제자국처럼 보이고, 세로 구분선과 격자선이 겹치면서 선이 삐뚤빼뚤해 보이는
            원인이었음 → 격자무늬 두 겹은 빼고, 대각선 톤(diagonal base)만 남긴 민무늬 배경으로 교체.
            세로 구분선(th border-right)도 예전 밝은 하늘색 대신 같은 계열의 어두운 남색 1px로 통일 */
-        th.group-banner-region, th.group-banner-address, th.group-banner-org, th.group-banner-manager, th.group-banner-device, th.group-banner-sys, th.group-banner-rental, th.group-banner-etc {
+        th.group-banner-region, th.group-banner-address, th.group-banner-manager, th.group-banner-device, th.group-banner-sys, th.group-banner-rental, th.group-banner-etc {
             background: linear-gradient(rgba(255,255,255,0.04), rgba(255,255,255,0.04)), linear-gradient(160deg, #0D2036 0%, #17293F 55%, #0D2036 100%) !important;
             text-align: center; padding: 0; border-top: none; border-right: 1px solid var(--border-navy-dark);
             /* 2026-09-20 10차: "지역" 칸만 인라인으로 border-bottom:none을 따로 줘서, 얘만 밑줄이 없고
@@ -476,7 +476,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
            피드백 — 세 그룹 전부 흰색으로 통일(sys-group은 언급 없어 그대로 유지) */
         td.region-group { background-color: var(--paper2); }
         td.address-group { background-color: #ffffff; }
-        td.org-group { background-color: #ffffff; }
         td.manager-group { background-color: #ffffff; }
         td.sys-group { background-color: #F9FBF9; }
 
@@ -627,7 +626,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             text-overflow: ellipsis;
         }
 
-        td.org-email-cell, th.org-email-cell,
         td.manager-email-cell, th.manager-email-cell {
             width: 130px;
             min-width: 130px;
@@ -642,6 +640,9 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         }
         td.device-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* v253: 긴 모델명이 옆 칸으로 넘치지 않게 (…) — 전체는 마우스 올리면 */
 
+        td.ct-name-cell { white-space: nowrap; } /* v316 담당자 = 1순위 이름 직책 + 외 N */
+        td.ct-name-cell em { font-style: normal; color: var(--muted); font-weight: 600; margin-left: 2px; }
+        .ct-more { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: #b03470; background: #F8E6EE; border-radius: 9px; padding: 1px 6px; vertical-align: 1px; }
         .email-display {
             white-space: normal;
             word-break: normal;
@@ -683,7 +684,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .section-tab.section-region { background: #0984e3; }
         .section-tab.section-rental { background: #6c5ce7; }
         .section-tab.section-address { background: #00b894; }
-        .section-tab.section-org { background: #e17055; }
         .section-tab.section-manager { background: #e84393; }
         .section-tab.section-device { background: #6ab04c; }
         .section-tab.section-sys { background: #00a8b5; }
@@ -855,7 +855,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         }
         .dtag.dc-region  { background: linear-gradient(160deg, #4f9fe0 0%, #2f6fb0 55%, #1c4a7d 100%); }
         .dtag.dc-addr    { background: linear-gradient(160deg, #2bc9a8 0%, #0f8f78 55%, #0a5f50 100%); }
-        .dtag.dc-org     { background: linear-gradient(160deg, #f0a75a 0%, #c97a2e 55%, #93591f 100%); }
         .dtag.dc-mgr     { background: linear-gradient(160deg, #e0559a 0%, #b03470 55%, #7c2350 100%); }
         .dtag.dc-dev     { background: linear-gradient(160deg, #62c473 0%, #3f8f4a 55%, #2a6532 100%); }
         .dtag.dc-sw      { background: linear-gradient(160deg, #4fb8d6 0%, #2f7fa0 55%, #1e5a73 100%); }
@@ -924,6 +923,60 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dvr-model input { font-size: 14px; font-weight: 800; color: #18222D; }
         .dvr input:hover, .dvr-pop input:hover, .dvr-pop select:hover { border-bottom-color: rgba(58,56,48,.2); }
         .dvr input:focus, .dvr-pop input:focus, .dvr-pop select:focus { border-bottom-color: var(--teal); background: rgba(15,110,92,.06); }
+        /* v316: 담당 연락처 사람 카드 — 기본 한 줄(이름·직책·연락처) · 이메일/참고는 넣은 사람만 아래 · 맨 위 = 분홍 테두리 + 📞 (전화 1순위) */
+        .ct-box { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .ct-card { display: flex; align-items: flex-start; gap: 10px; background: #fff; border-radius: 12px; padding: 9px 12px 9px 10px; box-shadow: 0 1px 6px rgba(58,56,48,.09); }
+        .ct-card.first { box-shadow: inset 0 0 0 2px #E7B6CF, 0 1px 6px rgba(58,56,48,.09); }
+        .ct-no { flex: 0 0 26px; height: 26px; margin-top: 9px; border: 0; border-radius: 13px; background: #F1ECE4; color: #7A7264; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: var(--cur-hand); padding: 0; }
+        .ct-no svg { width: 13px; height: 13px; }
+        .ct-card.first .ct-no { background: linear-gradient(160deg, #E0559A, #B03470); color: #fff; }
+        .ct-body { flex: 1; min-width: 0; }
+        .ct-line, .ct-ex { display: flex; gap: 6px 14px; }
+        .ct-ex { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #ECE6DB; }
+        .ct-f { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+        .ct-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+        .ct-ex .ct-f small { color: #B03470; }
+        .ct-nm { flex: 0 0 82px; } .ct-tt { flex: 0 0 92px; } .ct-tel { flex: 1 1 0; }
+        .ct-em { flex: 0 0 42%; } .ct-mm { flex: 1 1 0; }
+        .ct-f input { width: 100%; min-width: 0; box-sizing: border-box; border: 0; border-bottom: 1px solid rgba(58,56,48,.10); background: transparent; padding: 2px 2px 3px; font: inherit; font-size: 13px; font-weight: 700; color: #26323E; outline: none; border-radius: 0; }
+        .ct-nm input { font-size: 14px; font-weight: 800; color: #18222D; }
+        .ct-tel input { font-variant-numeric: tabular-nums; }
+        .ct-f input::placeholder { color: #B9B1A3; font-weight: 600; }
+        .ct-f input:hover { border-bottom-color: rgba(58,56,48,.25); }
+        .ct-f input:focus { border-bottom-color: var(--teal); background: rgba(15,110,92,.06); }
+        .ct-act { flex: none; display: flex; gap: 4px; margin-top: 10px; }
+        .ct-act button { width: 26px; height: 26px; padding: 0; border-radius: 8px; border: 1px solid #E6E0D5; background: #FAF8F4; color: #8A8273; font-size: 11px; cursor: var(--cur-hand); display: flex; align-items: center; justify-content: center; }
+        .ct-act button:hover:not(:disabled) { background: #F1ECE4; }
+        .ct-act button:disabled { opacity: .35; cursor: default; }
+        .ct-act button.pl { color: #B03470; font-size: 14px; font-weight: 900; }
+        .ct-act button.x { color: #C0392B; }
+        .ct-calls { display: none; }
+        .ct-add { border: 1.5px dashed #D9CFC0; background: transparent; border-radius: 12px; padding: 9px; color: #9A8F7C; font: inherit; font-size: 13px; font-weight: 800; cursor: var(--cur-hand); }
+        .ct-add:hover { background: rgba(255,255,255,.6); color: #B03470; border-color: #E7B6CF; }
+        .ct-menu { position: fixed; z-index: 4000; min-width: 140px; display: flex; flex-direction: column; padding: 6px; background: #fff; border: 1px solid #E6DED2; border-radius: 12px; box-shadow: 0 12px 30px rgba(40,30,20,.2); font-family: 'Pretendard Variable', Pretendard, 'Public Sans', 'Malgun Gothic', sans-serif; }
+        .ct-menu button { border: 0; background: none; text-align: left; padding: 9px 10px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 700; color: #3A3830; cursor: var(--cur-hand); }
+        .ct-menu button:hover { background: #F6F1EA; }
+        .ct-menu button.add { color: #B03470; } .ct-menu button.x { color: #C0392B; }
+        .ct-menu hr { border: 0; border-top: 1px solid #EEE8DF; margin: 3px 0; }
+        @media (max-width: 1159px) { .ct-act { display: none; } } /* 상세창이 좁아지면 ▲▼✕는 번호 동그라미 메뉴로만 (연락처 칸 자리 확보) */
+        @media (max-width: 380px) { .ct-card { gap: 7px !important; padding-right: 8px !important; } .ct-tel input { letter-spacing: -.4px !important; } .ct-line { gap: 5px !important; } .ct-nm { flex-basis: 42px !important; } .ct-tt { flex-basis: 46px !important; } .ct-f input { font-size: 12px !important; } }
+        @media (max-width: 880px) {
+            .ct-card { padding: 8px 12px 10px 8px; }
+            .ct-act { display: none; }
+            .ct-line { gap: 6px; }
+            .ct-nm { flex: 0 0 46px; } .ct-tt { flex: 0 0 52px; }
+            .ct-f input { font-size: 12.5px; } .ct-nm input { font-size: 13px; }
+            .ct-tel input { letter-spacing: -.2px; }
+            .ct-ex { flex-direction: column; gap: 6px; }
+            .ct-calls { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+            .ct-calls:empty { display: none; }
+            .ct-call { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: #E9F3EF; color: #1F7A63; text-decoration: none; font-size: 13px; }
+            .ct-call.first { background: #1F7A63; color: #fff; }
+            .ct-call svg { width: 15px; height: 15px; flex-shrink: 0; }
+            .ct-call { flex-wrap: wrap; row-gap: 2px; }
+            .ct-call b { font-weight: 700; white-space: nowrap; }
+            .ct-call span { margin-left: auto; padding-left: 8px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        }
         .dvr input[type="date"]::-webkit-calendar-picker-indicator, .dvr-pop input[type="date"]::-webkit-calendar-picker-indicator { width: 11px; height: 11px; padding: 0; margin-left: 2px; opacity: .5; }
         .dvr-ic, .dvr-del { flex: none; display: flex; align-items: center; justify-content: center; padding: 0; cursor: var(--cur-hand); }
         .dvr-ic { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #D7DEE6; background: #fff; color: #5E6E7E; }
@@ -2235,7 +2288,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .m-dcall svg { width: 15px; height: 15px; flex-shrink: 0; }
             .m-dcall b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
             .m-dcall span { margin-left: auto; font: 600 13px 'Public Sans', sans-serif; letter-spacing: .3px; opacity: .95; }
-            /* 14차-7/8: 소속 쪽 사람 표시 = 직책(주무관·사회복지사 등), 없으면 "소속" */
+            /* v316: 전화 버튼 직책 꼬리표 (주무관·사회복지사 등) */
             .mc-org-tag, .m-org-tag { flex-shrink: 0; font: 800 10.5px 'Public Sans', sans-serif; font-style: normal; padding: 2px 6px; border-radius: 5px;
                 background: #F3D68C; color: #1A1206; letter-spacing: 0; }
             .m-r .m-org-tag { margin-right: -4px; }
@@ -2243,8 +2296,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .mc-acts { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .75fr); }
             .mc-ab.call { gap: 5px; padding: 0 8px; }
             .mc-org-tag { font-size: 10px; padding: 2px 5px; }
-            /* 상세팝업: 번호 버튼이 생긴 칸은 한 줄 전체를 써서 이름·번호가 안 잘리게 */
-            .dfield:has(.m-dcalls:not(:empty)) { flex-basis: 100%; }
             /* 이름은 절대 안 자르고, 자리가 모자라면 번호만 다음 줄(오른쪽)로 내려감 */
             .m-dcall { flex-wrap: wrap; row-gap: 2px; }
             .m-dcalls:not(:empty) { display: flex !important; }
@@ -2582,8 +2633,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     <span class="col-toggle-group">
                         <span class="col-toggle-title"><b>표시 항목:</b></span>
                         <label><input type="checkbox" id="toggleAddress" checked onchange="handleColumnToggle('address-group', this.checked)"> <span data-group-label="address">주소</span></label>
-                        <label><input type="checkbox" id="toggleOrg" checked onchange="handleColumnToggle('org-group', this.checked)"> 1. <span data-group-label="org">소속</span></label>
-                        <label><input type="checkbox" id="toggleManager" checked onchange="handleColumnToggle('manager-group', this.checked)"> 2. <span data-group-label="manager">담당자</span></label>
+                        <label><input type="checkbox" id="toggleManager" checked onchange="handleColumnToggle('manager-group', this.checked)"> <span data-group-label="manager">담당</span></label>
                         <label><input type="checkbox" id="toggleDevice" checked onchange="handleColumnToggle('device-group', this.checked)"> <span data-group-label="device">기기정보</span></label>
                         <label><input type="checkbox" id="toggleSys" checked onchange="handleColumnToggle('sys-group', this.checked)"> <span data-group-label="sys">고유넘버</span></label>
                         <label><input type="checkbox" id="toggleRental" checked onchange="handleColumnToggle('rental-group', this.checked)"> 임대정보</label>
@@ -2632,8 +2682,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                         <tr>
                             <th colspan="5" class="sticky-col-0 group-banner-region" style="z-index: 20;"><span class="group-pill" data-group-label="region">지역</span></th>
                             <th colspan="2" class="group-banner-address address-group"><span class="group-pill" data-group-label="address">주소</span></th>
-                            <th colspan="5" class="group-banner-org org-group"><span class="group-pill" data-group-label="org">소속</span></th>
-                            <th colspan="2" class="group-banner-manager manager-group"><span class="group-pill" data-group-label="manager">담당자</span></th>
+                            <th colspan="4" class="group-banner-manager manager-group"><span class="group-pill" data-group-label="manager">담당</span></th>
                             <th colspan="3" class="group-banner-device device-group"><span class="group-pill" data-group-label="device">기기정보</span></th>
                             <th colspan="2" class="group-banner-sys sys-group"><span class="group-pill" data-group-label="sys">고유넘버</span></th>
                             <th colspan="2" class="group-banner-rental rental-group"><span class="group-pill">임대</span></th>
@@ -2649,13 +2698,10 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                             <th class="sticky-col-3 region-group sortable-th" data-field-label="placeName" data-sort-key="placeName">장소명</th>
                             <th class="address-group sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
                             <th class="address-group sortable-th" data-field-label="installLocation" data-sort-key="installLocation">설치위치</th>
-                            <th class="org-group sortable-th" data-field-label="orgDept" data-sort-key="orgDept">소속부서</th>
-                            <th class="org-group sortable-th" data-field-label="orgName" data-sort-key="orgName">소속성명</th>
-                            <th class="org-group sortable-th" data-field-label="orgTitle" data-sort-key="orgTitle">소속직책</th>
-                            <th class="org-group sortable-th" data-field-label="orgContact" data-sort-key="orgContact">소속연락처</th>
-                            <th class="org-group org-email-cell sortable-th" data-field-label="orgEmail" data-sort-key="orgEmail">소속이메일</th>
-                            <th class="manager-group sortable-th" data-field-label="managerContact" data-sort-key="managerContact">담당자연락처</th>
-                            <th class="manager-group manager-email-cell sortable-th" data-field-label="managerEmail" data-sort-key="managerEmail">담당자이메일</th>
+                            <th class="manager-group sortable-th" data-field-label="ctName" data-sort-key="ctName">담당자</th>
+                            <th class="manager-group sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
+                            <th class="manager-group manager-email-cell sortable-th" data-field-label="ctEmail" data-sort-key="ctEmail">이메일</th>
+                            <th class="manager-group sortable-th" data-field-label="ctMemo" data-sort-key="ctMemo">참고</th>
                             <th class="device-group sortable-th" data-field-label="deviceModel" data-sort-key="deviceModel">모델명</th>
                             <th class="device-group sortable-th" data-field-label="deviceType" data-sort-key="deviceType">옵션</th>
                             <th class="device-group sortable-th" data-field-label="deviceOption" data-sort-key="deviceOption">설치날짜</th>
@@ -2746,22 +2792,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                 </div>
 
                 <div class="form-section">
-                    <div class="section-tab section-org" data-group-label="org">소속</div>
-                    <div class="section-fields">
-                        <div class="form-group"><label><span data-field-label="orgDept">소속 부서</span></label><input type="text" id="orgDept"></div>
-                        <div class="form-group"><label><span data-field-label="orgName">소속 성명</span></label><input type="text" id="orgName"></div>
-                        <div class="form-group"><label><span data-field-label="orgTitle">소속 직책</span></label><input type="text" id="orgTitle"></div>
-                        <div class="form-group"><label><span data-field-label="orgContact">소속 연락처</span></label><input type="text" id="orgContact"></div>
-                        <div class="form-group span-2"><label><span data-field-label="orgEmail">소속 이메일</span></label><input type="text" id="orgEmail"></div>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-manager" data-group-label="manager">담당자</div>
-                    <div class="section-fields">
-                        <div class="form-group"><label><span data-field-label="managerContact">담당자 연락처</span></label><input type="text" id="managerContact"></div>
-                        <div class="form-group"><label><span data-field-label="managerEmail">담당자 이메일</span></label><input type="text" id="managerEmail"></div>
-                        <div class="form-group"><label><span data-field-label="managerNote">비고</span></label><input type="text" id="managerNote"></div>
+                    <div class="section-tab section-manager" data-group-label="manager">담당</div>
+                    <div class="section-fields"> <!-- v316: 전화 1순위 한 명 · 더 있으면 등록 후 상세창 [＋ 사람 추가] -->
+                        <div class="form-group"><label><span data-field-label="ctName">담당자</span></label><input type="text" id="ctName" placeholder="이름"></div>
+                        <div class="form-group"><label><span data-field-label="ctTitle">직책</span></label><input type="text" id="ctTitle"></div>
+                        <div class="form-group"><label><span data-field-label="ctTel">연락처</span></label><input type="text" id="ctTel"></div>
+                        <div class="form-group"><label><span data-field-label="ctEmail">이메일</span></label><input type="text" id="ctEmail"></div>
+                        <div class="form-group span-2"><label><span data-field-label="ctMemo">참고</span></label><input type="text" id="ctMemo" placeholder="부서 · 현장담당 · 메모"></div>
                     </div>
                 </div>
 
@@ -2929,29 +2966,11 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
                     </div>
 
                     <div class="dtag-row">
-                        <div class="dtag dc-org">
-                            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.5" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            <span>소속</span>
-                        </div>
-                        <div class="dfields">
-                            <div class="dfield"><label>부서</label><input type="text" id="detailOrgDept" oninput="mRenderDetailCalls()"></div>
-                            <div class="dfield"><label>성명</label><input type="text" id="detailOrgName" oninput="mRenderDetailCalls()"></div>
-                            <div class="dfield"><label>직책</label><input type="text" id="detailOrgTitle" oninput="mRenderDetailCalls()"></div>
-                            <div class="dfield df-contact"><label>연락처</label><input type="text" id="detailOrgContact" oninput="mRenderDetailCalls()"><div class="m-dcalls m-only" id="detailOrgCalls"></div></div>
-                            <div class="dfield df-email"><label>이메일</label><input type="text" id="detailOrgEmail"></div>
-                        </div>
-                    </div>
-
-                    <div class="dtag-row">
                         <div class="dtag dc-mgr">
                             <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="2.8" stroke="currentColor" stroke-width="1.7"/><circle cx="16.3" cy="9" r="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M3.3 20c.8-3.6 3-5.6 5.7-5.6s4.9 2 5.7 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14.8 14.9c2.1.2 3.8 1.9 4.4 4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                             <span>담당</span>
                         </div>
-                        <div class="dfields">
-                            <div class="dfield df-contact"><label>담당자 연락처</label><input type="text" id="detailManagerContact" oninput="mRenderDetailCalls()"><div class="m-dcalls m-only" id="detailManagerCalls"></div></div>
-                            <div class="dfield df-email"><label>담당자 이메일</label><input type="text" id="detailManagerEmail"></div>
-                            <div class="dfield wide"><label>비고</label><input type="text" id="detailManagerNote" oninput="mRenderDetailCalls()"><div class="m-dcalls m-only" id="detailNoteCalls"></div></div>
-                        </div>
+                        <div class="ct-box" id="detailCtFields"></div> <!-- v316: 담당 연락처 사람 카드 (renderDetailContacts) -->
                     </div>
 
                     <div class="dtag-row">
@@ -3292,14 +3311,11 @@ function showSyncStatus(msg, isError) {
             placeName: '장소명',
             installAddress: '설치주소',
             installLocation: '설치위치',
-            orgDept: '소속 부서',
-            orgName: '소속 성명',
-            orgTitle: '소속 직책',
-            orgContact: '소속 연락처',
-            orgEmail: '소속 이메일',
-            managerContact: '담당자 연락처',
-            managerEmail: '담당자 이메일',
-            managerNote: '비고',
+            ctName: '담당자',
+            ctTitle: '직책',
+            ctTel: '연락처',
+            ctEmail: '이메일',
+            ctMemo: '참고',
             deviceModel: '모델명',
             deviceType: '옵션',
             deviceOption: '설치날짜',
@@ -3310,9 +3326,6 @@ function showSyncStatus(msg, isError) {
             status: '상태'
         };
         const LEGACY_HEADER_ALIASES = {
-            orgDept: ['소속부서'], orgName: ['소속성명'], orgTitle: ['소속직책'],
-            orgContact: ['소속연락처'], orgEmail: ['소속이메일'],
-            managerContact: ['담당자연락처'], managerEmail: ['담당자이메일'], managerNote: ['담당자비고'],
             kioId: ['키오에듀번호'], kioAdminId: ['키오드민번호'],
             // 2026-09-23: 유형→옵션, 옵션→설치날짜로 기본 라벨명이 바뀌면서, 예전 라벨을 헤더로 쓴
             // 엑셀 업로드 파일도 계속 올바른 필드에 매칭되도록 옛 라벨을 legacy alias로 남겨둠
@@ -3321,8 +3334,8 @@ function showSyncStatus(msg, isError) {
             regionGu: ['지역 구']
         };
         const DEFAULT_GROUP_LABELS = {
-            region: '지역', address: '주소', org: '소속',
-            manager: '담당자', device: '기기정보', sys: '고유넘버', etc: '기타'
+            region: '지역', address: '주소',
+            manager: '담당', device: '기기정보', sys: '고유넘버', etc: '기타'
         };
 
         /* ----- ③-0 그룹 색상 / "전체" 보기 / 아이템 조회 공용 헬퍼 ----- */
@@ -3486,14 +3499,7 @@ function showSyncStatus(msg, isError) {
                 placeName: row.place_name || '',
                 installAddress: row.install_address || '',
                 installLocation: row.install_location || '',
-                orgDept: row.org_dept || '',
-                orgName: row.org_name || '',
-                orgTitle: row.org_title || '',
-                orgContact: row.org_contact || '',
-                orgEmail: row.org_email || '',
-                managerContact: row.manager_contact || '',
-                managerEmail: row.manager_email || '',
-                managerNote: row.manager_note || '',
+                contacts: cleanContacts(row.contacts), // v316: 담당 연락처 (위 = 전화 1순위)
                 kioId: row.kio_id || '',
                 kioAdminId: row.kio_admin_id || '',
                 reaCode: row.rea_code || '',
@@ -3513,14 +3519,7 @@ function showSyncStatus(msg, isError) {
                 place_name: item.placeName || '',
                 install_address: item.installAddress || null,
                 install_location: item.installLocation || null,
-                org_dept: item.orgDept || null,
-                org_name: item.orgName || null,
-                org_title: item.orgTitle || null,
-                org_contact: item.orgContact || null,
-                org_email: item.orgEmail || null,
-                manager_contact: item.managerContact || null,
-                manager_email: item.managerEmail || null,
-                manager_note: item.managerNote || null,
+                contacts: cleanContacts(item.contacts),
                 kio_id: item.kioId || null,
                 kio_admin_id: item.kioAdminId || null,
                 rea_code: item.reaCode || null,
@@ -4525,6 +4524,7 @@ function generateUniqueId() {
             if (key === 'division') return divisionText(item); // v313: 기기 보고
             if (key === 'rentalEnd') { const d = getRentalEndDateObj(item); return d ? formatDateYMD(d) : ''; } // v224: 임대만료일 (판매 = 빈칸)
             if (devField(key)) return (firstDevice(item)[devField(key)] || '').toString(); // v250: 표의 기기 칸 = 1대째 기준
+            if (CT_COL[key]) { const c = ctFirst(item); return c ? (key === 'ctName' ? (c.name ? ctLabel(c) : '') : c[CT_COL[key]]) : ''; } // v316: 1순위 사람 기준
             if (key === 'memo') {
                 const list = item.memoList || [];
                 return list.length ? (list[list.length - 1].date || '') : '';
@@ -4569,8 +4569,7 @@ function generateUniqueId() {
             if (f.search) {
                 const fields = [
                     item.regionSi, item.regionGu, item.placeName, item.installAddress,
-                    item.installLocation, item.orgDept, item.orgName, item.orgTitle,
-                    item.orgContact, item.orgEmail, item.managerContact, item.managerEmail, item.managerNote,
+                    item.installLocation, ctText(item),
                     item.kioId, item.kioAdminId, item.reaCode,
                     kioskDevices(item).map(d => [d.model, d.type].join(' ')).join(' '), activeRouters(item).length ? '라우터' : '', leaseKiosks(item).some(d => d.period === OPEN_LEASE) ? '무기한' : '', // v250: 기기 전부 · v252: 라우터 나간 곳은 '라우터'로도 검색
                     (item.memoList || []).map(m => m.text).join(' ')
@@ -4698,6 +4697,7 @@ function generateUniqueId() {
                 }
 
                 const locationVal = item.installLocation || '-';
+                const ct0 = ctFirst(item), ctN = (item.contacts || []).length; // v316: 표 = 1순위 한 명 + "외 N"
 
                 tr.innerHTML = `
                     <td class="sticky-col-0">${isUrgent ? '<span class="wax-seal" title="AS 요청중" aria-label="AS 요청중">!</span>' : (index + 1)}</td>
@@ -4713,13 +4713,10 @@ function generateUniqueId() {
                             ${escapeHtml(locationVal)}
                         </div>
                     </td>
-                    <td class="org-group">${escapeHtml(item.orgDept || '-')}</td>
-                    <td class="org-group">${escapeHtml(item.orgName || '-')}</td>
-                    <td class="org-group">${escapeHtml(item.orgTitle || '-')}</td>
-                    <td class="org-group">${escapeHtml(item.orgContact || '-')}</td>
-                    <td class="org-group copy-cell org-email-cell"><span class="email-display">${formatEmailForDisplay(item.orgEmail || '-')}</span></td>
-                    <td class="manager-group">${escapeHtml(item.managerContact || '-')}</td>
-                    <td class="manager-group copy-cell manager-email-cell"><span class="email-display">${formatEmailForDisplay(item.managerEmail || '-')}</span></td>
+                    <td class="manager-group ct-name-cell" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${c.tel}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || '담당자')}${ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
+                    <td class="manager-group">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
+                    <td class="manager-group copy-cell manager-email-cell"><span class="email-display">${formatEmailForDisplay((ct0 && ct0.email) || '-')}</span></td>
+                    <td class="manager-group clamp-cell"><span class="clamp-inner">${escapeHtml((ct0 && ct0.memo) || '-')}</span></td>
                     <td class="device-group" title="${escapeHtml(deviceListText(item))}">${kioskDevices(item).filter(d => !d.returned).length > 1 ? `<span class="dev-more">${kioskDevices(item).filter(d => !d.returned).length}대</span>` : ''}${escapeHtml(firstDevice(item).model || '-')}</td>
                     <td class="device-group">${escapeHtml(firstDevice(item).type || '-')}</td>
                     <td class="device-group">${escapeHtml(firstDevice(item).date || '-')}</td>
@@ -4814,6 +4811,15 @@ function generateUniqueId() {
                 return k;
             });
         }
+        /* v316: 담당 연락처 = 사람 여러 명 {name,title,tel,email,memo} · 위 = 전화 1순위 · 다 빈 사람은 저장 안 함 */
+        const CT_KEYS = ['name', 'title', 'tel', 'email', 'memo'];
+        const CT_COL = { ctName: 'name', ctTitle: 'title', ctTel: 'tel', ctEmail: 'email', ctMemo: 'memo' };
+        function cleanContacts(list) {
+            return (Array.isArray(list) ? list : []).map(c => { const o = {}; CT_KEYS.forEach(k => { o[k] = String((c && c[k]) || '').trim(); }); return o; }).filter(c => CT_KEYS.some(k => c[k]));
+        }
+        function ctLabel(c) { return c && c.name ? (c.title ? `${c.name} ${c.title}` : c.name) : '담당자'; }
+        function ctFirst(item) { return (item.contacts || [])[0] || null; }
+        function ctText(item) { return (item.contacts || []).map(c => CT_KEYS.map(k => c[k]).join(' ')).join(' '); }
         function kioskDevices(item) { return (item.devices || []).filter(d => devKind(d) === 'kiosk'); }
         function allDevices(item) { return kioskDevices(item); } // 표·엑셀·NEW 판정은 키오스크만 (라우터는 설치 대수에서 뺌)
         function firstDevice(item) { return kioskDevices(item)[0] || {}; }
@@ -5060,6 +5066,96 @@ function generateUniqueId() {
         document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dvr-stw'))) document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
 
+        /* ===== v316: 상세 팝업 담당 연락처 — 사람 카드 (폰 연락처처럼 이름·직책·연락처 한 줄 + 넣은 사람만 이메일·참고)
+           작업본 detailCts · 칸 고치면 바로 적힘(data-c) · [저장]해야 서버에 감 · 맨 위 = 전화 1순위
+           메뉴(번호 동그라미 / PC [＋]): 위로·아래로·이메일·참고 넣기/빼기·삭제 — 칸마다 ×는 실수로 눌려서 안 둠 */
+        let detailCts = [];
+        const CT_ICON_CALL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+        function ctCallsHtml(c, i) {
+            return mParsePhones(c.tel).map(p => `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(c.name || p.name || '담당자')}${c.title ? ' ' + escapeHtml(c.title) : ''}</b><span>${escapeHtml(p.shown)}</span></a>`).join('');
+        }
+        function renderDetailContacts() {
+            const box = document.getElementById('detailCtFields');
+            if (!box) return;
+            const v = (x) => escapeHtml(x || ''), n = detailCts.length;
+            box.innerHTML = detailCts.map((c, i) => {
+                const em = c.email || c._em, mm = c.memo || c._mm;
+                const ex = (em || mm) ? `<div class="ct-ex">${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모"></label>` : ''}</div>` : '';
+                return `<div class="ct-card ${i ? '' : 'first'}" data-ci="${i}">
+                    <button type="button" class="ct-no" onclick="ctMenu(this, ${i})" title="${i ? '' : '전화 1순위 · '}순서 · 이메일 · 참고 · 삭제">${i ? i + 1 : CT_ICON_CALL}</button>
+                    <div class="ct-body"><div class="ct-line">
+                        <label class="ct-f ct-nm"><small>이름</small><input type="text" data-c="name" value="${v(c.name)}" placeholder="담당자"></label>
+                        <label class="ct-f ct-tt"><small>직책</small><input type="text" data-c="title" value="${v(c.title)}"></label>
+                        <label class="ct-f ct-tel"><small>연락처</small><input type="text" data-c="tel" value="${v(c.tel)}" inputmode="tel"></label>
+                    </div>${ex}<div class="ct-calls">${ctCallsHtml(c, i)}</div></div>
+                    <span class="ct-act"><button type="button" class="pl" onclick="ctMenu(this, ${i})" title="이메일 · 참고 넣기/빼기">＋</button><button type="button" onclick="ctMove(${i}, -1)" ${i ? '' : 'disabled'} title="위로 (전화 순서)">▲</button><button type="button" onclick="ctMove(${i}, 1)" ${i < n - 1 ? '' : 'disabled'} title="아래로">▼</button><button type="button" class="x" onclick="ctDel(${i})" title="이 사람 지우기 (저장해야 반영)">✕</button></span>
+                </div>`;
+            }).join('') + `<button type="button" class="ct-add" onclick="ctAdd()">＋ 사람 추가</button>`;
+        }
+        document.addEventListener('input', (e) => {
+            const el = e.target, k = el && el.dataset ? el.dataset.c : null;
+            const card = k && el.closest('#detailCtFields .ct-card');
+            if (!card) return;
+            const i = +card.dataset.ci, c = detailCts[i];
+            if (!c) return;
+            c[k] = el.value;
+            if (k !== 'email' && k !== 'memo') { const calls = card.querySelector('.ct-calls'); if (calls) calls.innerHTML = ctCallsHtml(c, i); }
+        });
+        function ctAdd() {
+            detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            renderDetailContacts();
+            const inp = document.querySelector(`#detailCtFields [data-ci="${detailCts.length - 1}"] [data-c="name"]`);
+            if (inp) inp.focus();
+        }
+        function ctMove(i, d) {
+            const j = i + d;
+            if (j < 0 || j >= detailCts.length) return;
+            [detailCts[i], detailCts[j]] = [detailCts[j], detailCts[i]];
+            renderDetailContacts();
+        }
+        function ctDel(i) {
+            const c = detailCts[i];
+            if (!c) return;
+            if (CT_KEYS.some(k => String(c[k] || '').trim()) && !confirm(`${ctLabel(c)}${c.tel ? ' (' + c.tel + ')' : ''} 을(를) 지울까요?\n(저장을 눌러야 실제로 반영돼요)`)) return;
+            detailCts.splice(i, 1);
+            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            renderDetailContacts();
+        }
+        function ctToggleExtra(i, k) {
+            const c = detailCts[i];
+            if (!c) return;
+            const flag = k === 'email' ? '_em' : '_mm';
+            const on = !!(c[k] || c[flag]);
+            c[k] = ''; c[flag] = !on;
+            renderDetailContacts();
+            if (!on) { const inp = document.querySelector(`#detailCtFields [data-ci="${i}"] [data-c="${k}"]`); if (inp) inp.focus(); }
+        }
+        function ctMenu(btn, i) {
+            const old = document.getElementById('ctMenuPop');
+            if (old) { old.remove(); if (old.dataset.i === String(i)) return; }
+            const c = detailCts[i];
+            if (!c) return;
+            const n = detailCts.length, hasE = !!(c.email || c._em), hasM = !!(c.memo || c._mm);
+            const pop = document.createElement('div');
+            pop.id = 'ctMenuPop'; pop.className = 'ct-menu'; pop.dataset.i = i;
+            pop.innerHTML = (i ? '<button type="button" data-a="up">▲ 위로</button>' : '') + (i < n - 1 ? '<button type="button" data-a="down">▼ 아래로</button>' : '') + (n > 1 ? '<hr>' : '') +
+                `<button type="button" class="add" data-a="email">${hasE ? '－ 이메일 빼기' : '＋ 이메일'}</button><button type="button" class="add" data-a="memo">${hasM ? '－ 참고 빼기' : '＋ 참고'}</button><hr><button type="button" class="x" data-a="del">✕ 이 사람 삭제</button>`;
+            document.body.appendChild(pop);
+            const r = btn.getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+            pop.style.top = (r.bottom + pop.offsetHeight + 12 > window.innerHeight ? r.top - pop.offsetHeight - 6 : r.bottom + 6) + 'px';
+            pop.addEventListener('click', (e) => {
+                const b = e.target.closest('button[data-a]');
+                if (!b) return;
+                pop.remove();
+                const a = b.dataset.a;
+                if (a === 'up') ctMove(i, -1); else if (a === 'down') ctMove(i, 1); else if (a === 'del') ctDel(i); else ctToggleExtra(i, a);
+            });
+        }
+        document.addEventListener('mousedown', (e) => { const p = document.getElementById('ctMenuPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.ct-no, .ct-act .pl'))) p.remove(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('ctMenuPop'); if (p) p.remove(); } });
+        ['scroll', 'resize'].forEach(ev => window.addEventListener(ev, () => { const p = document.getElementById('ctMenuPop'); if (p) p.remove(); }, true));
+
         // v252: 라우터 줄 · v258: 한 줄 — 제공일 · 기간(N개월/N년) · 임대종료(자동, 고치기 가능) · 임대료(무상/1만/2만) · 회수(→종료) · × (v313: 라우터 [상세 ›] 안에서만)
         const RX_FEES = ['free', '10000', '20000'];
         function rxFeeLabel(f) { return f === 'free' ? '무상' : `${Number(f) / 10000}만`; }
@@ -5142,46 +5238,30 @@ function generateUniqueId() {
                 return { tel: h.tel, shown: h.shown, name: numberFirst ? g.after : (g.before || (i === hits.length - 1 ? g.after : '')) };
             });
         }
-        // 전화: 담당자 번호 우선(여러 개면 고르는 창), 없으면 소속(주무관) 번호 (대장님 결정 2026-10-03)
-        // 14차-9: 한 업체의 번호 전부를 세 묶음으로 — 담당자(적힌 순서 = 우선순위) / 비고(담당자 아래 상주 직원 등) / 소속.
-        //  같은 번호가 여러 칸에 적혀 있으면(예: 소속 사람이 곧 담당자) 앞 묶음에만 한 번 나옴
+        // v316: 전화 = 담당 연락처 사람 순서대로 (위 = 1순위) · 한 사람 연락처 칸에 번호가 여럿이면 그 자리에 이어서 · 같은 번호는 한 번만
         function mContacts(src) {
-            const seen = new Set();
-            const take = (arr) => arr.filter(p => (seen.has(p.tel) ? false : (seen.add(p.tel), true)));
-            const mgr = take(mParsePhones(src.managerContact));
-            const note = take(mParsePhones(src.managerNote));
-            const orgAll = mParsePhones(src.orgContact);
-            const org = take(orgAll).map(p => ({ ...p, name: src.orgName || p.name }));
-            // 이름 없이 적힌 번호가 소속 칸에도 있으면 소속 성명을 붙여줌 (예: 비고의 "010-5008-7279" = 소속 윤지예 번호)
-            const orgTels = new Set(orgAll.map(p => p.tel));
-            [mgr, note].forEach(arr => arr.forEach(p => { if (!p.name && orgTels.has(p.tel) && src.orgName) p.name = src.orgName; }));
-            return { mgr, note, org };
+            const seen = new Set(), out = [];
+            (src.contacts || []).forEach(c => mParsePhones(c.tel).forEach(p => {
+                if (seen.has(p.tel)) return;
+                seen.add(p.tel);
+                out.push({ tel: p.tel, shown: p.shown, name: c.name || p.name || '담당자', title: c.title || '', memo: c.memo || '' });
+            }));
+            return out;
         }
         function mPhoneOf(item) {
-            const c = mContacts(item);
-            const team = c.mgr.concat(c.note); // 담당자 쪽 번호 (담당자 칸 → 비고 칸 순)
-            if (team.length) return { tel: team[0].tel, who: c.mgr.length ? '담당자' : '비고', name: team[0].name, many: team.length > 1 };
-            if (c.org.length) return { tel: c.org[0].tel, who: '소속', name: c.org[0].name, many: c.org.length > 1, title: mOrgTag(item.orgTitle, item.orgDept) };
-            return null;
-        }
-        // 14차-8/9: 소속 쪽 사람 꼬리표 = 직책 → 없으면 부서 → 없으면 "소속" (주무관 / 사회복지사 / 평생학습팀 …)
-        function mOrgTag(title, dept) {
-            const t = String(title || '').trim() || String(dept || '').trim();
-            return t ? (t.length > 6 ? t.slice(0, 6) : t) : '소속';
+            const l = mContacts(item);
+            return l.length ? Object.assign({ many: l.length > 1 }, l[0]) : null;
         }
         // 전화 버튼 HTML (카드용 / 시트 줄용). 번호가 2개 이상이면 링크 대신 "고르는 창" 버튼
         function mCallBtnHtml(item, kind) {
             const ph = mPhoneOf(item);
             if (kind === 'row') {
                 if (!ph) return `<span class="m-rc off">${M_ICON.call}</span>`;
-                const orgTag = ph.who === '소속' ? `<span class="m-org-tag">${escapeHtml(ph.title)}</span>` : '';
-                return orgTag + (ph.many ? `<button type="button" class="m-rc" onclick="event.stopPropagation(); openCallChooser('${item.id}')" aria-label="전화 고르기">${M_ICON.call}</button>`
-                               : `<a class="m-rc" href="tel:${ph.tel}" aria-label="${escapeHtml(ph.name || ph.who)}에게 전화">${M_ICON.call}</a>`);
+                return ph.many ? `<button type="button" class="m-rc" onclick="event.stopPropagation(); openCallChooser('${item.id}')" aria-label="전화 고르기">${M_ICON.call}</button>`
+                               : `<a class="m-rc" href="tel:${ph.tel}" aria-label="${escapeHtml(ph.name)}에게 전화">${M_ICON.call}</a>`;
             }
             if (!ph) return `<span class="mc-ab call off">${M_ICON.call}번호 없음</span>`;
-            // 14차-7/8: 담당자 번호가 없어 소속 쪽(주무관·사회복지사 등)에게 거는 경우 직책 꼬리표 (상황을 모를 수 있는 분이라 걸기 전에 알아보게)
-            const isOrg = ph.who === '소속';
-            const label = `${M_ICON.call}${isOrg ? `<small class="mc-org-tag">${escapeHtml(ph.title)}</small>` : ''}<span class="mc-call-name">${escapeHtml(ph.name || (isOrg ? '' : ph.who))}</span>${ph.many ? '<small class="mc-call-more">▾</small>' : ''}`;
+            const label = `${M_ICON.call}${ph.title ? `<small class="mc-org-tag">${escapeHtml(ph.title.slice(0, 6))}</small>` : ''}<span class="mc-call-name">${escapeHtml(ph.name)}</span>${ph.many ? '<small class="mc-call-more">▾</small>' : ''}`;
             return ph.many ? `<button type="button" class="mc-ab call" onclick="event.stopPropagation(); openCallChooser('${item.id}')">${label}</button>`
                            : `<a class="mc-ab call" href="tel:${ph.tel}" onclick="event.stopPropagation()">${label}</a>`;
         }
@@ -5286,26 +5366,14 @@ function generateUniqueId() {
                 return;
             }
             if (kind.startsWith('call:')) {
-                // 14차-6: 전화 고르기 — 담당자 번호를 적힌 순서대로(위 = 1순위), 아래에 소속(주무관)
+                // 14차-6 · v316: 전화 고르기 — 담당 연락처 순서대로 (위 = 1순위)
                 const it = (findItemLocation(kind.slice(5)) || {}).item;
                 if (!it) { sheet.innerHTML = html; return; }
-                const { mgr, note, org } = mContacts(it);
-                const callRow = (p, badge, sub) => `<a class="m-r m-call-r" href="tel:${p.tel}" onclick="closeMobileSheet()">
-                    <span class="m-rank ${badge === '1순위' ? 'first' : ''}">${badge}</span>
-                    <div class="m-rm"><div class="m-rn">${escapeHtml(p.name || '이름 없음')}</div><div class="m-rs">${escapeHtml(p.shown)}${sub ? ' · ' + escapeHtml(sub) : ''}</div></div>
-                    <span class="m-rc">${M_ICON.call}</span></a>`;
-                html += `<div class="m-sh"><span class="m-sh-t">📞 누구에게 걸까요?</span></div><div class="m-ssub">${escapeHtml(it.placeName || '')}</div>`;
-                html += `<div class="m-rows">`;
-                html += mgr.map((p, n) => callRow(p, n === 0 ? '1순위' : `${n + 1}`, '')).join('');
-                if (note.length) {
-                    // 담당자 칸이 비어 있으면 비고 번호가 1순위부터 이어짐
-                    html += (mgr.length ? `<div class="m-divider">비고 · 담당자 쪽 다른 번호</div>` : '') +
-                        note.map((p, n) => callRow(p, mgr.length ? '비고' : (n === 0 ? '1순위' : `${n + 1}`), mgr.length ? '' : '비고')).join('');
-                }
-                if (org.length) {
-                    const orgSub = it.orgTitle ? (it.orgDept || '') : '';
-                    html += `<div class="m-divider">소속</div>` + org.map(p => callRow(p, mOrgTag(it.orgTitle, it.orgDept), orgSub)).join('');
-                }
+                html += `<div class="m-sh"><span class="m-sh-t">📞 누구에게 걸까요?</span></div><div class="m-ssub">${escapeHtml(it.placeName || '')}</div><div class="m-rows">`;
+                html += mContacts(it).map((p, n) => `<a class="m-r m-call-r" href="tel:${p.tel}" onclick="closeMobileSheet()">
+                    <span class="m-rank ${n === 0 ? 'first' : ''}">${n === 0 ? '1순위' : n + 1}</span>
+                    <div class="m-rm"><div class="m-rn">${escapeHtml(p.name)}${p.title ? ` <small>${escapeHtml(p.title)}</small>` : ''}</div><div class="m-rs">${escapeHtml(p.shown)}${p.memo ? ' · ' + escapeHtml(p.memo) : ''}</div></div>
+                    <span class="m-rc">${M_ICON.call}</span></a>`).join('');
                 html += `</div><div class="m-sf"><button type="button" class="b" onclick="closeMobileSheet()">닫기</button></div>`;
                 sheet.innerHTML = html;
                 return;
@@ -5626,21 +5694,6 @@ function generateUniqueId() {
             if (mSheetKind) renderMobileSheet();
         }
 
-        // 14차-6: 상세팝업 연락처 칸 아래에 "누르면 바로 걸리는" 번호 칩 (폰 전용, 적힌 순서대로)
-        function mRenderDetailCalls() {
-            const v = (id) => (document.getElementById(id) || {}).value || '';
-            const orgTag = mOrgTag(v('detailOrgTitle'), v('detailOrgDept'));
-            [['detailManagerContact', 'detailManagerCalls', '', ''], ['detailManagerNote', 'detailNoteCalls', '', '비고'], ['detailOrgContact', 'detailOrgCalls', v('detailOrgName'), orgTag]].forEach(([inId, outId, fallbackName, tag]) => {
-                const out = document.getElementById(outId);
-                if (!out) return;
-                out.innerHTML = mParsePhones(v(inId)).map(p =>
-                    `<a class="m-dcall" href="tel:${p.tel}">${M_ICON.call}${tag ? `<i class="m-org-tag">${escapeHtml(tag)}</i>` : ''}<b>${escapeHtml(p.name || fallbackName || (tag ? '' : '전화'))}</b><span>${escapeHtml(p.shown)}</span></a>`).join('');
-            });
-        }
-        if (typeof openDetailModal === 'function') {
-            const _mOpenDetail = openDetailModal;
-            openDetailModal = function(id) { const r = _mOpenDetail.apply(this, arguments); try { mRenderDetailCalls(); } catch (e) {} return r; };
-        }
 
         /* ===== 16차-11: 상세 팝업 임대 단계 칩 — v313: 기기 작업본으로 바로 계산 (제일 급한 임대 기기) ===== */
         function updateDetailStageChip() {
@@ -6465,15 +6518,9 @@ function generateUniqueId() {
             document.getElementById('detailInstallAddress').value = item.installAddress || '';
             syncDetailNaverMapLink();
 
-            document.getElementById('detailOrgDept').value = item.orgDept || '';
-            document.getElementById('detailOrgName').value = item.orgName || '';
-            document.getElementById('detailOrgTitle').value = item.orgTitle || '';
-            document.getElementById('detailOrgContact').value = item.orgContact || '';
-            document.getElementById('detailOrgEmail').value = item.orgEmail || '';
-
-            document.getElementById('detailManagerContact').value = item.managerContact || '';
-            document.getElementById('detailManagerEmail').value = item.managerEmail || '';
-            document.getElementById('detailManagerNote').value = item.managerNote || '';
+            detailCts = cleanContacts(item.contacts); // v316: 담당 연락처 작업본 (없으면 빈 카드 하나)
+            if (!detailCts.length) detailCts.push({ name: '', title: '', tel: '', email: '', memo: '' });
+            renderDetailContacts();
 
 
             document.getElementById('detailKioId').value = item.kioId || '';
@@ -6555,14 +6602,7 @@ function generateUniqueId() {
                 placeName: document.getElementById('detailPlaceName').value,
                 installAddress: document.getElementById('detailInstallAddress').value,
                 installLocation: document.getElementById('detailInstallLocation').value,
-                orgDept: document.getElementById('detailOrgDept').value,
-                orgName: document.getElementById('detailOrgName').value,
-                orgTitle: document.getElementById('detailOrgTitle').value,
-                orgContact: document.getElementById('detailOrgContact').value,
-                orgEmail: document.getElementById('detailOrgEmail').value,
-                managerContact: document.getElementById('detailManagerContact').value,
-                managerEmail: document.getElementById('detailManagerEmail').value,
-                managerNote: document.getElementById('detailManagerNote').value,
+                contacts: cleanContacts(detailCts),
                 kioId: document.getElementById('detailKioId').value,
                 kioAdminId: document.getElementById('detailKioAdminId').value,
                 reaCode: document.getElementById('detailReaCode').value,
@@ -6771,14 +6811,7 @@ function generateUniqueId() {
                 placeName: document.getElementById('placeName').value,
                 installAddress: document.getElementById('installAddress').value,
                 installLocation: document.getElementById('installLocation').value,
-                orgDept: document.getElementById('orgDept').value,
-                orgName: document.getElementById('orgName').value,
-                orgTitle: document.getElementById('orgTitle').value,
-                orgContact: document.getElementById('orgContact').value,
-                orgEmail: document.getElementById('orgEmail').value,
-                managerContact: document.getElementById('managerContact').value,
-                managerEmail: document.getElementById('managerEmail').value,
-                managerNote: document.getElementById('managerNote').value,
+                contacts: cleanContacts([{ name: document.getElementById('ctName').value, title: document.getElementById('ctTitle').value, tel: document.getElementById('ctTel').value, email: document.getElementById('ctEmail').value, memo: document.getElementById('ctMemo').value }]),
                 devices: cleanDevices([Object.assign({ model: document.getElementById('deviceModel').value.trim(), type: document.getElementById('deviceType').value.trim(), date: document.getElementById('deviceOption').value },
                     regLease ? { lease: true, period: readRentalPeriodValue('rentalPeriod'), end: document.getElementById('rentalEndDate').value } : {})]), // v250 · v313: 임대면 기기에
                 kioId: document.getElementById('kioId').value,
@@ -6827,22 +6860,19 @@ function generateUniqueId() {
 
         function updateGroupBanners() {
             const showAddress = document.getElementById('toggleAddress').checked;
-            const showOrg = document.getElementById('toggleOrg').checked;
             const showManager = document.getElementById('toggleManager').checked;
             const showDevice = document.getElementById('toggleDevice').checked;
             const showSys = document.getElementById('toggleSys').checked;
             const showRental = document.getElementById('toggleRental').checked;
 
             const addressBanner = document.querySelector('th.group-banner-address');
-            const orgBanner = document.querySelector('th.group-banner-org');
             const managerBanner = document.querySelector('th.group-banner-manager');
             const deviceBanner = document.querySelector('th.group-banner-device');
             const sysBanner = document.querySelector('th.group-banner-sys');
             const rentalBanner = document.querySelector('th.group-banner-rental');
 
             if (addressBanner) { addressBanner.style.display = showAddress ? '' : 'none'; addressBanner.colSpan = 2; }
-            if (orgBanner) { orgBanner.style.display = showOrg ? '' : 'none'; orgBanner.colSpan = 5; }
-            if (managerBanner) { managerBanner.style.display = showManager ? '' : 'none'; managerBanner.colSpan = 2; }
+            if (managerBanner) { managerBanner.style.display = showManager ? '' : 'none'; managerBanner.colSpan = 4; }
             if (deviceBanner) { deviceBanner.style.display = showDevice ? '' : 'none'; deviceBanner.colSpan = 3; }
             if (sysBanner) { sysBanner.style.display = showSys ? '' : 'none'; sysBanner.colSpan = 2; } /* 2026-09-18: 고유넘버 그룹은 실제로 키오에듀ID/레아코드 2칸뿐인데
                여기서 3으로 잘못 지정돼 있어서 헤더가 다음 그룹(임대) 첫 칸까지 삼켜버리던 버그 수정 — 그 뒤로 모든 헤더가 한 칸씩
@@ -6852,7 +6882,6 @@ function generateUniqueId() {
 
         function saveSettings() {
             const settings = {
-                org: document.getElementById('toggleOrg').checked,
                 address: document.getElementById('toggleAddress').checked,
                 manager: document.getElementById('toggleManager').checked,
                 device: document.getElementById('toggleDevice').checked,
@@ -6871,7 +6900,6 @@ function generateUniqueId() {
         function loadSettings() {
             const savedSettings = dashboardSettings;
             if (savedSettings) {
-                document.getElementById('toggleOrg').checked = savedSettings.org;
                 document.getElementById('toggleAddress').checked = savedSettings.address;
                 document.getElementById('toggleManager').checked = savedSettings.manager;
                 if (savedSettings.device !== undefined) document.getElementById('toggleDevice').checked = savedSettings.device;
@@ -6882,7 +6910,6 @@ function generateUniqueId() {
         }
 
         function applyColumnVisibilities() {
-            toggleColumnGroup('org-group', document.getElementById('toggleOrg').checked);
             toggleColumnGroup('address-group', document.getElementById('toggleAddress').checked);
             toggleColumnGroup('manager-group', document.getElementById('toggleManager').checked);
             toggleColumnGroup('device-group', document.getElementById('toggleDevice').checked);
@@ -6899,14 +6926,11 @@ function generateUniqueId() {
             { key: 'placeName',       label: '장소명',     group: 'region-group',  width: 20, pdfWeight: 12, pdfFixedPercent: 13, compact: false },
             { key: 'installAddress',  label: '설치주소',   group: 'address-group', width: 28, pdfWeight: 14 },
             { key: 'installLocation', label: '설치위치',   group: 'address-group', width: 20, pdfWeight: 11 },
-            { key: 'orgDept',         label: '소속부서',   group: 'org-group',     width: 14, pdfWeight: 9  },
-            { key: 'orgName',         label: '소속성명',   group: 'org-group',     width: 10, pdfWeight: 7  },
-            { key: 'orgTitle',        label: '소속직책',   group: 'org-group',     width: 10, pdfWeight: 7  },
-            { key: 'orgContact',      label: '소속연락처', group: 'org-group',     width: 14, pdfWeight: 10 },
-            { key: 'orgEmail',        label: '소속이메일', group: 'org-group',     width: 20, pdfWeight: 9,  compact: true },
-            { key: 'managerContact',  label: '담당자연락처', group: 'manager-group', width: 14, pdfWeight: 10 },
-            { key: 'managerEmail',    label: '담당자이메일', group: 'manager-group', width: 20, pdfWeight: 9,  compact: true },
-            { key: 'managerNote',     label: '담당자비고',  group: 'manager-group', width: 16, pdfWeight: 8,  compact: true },
+            { key: 'ctName',          label: '담당자',     group: 'manager-group', width: 12, pdfWeight: 8  }, // v316: 1순위 한 명 (여러 명은 "담당연락처" 시트)
+            { key: 'ctTitle',         label: '직책',       group: 'manager-group', width: 10, pdfWeight: 6  },
+            { key: 'ctTel',           label: '연락처',     group: 'manager-group', width: 15, pdfWeight: 10 },
+            { key: 'ctEmail',         label: '이메일',     group: 'manager-group', width: 22, pdfWeight: 9,  compact: true },
+            { key: 'ctMemo',          label: '참고',       group: 'manager-group', width: 20, pdfWeight: 8,  compact: true },
             { key: 'deviceModel',     label: '모델명',     group: 'device-group',  width: 14, pdfWeight: 8  },
             { key: 'deviceType',      label: '옵션',       group: 'device-group',  width: 10, pdfWeight: 8  },
             { key: 'deviceOption',    label: '설치날짜',   group: 'device-group',  width: 12, pdfWeight: 11 },
@@ -6932,7 +6956,6 @@ function generateUniqueId() {
         }
 
         const GROUP_TOGGLE_ID = {
-            'org-group': 'toggleOrg',
             'address-group': 'toggleAddress',
             'manager-group': 'toggleManager',
             'device-group': 'toggleDevice',
@@ -6997,14 +7020,12 @@ function generateUniqueId() {
                     placeName: item.placeName || '-',
                     installAddress: item.installAddress || '-',
                     installLocation: item.installLocation || '-',
-                    orgDept: item.orgDept || '-',
-                    orgName: item.orgName || '-',
-                    orgTitle: item.orgTitle || '-',
-                    orgContact: item.orgContact || '-',
-                    orgEmail: item.orgEmail || '-',
-                    managerContact: item.managerContact || '-',
-                    managerEmail: item.managerEmail || '-',
-                    managerNote: item.managerNote || '-',
+                    ctName: (ctFirst(item) || {}).name || '-',
+                    ctTitle: (ctFirst(item) || {}).title || '-',
+                    ctTel: (ctFirst(item) || {}).tel || '-',
+                    ctEmail: (ctFirst(item) || {}).email || '-',
+                    ctMemo: (ctFirst(item) || {}).memo || '-',
+                    _contacts: item.contacts || [], // v316: "담당연락처" 시트용 (표 칸엔 안 나감)
                     deviceModel: allDevices(item).map(d => d.model || '-').join(' / ') || '-',
                     deviceType: allDevices(item).map(d => d.type || '-').join(' / ') || '-',
                     deviceOption: allDevices(item).map(d => d.date || '-').join(' / ') || '-',
@@ -7214,6 +7235,33 @@ function generateUniqueId() {
         }
 
         /* ===================== ⑲ 엑셀 내보내기 (ExcelJS로 서식 포함해서 선택/전체그룹 다운로드) ===================== */
+        // v316: 담당 연락처는 사람 1명 = 1줄로 "담당연락처" 시트 따로 (업체 시트 칸이 안 늘어나게 · 다시 올릴 때도 이 시트로 읽음)
+        const CT_SHEET = '담당연락처';
+        const CT_SHEET_COLS = [['groupName', '그룹', 12], ['placeName', '장소명', 24], ['rank', '순위', 6], ['name', '이름', 10], ['title', '직책', 12], ['tel', '연락처', 16], ['email', '이메일', 26], ['memo', '참고', 30]];
+        function addContactsSheet(workbook, rows) {
+            if (!document.getElementById('toggleManager').checked) return;
+            const list = [];
+            rows.forEach(r => (r._contacts || []).forEach((c, i) => list.push(Object.assign({ groupName: r.groupName, placeName: r.placeName, rank: i + 1 }, c))));
+            if (!list.length) return;
+            const sh = workbook.addWorksheet(CT_SHEET);
+            sh.columns = CT_SHEET_COLS.map(([key, header, width]) => ({ header, key, width }));
+            sh.getRow(1).height = 22;
+            sh.getRow(1).eachCell(cell => {
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB03470' } };
+                cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            });
+            list.forEach((c, idx) => {
+                const row = sh.addRow(c);
+                row.eachCell({ includeEmpty: true }, (cell, n) => {
+                    cell.alignment = { vertical: 'middle', horizontal: n === 3 ? 'center' : 'left', wrapText: true };
+                    cell.border = { bottom: { style: 'thin', color: { argb: 'FFF1F2F6' } } };
+                    if (c.rank === 1) cell.font = { bold: n === 4 };
+                });
+                if (idx && c.rank === 1) row.eachCell({ includeEmpty: true }, cell => { cell.border = Object.assign({}, cell.border, { top: { style: 'thin', color: { argb: 'FFD5CBC2' } } }); });
+            });
+            sh.views = [{ state: 'frozen', ySplit: 1 }];
+        }
         async function exportSelectedToExcel() {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const rows = getSelectedItemsForExport();
@@ -7275,6 +7323,7 @@ function generateUniqueId() {
             });
 
             sheet.views = [{ state: 'frozen', ySplit: 1 }];
+            addContactsSheet(workbook, rows);
 
             const buffer = await workbook.xlsx.writeBuffer();
             const blob = new Blob([buffer], { type: 'application/octet-stream' });
@@ -7298,7 +7347,8 @@ function generateUniqueId() {
                 '종료':     { fill: 'FFE5E8E8', font: 'FF2C3E50' }
             };
             const hasStatusCol = columns.some(col => col.key === 'status');
-            const usedSheetNames = new Set();
+            const usedSheetNames = new Set([CT_SHEET]);
+            const ctRows = [];
 
             // 그룹별 시트 (v313: 판매·임대 상관없이 그룹대로)
             const sheetsPlan = groupOrder
@@ -7307,6 +7357,7 @@ function generateUniqueId() {
 
             sheetsPlan.forEach(sp => {
                 const rows = mapItemsForExport(sp.items);
+                ctRows.push(...rows);
 
                 const baseName = sanitizeFileName(sp.name).replace(/[\[\]]/g, '').slice(0, 28) || 'Sheet';
                 let finalName = baseName;
@@ -7360,6 +7411,7 @@ function generateUniqueId() {
 
                 sheet.views = [{ state: 'frozen', ySplit: 1 }];
             });
+            addContactsSheet(workbook, ctRows);
 
             const buffer = await workbook.xlsx.writeBuffer();
             const blob = new Blob([buffer], { type: 'application/octet-stream' });
@@ -7439,14 +7491,7 @@ function generateUniqueId() {
                     regionSi, regionGu, placeName,
                     installAddress: txt('installAddress'),
                     installLocation: txt('installLocation'),
-                    orgDept: txt('orgDept'),
-                    orgName: txt('orgName'),
-                    orgTitle: txt('orgTitle'),
-                    orgContact: txt('orgContact'),
-                    orgEmail: txt('orgEmail'),
-                    managerContact: txt('managerContact'),
-                    managerEmail: txt('managerEmail'),
-                    managerNote: txt('managerNote'),
+                    contacts: cleanContacts([{ name: txt('ctName'), title: txt('ctTitle'), tel: txt('ctTel'), email: txt('ctEmail'), memo: txt('ctMemo') }]), // v316: 업체 시트 = 1순위 한 명 (여러 명은 담당연락처 시트)
                     devices: devs, // v250: 적힌 순서(자리) 그대로 — 빈 자리는 저장할 때 빠짐
                     kioId: txt('kioId'),
                     kioAdminId: txt('kioAdminId'),
@@ -7469,9 +7514,21 @@ function generateUniqueId() {
 
         function parseUploadWorkbook(workbook) {
             const jsonData = [];
+            const ctMap = new Map(); // v316: 담당연락처 시트 → 장소명별 사람 목록 (순위대로)
             workbook.SheetNames.forEach(nm => {
                 const ws = workbook.Sheets[nm];
                 if (!ws || !ws['!ref']) return;
+                if (nm.trim() === CT_SHEET) {
+                    const cv = (v) => { const t = (v === undefined || v === null) ? '' : String(v).trim(); return t === '-' ? '' : t; };
+                    XLSX.utils.sheet_to_json(ws, { raw: false }).forEach((row, n) => {
+                        const pl = xlNorm(cv(row['장소명']));
+                        const c = cleanContacts([{ name: cv(row['이름']), title: cv(row['직책']), tel: cv(row['연락처']), email: cv(row['이메일']), memo: cv(row['참고']) }])[0];
+                        if (!pl || !c) return;
+                        if (!ctMap.has(pl)) ctMap.set(pl, []);
+                        ctMap.get(pl).push({ c, rank: parseInt(cv(row['순위']), 10) || 999, n });
+                    });
+                    return;
+                }
                 const rg = XLSX.utils.decode_range(ws['!ref']);
                 const colOf = {};
                 for (let c = rg.s.c; c <= rg.e.c; c++) {
@@ -7496,8 +7553,9 @@ function generateUniqueId() {
                     String(src[k] || '').split(',').map(x => x.trim()).filter(Boolean).forEach(c => { if (!have.includes(c)) have.push(c); });
                     t[k] = have.join(', ');
                 });
+                (src.contacts || []).forEach(c => { if (!t.contacts.some(x => x.name === c.name && x.tel === c.tel)) t.contacts.push(c); }); // v316: 여러 줄이면 사람 이어붙임
                 Object.keys(src).forEach(k => { // 나머지 칸은 비어 있을 때만 채움
-                    if (['devices', 'memoList', 'kioId', 'reaCode', 'status', 'checked'].includes(k)) return;
+                    if (['devices', 'memoList', 'kioId', 'reaCode', 'status', 'checked', 'contacts'].includes(k)) return;
                     if (!t[k] && src[k]) t[k] = src[k];
                 });
                 if (src.status === '요청') t.status = '요청';
@@ -7523,6 +7581,10 @@ function generateUniqueId() {
                 if (same) { mergeInto(same, r); lastCo = same; return; }
                 r.rowCount = 1;
                 res.companies.push(r); lastCo = r;
+            });
+            res.companies.forEach(r => {
+                const l = ctMap.get(xlNorm(r.item.placeName));
+                if (l) { r.item.contacts = l.sort((a, b) => a.rank - b.rank || a.n - b.n).map(x => x.c); r.ctSheet = true; }
             });
             return res;
         }
@@ -7635,8 +7697,7 @@ function generateUniqueId() {
                 if (p.totalRows === 0 || p.companies.length === 0) { alert('엑셀에서 고칠 업체(장소명)를 찾지 못했어요.\n(양식의 회색 예시 줄은 자동으로 건너뛰어요)'); return; }
 
                 const all = getAllGroupsFlatData();
-                const TEXT_KEYS = ['regionSi', 'regionGu', 'installAddress', 'installLocation', 'orgDept', 'orgName', 'orgTitle', 'orgContact', 'orgEmail',
-                    'managerContact', 'managerEmail', 'managerNote', 'kioId', 'kioAdminId', 'reaCode'];
+                const TEXT_KEYS = ['regionSi', 'regionGu', 'installAddress', 'installLocation', 'kioId', 'kioAdminId', 'reaCode'];
                 const labelOf = (k) => ({ regionSi: '지역 시' }[k] || getLabel(k));
                 const short = (v) => { const t = String(v || '').replace(/\s+/g, ' ').trim(); return t ? `"${t.length > 22 ? t.slice(0, 22) + '…' : t}"` : '(없음)'; };
                 const today = formatDateYMD(new Date());
@@ -7655,6 +7716,18 @@ function generateUniqueId() {
                     const changes = [];
                     const setF = (k, v, lbl) => { if (v && String(v) !== String(nw[k] || '')) { changes.push(`${lbl || labelOf(k)}: ${short(nw[k])} → ${short(v)}`); nw[k] = v; } };
                     TEXT_KEYS.forEach(k => setF(k, src[k]));
+                    // v316: 담당연락처 시트에 있으면 사람 목록 통째로 · 업체 시트 담당 칸만 적혔으면 1순위 사람의 적힌 칸만
+                    const ctOld = cleanContacts(nw.contacts);
+                    if (r.ctSheet) {
+                        if (JSON.stringify(src.contacts) !== JSON.stringify(ctOld)) {
+                            changes.push(`담당: ${short(ctOld.map(ctLabel).join(', '))} → ${short(src.contacts.map(ctLabel).join(', '))} (${src.contacts.length}명)`);
+                            nw.contacts = src.contacts;
+                        }
+                    } else if ((src.contacts || []).length) {
+                        const c0 = Object.assign({ name: '', title: '', tel: '', email: '', memo: '' }, ctOld[0]);
+                        CT_KEYS.forEach(k => { const v = src.contacts[0][k]; if (v && v !== c0[k]) { changes.push(`1순위 ${getLabel('ct' + k[0].toUpperCase() + k.slice(1))}: ${short(c0[k])} → ${short(v)}`); c0[k] = v; } });
+                        nw.contacts = cleanContacts([c0].concat(ctOld.slice(1)));
+                    }
                     // 기기: 순서대로 적힌 칸만
                     const srcDevs = src.devices || []; // v250: 엑셀에 적힌 자리 그대로 (①②③…) · v252: 키오스크 자리만 (라우터는 그대로 뒤에)
                     const nwRouters = nw.devices.filter(d => devKind(d) !== 'kiosk');
@@ -7725,14 +7798,11 @@ function generateUniqueId() {
                 { header: '장소명',      key: 'placeName',       group: 'region-group',  width: 22, example: '예시디지털배움터' },
                 { header: '설치주소',    key: 'installAddress',  group: 'address-group', width: 32, example: '서울시 종로구 세종대로 123' },
                 { header: '설치위치',    key: 'installLocation', group: 'address-group', width: 24, example: '1층 로비 안내데스크 옆' },
-                { header: '소속부서',    key: 'orgDept',         group: 'org-group',     width: 14, example: '정보통신과' },
-                { header: '소속성명',    key: 'orgName',         group: 'org-group',     width: 10, example: '홍길동' },
-                { header: '소속직책',    key: 'orgTitle',        group: 'org-group',     width: 10, example: '주무관' },
-                { header: '소속연락처',  key: 'orgContact',      group: 'org-group',     width: 16, example: '010-1234-5678' },
-                { header: '소속이메일',  key: 'orgEmail',        group: 'org-group',     width: 22, example: 'test@korea.kr' },
-                { header: '담당자연락처', key: 'managerContact',  group: 'manager-group', width: 16, example: '010-9876-5432' },
-                { header: '담당자이메일', key: 'managerEmail',    group: 'manager-group', width: 22, example: 'manager@test.com' },
-                { header: '담당자비고',  key: 'managerNote',     group: 'manager-group', width: 22, example: '김주무관 02-123-4567' }, // 16차: 빠져 있던 칸
+                { header: '담당자',      key: 'ctName',          group: 'manager-group', width: 12, example: '홍길동' }, // v316: 1순위 한 명 (여러 명은 담당연락처 시트)
+                { header: '직책',        key: 'ctTitle',         group: 'manager-group', width: 10, example: '주무관' },
+                { header: '연락처',      key: 'ctTel',           group: 'manager-group', width: 16, example: '010-1234-5678' },
+                { header: '이메일',      key: 'ctEmail',         group: 'manager-group', width: 22, example: 'test@korea.kr' },
+                { header: '참고',        key: 'ctMemo',          group: 'manager-group', width: 22, example: '정보통신과 · 현장담당' },
                 { header: '모델명',      key: 'deviceModel',     group: 'device-group',  width: 22, example: 'KIO-EDU-24 / KIO-EDU-32' },
                 { header: '옵션',        key: 'deviceType',      group: 'device-group',  width: 16, example: '터치스크린 / 기본' },
                 { header: '설치날짜',    key: 'deviceOption',    group: 'device-group',  width: 24, example: '2026-01-15 / 2026-03-02' },
@@ -7783,6 +7853,9 @@ function generateUniqueId() {
             });
 
             sheet.views = [{ state: 'frozen', ySplit: 1 }];
+            addContactsSheet(workbook, [{ groupName: '', placeName: TEMPLATE_EXAMPLE_PLACE, _contacts: [{ name: '홍길동', title: '주무관', tel: '010-1234-5678', email: 'test@korea.kr', memo: '정보통신과' }, { name: '김복지', title: '사회복지사', tel: '02-123-4567', email: '', memo: '현장담당' }] }]); // v316: 여러 명 쓰는 시트 (예시 줄은 건너뜀)
+            const ctSh = workbook.getWorksheet(CT_SHEET);
+            if (ctSh) ctSh.eachRow((row, n) => { if (n > 1) row.eachCell({ includeEmpty: true }, c => { c.font = { italic: true, color: { argb: 'FF9AA0AC' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } }; }); });
 
             // 16차: 작성 방법 시트 (업로드는 첫 시트만 읽으니 여기 적힌 내용은 등록 안 됨)
             const guide = workbook.addWorksheet('작성방법');
@@ -7801,10 +7874,12 @@ function generateUniqueId() {
                 ['키오에듀ID·레아코드', '기기마다 다르면 쉼표(,)로 이어 적기 — 예: qr99, qr100 (기기 순서대로)'],
                 ['날짜', '2026-01-15 처럼 연-월-일. 5월15일, 5/15처럼 연도 없이 쓰면 올해로 들어가요. 엑셀 날짜 서식도 괜찮아요.'],
                 ['', '날짜로 못 읽는 글(15일 오후, 다음주 등)은 등록 전 확인창에 몇 번 칸·장소명을 알려주고 빈칸으로 들어가요.'],
+                ['담당', `업체 시트의 담당자·직책·연락처·이메일·참고 = 전화 1순위 한 명. 여러 명이면 "${CT_SHEET}" 시트에 사람 1명 = 1줄 (장소명·순위·이름·직책·연락처·이메일·참고).`],
+                ['', `"${CT_SHEET}" 시트에 있는 업체는 그 시트 사람들로 통째로 들어가요 (순위 = 전화 순서). 우리 시스템에서 받은 엑셀에도 이 시트가 같이 나와요.`],
                 ['임대', '임대 시작일 = 그 기기 설치날짜. 임대기간 = 1개월·2년·1주일·15일·무기한. 임대종료일을 비우면 설치날짜+기간으로 자동 계산 (무기한은 끝나는 날 없음).'],
                 ['상태', '정상 / 요청 / 종료 중 하나. 비우면 정상.'],
                 ['대량 수정', '데이터 → 엑셀 대량 수정: 장소명이 완전히 같은 기존 업체를 찾아 엑셀에 적힌 칸만 고쳐요. 빈칸은 안 건드림.'],
-                ['', '고칠 칸만 남겨도 돼요 (예: 장소명 + 담당자 연락처). 1번 줄 칸 이름으로 읽어서 칸 순서는 상관없어요.'],
+                ['', '고칠 칸만 남겨도 돼요 (예: 장소명 + 연락처). 1번 줄 칸 이름으로 읽어서 칸 순서는 상관없어요.'],
                 ['', '그룹은 안 바뀌고, 구분은 적힌 기기만 바뀌어요. 메모는 기존 메모에 새로 추가돼요. 바뀔 내용을 먼저 보여주고 확인 후 저장해요.'],
                 ['다시 올리기', '이 시스템에서 받은 엑셀(체크/보이는 업체/전체)도 이 양식처럼 그대로 다시 올릴 수 있어요. "-"는 빈칸으로 처리돼요.']
             ].forEach((r, i) => {
