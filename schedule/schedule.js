@@ -144,7 +144,7 @@
     function weekDays(start) {
         start = start || weekStart;
         const days = [0, 1, 2, 3, 4].map(i => iso(addDays(start, i)));
-        [5, 6].forEach(i => { const d = iso(addDays(start, i)); if (items.some(x => x.day === d)) days.push(d); });
+        [5, 6].forEach(i => { const d = iso(addDays(start, i)); if (d === todayISO() || items.some(x => x.day === d)) days.push(d); });
         return days;
     }
     function pcWeeks() {
@@ -1601,7 +1601,7 @@
             case 'close': closeSheet(); break;
             case 'wk': weekStart = addDays(weekStart, 7 * +el.dataset.n); if (isMobile()) { mSel = null; openId = null; } reload(); break;
             case 'mo': monthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() + +el.dataset.n, 1); if (isMobile()) { mSel = null; openId = null; } reload(); break;
-            case 'today': { const t = new Date(); weekStart = mondayOf(t); monthStart = new Date(t.getFullYear(), t.getMonth(), 1); mSel = todayISO(); openId = null; flashDay = isMobile() ? null : todayISO(); window.scrollTo(0, 0); reload(); break; }
+            case 'today': { const t = new Date(); weekStart = mondayOf(t); monthStart = new Date(t.getFullYear(), t.getMonth(), 1); mSel = todayISO(); openId = null; flashDay = isMobile() ? null : todayISO(); window.scrollTo(0, 0); render(); reload(); break; }
             case 'view': setView(el.dataset.v); break;
             case 'mview': { const v = el.dataset.v; if (v === 'm') { setView('m'); break; } setMWeek(v === 'w'); openId = null; if (view === 'm') setView('w'); else { render(); window.scrollTo(0, 0); } break; }
             case 'm-day-go': setMWeek(false); mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
