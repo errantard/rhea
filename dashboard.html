@@ -2065,6 +2065,27 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .way-seal { width: 28px; height: 28px; }
         /* 검색줄: 테두리·배경 없이 성채 배경 위에 컨트롤만 떠 있게 (오른쪽 끝 맞출 필요 자체가 없어짐) */
         .filter-box { background: transparent; border: none; margin: 6px 30px 8px; padding: 6px 2px; }
+        /* v321: 그룹 숨김 눈 버튼 (전체·판매·임대 오른쪽 · 같은 판 모양 정사각형) */
+        .std-eye { position: relative; flex-shrink: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: var(--cur-hand);
+            border: 1px solid rgba(214,180,106,.22); border-radius: 8px; color: #CFD8E2; background: linear-gradient(180deg, rgba(21,40,64,.72), rgba(9,20,35,.72));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05); transition: border-color .2s, color .2s; }
+        .std-eye svg { width: 21px; height: 21px; }
+        .std-eye:hover { border-color: rgba(214,180,106,.6); color: #F3D68C; }
+        .std-eye:focus-visible { outline: 2px solid var(--gold-hi-c); outline-offset: 2px; }
+        .std-eye.open { color: #F3D68C; border-color: rgba(243,214,140,.7); }
+        .std-eye.is-off { color: #6F7886; }
+        .std-eye .eye-n { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #DDB660; color: #1A1206;
+            font: 700 11px/17px var(--display-c); text-align: center; font-variant-numeric: tabular-nums; }
+        .banner.is-hid { border-style: dashed !important; opacity: .55; }
+        .banner.is-hid.active { opacity: 1; }
+        .group-edit-eye { background: none; border: 1px solid #e1e5e8; color: #4a5560; width: 32px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-xs); cursor: var(--cur-hand); padding: 0; }
+        .group-edit-eye svg { width: 17px; height: 17px; }
+        .group-edit-eye:hover { background: #f1f3f5; }
+        .group-edit-eye.off { color: #a9b0b6; }
+        .group-edit-row.is-hid .group-edit-name { color: #a9b0b6; }
+        .group-move-item.is-hid, .grp-menu button.is-hid { opacity: .6; }
+        .group-move-item small, .grp-menu button small { margin-left: 6px; font-size: 10.5px; color: #8a8f94; }
+        @media (max-width: 880px) { .std-eye { display: none; } }
         @media (max-width: 1700px) { .standard { width: 116px; } .standard .std-num { font-size: 20px; } }
         @media (max-width: 1420px) { .standard { width: 100px; padding: 0 10px; } .standard .std-num { font-size: 18px; } .standard .dt-ic { width: 18px; height: 18px; } }
 
@@ -3221,6 +3242,8 @@ function showSyncStatus(msg, isError) {
         // "전체" 탭(가상 그룹) — 실제 groups 테이블에는 없는, 모든 그룹을 합쳐서 보여주는 화면 전용 키
         const ALL_GROUP_KEY = '__ALL__';
         let groupColors = {}; // { [groupId]: '#hexColor' } — dashboardSettings.groupColors에 저장됨
+        let hiddenGroups = new Set(); // v321: 숨긴 그룹 id — dashboardSettings.hiddenGroups (칩만 숨김 · 업체는 전체·검색·AS에 그대로)
+        let showHiddenGroups = false; // v321: 눈 버튼으로 숨긴 그룹 잠깐 펼치기 (저장 안 함)
         const GROUP_COLOR_PALETTE = ['#F2C94C', '#6FCF97', '#56CCF2', '#BB6BD9', '#F2994A', '#EB5757', '#9CCC65', '#64B5F6'];
         let lastBackupAtIso = null;
         /* ----- 2026-10-03 12차: 헤더 필터 상태 -----
@@ -3623,6 +3646,7 @@ function showSyncStatus(msg, isError) {
             customGroupLabels = settings.group_labels || {};
             dashboardSettings = settings.dashboard_settings || null;
             groupColors = (dashboardSettings && dashboardSettings.groupColors) || {};
+            hiddenGroups = new Set(((dashboardSettings && dashboardSettings.hiddenGroups) || []).map(String).filter(k => groupOrder.some(g => String(g) === k)));
             lastBackupAtIso = settings.last_backup_at || null;
 
             // 2026-09-16: 초기 접속 시 기본 탭은 "전체" — 이미 "전체"거나 유효한 실제 그룹을 보고 있었다면 그대로 유지
@@ -3971,7 +3995,7 @@ function showSyncStatus(msg, isError) {
             tabsEl.innerHTML = [['all', '전체'], ['sale', '판매'], ['lease', '임대']].map(([d, label]) => `
                 <button type="button" class="standard ${currentDivision === d ? 'active' : ''}" role="tab" aria-selected="${currentDivision === d}" onclick="setDivision('${d}')">
                     ${DIVISION_ICONS[d]}<span class="std-lbl">${label}</span><span class="std-num">${count(Object.assign({}, base, { division: d, group: ALL_GROUP_KEY }))}</span>
-                </button>`).join('');
+                </button>`).join('') + groupEyeBtnHtml();
 
             // 1줄: 봉화 = AS 요청 (탭·그룹과 상관없이 항상 전체 기준). 업체 목록은 마우스를 올리면 말풍선으로
             const asPanel = document.getElementById('asPanel');
@@ -3998,10 +4022,10 @@ function showSyncStatus(msg, isError) {
 
             // 2줄: 그룹 (문장 배너) · v313: 판매·임대 상관없이 그 그룹 업체 전부
             const groupBox = document.getElementById('hfGroupBox');
-            const groupChips = groupOrder.map(g => {
+            const groupChips = groupOrder.filter(g => showHiddenGroups || !isGroupHidden(g) || currentGroup === g).map(g => {
                 const n = count(Object.assign({}, base, { division: 'all', group: g, ended: endedOnly })); // 그룹 업체 수 · v320: 종료 보기 중이면 그 그룹 종료 업체 수
                 const col = getGroupColor(g);
-                return `<button type="button" class="banner ${currentGroup === g ? 'active' : ''} ${n ? '' : 'is-zero'}" onclick="switchGroup('${g}')">
+                return `<button type="button" class="banner ${currentGroup === g ? 'active' : ''} ${n ? '' : 'is-zero'} ${isGroupHidden(g) ? 'is-hid' : ''}" onclick="switchGroup('${g}')"${isGroupHidden(g) ? ' title="숨긴 그룹"' : ''}>
                     <span class="bn-sig" style="background:${col};color:${col};"></span><span class="bn-lbl">${escapeHtml(groupNames[g] || '-')}</span><span class="bn-n">${n}</span></button>`;
             }).join('');
             const addBtn = isAdminUser() ? `<button type="button" class="banner banner-add" id="groupAddBtn" onclick="openGroupEditModal()" title="그룹 추가 · 이름 · 순서 · 색 편집" aria-label="그룹 편집">+</button>` : '';
@@ -4304,6 +4328,7 @@ function generateUniqueId() {
                 delete groupNames[groupKey];
                 delete allGroupsData[groupKey];
                 groupOrder = groupOrder.filter(k => k !== groupKey);
+                if (hiddenGroups.delete(String(groupKey))) { dashboardSettings = Object.assign({}, dashboardSettings, { hiddenGroups: [...hiddenGroups] }); persistAppSettings({ dashboard_settings: dashboardSettings }); }
 
                 if (currentGroup === groupKey) {
                     currentGroup = ALL_GROUP_KEY;
@@ -4358,7 +4383,7 @@ function generateUniqueId() {
             const list = document.getElementById('groupEditList');
             // "전체"는 항상 맨 앞에 고정이라 순서변경 목록에는 안 넣음 — 실제 그룹(groupOrder)만 순서 바꿀 수 있음
             list.innerHTML = groupOrder.map((key, idx) => `
-                <div class="group-edit-row">
+                <div class="group-edit-row ${isGroupHidden(key) ? 'is-hid' : ''}">
                     <div class="group-edit-order">
                         <button type="button" class="group-edit-order-btn" onclick="moveGroupOrder('${key}', -1)" title="위로 이동" ${idx === 0 ? 'disabled' : ''}>▲</button>
                         <button type="button" class="group-edit-order-btn" onclick="moveGroupOrder('${key}', 1)" title="아래로 이동" ${idx === groupOrder.length - 1 ? 'disabled' : ''}>▼</button>
@@ -4366,6 +4391,7 @@ function generateUniqueId() {
                     <input type="color" class="group-edit-swatch" value="${getGroupColor(key)}"
                         onchange="changeGroupColor('${key}', this.value)" title="그룹 색상 변경">
                     <span class="group-edit-name" onclick="renameGroupFromModal('${key}')" title="클릭하여 이름 변경">${escapeHtml(groupNames[key])}</span>
+                    <button type="button" class="group-edit-eye ${isGroupHidden(key) ? 'off' : ''}" onclick="toggleGroupHidden('${key}')" title="${isGroupHidden(key) ? '숨김 중 · 누르면 보이기' : '누르면 숨기기 (데이터는 그대로)'}" aria-label="숨기기">${isGroupHidden(key) ? EYE_OFF_SVG : EYE_SVG}</button>
                     <button type="button" class="group-edit-del" onclick="deleteGroupPrompt('${key}')" title="그룹 삭제">삭제</button>
                 </div>
             `).join('');
@@ -4428,6 +4454,34 @@ function generateUniqueId() {
             }
         }
 
+        /* ----- v321: 그룹 숨기기 — 고르기는 그룹 편집(+) 창 눈 · 펼치기/접기는 전체·판매·임대 오른쪽 눈 버튼 ----- */
+        const isGroupHidden = (g) => hiddenGroups.has(String(g));
+        const EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.4 3.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+        function groupEyeBtnHtml() {
+            const n = hiddenGroups.size;
+            if (!n) return `<button type="button" class="std-eye is-off" onclick="openGroupEditModal()" title="숨긴 그룹 없음 · 그룹 편집(+)에서 눈 눌러 숨기기" aria-label="그룹 숨기기">${EYE_SVG}</button>`;
+            return showHiddenGroups
+                ? `<button type="button" class="std-eye open" onclick="toggleHiddenGroups()" title="숨긴 그룹 ${n}개 펼침 · 누르면 다시 숨기기" aria-label="숨긴 그룹 접기">${EYE_SVG}</button>`
+                : `<button type="button" class="std-eye" onclick="toggleHiddenGroups()" title="숨긴 그룹 ${n}개 · 누르면 펼치기" aria-label="숨긴 그룹 펼치기">${EYE_OFF_SVG}<span class="eye-n">${n}</span></button>`;
+        }
+        function toggleHiddenGroups() {
+            showHiddenGroups = !showHiddenGroups;
+            if (!showHiddenGroups && isGroupHidden(currentGroup)) currentGroup = ALL_GROUP_KEY; // 보던 그룹이 접히면 전체로
+            renderTable();
+        }
+        async function toggleGroupHidden(groupKey) {
+            if (!isAdminUser()) { alert('그룹 숨기기는 관리자만 할 수 있어요.'); return; }
+            const k = String(groupKey);
+            hiddenGroups.has(k) ? hiddenGroups.delete(k) : hiddenGroups.add(k);
+            if (!hiddenGroups.size) showHiddenGroups = false;
+            if (!showHiddenGroups && isGroupHidden(currentGroup)) currentGroup = ALL_GROUP_KEY;
+            dashboardSettings = Object.assign({}, dashboardSettings, { hiddenGroups: [...hiddenGroups] });
+            renderGroupEditList();
+            renderTable();
+            await persistAppSettings({ dashboard_settings: dashboardSettings }, hiddenGroups.has(k) ? '☁️ 그룹 숨김' : '☁️ 그룹 보이기');
+        }
+
         // 그룹 칩 클릭 (같은 칩을 다시 누르면 전체로). 검색어·지역필터는 유지 — 칩은 필터를 좁히는 용도라 초기화하지 않음
         function switchGroup(groupKey, element) {
             currentGroup = (currentGroup === groupKey && groupKey !== ALL_GROUP_KEY) ? ALL_GROUP_KEY : groupKey;
@@ -4463,7 +4517,7 @@ function generateUniqueId() {
             // "전체" 탭에서는 체크된 업체들이 여러 그룹에 걸쳐 있을 수 있어서 모든 그룹을 이동 대상으로 보여줌
             const otherGroups = currentGroup === ALL_GROUP_KEY ? groupOrder : groupOrder.filter(k => k !== currentGroup);
             menu.innerHTML = otherGroups.length > 0
-                ? otherGroups.map(k => `<div class="group-move-item" onclick="moveCheckedToGroup('${k}')">${escapeHtml(groupNames[k])}(으)로 변경</div>`).join('')
+                ? [...otherGroups].sort((a, b) => isGroupHidden(a) - isGroupHidden(b)).map(k => `<div class="group-move-item ${isGroupHidden(k) ? 'is-hid' : ''}" onclick="moveCheckedToGroup('${k}')">${escapeHtml(groupNames[k])}(으)로 변경${isGroupHidden(k) ? '<small>숨김</small>' : ''}</div>`).join('')
                 : `<div class="group-move-empty">바꿀 다른 그룹이 없습니다</div>`;
 
             // 2026-09-16: 화면(카드/표) 스크롤·overflow에 눌려 드롭다운이 잘려보이던 버그 수정 —
@@ -5197,7 +5251,7 @@ function generateUniqueId() {
             if (old) { old.remove(); if (old.dataset.i === 'grp') return; }
             const pop = document.createElement('div');
             pop.id = 'ctMenuPop'; pop.className = 'ct-menu grp-menu'; pop.dataset.i = 'grp';
-            pop.innerHTML = '<div class="grp-menu-h">그룹 옮기기 · 저장하면 반영</div>' + groupOrder.map(k => `<button type="button" data-g="${escapeHtml(k)}" class="${k === detailGroupPick ? 'on' : ''}">${k === detailGroupPick ? '✓ ' : ''}${escapeHtml(groupNames[k] || k)}</button>`).join('');
+            pop.innerHTML = '<div class="grp-menu-h">그룹 옮기기 · 저장하면 반영</div>' + [...groupOrder].sort((a, b) => isGroupHidden(a) - isGroupHidden(b)).map(k => `<button type="button" data-g="${escapeHtml(k)}" class="${k === detailGroupPick ? 'on' : ''} ${isGroupHidden(k) ? 'is-hid' : ''}">${k === detailGroupPick ? '✓ ' : ''}${escapeHtml(groupNames[k] || k)}${isGroupHidden(k) ? '<small>숨김</small>' : ''}</button>`).join('');
             document.body.appendChild(pop);
             const r = btn.getBoundingClientRect();
             pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
@@ -6489,7 +6543,7 @@ function generateUniqueId() {
             // 어느 화면에서든 등록 가능 · 그룹 기본 = 지금 고른 그룹 (v313: 판매·임대 상관없이)
             document.getElementById('modalTitle').innerText = '신규 업체 등록';
             const gs = document.getElementById('regGroupSelect');
-            gs.innerHTML = groupOrder.map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
+            gs.innerHTML = groupOrder.filter(k => !isGroupHidden(k) || k === currentGroup).map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
             gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getDefaultGroupKey();
             document.getElementById('dataForm').reset();
             setSelectedRegionSi('');
