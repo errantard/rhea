@@ -2050,8 +2050,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .standard.std-grp { width: auto; padding: 0 18px 0 16px; }
         .standard.std-grp .dt-ic { color: #E0BE72; }
         .standard.std-grp.open { border-color: rgba(243,214,140,.75); box-shadow: 0 0 0 1px rgba(243,214,140,.25), inset 0 1px 0 rgba(255,255,255,.05); }
-        .std-grp .eye-n { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #DDB660; color: #1A1206;
-            font: 700 11px/18px var(--display-c); text-align: center; font-variant-numeric: tabular-nums; }
         @media (max-width: 1279px) { .standard.std-grp { padding: 0; width: 56px; justify-content: center; } .std-grp .std-lbl { display: none; } }
         @media (max-width: 880px) { .standard.std-grp { display: none; } }
         .banner.is-hid { border-style: dashed !important; opacity: .55; }
@@ -2068,8 +2066,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .gp-h svg { width: 19px; height: 19px; color: #E0BE72; }
         .gp-t { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
         .gp-n { margin-left: auto; font-size: 12px; color: #E0BE72; }
-        .gp-x { width: 28px; height: 28px; border: 0; background: none; color: #9AA4B2; font-size: 20px; line-height: 1; border-radius: 6px; cursor: var(--cur-hand); }
-        .gp-x:hover { background: rgba(255,255,255,.07); color: #fff; }
         .gp-list { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
         .gp-row { position: relative; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 6px 0 12px; border-radius: 9px; background: rgba(255,255,255,.045); border: 1px solid transparent; }
         .gp-row:hover { background: rgba(255,255,255,.075); }
@@ -2084,8 +2080,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .gp-ib svg { width: 18px; height: 18px; }
         .gp-ib:hover { background: rgba(255,255,255,.08); }
         .gp-row.is-hid .gp-eye { color: #6F7A8A; }
-        .gp-del { color: #C98A7A; opacity: 0; font-size: 16px; }
-        .gp-row:hover .gp-del { opacity: 1; }
+        .gp-del { color: #E08A78; font-size: 16px; display: none; }
+        .gp.del-mode .gp-del { display: inline-flex; } /* v323: 삭제는 머리 [삭제] 눌렀을 때만 — 눈 옆에서 잘못 눌리지 않게 */
+        .gp.del-mode .gp-eye, .gp.del-mode .gp-grip { display: none; }
+        .gp.del-mode .gp-row { border-color: rgba(224,138,120,.25); }
+        .gp-dm { height: 26px; padding: 0 10px; margin-left: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: none; color: #9AA4B2; font: inherit; font-size: 12px; cursor: var(--cur-hand); }
+        .gp-dm:hover { color: #E08A78; border-color: rgba(224,138,120,.5); }
+        .gp.del-mode .gp-dm { color: #fff; background: #B5513F; border-color: #B5513F; }
         .gp-del:hover { background: rgba(201,138,122,.15); }
         .gp-grip { color: #6F7A8A; cursor: grab; touch-action: none; }
         .gp-grip:active { cursor: grabbing; }
@@ -3103,7 +3104,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
     </div>
 
     <div id="groupPanel" class="gp" role="dialog" aria-label="그룹 설정" hidden>
-        <div class="gp-h"><span id="gpIc"></span><span class="gp-t">그룹 설정</span><span class="gp-n" id="gpCount"></span><button type="button" class="gp-x" onclick="closeGroupPanel()" aria-label="닫기">&times;</button></div>
+        <div class="gp-h"><span id="gpIc"></span><span class="gp-t">그룹 설정</span><span class="gp-n" id="gpCount"></span><button type="button" class="gp-dm" id="gpDelBtn" onclick="gpToggleDel()" title="그룹 지우기 (누르면 줄마다 ✕가 나와요)">삭제</button></div>
         <div class="gp-list" id="groupEditList"></div>
         <div class="gp-f">
             <input type="text" id="newGroupNameInput" placeholder="새 그룹 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewGroupFromModal();}">
@@ -4333,10 +4334,15 @@ function generateUniqueId() {
             p.style.top = (r.bottom + 10) + 'px';
             p.style.setProperty('--gp-arrow', Math.max(14, Math.min(w - 26, r.left + r.width / 2 - left - 6)) + 'px');
         }
+        function gpToggleDel() {
+            const on = document.getElementById('groupPanel').classList.toggle('del-mode');
+            document.getElementById('gpDelBtn').textContent = on ? '확인' : '삭제';
+        }
         function closeGroupPanel() {
             const p = document.getElementById('groupPanel');
             if (p.hidden) return;
-            p.classList.remove('open');
+            p.classList.remove('open', 'del-mode');
+            document.getElementById('gpDelBtn').textContent = '삭제';
             setGrpBtnOpen(false);
             setTimeout(() => { if (!p.classList.contains('open')) p.hidden = true; }, 170);
         }
@@ -4451,7 +4457,7 @@ function generateUniqueId() {
         function groupEyeBtnHtml() {
             const n = hiddenGroups.size;
             return `<button type="button" class="standard std-grp${gpIsOpen() ? ' open' : ''}" id="grpBtn" onclick="openGroupPanel(this)" title="그룹 설정 · 숨김 · 순서${n ? ` (숨김 ${n})` : ''}" aria-label="그룹 설정">
-                <span class="dt-ic">${GRP_SVG}</span><span class="std-lbl">그룹 설정</span>${n ? `<span class="eye-n">${n}</span>` : ''}</button>`;
+                <span class="dt-ic">${GRP_SVG}</span><span class="std-lbl">그룹 설정</span></button>`;
         }
         async function toggleGroupHidden(groupKey) {
             if (!isAdminUser()) { alert('그룹 숨기기는 관리자만 할 수 있어요.'); return; }
