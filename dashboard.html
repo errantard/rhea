@@ -1059,13 +1059,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         @media (prefers-reduced-motion: reduce) { .navbar-left:has(.brand-home:hover) .brand-logo-wrap::after { animation: none; } }
         /* v324: 메모(특이사항) — "이름: 값" 알약 + 콜론 없는 줄은 아래 · 글 (noteParts) */
         .note-box { display: block; }
-        .note-view { min-height: 34px; padding: 7px 9px; border-radius: 8px; background: #FBF3DC; border: 1px solid #E8D59A; cursor: text; }
-        .note-view.empty { background: none; border: 1px dashed #D9CFB4; color: #A99F86; font-size: 13px; }
+        .note-view { min-height: 30px; padding: 2px 0; cursor: text; } /* v325: 테두리 겹침 줄임 — 흰 카드 안에 알약만 (박스·알약 테두리 없앰) */
+        .note-view.empty { color: #A99F86; font-size: 13px; padding: 6px 0; }
         .note-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-        .note-pill { display: inline-flex; align-items: stretch; border: 1px solid #E0CC8A; border-radius: 7px; overflow: hidden; background: #FFFAF0; font-size: 13px; line-height: 1.5; }
-        .note-pill i { font-style: normal; font-size: 12px; color: #7D6A3C; background: #F1E2B6; padding: 2px 8px; display: flex; align-items: center; }
-        .note-pill b { font-weight: 700; color: #2B2416; padding: 2px 9px; }
-        .note-pill.solo i { background: #FFFAF0; color: #4A3F25; font-size: 13px; }
+        .note-pill { display: inline-flex; align-items: stretch; border-radius: 7px; overflow: hidden; background: #FBF3DC; font-size: 13px; line-height: 1.5; }
+        .note-pill i { font-style: normal; font-size: 12px; color: #7D6A3C; background: #F0DFAE; padding: 3px 8px; display: flex; align-items: center; }
+        .note-pill b { font-weight: 700; color: #2B2416; padding: 3px 9px; }
+        .note-pill.solo i { background: #FBF3DC; color: #4A3F25; font-size: 13px; }
         .note-lines { margin-top: 6px; font-size: 13px; color: #4A3F25; line-height: 1.55; }
         .note-pills:empty + .note-lines { margin-top: 0; }
         .note-box textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.6; padding: 7px 9px; border: 1px solid #D9C27C; border-radius: 8px; background: #FFFDF5; resize: vertical; }
