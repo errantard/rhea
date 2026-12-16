@@ -20,8 +20,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icon-180.png">
     <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/app-icon-180.png">
-<!-- 엑셀 처리(SheetJS) 라이브러리 CDN 추가 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>/* v237: 로그인 기록이 없으면 화면 그리기 전에 바로 로그인 화면으로 · 세션 확인 끝날 때까지 화면 숨김 (빈 대시보드 잠깐 비치는 것 방지)
    (supabase가 이 브라우저에 저장해두는 로그인 기록 키 = sb-ioqxulvuasjsabcvikug-auth-token) */
 (function(){var t=null;try{t=localStorage.getItem('sb-ioqxulvuasjsabcvikug-auth-token')}catch(e){}
@@ -33,12 +31,8 @@
 /* v269 커서 (v276: 철 몸통 = 윈도우 기본 화살표(테두리 포함) 크기, 철 외곽선만큼만 큼 · 금 ? 메달은 크게 · v277: ? 메달 오른쪽 위 (아래면 말풍선 글자 가림)) : 누르는 곳 = 철 화살표(--cur-hand) · 정보 아이콘 = 금 물음표(--cur-help) · 2x 화면은 64px 그림 · image-set 안 되는 옛 브라우저는 그냥 화살표 */
 :root { --cur-hand: image-set(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADT0lEQVR4AeyWW2wMYRTH/zN6yXYXQV1b4tKGRtyCCCIESYW4PSAsEg8SETRB0ggRQqhHHhARCW+EB7SEJ1SxbSWaqu5qo1vddnd72Ut3ZnZm55sZZ6Z9IKm+dHafOjknXzLzfef8vv8538zwDodrn8PhrADAk2fceGdetvv44Y3lTufYh5Q94xC8kmLGykWzUFG+66DT6XqUaQhrx8mkhIo7b3DtzHZ3piF4GDCys3jj9oPHeO2J4kpZaUYhLAU0NYWpU6bg8NFTeFUbw+UTmzIGYQJwGktB13UYBrD34DFUefpx8di6jECYADAV0DUdKmNUEWDHviOoqhVx4ejqtEMMAqjQdA2aplkQJkXpzgOoJIhzR5anFWIAwCqBAaYyaGwAgqqBDVv2oLJORvmhJWmDsAB0AjB3r2nMUkAzIQgGHLB28y68rFdwdn9JWiAsAEanwGxCswes5NQLGpWDEYhZjlXrt+J5nYLTe4tth+ANysCYTj1AbiYlFSbnT4RGo059wWg0SIrla7cQhIqTu+faCmEpoNJOTQU4nkfJ/CJ0BUMEoCMY8MP35Sni3hdQ2t9iYSGP1k4BF9zF7rw8103YcFkAltQUrHDGdHz21MPf9BEpRUYiIWBpIUNfJIL2QA8CoT6EIwqeVQfBcdBpyYjNAlBUDcFgGJ7ar2h698gYKzUg9rsWBTNn41OzZDhyuFB1QydX/Y2cxvrmECeKQtmIs1MAE8BQCaDZ64Pv/QM9JcW4Kk8vsoQW6+2ouYq5Wfk50/InjNtG8203EwDJZJJreX9fjyX6hQ+NscXhqOKO90uIBhoxp2g+GtpEY9k81yXbs1NAC0ClU9DVJ3TX+WJLUimxUZbFJ41+sQ8xL/gxY5DgC7jCSdkrcnNzi2iNrcbTN6ipsi7irfdKi2VZ9g9GZx298g0wEdFQGwpmL0CgVzHWLBh/Y/C5bQMvScL5QDheAgg9f0cVRfHejw5ZMSLf4Ui2YmZ+DufvUUtpTha5bWaV4D/R4r/Cyl1F7IfX68WTmqjQHWdXaS4jt82GA6AkxvWan/ILX1eqTBAS00UxYf490337bFgAKkNYkhI7k0nhFqUUyG23YQFszzZEwFGAUQVGFUi7AkOcvH9u/QEAAP//d7bwYwAAAAZJREFUAwAJsbhQSIHFhwAAAABJRU5ErkJggg==) 1x, url(data:image/png;base64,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) 2x) 1 1, pointer; --cur-help: image-set(url(data:image/png;base64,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) 1x, url(data:image/png;base64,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) 2x) 1 1, help; }
 html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
-    <!-- 디자인 유지 엑셀 내보내기용 ExcelJS + FileSaver -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <!-- FileSaver(작음)만 바로 · v322: 엑셀(SheetJS·ExcelJS)·PDF(html2canvas·jsPDF)는 버튼 누를 때 불러옴 → needLibs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <!-- 디자인 그대로 PDF 직접 저장용 html2canvas + jsPDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- Supabase 연동용 SDK (테스트 버전에서 새로 추가) -->
     <script src="assets/supabase-2.117.2.js"></script>
     <script src="assets/rhea-back.js?v=299"></script><!-- v299 폰 뒤로가기 = 맨 위 창 닫기 -->
@@ -402,22 +396,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .group-move-empty { padding: 10px 16px; font-size: 12px; color: #b2bec3; white-space: nowrap; }
 
         /* 그룹편집 팝업 — 그룹별 행(색상/이름/삭제) + 새 그룹 추가 행 */
-        .group-edit-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #eef1f2; }
-        .group-edit-row:last-child { border-bottom: none; }
-        .group-edit-swatch { width: 28px; height: 28px; min-width: 28px; border: 1px solid #dfe6e9; padding: 0; border-radius: 7px; cursor: var(--cur-hand); background: none; }
-        .group-edit-name { flex: 1; font-size: 13px; color: #2d3436; cursor: var(--cur-hand); padding: 4px 6px; border-radius: var(--r-xs); }
-        .group-edit-name:hover { background: #f1f3f5; }
-        .group-edit-del { background: none; border: none; color: var(--coral-text, #C1552C); cursor: var(--cur-hand); font-size: 15px; padding: 4px 8px; border-radius: var(--r-xs); }
-        .group-edit-del:hover { background: #F7E2D8; }
-        .group-edit-order { display: flex; flex-direction: column; gap: 1px; }
-        .group-edit-order-btn {
-            width: 22px; height: 17px; line-height: 1; border: 1px solid #dfe6e9; background: #fafbfc; color: #636e72;
-            cursor: var(--cur-hand); font-size: 9px; padding: 0; border-radius: 3px; display: flex; align-items: center; justify-content: center;
-        }
-        .group-edit-order-btn:hover:not(:disabled) { background: #eef1f2; color: #2d3436; }
-        .group-edit-order-btn:disabled { opacity: 0.3; cursor: default; }
-        .group-edit-add-row { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #dfe6e9; }
-        .group-edit-add-row input { flex: 1; padding: 8px 10px; border: 1px solid #dfe6e9; border-radius: var(--r-sm); font-size: 13px; }
 
         /* 2026-09-20 10차: 라운드 코너를 맞추려고 여기(border→box-shadow), group-banner 첫/끝 칸,
            tbody 마지막 행 첫/끝 칸까지 손대야 했고, 매번 조금씩 어긋나는 문제가 반복됨 — 대장님 요청으로
@@ -1864,7 +1842,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .banner.active { border-color: #F3D68C; color: #1A1206; background: linear-gradient(180deg, #F6DD97, #D7AF5C); box-shadow: 0 0 16px rgba(214,170,80,.4), inset 0 1px 0 rgba(255,255,255,.5); }
         .banner.active .bn-n { color: #1A1206; }
         .banner.is-zero { opacity: .5; }
-        .banner.banner-add { min-width: 40px; width: 40px; padding: 0; border-style: dashed; background: none; color: #8FA0B2; box-shadow: none; font-size: 17px; }
 
         /* 임대 여정 = 점선 길 위 이정표 */
         .journey { position: relative; display: inline-flex; align-self: flex-start; align-items: center; }
@@ -1873,6 +1850,10 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .way { position: relative; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 4px; margin-right: 18px; cursor: var(--cur-hand);
             border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: linear-gradient(180deg, #132A44, #0C1D31); color: #CBD6E1; font-family: inherit; transition: .15s; }
         .way:last-child { margin-right: 0; }
+        .way.way-all { margin-right: 30px; } /* v322: [임대 전체]와 단계 사이 띄움 */
+        @media (max-width: 1799px) { /* v322: [임대 전체] 늘어난 만큼 좁혀서 보관소가 1600px에서도 한 줄에 */
+            .way { margin-right: 10px; gap: 6px; padding-right: 12px; } .way .way-lbl { letter-spacing: 0; }
+            .way.way-all { margin-right: 16px; padding-left: 12px; } .way.way-all .way-seal { display: none; } }
         .way:hover { border-color: rgba(214,180,106,.7); }
         .way:focus-visible { outline: 2px solid var(--gold-hi-c); outline-offset: 2px; }
         .way-seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
@@ -1971,7 +1952,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .sect.lit { background: linear-gradient(180deg, rgba(242,201,76,.20), rgba(242,201,76,.05)); box-shadow: inset 0 3px 0 #F2C94C; }
         .sect.lit .sect-h { color: #F3D68C; }
         .sect.lit .sect-h b { color: #FFE7A3; text-shadow: 0 0 10px rgba(242,201,76,.5); }
-        .sect.lit .banner:not(.active):not(.banner-add), .sect.lit .way:not(.active):not(.warn) { border-color: rgba(242,201,76,.45); }
+        .sect.lit .banner:not(.active), .sect.lit .way:not(.active):not(.warn) { border-color: rgba(242,201,76,.45); }
         .sect.hush { opacity: .6; filter: saturate(.6); }
         .banner.active .bn-n, .way.active .way-n { color: #1A1206; }
         .way.warn .way-n { color: #FFE1CC; }
@@ -2004,7 +1985,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
         /* 17차-2: 게스트(읽기 전용) — 쓰기·다운로드 버튼 숨김 (함수 쪽 guestBlocked 가드 + DB 정책이 이중으로 막음) */
         body.is-guest #dlWrap, body.is-guest .m-add, body.is-guest .filter-side-tools button[onclick="openModalForAdd()"],
-        body.is-guest .group-move-wrap, body.is-guest #groupAddBtn, body.is-guest #restoreLinkBtn,
+        body.is-guest .group-move-wrap, body.is-guest #restoreLinkBtn,
         body.is-guest #detailDeleteBtn, body.is-guest #detailSaveBtn, body.is-guest .as-input-wrap, body.is-guest #detailMemoList .del,
         body.is-guest #locationModal .btn-primary, body.is-guest .hf-pop-btn, body.is-guest .mc-ab.done { display: none !important; }
         body.is-guest #detailModal .detail-hero button[id^="detailPick"] { pointer-events: none; }
@@ -2065,27 +2046,55 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .way-seal { width: 28px; height: 28px; }
         /* 검색줄: 테두리·배경 없이 성채 배경 위에 컨트롤만 떠 있게 (오른쪽 끝 맞출 필요 자체가 없어짐) */
         .filter-box { background: transparent; border: none; margin: 6px 30px 8px; padding: 6px 2px; }
-        /* v321: 그룹 숨김 눈 버튼 (전체·판매·임대 오른쪽 · 같은 판 모양 정사각형) */
-        .std-eye { position: relative; flex-shrink: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: var(--cur-hand);
-            border: 1px solid rgba(214,180,106,.22); border-radius: 8px; color: #CFD8E2; background: linear-gradient(180deg, rgba(21,40,64,.72), rgba(9,20,35,.72));
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.05); transition: border-color .2s, color .2s; }
-        .std-eye svg { width: 21px; height: 21px; }
-        .std-eye:hover { border-color: rgba(214,180,106,.6); color: #F3D68C; }
-        .std-eye:focus-visible { outline: 2px solid var(--gold-hi-c); outline-offset: 2px; }
-        .std-eye.open { color: #F3D68C; border-color: rgba(243,214,140,.7); }
-        .std-eye.is-off { color: #6F7886; }
-        .std-eye .eye-n { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #DDB660; color: #1A1206;
-            font: 700 11px/17px var(--display-c); text-align: center; font-variant-numeric: tabular-nums; }
+        /* v322: [그룹 설정] 버튼 (판매·임대 칸과 같은 판) + 떠오르는 그룹 패널 (배경 그대로 · 버튼 아래) */
+        .standard.std-grp { width: auto; padding: 0 18px 0 16px; }
+        .standard.std-grp .dt-ic { color: #E0BE72; }
+        .standard.std-grp.open { border-color: rgba(243,214,140,.75); box-shadow: 0 0 0 1px rgba(243,214,140,.25), inset 0 1px 0 rgba(255,255,255,.05); }
+        .std-grp .eye-n { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #DDB660; color: #1A1206;
+            font: 700 11px/18px var(--display-c); text-align: center; font-variant-numeric: tabular-nums; }
+        @media (max-width: 1279px) { .standard.std-grp { padding: 0; width: 56px; justify-content: center; } .std-grp .std-lbl { display: none; } }
+        @media (max-width: 880px) { .standard.std-grp { display: none; } }
         .banner.is-hid { border-style: dashed !important; opacity: .55; }
-        .banner.is-hid.active { opacity: 1; }
-        .group-edit-eye { background: none; border: 1px solid #e1e5e8; color: #4a5560; width: 32px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-xs); cursor: var(--cur-hand); padding: 0; }
-        .group-edit-eye svg { width: 17px; height: 17px; }
-        .group-edit-eye:hover { background: #f1f3f5; }
-        .group-edit-eye.off { color: #a9b0b6; }
-        .group-edit-row.is-hid .group-edit-name { color: #a9b0b6; }
         .group-move-item.is-hid, .grp-menu button.is-hid { opacity: .6; }
         .group-move-item small, .grp-menu button small { margin-left: 6px; font-size: 10.5px; color: #8a8f94; }
-        @media (max-width: 880px) { .std-eye { display: none; } }
+        .gp { position: fixed; z-index: 1200; width: 380px; max-height: min(620px, calc(100vh - 24px)); display: flex; flex-direction: column;
+            background: linear-gradient(180deg, #16243B, #0E182A); color: #E6E9EE; border: 1px solid rgba(214,180,106,.32); border-radius: 14px;
+            box-shadow: 0 2px 0 rgba(255,255,255,.04) inset, 0 24px 48px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.35);
+            font-family: 'Pretendard', var(--sans-c, sans-serif); opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .16s, transform .16s; }
+        .gp.open { opacity: 1; transform: none; pointer-events: auto; }
+        .gp::before { content: ''; position: absolute; top: -7px; left: var(--gp-arrow, 28px); width: 12px; height: 12px; transform: rotate(45deg);
+            background: #16243B; border-left: 1px solid rgba(214,180,106,.32); border-top: 1px solid rgba(214,180,106,.32); }
+        .gp-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .gp-h svg { width: 19px; height: 19px; color: #E0BE72; }
+        .gp-t { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+        .gp-n { margin-left: auto; font-size: 12px; color: #E0BE72; }
+        .gp-x { width: 28px; height: 28px; border: 0; background: none; color: #9AA4B2; font-size: 20px; line-height: 1; border-radius: 6px; cursor: var(--cur-hand); }
+        .gp-x:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .gp-list { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .gp-row { position: relative; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 6px 0 12px; border-radius: 9px; background: rgba(255,255,255,.045); border: 1px solid transparent; }
+        .gp-row:hover { background: rgba(255,255,255,.075); }
+        .gp-row.drag { background: #22324F; border-color: rgba(214,180,106,.5); box-shadow: 0 10px 22px rgba(0,0,0,.45); z-index: 2; }
+        .gp-dot { position: relative; width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(255,255,255,.06); cursor: var(--cur-hand); }
+        .gp-dot input { position: absolute; inset: -6px; opacity: 0; cursor: var(--cur-hand); width: 24px; height: 24px; padding: 0; border: 0; }
+        .gp-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: var(--cur-hand); }
+        .gp-name:hover { text-decoration: underline dotted rgba(255,255,255,.35); text-underline-offset: 3px; }
+        .gp-row.is-hid .gp-name { color: #6F7A8A; }
+        .gp-row.is-hid .gp-dot { opacity: .4; }
+        .gp-ib { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 7px; color: #E0BE72; cursor: var(--cur-hand); padding: 0; flex-shrink: 0; }
+        .gp-ib svg { width: 18px; height: 18px; }
+        .gp-ib:hover { background: rgba(255,255,255,.08); }
+        .gp-row.is-hid .gp-eye { color: #6F7A8A; }
+        .gp-del { color: #C98A7A; opacity: 0; font-size: 16px; }
+        .gp-row:hover .gp-del { opacity: 1; }
+        .gp-del:hover { background: rgba(201,138,122,.15); }
+        .gp-grip { color: #6F7A8A; cursor: grab; touch-action: none; }
+        .gp-grip:active { cursor: grabbing; }
+        .gp-f { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+        .gp-f input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.25); color: #E6E9EE; font: inherit; font-size: 13.5px; }
+        .gp-f input::placeholder { color: #6F7A8A; }
+        .gp-f input:focus { outline: none; border-color: rgba(224,190,114,.6); }
+        .gp-add { height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #F2D58E, #D6AE57); color: #1A1206; font: inherit; font-weight: 700; font-size: 13.5px; cursor: var(--cur-hand); white-space: nowrap; }
+        .gp-add:hover { filter: brightness(1.06); }
         @media (max-width: 1700px) { .standard { width: 116px; } .standard .std-num { font-size: 20px; } }
         @media (max-width: 1420px) { .standard { width: 100px; padding: 0 10px; } .standard .std-num { font-size: 18px; } .standard .dt-ic { width: 18px; height: 18px; } }
 
@@ -2108,13 +2117,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         @media (max-width: 880px) {
             .m-only { display: revert !important; }
 
-            /* ---- 상단: 로고 줄 + 4칸(전체/판매/임대/봉화) ---- */
+            /* ---- 상단: 로고 줄 + 2칸(전체/봉화) · v322 판매·임대 칸 없앰 ---- */
             .navbar { position: relative; display: block; padding: calc(10px + env(safe-area-inset-top)) 12px 0; gap: 0; }
             .navbar-left { display: block; }
             .brand-logo-wrap { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; width: 34px; height: 34px; }
             .brand-logo-wrap .brand-logo { width: 34px; height: 34px; }
             .navbar-left-stack { width: 100%; gap: 0; }
-            .navbar-line-top { display: grid; grid-template-columns: 1fr 1fr 1fr 1.15fr; gap: 7px; row-gap: 10px; align-items: stretch; }
+            .navbar-line-top { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; row-gap: 10px; align-items: stretch; }
             .crest-text { grid-column: 1 / -1; display: flex !important; height: 34px; justify-content: center; padding-left: 44px; width: auto; min-width: 0; }
             .crest-title { font-size: 17px; letter-spacing: 2.5px; }
             .crest-motto { display: none !important; }
@@ -2159,7 +2168,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .campaign .sect-h { display: none; }
             .campaign .sect.hush { opacity: .55; }
             .banners, .vault { flex-wrap: nowrap; gap: 6px; }
-            .banners .banner:first-child, .banner.banner-add { display: none; }
+            .banners .banner:first-child { display: none; }
             .journey { gap: 6px; }
             .journey::before { display: none; }
             .banner, .way, .tome { height: 34px !important; min-width: 0; padding: 0 11px !important; margin: 0 !important; gap: 6px; border-radius: 999px; font-size: 13px; }
@@ -3093,17 +3102,12 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         </div>
     </div>
 
-    <div id="groupEditModal" class="modal">
-        <div class="modal-content" style="width: 460px;">
-            <div class="modal-header">
-                <span style="font-size: 16px; font-weight: bold; color: #2d3436;">🗂️ 그룹 편집</span>
-                <span class="close" onclick="closeGroupEditModal()" role="button" tabindex="0" aria-label="닫기" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">&times;</span>
-            </div>
-            <div id="groupEditList"></div>
-            <div class="group-edit-add-row">
-                <input type="text" id="newGroupNameInput" placeholder="새 그룹 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewGroupFromModal();}">
-                <button type="button" class="btn btn-primary" onclick="addNewGroupFromModal()">+ 새 그룹</button>
-            </div>
+    <div id="groupPanel" class="gp" role="dialog" aria-label="그룹 설정" hidden>
+        <div class="gp-h"><span id="gpIc"></span><span class="gp-t">그룹 설정</span><span class="gp-n" id="gpCount"></span><button type="button" class="gp-x" onclick="closeGroupPanel()" aria-label="닫기">&times;</button></div>
+        <div class="gp-list" id="groupEditList"></div>
+        <div class="gp-f">
+            <input type="text" id="newGroupNameInput" placeholder="새 그룹 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewGroupFromModal();}">
+            <button type="button" class="gp-add" onclick="addNewGroupFromModal()">+ 새 그룹</button>
         </div>
     </div>
 
@@ -3243,7 +3247,6 @@ function showSyncStatus(msg, isError) {
         const ALL_GROUP_KEY = '__ALL__';
         let groupColors = {}; // { [groupId]: '#hexColor' } — dashboardSettings.groupColors에 저장됨
         let hiddenGroups = new Set(); // v321: 숨긴 그룹 id — dashboardSettings.hiddenGroups (칩만 숨김 · 업체는 전체·검색·AS에 그대로)
-        let showHiddenGroups = false; // v321: 눈 버튼으로 숨긴 그룹 잠깐 펼치기 (저장 안 함)
         const GROUP_COLOR_PALETTE = ['#F2C94C', '#6FCF97', '#56CCF2', '#BB6BD9', '#F2994A', '#EB5757', '#9CCC65', '#64B5F6'];
         let lastBackupAtIso = null;
         /* ----- 2026-10-03 12차: 헤더 필터 상태 -----
@@ -3258,7 +3261,7 @@ function showSyncStatus(msg, isError) {
         let lastRenderedItems = []; // 지금 표에 보이는 업체 (다운로드 "지금 보이는 업체"용)
         let exportVisibleMode = false;
         const NEW_BADGE_MONTHS = 2; // 판매 업체 설치일(설치날짜 항목)로부터 이 개월 수 이내면 NEW 표시
-        const DIVISION_ICONS = {"all": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 21.5h19\"/><path d=\"M8 21.5V11l4-5.5 4 5.5v10.5\"/><path d=\"M12 2v3.5M10.9 3.2h2.2\"/><path d=\"M10.4 21.5v-3.6a1.6 1.6 0 0 1 3.2 0v3.6\"/><path d=\"M12 11.3l.9 1.3-.9 1.3-.9-1.3z\"/><path d=\"M4 21.5v-9L5.75 9 7.5 12.5v9\"/><path d=\"M5.75 9V7.3\"/><path d=\"M16.5 21.5v-9L18.25 9 20 12.5v9\"/><path d=\"M18.25 9V7.3\"/><path d=\"M5.75 15v2M18.25 15v2\"/></svg>", "sale": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.5 17.5L3.5 6.5v-3h3l11 11\"/><path d=\"M13 19l6-6\"/><path d=\"M16 16l3.2 3.2\"/><circle cx=\"20.1\" cy=\"20.1\" r=\"1.1\"/><path d=\"M12.7 8.3l4.8-4.8h3v3l-4.8 4.8\"/><path d=\"M8.3 12.7l-1.8 1.8M11.3 15.7l-1.8 1.8\"/><path d=\"M5 13l6 6\"/><path d=\"M8 16l-3.2 3.2\"/><circle cx=\"3.9\" cy=\"20.1\" r=\"1.1\"/></svg>", "lease": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.2 16.5L2.8 8.3l4.9 3.6L12 4.5l4.3 7.4 4.9-3.6-1.4 8.2z\"/><rect x=\"4\" y=\"18.5\" width=\"16\" height=\"2.5\" rx=\"1.1\"/><path d=\"M12 11l1.1 1.6L12 14.2l-1.1-1.6z\"/></svg>"};
+        const DIVISION_ICONS = {"all": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 21.5h19\"/><path d=\"M8 21.5V11l4-5.5 4 5.5v10.5\"/><path d=\"M12 2v3.5M10.9 3.2h2.2\"/><path d=\"M10.4 21.5v-3.6a1.6 1.6 0 0 1 3.2 0v3.6\"/><path d=\"M12 11.3l.9 1.3-.9 1.3-.9-1.3z\"/><path d=\"M4 21.5v-9L5.75 9 7.5 12.5v9\"/><path d=\"M5.75 9V7.3\"/><path d=\"M16.5 21.5v-9L18.25 9 20 12.5v9\"/><path d=\"M18.25 9V7.3\"/><path d=\"M5.75 15v2M18.25 15v2\"/></svg>", "lease": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.2 16.5L2.8 8.3l4.9 3.6L12 4.5l4.3 7.4 4.9-3.6-1.4 8.2z\"/><rect x=\"4\" y=\"18.5\" width=\"16\" height=\"2.5\" rx=\"1.1\"/><path d=\"M12 11l1.1 1.6L12 14.2l-1.1-1.6z\"/></svg>"};
         let columnSort = { key: null, dir: 'asc' }; // 테이블 헤더 클릭 정렬 상태
 
         /* ----- 관리자/일반 사용자 역할(role) 판별 -----
@@ -3343,8 +3346,6 @@ function showSyncStatus(msg, isError) {
                 badge.title = guest ? '방문용 계정(읽기 전용) — 보기만 할 수 있어요' : '클릭하면 무기고 (아이콘 고르기 · 닉네임 바꾸기)';
             }
 
-            const groupAddBtn = document.getElementById('groupAddBtn');
-            if (groupAddBtn) groupAddBtn.style.display = admin ? '' : 'none';
 
             const restoreLinkBtn = document.getElementById('restoreLinkBtn');
             if (restoreLinkBtn) restoreLinkBtn.style.display = admin ? '' : 'none';
@@ -3655,65 +3656,6 @@ function showSyncStatus(msg, isError) {
             }
         }
 
-        /* 2026-09-16 추가: 고유넘버 항목 재구성 — 기존 "설치자"(kioId 칸)/"키오드민"(kioAdminId 칸)을 없애고
-           kioId 칸은 새로운 빈 "키오에듀ID"로, kioAdminId 칸은 두 값을 합친 "그외"로 한 번만 옮겨담는 1회성 마이그레이션.
-           dashboardSettings.kioMigrationDone 플래그로 다시 실행되지 않게 막아둠 (여러 명이 같이 써도 안전하게 관리자만 실행). */
-        async function migrateKioFieldsIfNeeded() {
-            if (dashboardSettings && dashboardSettings.kioMigrationDone) return;
-            if (!isAdminUser()) return; // 일반 사용자 화면에서는 굳이 쓰기 작업을 시도하지 않음 (다음 관리자 로그인 때 실행됨)
-
-            const updates = [];
-            groupOrder.forEach(gk => {
-                (allGroupsData[gk] || []).forEach(item => {
-                    const oldInstaller = (item.kioId || '').trim();
-                    const oldKioAdmin = (item.kioAdminId || '').trim();
-                    if (!oldInstaller && !oldKioAdmin) return;
-                    const parts = [];
-                    if (oldInstaller) parts.push(`설치자 ${oldInstaller}`);
-                    if (oldKioAdmin) parts.push(`키오드민 ${oldKioAdmin}`);
-                    const etcVal = parts.join(', ');
-                    item.kioId = '';
-                    item.kioAdminId = etcVal;
-                    updates.push({ id: item.id, kio_id: '', kio_admin_id: etcVal });
-                });
-            });
-
-            try {
-                if (updates.length > 0) {
-                    await Promise.all(updates.map(u =>
-                        sb.from('companies').update({ kio_id: u.kio_id, kio_admin_id: u.kio_admin_id }).eq('id', u.id)
-                    ));
-                }
-                dashboardSettings = Object.assign({}, dashboardSettings, { kioMigrationDone: true });
-                await persistAppSettings({ dashboard_settings: dashboardSettings });
-            } catch (err) {
-                console.error('고유넘버 마이그레이션 실패:', err);
-                // 실패해도 화면은 이미 새 값으로 바뀌어 보이는 상태라, 다음 로드 때 플래그가 없으니 다시 시도됨
-            }
-        }
-
-        /* 2026-09-16 추가: 예전에 "설치자"/"키오드민"으로 커스텀 이름표를 바꿔뒀던 게 kioId/kioAdminId 필드에
-           그대로 남아있어서, 항목을 "키오에듀ID"/"그외"로 재구성해도 화면엔 옛날 이름표가 계속 보이던 버그 수정.
-           kioMigrationDone과는 별도 플래그(kioLabelsReset)로 딱 한 번만 정리함. */
-        async function resetStaleKioLabelsIfNeeded() {
-            if (dashboardSettings && dashboardSettings.kioLabelsReset) return;
-            if (!isAdminUser()) return;
-
-            const hadCustomKioId = customFieldLabels.kioId !== undefined;
-            const hadCustomKioAdminId = customFieldLabels.kioAdminId !== undefined;
-            if (hadCustomKioId) delete customFieldLabels.kioId;
-            if (hadCustomKioAdminId) delete customFieldLabels.kioAdminId;
-
-            dashboardSettings = Object.assign({}, dashboardSettings, { kioLabelsReset: true });
-            try {
-                const partial = { dashboard_settings: dashboardSettings };
-                if (hadCustomKioId || hadCustomKioAdminId) partial.field_labels = customFieldLabels;
-                await persistAppSettings(partial);
-            } catch (err) {
-                console.error('고유넘버 이름표 초기화 실패:', err);
-            }
-        }
-
         // 로그인 화면을 거치지 않고 이미 로그인돼 있던 세션이 복구되는 경우와, 방금 로그인 버튼을 눌러 성공한 경우가
         // 거의 동시에 겹치면 초기화(initApp)가 두 번 실행돼서 기본 그룹이 중복 생성될 수 있었음 - 이를 막는 안전장치
         let appInitStarted = false;
@@ -3725,8 +3667,6 @@ function showSyncStatus(msg, isError) {
                 await loadAllDataFromSupabase();
                 // 2026-10-03 12차: 임대 기간이 끝나도 자동으로 "종료" 처리하지 않음 → "회수대기" 단계로 보이고,
                 // 기기를 회수한 뒤 상세팝업에서 직접 "종료"로 바꾸는 방식 (옛 자동 종료 함수는 v267에서 지움)
-                await migrateKioFieldsIfNeeded();
-                await resetStaleKioLabelsIfNeeded();
                 renderGroupTabs();
                 loadSettings();
                 applyFieldLabels();
@@ -3747,7 +3687,7 @@ function showSyncStatus(msg, isError) {
                         { open: () => shown('modal'), close: closeModal },
                         { open: () => shown('detailModal'), close: closeDetailModal },
                         { open: () => shown('locationModal'), close: closeLocationModal },
-                        { open: () => shown('groupEditModal'), close: closeGroupEditModal },
+                        { open: () => !document.getElementById('groupPanel').hidden, close: closeGroupPanel },
                         { open: () => { const p = document.getElementById('rpPanel'); return !!p && !p.hidden; }, close: () => window.RheaPhoto && RheaPhoto.closePanel() },
                         { open: () => bodyHas('um-open'), close: closeUserMenu },
                         { open: () => { const w = document.getElementById('dlWrap'); return !!w && w.classList.contains('open'); }, close: closeDownloadMenu },
@@ -3947,7 +3887,7 @@ function showSyncStatus(msg, isError) {
             const sect = e.target.closest && e.target.closest('#hfGroupBox, #hfStageBox');
             if (!sect || e.target.closest('button')) return;
             // 17차-1: 빈 곳 = 그 구분 "전체" 보기 → 임대 단계(회수대기 등)·판매 그룹 선택도 풀어줌 (안 풀면 이미 임대일 때 반응 없음)
-            if (sect.id === 'hfGroupBox') { currentGroup = ALL_GROUP_KEY; setDivision('sale'); }
+            if (sect.id === 'hfGroupBox') switchGroup(ALL_GROUP_KEY);
             else { leaseStage = null; setDivision('lease'); }
         });
 
@@ -3992,10 +3932,11 @@ function showSyncStatus(msg, isError) {
             const base = { stage: null, ended: false, nw: false, as: false };
 
             // 1줄: 구분 깃발 (Standards) — 최상위라서 숫자는 항상 전체 기준
-            tabsEl.innerHTML = [['all', '전체'], ['sale', '판매'], ['lease', '임대']].map(([d, label]) => `
-                <button type="button" class="standard ${currentDivision === d ? 'active' : ''}" role="tab" aria-selected="${currentDivision === d}" onclick="setDivision('${d}')">
-                    ${DIVISION_ICONS[d]}<span class="std-lbl">${label}</span><span class="std-num">${count(Object.assign({}, base, { division: d, group: ALL_GROUP_KEY }))}</span>
-                </button>`).join('') + groupEyeBtnHtml();
+            // v322: [판매][임대] 탭 없앰 (판매/임대는 기기 단위 → 줄마다 표시 · 임대는 아래 임대 여정 [임대 전체]) → [전체] 하나 = 모든 조건 풀기
+            tabsEl.innerHTML = `
+                <button type="button" class="standard ${isWideView() ? 'active' : ''}" onclick="setDivision('all')" title="모든 조건 풀고 전체 업체 보기">
+                    ${DIVISION_ICONS.all}<span class="std-lbl">전체</span><span class="std-num">${count(Object.assign({}, base, { division: 'all', group: ALL_GROUP_KEY }))}</span>
+                </button>` + groupEyeBtnHtml();
 
             // 1줄: 봉화 = AS 요청 (탭·그룹과 상관없이 항상 전체 기준). 업체 목록은 마우스를 올리면 말풍선으로
             const asPanel = document.getElementById('asPanel');
@@ -4022,23 +3963,26 @@ function showSyncStatus(msg, isError) {
 
             // 2줄: 그룹 (문장 배너) · v313: 판매·임대 상관없이 그 그룹 업체 전부
             const groupBox = document.getElementById('hfGroupBox');
-            const groupChips = groupOrder.filter(g => showHiddenGroups || !isGroupHidden(g) || currentGroup === g).map(g => {
+            const groupChips = groupOrder.filter(g => !isGroupHidden(g) || currentGroup === g).map(g => {
                 const n = count(Object.assign({}, base, { division: 'all', group: g, ended: endedOnly })); // 그룹 업체 수 · v320: 종료 보기 중이면 그 그룹 종료 업체 수
                 const col = getGroupColor(g);
                 return `<button type="button" class="banner ${currentGroup === g ? 'active' : ''} ${n ? '' : 'is-zero'} ${isGroupHidden(g) ? 'is-hid' : ''}" onclick="switchGroup('${g}')"${isGroupHidden(g) ? ' title="숨긴 그룹"' : ''}>
                     <span class="bn-sig" style="background:${col};color:${col};"></span><span class="bn-lbl">${escapeHtml(groupNames[g] || '-')}</span><span class="bn-n">${n}</span></button>`;
             }).join('');
-            const addBtn = isAdminUser() ? `<button type="button" class="banner banner-add" id="groupAddBtn" onclick="openGroupEditModal()" title="그룹 추가 · 이름 · 순서 · 색 편집" aria-label="그룹 편집">+</button>` : '';
-            const saleAll = count(Object.assign({}, base, { division: endedOnly ? 'all' : 'sale', group: ALL_GROUP_KEY, ended: endedOnly }));
+            const grpAll = count(Object.assign({}, base, { division: 'all', group: ALL_GROUP_KEY, ended: endedOnly })); // v322: 판매 전체 아님 (그룹만 풀기)
             groupBox.innerHTML = `<div class="sect-h">BANNERS <b>그룹</b></div><div class="banners">
-                <button type="button" class="banner ${currentGroup === ALL_GROUP_KEY && currentDivision === 'sale' ? 'active' : ''}" onclick="switchGroup('${ALL_GROUP_KEY}'); setDivision('sale')"><span class="bn-lbl">전체</span><span class="bn-n">${saleAll}</span></button>${groupChips}${addBtn}</div>`;
-            groupBox.classList.toggle('lit', currentDivision === 'sale' || currentGroup !== ALL_GROUP_KEY);
+                <button type="button" class="banner ${currentGroup === ALL_GROUP_KEY && currentDivision === 'all' && !leaseStage ? 'active' : ''}" onclick="switchGroup('${ALL_GROUP_KEY}')"><span class="bn-lbl">전체</span><span class="bn-n">${grpAll}</span></button>${groupChips}</div>`;
+            groupBox.classList.toggle('lit', currentGroup !== ALL_GROUP_KEY);
             groupBox.classList.toggle('hush', currentDivision === 'lease');
 
             // 2줄: 임대 여정 (지도 위 이정표)
             const stageBox = document.getElementById('hfStageBox');
+            const leaseN = count({ division: 'lease', group: ALL_GROUP_KEY, stage: null, ended: false, nw: false, as: false });
+            const leaseOn = currentDivision === 'lease' && !leaseStage && !endedOnly;
+            // v322: [임대 전체] = 옛 1줄 [임대] 탭 자리 (다시 누르면 전체로)
+            const leaseAllHtml = `<button type="button" class="way way-all ${leaseOn ? 'active' : ''} ${leaseN ? '' : 'is-zero'}" onclick="setDivision(${leaseOn ? "'all'" : "'lease'"})" title="임대 기기가 있는 업체 전부"><span class="way-seal">${DIVISION_ICONS.lease.replace('dt-ic', 'st-ic')}</span><span class="way-lbl">임대 전체</span><span class="way-n">${leaseN}</span></button>`;
             const stages = [['upcoming', '예정', false], ['ongoing', '임대중', false], ['expiring', '종료임박', true], ['awaiting', '회수대기', true]];
-            stageBox.innerHTML = `<div class="sect-h">LEASE JOURNEY <b>임대 여정</b><i>예정 → 임대중 → 종료임박 → 회수대기</i></div><div class="journey">${stages.map(([st, label, warn]) => {
+            stageBox.innerHTML = `<div class="sect-h">LEASE JOURNEY <b>임대 여정</b><i>예정 → 임대중 → 종료임박 → 회수대기</i></div><div class="journey">${leaseAllHtml}${stages.map(([st, label, warn]) => {
                 const n = count({ division: 'lease', group: ALL_GROUP_KEY, stage: st, ended: false, nw: false, as: false });
                 return `<button type="button" class="way ${leaseStage === st ? 'active' : ''} ${warn && n ? 'warn' : ''} ${n ? '' : 'is-zero'}" data-stage="${st}" onclick="setLeaseStage('${st}')"><span class="way-seal">${STAGE_ICONS[st]}</span><span class="way-lbl">${label}</span><span class="way-n">${n}</span></button>`;
             }).join('')}</div>`;
@@ -4363,51 +4307,96 @@ function generateUniqueId() {
             }
         }
 
-        /* ----- 그룹편집 팝업 (새그룹 / 삭제 / 색상변경 / 이름변경) — 탭 더블클릭·우클릭을 대체함 ----- */
-        function openGroupEditModal() {
+        /* ----- v322: 그룹 설정 패널 (떠오르는 창 · 새그룹 / 삭제 / 색 / 이름 / 숨김 / 끌어서 순서) — [그룹 설정] 버튼 하나 ----- */
+        const GRIP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+        let gpAnchorId = null;
+        function openGroupPanel(btn) {
             if (!isAdminUser()) { alert('그룹 편집은 관리자만 할 수 있어요.'); return; }
+            const p = document.getElementById('groupPanel');
+            const id = btn && btn.id;
+            if (!p.hidden && p.classList.contains('open') && gpAnchorId === id) { closeGroupPanel(); return; }
+            gpAnchorId = id || null;
+            document.getElementById('gpIc').innerHTML = GRP_SVG;
             renderGroupEditList();
-            document.getElementById('groupEditModal').style.display = 'flex';
+            p.hidden = false;
+            placeGroupPanel();
+            requestAnimationFrame(() => p.classList.add('open'));
+            setGrpBtnOpen(true);
         }
-
-        function closeGroupEditModal() {
-            document.getElementById('groupEditModal').style.display = 'none';
+        function placeGroupPanel() {
+            const p = document.getElementById('groupPanel');
+            const a = gpAnchorId && document.getElementById(gpAnchorId);
+            if (!a) { p.style.left = '50%'; p.style.top = '120px'; return; }
+            const r = a.getBoundingClientRect(), w = p.offsetWidth;
+            const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+            p.style.left = left + 'px';
+            p.style.top = (r.bottom + 10) + 'px';
+            p.style.setProperty('--gp-arrow', Math.max(14, Math.min(w - 26, r.left + r.width / 2 - left - 6)) + 'px');
         }
+        function closeGroupPanel() {
+            const p = document.getElementById('groupPanel');
+            if (p.hidden) return;
+            p.classList.remove('open');
+            setGrpBtnOpen(false);
+            setTimeout(() => { if (!p.classList.contains('open')) p.hidden = true; }, 170);
+        }
+        function gpIsOpen() { const p = document.getElementById('groupPanel'); return !!p && !p.hidden && p.classList.contains('open'); }
+        function setGrpBtnOpen(on) { const b = document.getElementById('grpBtn'); if (b) b.classList.toggle('open', on); }
+        document.addEventListener('pointerdown', (e) => {
+            const p = document.getElementById('groupPanel');
+            if (!p || p.hidden || p.contains(e.target) || e.target.closest('#grpBtn')) return;
+            closeGroupPanel();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGroupPanel(); });
+        window.addEventListener('resize', () => { const p = document.getElementById('groupPanel'); if (p && !p.hidden) placeGroupPanel(); });
 
         function renderGroupEditListIfOpen() {
-            const modal = document.getElementById('groupEditModal');
-            if (modal && modal.style.display === 'flex') renderGroupEditList();
+            const p = document.getElementById('groupPanel');
+            if (p && !p.hidden) renderGroupEditList();
         }
 
         function renderGroupEditList() {
             const list = document.getElementById('groupEditList');
-            // "전체"는 항상 맨 앞에 고정이라 순서변경 목록에는 안 넣음 — 실제 그룹(groupOrder)만 순서 바꿀 수 있음
-            list.innerHTML = groupOrder.map((key, idx) => `
-                <div class="group-edit-row ${isGroupHidden(key) ? 'is-hid' : ''}">
-                    <div class="group-edit-order">
-                        <button type="button" class="group-edit-order-btn" onclick="moveGroupOrder('${key}', -1)" title="위로 이동" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                        <button type="button" class="group-edit-order-btn" onclick="moveGroupOrder('${key}', 1)" title="아래로 이동" ${idx === groupOrder.length - 1 ? 'disabled' : ''}>▼</button>
-                    </div>
-                    <input type="color" class="group-edit-swatch" value="${getGroupColor(key)}"
-                        onchange="changeGroupColor('${key}', this.value)" title="그룹 색상 변경">
-                    <span class="group-edit-name" onclick="renameGroupFromModal('${key}')" title="클릭하여 이름 변경">${escapeHtml(groupNames[key])}</span>
-                    <button type="button" class="group-edit-eye ${isGroupHidden(key) ? 'off' : ''}" onclick="toggleGroupHidden('${key}')" title="${isGroupHidden(key) ? '숨김 중 · 누르면 보이기' : '누르면 숨기기 (데이터는 그대로)'}" aria-label="숨기기">${isGroupHidden(key) ? EYE_OFF_SVG : EYE_SVG}</button>
-                    <button type="button" class="group-edit-del" onclick="deleteGroupPrompt('${key}')" title="그룹 삭제">삭제</button>
-                </div>
-            `).join('');
+            document.getElementById('gpCount').textContent = groupOrder.length + '개 그룹' + (hiddenGroups.size ? ` · 숨김 ${hiddenGroups.size}` : '');
+            list.innerHTML = groupOrder.map(key => {
+                const hid = isGroupHidden(key);
+                return `<div class="gp-row ${hid ? 'is-hid' : ''}" data-g="${escapeHtml(key)}">
+                    <span class="gp-dot" style="background:${getGroupColor(key)}" title="색 바꾸기"><input type="color" value="${getGroupColor(key)}" onchange="changeGroupColor('${key}', this.value)" aria-label="그룹 색"></span>
+                    <span class="gp-name" onclick="renameGroupFromModal('${key}')" title="눌러서 이름 바꾸기">${escapeHtml(groupNames[key])}</span>
+                    <button type="button" class="gp-ib gp-del" onclick="deleteGroupPrompt('${key}')" title="그룹 삭제" aria-label="삭제">✕</button>
+                    <button type="button" class="gp-ib gp-eye" onclick="toggleGroupHidden('${key}')" title="${hid ? '숨김 중 · 누르면 보이기' : '누르면 숨기기 (데이터는 그대로)'}" aria-label="${hid ? '보이기' : '숨기기'}">${hid ? EYE_OFF_SVG : EYE_SVG}</button>
+                    <span class="gp-ib gp-grip" title="끌어서 순서 바꾸기" onpointerdown="gpDragStart(event)">${GRIP_SVG}</span>
+                </div>`;
+            }).join('');
+            if (!document.getElementById('groupPanel').hidden) placeGroupPanel();
         }
 
-        // 그룹편집 팝업에서 ▲▼로 그룹 탭 순서를 바꾸면, 메인 화면 탭 순서도 바로 바뀌고 Supabase sort_order에도 저장됨
-        async function moveGroupOrder(groupKey, direction) {
-            if (!isAdminUser()) { alert('그룹 순서 변경은 관리자만 할 수 있어요.'); return; }
-            const idx = groupOrder.indexOf(groupKey);
-            const newIdx = idx + direction;
-            if (idx === -1 || newIdx < 0 || newIdx >= groupOrder.length) return;
-
-            [groupOrder[idx], groupOrder[newIdx]] = [groupOrder[newIdx], groupOrder[idx]];
+        // ⠿ 끌어서 순서 바꾸기 → 놓으면 메인 그룹 줄 순서도 바뀌고 Supabase sort_order 저장
+        function gpDragStart(e) {
+            const row = e.target.closest('.gp-row'); if (!row) return;
+            e.preventDefault();
+            const list = row.parentElement;
+            row.classList.add('drag');
+            const move = (ev) => {
+                const rows = [...list.querySelectorAll('.gp-row:not(.drag)')];
+                const after = rows.find(r => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+                if (after) { if (row.nextElementSibling !== after) list.insertBefore(row, after); }
+                else if (list.lastElementChild !== row) list.appendChild(row);
+            };
+            const up = () => {
+                document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up);
+                row.classList.remove('drag');
+                const next = [...list.querySelectorAll('.gp-row')].map(r => r.dataset.g);
+                const keyOf = (k) => groupOrder.find(g => String(g) === k);
+                if (next.join('|') !== groupOrder.map(String).join('|')) saveGroupOrder(next.map(keyOf));
+            };
+            document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+        }
+        async function saveGroupOrder(order) {
+            if (!isAdminUser()) return;
+            groupOrder = order;
             renderGroupTabs();
             renderGroupEditList();
-
             try {
                 await Promise.all(groupOrder.map((k, i) => sb.from('groups').update({ sort_order: i }).eq('id', k)));
                 showSyncStatus('☁️ 그룹 순서 저장 완료');
@@ -4454,28 +4443,26 @@ function generateUniqueId() {
             }
         }
 
-        /* ----- v321: 그룹 숨기기 — 고르기는 그룹 편집(+) 창 눈 · 펼치기/접기는 전체·판매·임대 오른쪽 눈 버튼 ----- */
+        /* ----- v321/v322: 그룹 숨기기 — 고르기는 그룹 패널 눈 · 숨기면 그룹 줄에서 빠짐 (업체는 전체·검색·AS 그대로) ----- */
         const isGroupHidden = (g) => hiddenGroups.has(String(g));
         const EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
         const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.4 3.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+        const GRP_SVG = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 16S7.5 7.5 16 7.5c3.4 0 6.2 1.3 8.4 3"/><path d="M2.5 16s5 8.5 13.5 8.5c1.1 0 2.1-.1 3.1-.4"/><circle cx="15" cy="16" r="4"/><path d="M22 16h7.5M22 20.5h7.5M22 25h7.5"/></svg>';
         function groupEyeBtnHtml() {
             const n = hiddenGroups.size;
-            if (!n) return `<button type="button" class="std-eye is-off" onclick="openGroupEditModal()" title="숨긴 그룹 없음 · 그룹 편집(+)에서 눈 눌러 숨기기" aria-label="그룹 숨기기">${EYE_SVG}</button>`;
-            return showHiddenGroups
-                ? `<button type="button" class="std-eye open" onclick="toggleHiddenGroups()" title="숨긴 그룹 ${n}개 펼침 · 누르면 다시 숨기기" aria-label="숨긴 그룹 접기">${EYE_SVG}</button>`
-                : `<button type="button" class="std-eye" onclick="toggleHiddenGroups()" title="숨긴 그룹 ${n}개 · 누르면 펼치기" aria-label="숨긴 그룹 펼치기">${EYE_OFF_SVG}<span class="eye-n">${n}</span></button>`;
-        }
-        function toggleHiddenGroups() {
-            showHiddenGroups = !showHiddenGroups;
-            if (!showHiddenGroups && isGroupHidden(currentGroup)) currentGroup = ALL_GROUP_KEY; // 보던 그룹이 접히면 전체로
-            renderTable();
+            return `<button type="button" class="standard std-grp${gpIsOpen() ? ' open' : ''}" id="grpBtn" onclick="openGroupPanel(this)" title="그룹 설정 · 숨김 · 순서${n ? ` (숨김 ${n})` : ''}" aria-label="그룹 설정">
+                <span class="dt-ic">${GRP_SVG}</span><span class="std-lbl">그룹 설정</span>${n ? `<span class="eye-n">${n}</span>` : ''}</button>`;
         }
         async function toggleGroupHidden(groupKey) {
             if (!isAdminUser()) { alert('그룹 숨기기는 관리자만 할 수 있어요.'); return; }
             const k = String(groupKey);
+            if (!hiddenGroups.has(k)) { // v322: 숨기기 전 — 아직 안 끝난 일(회수 안 한 임대·라우터, AS 요청) 있으면 확인
+                const its = getAllGroupsFlatData().filter(i => String(i.groupId) === k && !isEndedItem(i));
+                const lease = its.filter(i => isLeaseItem(i) || activeRouters(i).length).length, as = its.filter(i => i.status === '요청').length;
+                if ((lease || as) && !confirm(`"${groupNames[groupKey] || ''}" 그룹에 아직 안 끝난 업체가 있어요.\n\n` + (lease ? `· 회수 안 한 임대 기기: ${lease}곳\n` : '') + (as ? `· AS 요청: ${as}곳\n` : '') + `\n숨겨도 [전체]·검색·AS 봉화에는 그대로 나와요. 숨길까요?`)) return;
+            }
             hiddenGroups.has(k) ? hiddenGroups.delete(k) : hiddenGroups.add(k);
-            if (!hiddenGroups.size) showHiddenGroups = false;
-            if (!showHiddenGroups && isGroupHidden(currentGroup)) currentGroup = ALL_GROUP_KEY;
+            if (isGroupHidden(currentGroup)) currentGroup = ALL_GROUP_KEY;
             dashboardSettings = Object.assign({}, dashboardSettings, { hiddenGroups: [...hiddenGroups] });
             renderGroupEditList();
             renderTable();
@@ -4488,7 +4475,7 @@ function generateUniqueId() {
             const keepEnded = endedOnly; // v320: 종료 보기는 그룹 눌러도 안 꺼짐 → "평생학습관 + 종료"
             clearSpecialViews();
             endedOnly = keepEnded;
-            if (currentGroup !== ALL_GROUP_KEY) { currentDivision = 'all'; leaseStage = null; } // v313: 그룹은 판매·임대 모든 업체
+            currentDivision = 'all'; leaseStage = null; // v313: 그룹은 판매·임대 모든 업체 · v322: 그룹 [전체]도 임대 보기 풀기
             renderTable();
         }
 
@@ -7006,7 +6993,7 @@ function generateUniqueId() {
                 rental: document.getElementById('toggleRental').checked,
                 unsupported: document.getElementById('toggleUnsupported').checked
             };
-            // dashboardSettings 안에는 groupColors, kioMigrationDone처럼 이 함수가 모르는 다른 키도 같이 들어있을 수 있어서
+            // dashboardSettings 안에는 groupColors, hiddenGroups처럼 이 함수가 모르는 다른 키도 같이 들어있을 수 있어서
             // 통째로 새 객체로 바꿔치기하지 않고 병합함 (안 그러면 그룹 색상 저장한 게 컬럼 토글 한 번에 날아감)
             dashboardSettings = Object.assign({}, dashboardSettings, settings);
             // "종료 업체 표시" 체크박스도 이 화면설정 그룹에 같이 묶여있어서, 여기 바뀔 때마다
@@ -7730,6 +7717,34 @@ function generateUniqueId() {
             reader.readAsArrayBuffer(file);
         }
 
+        /* v322: 무거운 도구는 처음 쓸 때만 받기 (폰 첫 화면이 가벼워짐) — 한 번 받으면 다시 안 받음 */
+        const LIB_URLS = {
+            xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+            exceljs: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js',
+            h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+            jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+        };
+        const libLoads = {};
+        function loadLib(k) {
+            return libLoads[k] || (libLoads[k] = new Promise((ok, no) => {
+                const el = document.createElement('script');
+                el.src = LIB_URLS[k]; el.onload = ok;
+                el.onerror = () => { delete libLoads[k]; el.remove(); no(new Error(k)); };
+                document.head.appendChild(el);
+            }));
+        }
+        function needLibs(keys, fn) {
+            return async function () {
+                const args = arguments, self = this;
+                try { await Promise.all(keys.map(loadLib)); }
+                catch (e) { alert('엑셀/PDF 도구를 못 불러왔어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); if (args[0] && args[0].tagName === 'INPUT') args[0].value = ''; return; }
+                return fn.apply(self, args);
+            };
+        }
+        readExcelFile = needLibs(['xlsx'], readExcelFile);
+        ['ptExportExcel', 'exportSelectedToExcel', 'exportAllGroupsToExcel', 'downloadTemplateExcel'].forEach(n => { window[n] = needLibs(['exceljs'], window[n]); });
+        exportSelectedToPDF = needLibs(['h2c', 'jspdf'], exportSelectedToPDF);
+
         // ===== 엑셀 대량 등록 (새 업체 추가) =====
         function handleExcelUpload(input) {
             if (guestBlocked()) { input.value = ''; return; } // 17차-2 게스트 읽기 전용
@@ -7887,7 +7902,8 @@ function generateUniqueId() {
                     (p.orphanRows ? `\n\n※ 장소명 없는 줄 ${p.orphanRows}개는 위에 업체가 없어서 건너뜀` : '') +
                     xlBadDateText(p, '그 칸은 안 고쳐요');
                 if (!plans.length) { alert(head + '\n\n고칠 내용이 없어요.'); return; }
-                if (!confirm(head + `\n\n${plans.length}곳을 고칠까요? (빈칸은 안 건드려요)`)) return;
+                if (!confirm(head + `\n\n${plans.length}곳을 고칠까요? (빈칸은 안 건드려요)\n고치기 전에 지금 데이터를 백업 파일(JSON)로 먼저 받아둘게요.`)) return;
+                backupData(); // v322: 대량 수정 직전 자동 백업
 
                 let done = 0; const failed = [];
                 for (const pl of plans) {
