@@ -1928,6 +1928,9 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 36px)}
   .v-head, .v-tools { gap: 6px; }
   .v-brand .v-wm { height: 24px; }
   .v-brand .v-logo { height: 34px; }
+  .v-head .m-pt, .v-head .m-add, .v-head .user-profile, .v-head #modMSlot > * { width: 30px !important; height: 30px !important; min-width: 30px !important; }
+  .v-head .m-pt img, .v-head .m-add img, .v-head #modMSlot img { width: 100%; height: 100%; }
+  .v-brand .v-wm { height: 20px; }
   @media (max-width: 380px) { .v-brand .v-wm { display: none; } }
   .v-row-j .v-gp.is-zero:not(.on) { display: none; }
   .v-gp, .v-gp.on { padding: 0 12px; height: 34px; gap: 6px; border-radius: 999px; border: 1px solid var(--m-line); background: var(--m-card); color: var(--m-ink); box-shadow: 0 1px 2px rgba(60,40,10,.05); }
@@ -1986,6 +1989,10 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 36px)}
   #mobileCardList .mc-memo.red { background: var(--m-as); color: #fff; }
   .mc-memo b { flex: none; font-size: 12px; }
   #mobileCardList .mc-memo.red em { color: #ffe3da; }
+  #mobileCardList .mc-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  #mobileCardList .mc-ab { height: 42px; border-radius: 11px; background: #F3EEDD; border: 1px solid var(--m-line); color: var(--v-navy); font: 700 13.5px 'Noto Sans KR',sans-serif; display: flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; min-width: 0; overflow: hidden; white-space: nowrap; }
+  #mobileCardList .mc-ab.done { background: var(--v-navy); color: #fff; border-color: var(--v-navy); }
+  #mobileCardList .mc-ab.off { color: #B5AE9C; }
   .mc-done { margin-top: 10px; width: 100%; height: 40px; border: 0; border-radius: 10px; background: var(--v-navy); color: #fff; font: 800 14px 'Noto Sans KR',sans-serif; }
   .mc-seal { display: none; }
 
@@ -4773,14 +4780,14 @@ function generateUniqueId() {
                 const memo = mLatestMemo(item);
                 const ph = mPhoneOf(item);
                 const addr = (item.installAddress || '').trim();
-                const stopClick = 'event.stopPropagation()';
-                const callBtn = !ph ? `<span class="mc-call off">${M_ICON.call}<span>번호 없음</span></span>`
-                    : (ph.many ? `<button type="button" class="mc-call" onclick="${stopClick}; openCallChooser('${item.id}')">${M_ICON.call}<span>전화</span></button>`
-                               : `<a class="mc-call" href="tel:${ph.tel}" onclick="${stopClick}">${M_ICON.call}<span>전화</span></a>`);
+                const callBtn = mCallBtnHtml(item, 'card');
+                const midBtn = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}길찾기</a>`
+                                    : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
+                // 회수대기면 [상세] 자리에 [회수완료] (게스트는 상세 그대로)
+                const lastBtn = (isWait && !document.body.classList.contains('is-guest'))
+                    ? `<button type="button" class="mc-ab done" onclick="mMarkReturned('${item.id}')">회수완료</button>`
+                    : `<button type="button" class="mc-ab" onclick="openDetailModal('${item.id}')">상세 ›</button>`;
                 const naviBtn = (addr && KAKAO_JS_KEY) ? `<button type="button" class="mc-navi" onclick="startKakaoNavi('${item.id}', this)" aria-label="카카오내비 안내" title="카카오내비 안내">${M_ICON.navi}</button>` : '';
-                // 회수대기(isWait)면 아래에 [회수완료] 막대 (게스트는 CSS가 숨김) · 길찾기·상세는 이름을 눌러 상세창에서
-                const waitBar = (isWait && !document.body.classList.contains('is-guest')) ? `<button type="button" class="mc-done" onclick="mMarkReturned('${item.id}')">회수완료</button>` : '';
-                const memoBar = (isAs || memo) ? `<div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')">${isAs ? '<b>⚠ AS</b>' : ''}<span>${escapeHtml(memo ? memo.text : '이력 없음')}</span>${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>` : '';
                 return `
                 <div class="mc-card ${isAs ? 'is-as' : ''} ${isWait ? 'is-wait' : ''} ${isEndedItem(item) ? 'is-ended' : ''}">
                     <div class="mc-row">
@@ -4789,9 +4796,10 @@ function generateUniqueId() {
                             <div class="mc-tags">${mCardTags(item)}${window.RheaPhoto ? RheaPhoto.badge(item.id) : ''}</div>
                             <div class="mc-who">${ph ? '담당: ' + escapeHtml(ph.name || '-') : '담당자 없음'}</div>
                         </div>
-                        <div class="mc-side">${naviBtn}${callBtn}</div>
+                        ${naviBtn ? `<div class="mc-side">${naviBtn}</div>` : ''}
                     </div>
-                    ${memoBar}${waitBar}
+                    <div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')">${isAs ? '<b>⚠ AS</b>' : ''}<span>${escapeHtml(memo ? memo.text : '이력 없음')}</span>${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>
+                    <div class="mc-acts">${callBtn}${midBtn}${lastBtn}</div>
                 </div>`;
             }).join('');
         }
