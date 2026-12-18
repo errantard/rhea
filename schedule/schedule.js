@@ -245,6 +245,7 @@
     function render() {
         if (!ready) return;
         document.body.classList.toggle('m', isMobile());
+        document.body.classList.toggle('v-pc', !isMobile());
         if (isMobile()) renderMobile(); else renderPC();
         saveUI();
     }
@@ -265,20 +266,36 @@
             ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="today" title="오늘이 있는 달로">오늘</button>`
             : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="today" title="오늘이 있는 주로">오늘</button>`;
         $('#scApp').innerHTML = `
-        <header class="sc-head"><div class="sc-hrow">
-            <a class="sc-logo" href="${DASH}" target="rheaops" title="업체관리로">📅 현장 일정 <small>RheaOps</small></a>
-            <div class="sc-vt"><button class="${mo ? '' : 'on'}" data-act="view" data-v="w">주간</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
-            <div class="sc-wk">${nav}</div>
-            <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
-            <div class="sc-sp"></div>
-            <button class="nb gold w-only" data-act="add" data-day="">＋ 일정</button>
-            <button class="nb" data-act="print" title="${mo ? '월간 일정 인쇄 (주 고르기)' : '보이는 두 주 그대로 A4 한 장 인쇄'} · PDF 저장">🖨 인쇄</button>
-            ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">📋 복사</button>
-            <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">↪ 미완료 다음 주로</button>`}
-            <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">📍 기준점</button>
-            <a class="nb" href="${DASH}" target="rheaops">🏰 업체관리</a>
+<div class="v-top">
+        <nav class="v-rail" aria-label="바로가기">
+            <a class="v-ri" href="${DASH}" title="업체관리"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></a>
+            <a class="v-ri" href="${DASH}" title="업체관리"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg></a>
+            <span class="v-ri on" title="일정관리"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        </nav>
+        <header class="v-head">
+            <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><img class="v-wm" src="../assets/wordmark_full.png" alt="RHEAVISION Command Ledger"></a>
+            <a class="v-np" href="${DASH}"><img class="v-pi" src="../assets/hd-office.png" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
+            <span class="v-np on"><img class="v-pi" src="hd.png" alt="" width="28" height="28"><span class="v-lb">일정관리</span></span>
+            <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
-        </div></header>
+            <span class="v-vl"></span>
+            <span class="v-me"><b>${esc(me.name || '')}</b>${me.guest ? '<small>보기 전용</small>' : ''}</span>
+        </header>
+        <section class="v-band"><div class="v-art"></div>
+            <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Weekly Schedule</i><b>${mo ? '월간 현장 일정' : '주간 현장 일정'}</b></div>
+            <div class="v-bin">
+                <div class="sc-vt"><button class="${mo ? '' : 'on'}" data-act="view" data-v="w">주간</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
+                <div class="sc-wk">${nav}</div>
+                <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span class="h">보류<b>${s.hold}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
+                <div class="sc-sp"></div>
+                <button class="nb" data-act="print" title="${mo ? '월간 일정 인쇄 (주 고르기)' : '보이는 두 주 그대로 A4 한 장 인쇄'} · PDF 저장">인쇄</button>
+                ${mo ? '' : `<button class="nb" data-act="copy" title="카톡·업무보고용 글자로 복사">복사</button>
+                <button class="nb w-only" data-act="carry" title="이번 주 미완료·보류 일정을 다음 주 같은 요일로">다음 주로</button>`}
+                <button class="nb w-only" data-act="bases" title="지도에 ★로 뜨는 회사·집 (출발·도착)">기준점</button>
+                <button class="nb gold w-only" data-act="add" data-day="">＋ 새 일정</button>
+            </div>
+        </section>
+        </div>
         <div class="sc-main">
             <section class="sc-pool" data-drop="none">${poolHtml()}</section>
             <div class="sc-right">
