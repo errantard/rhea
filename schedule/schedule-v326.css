@@ -55,3 +55,28 @@ body.v-pc .sc-card:hover{border-color:#c9a468}
 body.v-pc .sc-weeks,body.v-pc .sc-board{gap:14px}
 @media (max-width:1180px){body.v-pc{padding-left:0}.v-rail{display:none}}
 body.v-pc .v-band,body.v-pc .v-top{overflow:visible}
+
+/* ===== v326 폰 (v-pc 아닐 때): 제미나이 시안 02 모양 — 구성·자리는 그대로, 색·카드만 ===== */
+body:not(.v-pc){--m-bg:#EFE9DA;--m-card:#FFFDF7;--m-line:#E0D6BC;--m-ink:#1F2A3A;background:var(--m-bg)}
+body:not(.v-pc) .sc-head{background:#0A121F;border-bottom:2px solid #c9a468}
+body:not(.v-pc) .sc-hrow{margin:0;padding:8px 12px 6px !important;border-radius:0;background:none;border:0;box-shadow:none}
+body:not(.v-pc) .m-tabs{background:var(--m-bg);padding:10px 10px 8px;gap:5px}
+body:not(.v-pc) .m-tab{background:var(--m-card);border:1px solid var(--m-line);border-radius:12px;padding:6px 0 5px;box-shadow:0 1px 2px rgba(60,40,10,.05)}
+body:not(.v-pc) .m-tab b{color:var(--m-ink);font-size:14px}
+body:not(.v-pc) .m-tab span{color:#8a8068}
+body:not(.v-pc) .m-tab.on{background:#0A121F;border-color:#0A121F}
+body:not(.v-pc) .m-tab.on b{color:#fff}
+body:not(.v-pc) .m-tab.on span{color:#e3c58a}
+body:not(.v-pc) .m-tab.td:not(.on){box-shadow:inset 0 0 0 1.5px #c9a468}
+body:not(.v-pc) .m-tabs .m-arr{color:#0A121F}
+body:not(.v-pc) .m-list{background:var(--m-bg);padding:6px 12px 96px}
+body:not(.v-pc) .m-dt{color:var(--m-ink);padding:6px 2px}
+body:not(.v-pc) .m-map{border-radius:12px;background:var(--m-card);border:1px solid var(--m-line);color:var(--m-ink);box-shadow:0 1px 2px rgba(60,40,10,.05)}
+body:not(.v-pc) .m-gh{padding:10px 2px 4px}
+body:not(.v-pc) .sc-mc{background:var(--m-card);border:1px solid var(--m-line);border-left:6px solid var(--c);border-radius:14px;margin-bottom:9px;box-shadow:0 1px 3px rgba(60,40,10,.07)}
+body:not(.v-pc) .sc-mc.open{border:2px solid #c9a468;border-left:6px solid var(--c);box-shadow:0 3px 10px rgba(201,164,104,.3)}
+body:not(.v-pc) .sc-mc .bd{padding:11px 12px 11px 12px}
+body:not(.v-pc) .sc-mc .nm{color:var(--m-ink)}
+body:not(.v-pc) .sc-mc .l2{margin-top:4px}
+body:not(.v-pc) .sc-mc .ex{background:#FBF6E8;border-top:1px dashed var(--m-line)}
+body:not(.v-pc) .m-fab{background:linear-gradient(180deg,#e3c58a,#c9a468);box-shadow:0 4px 12px rgba(10,18,31,.3)}

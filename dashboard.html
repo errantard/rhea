@@ -1884,6 +1884,155 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 36px)}
 #detailModal.v-panel .ct-add,#detailModal.v-panel .dvc-add,#detailModal.v-panel .dvc-plus,#detailModal.v-panel .dvc-rtadd{display:none !important}
 }
 </style>
+<style id="v326-mobile">
+/* ===================== v326 폰 (≤880px): 머리줄 · 그룹 칩 · 검색 · 카드 · 아래 신규등록 바 =====================
+   제미나이 시안 02 모양 · 레이아웃(순서)은 기존 폰 구성 그대로 · 새 그림 파일 없음 */
+@media (max-width: 880px){
+  :root { --m-bg: #EFE9DA; --m-card: #FFFDF7; --m-line: #E0D6BC; --m-ink: #1F2A3A; --m-sub: #7A7260; --m-as: #D4553A; }
+  body { padding-left: 0; background: var(--m-bg); }
+  .v-rail, .v-tbh, .v-ft { display: none !important; }
+  .header-fixed { background: var(--v-navy) !important; }
+
+  /* --- 머리줄 --- */
+  .v-head { margin: 0; height: 56px; min-height: 0; padding: 0 12px; flex-wrap: nowrap; gap: 8px; border-bottom: 2px solid var(--v-gold); }
+  .v-brand { width: auto; gap: 8px; min-width: 0; }
+  .v-brand .v-logo { height: 36px; }
+  .v-brand .v-wm { display: block; height: 17px; }
+  .v-head > .v-np:not(.as), .v-head .v-mod, .v-head .v-vl, .v-head .lo-btn, .v-head .desktop-only-action { display: none !important; }
+  .v-tools { gap: 8px; margin-left: auto; }
+  .v-sp { display: none; }
+  .v-head .v-np.as { height: 34px; padding: 0 8px 0 10px; gap: 6px; border-radius: 999px; font-size: 12.5px; margin-left: auto; }
+  .v-head .v-np.as .v-pi { display: none; }
+  .v-head .v-np.as.is-empty { display: none !important; }
+  .v-head .user-profile .up-nm, .v-head .user-profile .up-role, .v-head .m-add { display: none !important; }
+  .v-head .user-profile { padding: 0 !important; width: 34px !important; min-width: 34px; display: flex !important; }
+  .v-bdg { min-width: 20px; height: 20px; font-size: 12px; border-radius: 10px; padding: 0 5px; }
+  .v-tools { margin-left: 0; }
+
+  /* --- 그룹 칩 (띠) --- */
+  .v-band { height: auto; margin: 0; border-radius: 0; border: 0; background: var(--m-bg); box-shadow: none; overflow: visible; color: var(--m-ink); }
+  .v-art, .v-tab, .v-dv, .v-gear, .v-band .v-gear { display: none !important; }
+  .v-in { min-width: 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px 2px; }
+  .v-sec { padding-top: 0; }
+  .v-sec.v-g { flex: 1 1 100%; }
+  .v-sec.v-g .v-bd { padding: 0; }
+  .v-sec.v-g .v-row { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .v-rh { flex: 1 1 0; min-width: 0; display: block; padding: 0; overflow-x: auto; scrollbar-width: none; }
+  .v-rh::-webkit-scrollbar { display: none; }
+  .v-row-j { height: auto; flex-wrap: nowrap; gap: 6px; }
+  .v-row-j .v-gp { flex: none; padding: 0 9px; gap: 4px; }
+  .v-row-j .v-jt { gap: 4px; }
+  .v-row-j .v-jt small { font-size: 13px; }
+  .v-head .v-np.as .v-lb { display: inline; }
+  .v-row-j .v-gp.is-zero:not(.on) { display: none; }
+  .v-gp, .v-gp.on { padding: 0 12px; height: 34px; gap: 6px; border-radius: 999px; border: 1px solid var(--m-line); background: var(--m-card); color: var(--m-ink); box-shadow: 0 1px 2px rgba(60,40,10,.05); }
+  .v-gp:hover { border-color: var(--m-line); }
+  .v-gp .v-jc { display: none; }
+  .v-jt { display: flex; align-items: baseline; gap: 5px; }
+  .v-jt small { font-size: 13.5px; font-weight: 700; color: var(--m-ink); }
+  .v-jt b { font-size: 13px; margin: 0; color: var(--m-sub); font-weight: 700; }
+  .v-gp.on { background: var(--v-navy); border-color: var(--v-navy); }
+  .v-gp.on .v-jt small { color: #fff; } .v-gp.on .v-jt b { color: #e3c58a; }
+  .v-gp.warn .v-jt b { color: var(--m-as); }
+  .v-gp.is-zero { opacity: .5; }
+  .v-gp.is-hid { opacity: .6; border-style: dashed; }
+  #hfArchiveBox { flex: 0 0 auto; margin-left: auto; padding-right: 4px; }
+  #hfArchiveBox .v-row { gap: 6px !important; }
+  .v-ar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--m-line); background: var(--m-card); color: #6b6350; box-shadow: 0 1px 2px rgba(60,40,10,.05); }
+  .v-ar svg { width: 17px; height: 17px; }
+  #hfArchiveBox .v-row { gap: 5px !important; }
+  .v-ar.active { background: var(--v-navy); color: #e3c58a; border-color: var(--v-navy); box-shadow: none; }
+  .v-ar em { top: -5px; right: -5px; }
+
+  /* --- 검색줄 --- */
+  .filter-box { margin: 0 !important; padding: 10px 12px 8px !important; background: var(--m-bg) !important; border: 0 !important; display: block; }
+  .filter-controls { display: flex; flex-wrap: nowrap !important; gap: 6px; width: 100%; }
+  .filter-box .col-toggle-group { display: none !important; }
+  .filter-box .v-search { flex: 1 1 auto; min-width: 0; }
+  .filter-box .v-search { height: 42px; max-width: none; border-radius: 12px; background: var(--m-card); border: 1px solid var(--m-line); padding: 0 12px; }
+  .filter-box .v-search input#searchInput { height: 100%; font-size: 16px; padding: 0 !important; border: 0 !important; background: transparent !important; }
+  .filter-controls select#filterRegion, .filter-controls select#sortSelect { flex: 0 0 auto; width: 76px; height: 42px; border-radius: 12px; font-size: 13.5px; font-weight: 700; padding: 0 4px; background-color: var(--m-card) !important; border: 1px solid var(--m-line) !important; color: var(--m-ink) !important; }
+  .filter-controls select#sortSelect { width: 88px; }
+  .filter-side-tools { display: none !important; }
+
+  /* --- 카드 목록 --- */
+  .container { padding: 4px 12px calc(88px + env(safe-area-inset-bottom)) !important; background: var(--m-bg) !important; }
+  .mobile-card-list { gap: 10px; }
+  .mc-meta { padding: 2px 4px 0; color: var(--m-sub); }
+  #mobileCardList .mc-card { background: var(--m-card); border: 1px solid var(--m-line); border-left: 1px solid var(--m-line); border-radius: 14px; padding: 12px 12px 12px 14px; box-shadow: 0 1px 3px rgba(60,40,10,.07); }
+  #mobileCardList .mc-card.is-as { border-color: #E8B9AB; }
+  #mobileCardList .mc-card.is-wait { border-color: #E8B9AB; }
+  .mc-row { display: flex; align-items: center; gap: 10px; }
+  .mc-main { flex: 1; min-width: 0; cursor: pointer; }
+  #mobileCardList .mc-name { font: 800 16.5px 'Public Sans','Noto Sans KR',sans-serif; color: var(--m-ink); line-height: 1.25; letter-spacing: -.3px; }
+  .mc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+  #mobileCardList .mc-tag { font: 700 11.5px 'Noto Sans KR','Public Sans',sans-serif; padding: 3px 8px; border-radius: 6px; }
+  .mc-tag.t-grp { background: #E9E1C9; color: #5C4F2A; }
+  .mc-tag.t-rg { background: #E4EAF2; color: #3B5575; }
+  .mc-who { margin-top: 6px; font-size: 13px; color: var(--m-sub); }
+  .mc-side { display: flex; align-items: center; gap: 8px; flex: none; }
+  .mc-call { width: 60px; height: 60px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #F3EEDD; border: 1px solid var(--m-line); color: var(--v-navy); font: 700 12px 'Noto Sans KR',sans-serif; text-decoration: none; }
+  .mc-call svg { width: 22px; height: 22px; }
+  .mc-call:active { transform: scale(.96); }
+  .mc-call.off { color: #B5AE9C; background: #F6F2E6; pointer-events: none; font-size: 10.5px; }
+  .mc-navi { position: static; width: 44px; height: 44px; }
+  .mc-navi img { width: 44px; height: 44px; border-radius: 12px; }
+  #mobileCardList .mc-memo { margin-top: 10px; background: #F5EFE0; color: #4A4638; border-radius: 9px; padding: 8px 10px; font-size: 13px; gap: 8px; align-items: center; }
+  #mobileCardList .mc-memo.red { background: var(--m-as); color: #fff; }
+  .mc-memo b { flex: none; font-size: 12px; }
+  #mobileCardList .mc-memo.red em { color: #ffe3da; }
+  .mc-done { margin-top: 10px; width: 100%; height: 40px; border: 0; border-radius: 10px; background: var(--v-navy); color: #fff; font: 800 14px 'Noto Sans KR',sans-serif; }
+  .mc-seal { display: none; }
+
+  /* --- 아래 고정 [신규 등록] 바 --- */
+  .v-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(239,233,218,0), var(--m-bg) 30%); }
+  .v-mbar button { width: 100%; height: 50px; border: 0; border-radius: 13px; background: var(--v-navy); color: #f1e6c8; font: 800 16px 'Noto Sans KR',sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(10,18,31,.25); }
+  .v-mbar button svg { color: var(--v-gold); }
+  .v-mbar button:active { transform: scale(.985); }
+  body.is-guest .v-mbar, body.m-sheet-open .v-mbar, body.v-detail-open .v-mbar { display: none !important; }
+
+  /* --- 업체상세(폰): PC 패널과 같은 아이보리 모양 재사용 --- */
+  /* 머리: 어두운 그림 → 아이보리 한 줄 */
+  #detailModal.v-panel .detail-hero{min-height:0;cursor:default;padding:14px 18px 12px;background:#fbf9f3 !important;border-bottom:1px solid #e6e1d4;user-select:auto}
+  #detailModal.v-panel .detail-hero-glow,#detailModal.v-panel .detail-hero-ring,#detailModal.v-panel .detail-hero-glow-r{display:none}
+  #detailModal.v-panel .detail-hero::before,#detailModal.v-panel .detail-hero::after{display:none !important}
+  #detailModal.v-panel .detail-hero-group{background:#efe8d6 !important;border:1px solid #e0d6bb !important;box-shadow:none !important}
+  #detailModal.v-panel .detail-hero-group-icon{background:transparent !important;box-shadow:none !important}
+  #detailModal.v-panel .detail-hero-group-icon svg{color:#8a5f1a}
+  #detailModal.v-panel .detail-hero-group-name{color:#5b4f2e !important;text-shadow:none !important;font-size:15px}
+  #detailModal.v-panel .detail-pick-badge{background:#fff !important;border:1px solid #ddd8c9 !important;box-shadow:none !important}
+  #detailModal.v-panel .detail-pick-opt{color:#5c5e63 !important}
+  #detailModal.v-panel .detail-place-name{color:#26272c !important;text-shadow:none !important;font-size:22px !important}
+  #detailModal.v-panel .detail-address,#detailModal.v-panel .detail-address input,#detailModal.v-panel .loc-input{color:#6b6d74 !important;text-shadow:none !important}
+  #detailModal.v-panel .detail-close{background:transparent !important;box-shadow:none !important;color:#e5533d;border:0 !important}
+  #detailModal.v-panel .detail-close svg{stroke:#e5533d}
+  #detailModal.v-panel .detail-hero-titlewrap{margin-right:0 !important}
+  /* 본문 */
+  #detailModal.v-panel .detail-main{background:#fbf9f3;padding:8px 16px 14px}
+  #detailModal.v-panel .detail-side{flex:0 0 290px;background:#fbf9f3;border-left:1px solid #e6e1d4}
+  #detailModal.v-panel .detail-footer{padding:12px 16px;background:#fbf9f3;border-top:1px solid #e6e1d4}
+  #detailModal.v-panel .detail-footer .btn:not(.btn-danger):not(.btn-primary){display:none}
+  #detailModal.v-panel .btn-primary{background:linear-gradient(180deg,#e8cc8a,#cba45a) !important;border:1px solid #c39c52 !important;color:#1f2433 !important}
+  #detailModal.v-panel .as-send{background:#1f2433 !important;color:#fff !important}
+  
+  #detailModal.v-panel .dtag-row{position:relative;display:block;margin:0;padding:12px 0 4px}
+  #detailModal.v-panel .dtag-row .dtag{display:inline-flex;flex-direction:row;align-items:center;gap:6px;width:auto;min-height:0;height:auto;padding:0 0 8px;background:none !important;box-shadow:none !important;border:0 !important;color:#26272c !important;font-size:15px;font-weight:700}
+  #detailModal.v-panel .dtag svg{width:16px;height:16px;color:#b58a3e;stroke:#b58a3e}
+  #detailModal.v-panel .dtag span{font-size:15px;font-weight:700;color:#26272c !important}
+  #detailModal.v-panel .dtag span::after{content:" ›";color:#9a9ca3;font-weight:600}
+  #detailModal.v-panel .rp-dtag-col{display:inline-flex;flex-direction:row;align-items:center;gap:8px}
+  #detailModal.v-panel .rp-dev-pill{position:static}
+  #detailModal.v-panel .v-hb{position:absolute;right:0;top:8px;display:flex;gap:6px}
+  #detailModal.v-panel .v-hb button{height:26px;padding:0 10px;border-radius:999px;border:1px solid #e6d3a3;background:#fbf3de;color:#8a5f1a;font-weight:600;font-size:12px;cursor:pointer}
+  #detailModal.v-panel .v-hb button:hover{background:#f6e7bd}
+  #detailModal.v-panel .ct-add,#detailModal.v-panel .dvc-add,#detailModal.v-panel .dvc-plus,#detailModal.v-panel .dvc-rtadd{display:none !important}
+  
+  #detailModal.v-panel .detail-modal-content { border-radius: 0; background: #fbf9f3; }
+  #detailModal.v-panel .detail-hero { padding: 12px 14px; }
+  #detailModal.v-panel .detail-main { background: #fbf9f3; padding: 4px 14px 14px; }
+  #detailModal.v-panel .detail-footer .btn:not(.btn-danger):not(.btn-primary) { display: inline-flex; }
+}
+</style>
 </head>
 <body>
     <!-- ═══════════════════════════════════════════════════════════════
@@ -2244,6 +2393,7 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 36px)}
             <!-- 📱 14차 모바일 전용: 신규등록 둥근 버튼 + 아래 시트 (PC에서는 .m-only로 숨김) -->
             <div class="m-sheet-dim m-only" id="mSheetDim"></div>
             <div class="m-sheet m-only" id="mSheet" role="dialog" aria-label="목록"></div>
+            <div class="v-mbar m-only"><button type="button" onclick="openModalForAdd()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>신규 등록</button></div>
         </div>
         <div class="v-ft" id="vFooter"></div>
     </div>
@@ -4581,6 +4731,13 @@ function generateUniqueId() {
         function mRegion(item) { return `${item.regionSi || ''} ${item.regionGu || ''}`.trim(); }
 
         // 카드 오른쪽 위 꼬리표: 판매 = 그룹명 / 임대 = 제일 급한 임대 기기 단계 + D-day / 종료 = 종료
+        // v326 폰 카드 태그: [그룹] [지역] [판매·임대 상태]
+        function mCardTags(item) {
+            const g = groupNames[item.groupId];
+            const rg = mRegion(item);
+            const st = mCardTag(item);
+            return `${g ? `<span class="mc-tag t-grp">${escapeHtml(g)}</span>` : ''}${rg ? `<span class="mc-tag t-rg">${escapeHtml(rg)}</span>` : ''}${leaseInfo(item) || isEndedItem(item) ? st : '<span class="mc-tag t-sale">판매</span>'}`;
+        }
         function mCardTag(item) {
             if (isEndedItem(item)) return '<span class="mc-tag t-ended">종료</span>';
             const s = leaseInfo(item);
@@ -4609,26 +4766,27 @@ function generateUniqueId() {
                 const isAs = item.status === '요청';
                 const isWait = getLeaseStage(item) === 'awaiting';
                 const memo = mLatestMemo(item);
-                const sub = [mRegion(item), item.installLocation].filter(Boolean).join(' · ');
-                const callBtn = mCallBtnHtml(item, 'card');
+                const ph = mPhoneOf(item);
                 const addr = (item.installAddress || '').trim();
-                const midBtn = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}길찾기</a>`
-                                    : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
-                // v270: 회수대기면 [상세] 자리에 [회수완료] (길찾기는 그대로 — 회수하러 갈 때 필요) · 상세는 이름·메모 눌러서 · 게스트는 회수 못 하니 상세 그대로
-                const lastBtn = (isWait && !document.body.classList.contains('is-guest'))
-                    ? `<button type="button" class="mc-ab done" onclick="mMarkReturned('${item.id}')">회수완료</button>`
-                    : `<button type="button" class="mc-ab" onclick="openDetailModal('${item.id}')">상세 ›</button>`;
+                const stopClick = 'event.stopPropagation()';
+                const callBtn = !ph ? `<span class="mc-call off">${M_ICON.call}<span>번호 없음</span></span>`
+                    : (ph.many ? `<button type="button" class="mc-call" onclick="${stopClick}; openCallChooser('${item.id}')">${M_ICON.call}<span>전화</span></button>`
+                               : `<a class="mc-call" href="tel:${ph.tel}" onclick="${stopClick}">${M_ICON.call}<span>전화</span></a>`);
                 const naviBtn = (addr && KAKAO_JS_KEY) ? `<button type="button" class="mc-navi" onclick="startKakaoNavi('${item.id}', this)" aria-label="카카오내비 안내" title="카카오내비 안내">${M_ICON.navi}</button>` : '';
+                // 회수대기(isWait)면 아래에 [회수완료] 막대 (게스트는 CSS가 숨김) · 길찾기·상세는 이름을 눌러 상세창에서
+                const waitBar = (isWait && !document.body.classList.contains('is-guest')) ? `<button type="button" class="mc-done" onclick="mMarkReturned('${item.id}')">회수완료</button>` : '';
+                const memoBar = (isAs || memo) ? `<div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')">${isAs ? '<b>⚠ AS</b>' : ''}<span>${escapeHtml(memo ? memo.text : '이력 없음')}</span>${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>` : '';
                 return `
                 <div class="mc-card ${isAs ? 'is-as' : ''} ${isWait ? 'is-wait' : ''} ${isEndedItem(item) ? 'is-ended' : ''}">
-                    <div class="mc-top">
-                        ${isAs ? '<span class="mc-seal" title="AS 요청">!</span>' : ''}
-                        <div class="mc-name" onclick="openDetailModal('${item.id}')">${escapeHtml(item.placeName || '-')}${nameBadgesHtml(item)}</div>
-                        ${mCardTag(item)}
+                    <div class="mc-row">
+                        <div class="mc-main" onclick="openDetailModal('${item.id}')">
+                            <div class="mc-name">${escapeHtml(item.placeName || '-')}${nameBadgesHtml(item)}</div>
+                            <div class="mc-tags">${mCardTags(item)}${window.RheaPhoto ? RheaPhoto.badge(item.id) : ''}</div>
+                            <div class="mc-who">${ph ? '담당: ' + escapeHtml(ph.name || '-') : '담당자 없음'}</div>
+                        </div>
+                        <div class="mc-side">${naviBtn}${callBtn}</div>
                     </div>
-                    <div class="mc-mid${naviBtn ? ' has-navi' : ''}"><div class="mc-sub2">${escapeHtml(sub || '-')}</div>
-                    <div class="mc-memo ${isAs ? 'red' : ''}" onclick="openDetailModal('${item.id}')"><span>${escapeHtml(memo ? memo.text : '이력 없음')}</span>${window.RheaPhoto ? RheaPhoto.badge(item.id) : ''}${memo ? `<em>${mAgoText(memo.ago)}</em>` : ''}</div>${naviBtn}</div>
-                    <div class="mc-acts">${callBtn}${midBtn}${lastBtn}</div>
+                    ${memoBar}${waitBar}
                 </div>`;
             }).join('');
         }
