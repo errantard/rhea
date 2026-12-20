@@ -13,7 +13,7 @@
     'use strict';
 
     const BUCKET = 'photos';
-    const LIMIT = { as: 5, device: 6 };            // AS 카드당 / 업체당 기기 사진 최대 장수 (v290: 기기 = 업체 묶음 B안)
+    const LIMIT = { as: 5, device: 12 };            // AS 카드당 / 업체당 기기 사진 최대 장수 (v290: 기기 = 업체 묶음 B안)
     const EDGE = { as: 1280, device: 1600 };       // 긴 변 px
     const THUMB_EDGE = 320;
     const QUALITY = 0.8, THUMB_Q = 0.7;
@@ -39,6 +39,9 @@
     const ofMemo = (cid, mid) => rows.filter(r => r.company_id === cid && r.kind === 'as' && r.memo_id === mid)
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
     const ofCompany = (cid) => rows.filter(r => r.company_id === cid);
+    const ofDev = (cid, pid) => pid === undefined ? ofDevice(cid) : ofDevice(cid).filter(r => (r.device_pid || null) === (pid || null));
+    const devs = () => (window.RheaDevList ? window.RheaDevList() : []);
+    const devLabel = (pid) => { const d = devs().find(x => x.pid === pid); return d ? d.label : '업체 전체'; };
     const DEV = '__dev';     // 보기 창에서 "기기 사진 묶음"을 뜻하는 표시 (AS 카드 id 자리에 씀)
     const ofDevice = (cid) => rows.filter(r => r.company_id === cid && r.kind === 'device')
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
@@ -315,11 +318,28 @@
         pill.textContent = n ? '📷 ' + n : '📷';
         pill.title = n ? `기기 사진 ${n}장 보기` : `기기 사진 넣기 (명판·설치 모습 · ${LIMIT.device}장까지)`;
     }
+    const devCount = (pid) => { const cid = $('#detailTargetId').value; return loaded ? ofDev(cid, pid).length : 0; };
+    function openDev(pid) { const cid = $('#detailTargetId').value; if (ofDev(cid, pid).length) open(cid, DEV, 0, pid); else addDevice(pid); }
     function devPill() {
         const cid = $('#detailTargetId').value;
         if (ofDevice(cid).length) open(cid, DEV, 0); else addDevice();
     }
-    function addDevice() {
+    // 어느 기기? 기기가 1대면 자동 · 2대 이상이면 고르기 (닫으면 취소)
+    function askDevice() {
+        const dl = devs();
+        if (dl.length < 2) return Promise.resolve(dl.length ? dl[0].pid : null);
+        return new Promise((res) => {
+            const o = document.createElement('div');
+            o.className = 'rp-ask';
+            o.innerHTML = '<div class="rp-ask-box"><b>어느 기기 사진이에요?</b>' + dl.map(d => `<button type="button" data-p="${d.pid}">${d.label.replace(/</g, '&lt;')}</button>`).join('') + '<button type="button" data-p="" class="all">업체 전체</button><button type="button" data-c="1" class="cancel">취소</button></div>';
+            const done = (v) => { o.remove(); document.removeEventListener('keydown', esc, true); res(v); };
+            const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(undefined); } };
+            o.onclick = (e) => { const b = e.target.closest('button'); if (b) done(b.dataset.c ? undefined : (b.dataset.p || null)); else if (e.target === o) done(undefined); };
+            document.addEventListener('keydown', esc, true);
+            document.body.appendChild(o);
+        });
+    }
+    function addDevice(pid) {
         if (window.guestBlocked && window.guestBlocked()) return;
         if (busy) return;
         const cid = $('#detailTargetId').value;
@@ -327,8 +347,10 @@
         if (left <= 0) { toast(`📷 기기 사진은 ${LIMIT.device}장까지예요`, true); return; }
         pickFiles(async (files) => {
             if (files.length > left) { toast(`📷 ${left}장만 더 넣을 수 있어서 앞의 ${left}장만 올려요`, true); files = files.slice(0, left); }
+            const tag = (typeof pid === 'string') ? pid : await askDevice();
+            if (tag === undefined) return;
             busy = true;
-            try { await uploadMany(files, cid, 'device', null); }
+            try { await uploadMany(files, cid, 'device', tag); }
             finally {
                 busy = false;
                 if (panelState && panelState.mid === DEV) panelState.idx = ofDevice(cid).length - 1; // 사진 창에서 넣었으면 새 사진 보여주기
@@ -358,6 +380,7 @@
             window.renderDetailMemoThread(it.memoList || []);
             requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#detailMemoList'); if (b) b.scrollTop = keep; }));
             renderDevice(cid);
+            if (typeof window.renderDetailDevices === 'function') window.renderDetailDevices();
         }
         if (panelState) refreshPanel();
     }
@@ -487,13 +510,24 @@
                 <button type="button" class="rp-nav next" title="다음 (→)">›</button>
                 <span class="rp-load">불러오는 중…</span>
             </div>
-            <div class="rp-foot"><span class="rp-cap"></span><span class="rp-dots"></span></div>`;
+            <div class="rp-foot"><span class="rp-cap"></span><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
         document.body.appendChild(p);
         p.querySelector('.rp-x').onclick = closePanel;
         p.querySelector('.prev').onclick = () => step(-1);
         p.querySelector('.next').onclick = () => step(1);
         p.querySelector('.rp-dl').onclick = () => { const r = cur(); if (r) download(r); };
         p.querySelector('.rp-del').onclick = delCurrent;
+        p.querySelector('.rp-devsel').onchange = async (e) => {
+            const r = cur(); if (!r) return;
+            const v = e.target.value || null;
+            try {
+                const { error } = await cfg.sb.from('photos').update({ device_pid: v }).eq('id', r.id);
+                if (error) throw error;
+                r.device_pid = v;
+                toast('📷 ' + devLabel(v) + ' 사진으로 바꿨어요');
+            } catch (err) { console.error(err); toast('📷 기기 지정 실패', true); }
+            rerender(panelState.cid);
+        };
         p.querySelector('.rp-ext').onclick = () => openExternal();
         p.querySelector('.rp-more').onclick = () => addDevice();
         // 폰: 옆으로 밀어 넘기기
@@ -509,10 +543,10 @@
         });
         return p;
     }
-    function list() { return !panelState ? [] : panelState.mid === DEV ? ofDevice(panelState.cid) : ofMemo(panelState.cid, panelState.mid); }
+    function list() { return !panelState ? [] : panelState.mid === DEV ? ofDev(panelState.cid, panelState.pid) : ofMemo(panelState.cid, panelState.mid); }
     // 아래 줄 글자: AS = "AS 2026-11-20" · 기기 = "기기 사진"
     function capText() {
-        if (panelState.mid === DEV) return '기기 사진';
+        if (panelState.mid === DEV) { const r0 = cur(); return '기기 사진' + (devs().length > 1 ? ' · ' + devLabel(r0 && r0.device_pid) : ''); }
         const it = cfg.getItem(panelState.cid) || {};
         const memo = (it.memoList || []).find(m => m.id === panelState.mid) || {};
         const r = cur() || {};
@@ -520,8 +554,8 @@
     }
     function cur() { const l = list(); return l[panelState ? panelState.idx : 0]; }
 
-    function open(cid, mid, idx) {
-        panelState = { cid, mid, idx: idx || 0 };
+    function open(cid, mid, idx, pid) {
+        panelState = { cid, mid, idx: idx || 0, pid };
         if (extAlive()) { sendExternal(); return; }   // 보조 창이 열려 있으면 거기로
         const p = ensurePanel();
         p.hidden = false;
@@ -547,6 +581,9 @@
         p.querySelector('.rp-dots').innerHTML = l.map((_, i) => `<i class="${i === panelState.idx ? 'on' : ''}"></i>`).join('');
         p.querySelector('.prev').hidden = p.querySelector('.next').hidden = l.length < 2;
         p.querySelector('.rp-more').hidden = panelState.mid !== DEV || l.length >= LIMIT.device || !!(cfg.isGuest && cfg.isGuest());
+        const sel = p.querySelector('.rp-devsel'), dl = devs();
+        sel.hidden = !(panelState.mid === DEV && dl.length > 1 && !(cfg.isGuest && cfg.isGuest()));
+        if (!sel.hidden) { sel.innerHTML = '<option value="">업체 전체</option>' + dl.map(d => `<option value="${d.pid}">${d.label.replace(/</g, '&lt;')}</option>`).join(''); sel.value = r.device_pid || ''; }
         const img = p.querySelector('.rp-img');
         const load = p.querySelector('.rp-load');
         load.hidden = false; load.textContent = '불러오는 중…';
@@ -716,7 +753,7 @@
     }
 
     window.RheaPhoto = {
-        init, entryHtml, fillThread, addTo, open, closePanel, badge, renderDevice, addDevice, devPill,
+        init, entryHtml, fillThread, addTo, open, closePanel, badge, renderDevice, addDevice, devPill, devCount, openDev,
         stagePick, unstage, clearStaged, hasStaged, commitStaged,
         removeMemo, removeCompany, usage, fileName, backup,
         // photo-backup.js 가 쓰는 안쪽 도구
