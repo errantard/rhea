@@ -104,7 +104,7 @@ body.v-pc .tg { border-radius: 5px; font-weight: 600; }
 body.v-pc .tg.ty { background: #f1eee5; border-color: transparent; color: #5d5f66; }
 body.v-pc .tg.ty.dn { background: #e8f1ea; color: #4f8f5e; border-color: transparent; }
 body.v-pc .tg.pt { background: #ece8dc; color: #5d5f66; }
-body.v-pc .st-done { background: repeating-linear-gradient(135deg, #fff, #fff 8px, #f4f1e8 8px, #f4f1e8 16px); }
+body.v-pc .st-done { background: repeating-linear-gradient(135deg, #fff, #fff 8px, #eef1f6 8px, #eef1f6 16px); }
 body.v-pc .st-done .nm { color: #8d8f95; text-decoration-color: #c9c5b6; }
 body.v-pc .sc-ck { background: #f4f0e4; border-bottom-color: #e6e1d4; }
 body.v-pc .sc-ck > button { color: #8a6f3e; }
