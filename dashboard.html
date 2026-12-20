@@ -2326,9 +2326,13 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 .container::-webkit-scrollbar{display:none}
 /* v350: 폰 윗줄 아이콘 안 잘리게 왼쪽으로 */
 @media (max-width:880px){
-  .v-head{padding-right:20px;gap:4px;overflow:hidden}
+  .v-head{padding-right:14px;gap:4px}
   .v-head .v-tools{gap:4px;flex-shrink:0}
-  .v-head .m-pt,.v-head .m-add{width:32px !important;height:32px !important}
+  .v-head .m-pt,.v-head .m-add,.v-head .user-profile,.v-head #modMSlot > *{width:28px !important;height:28px !important;min-width:28px !important}
+  .v-brand{gap:6px}
+  .v-brand .v-logo{height:44px}
+  .v-brand .v-wm b{font-size:16px}
+  .v-brand .v-wm i{font-size:7.5px;letter-spacing:.3em}
 }
 </style>
 </head>
