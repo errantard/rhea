@@ -27,7 +27,6 @@ button { cursor: pointer; }
 .nb.gold:hover { background: var(--gold-hi); }
 .sc-stat { display: flex; gap: 12px; font-size: 13px; color: #9FB0C4; white-space: nowrap; }
 .sc-stat b { color: #fff; font-size: 14.5px; margin-left: 3px; }
-.sc-stat .h b { color: #FF9E9E; }
 .sc-sp { flex: 1; }
 .sc-sync { font-size: 12.5px; font-weight: 700; color: #7EE0B0; white-space: nowrap; min-width: 64px; text-align: right; }
 .sc-sync.busy { color: #F3D68C; }
@@ -60,7 +59,6 @@ button { cursor: pointer; }
 .sc-pi:hover { border-color: var(--gold); background: #FFFDF6; }
 .sc-pi .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-pi .rg { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.sc-pi.st-hold .nm::after { content: ' · 보류'; color: var(--hold); font-size: 12px; }
 .sc-pempty { text-align: center; color: var(--soft); font-size: 13px; padding: 26px 10px; line-height: 1.6; }
 .sc-phint { font-size: 11.5px; color: var(--soft); text-align: center; padding: 7px; border-top: 1px dashed var(--line2); }
 
@@ -186,7 +184,6 @@ button { cursor: pointer; }
 .tg.ty.dn { color: #15803D; border-color: #86C79B; }
 .sc-mc .l2 b, .sc-job b { color: var(--ck); font-weight: 700; }
 .st-done .nm { text-decoration: line-through; color: color-mix(in srgb, var(--ink) 80%, #fff); }
-.st-hold { border-color: #EFB0B0 !important; }
 .hl { color: var(--hold); font-weight: 800; margin-right: 3px; }
 
 .sc-vt { display: inline-flex; border: 1px solid rgba(214,180,106,.5); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
@@ -206,7 +203,6 @@ button { cursor: pointer; }
 .mo-leg { margin-left: auto; display: flex; gap: 11px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .mo-leg span { display: inline-flex; align-items: center; gap: 4px; }
 .mo-leg i { width: 9px; height: 9px; border-radius: 50%; background: var(--kc); }
-.mo-leg .lg-h i { background: #fff; border: 2px solid var(--hold); width: 9px; height: 9px; box-sizing: border-box; }
 .mo-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #F5F7FA; border-bottom: 1px solid var(--line2); }
 .mo-wk span { text-align: center; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 6px 0; }
 .mo-wk span:first-child { color: var(--hold); } .mo-wk span:last-child { color: #2563EB; }
@@ -235,7 +231,6 @@ button { cursor: pointer; }
 .mo-it .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mo-it .mo-k { flex-shrink: 0; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--kc); border-radius: 8px; padding: 0 5px; line-height: 15px; }
 .mo-it .hl { font-size: 11px; margin-right: 0; flex-shrink: 0; }
-.mo-it.st-hold { border-left-color: var(--hold) !important; background: #FFF4F4; }
 .mo-it.st-done { background: #fff; }
 .mo-more { flex-shrink: 0; border: 0; background: none; text-align: left; font-size: 11.5px; font-weight: 800; color: var(--muted); padding: 0 3px; }
 .mo-more:hover { color: var(--ink); text-decoration: underline; }
@@ -267,9 +262,7 @@ button { cursor: pointer; }
 .bt.del { color: var(--hold); border-color: #EFB0B0; }
 .bt.call { background: #0F6E5C; border-color: #0F6E5C; color: #fff; }
 .bt.ok { color: var(--ok); border-color: #86C79B; }
-.bt.hold { color: var(--hold); border-color: #EFB0B0; }
 .bt.on.ok { background: #E3F5E8; }
-.bt.on.hold { background: #FDECEC; }
 .bt:disabled { opacity: .4; cursor: default; }
 
 .fl { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
@@ -475,7 +468,6 @@ body.guest .w-only { display: none !important; }
     .mw-it .hl { flex-shrink: 0; font-size: 12px; }
     .mw-it.st-done .nm { color: #9AA4B1; text-decoration: line-through; text-decoration-color: #C5CCD6; }
     .mw-it.st-done .mw-k { background: #CBD5E1; }
-    .mw-it.st-hold { background: #FFF7F7; }
     .mw-none { width: 100%; border: 1px dashed #AFBCCB; background: #fff; border-radius: 10px; display: flex; align-items: center; gap: 6px; padding: 10px 12px; font-size: 14px; font-weight: 700; color: var(--ink2); }
     .mw-none b { color: var(--ink); } .mw-none i { margin-left: auto; font-style: normal; color: #9AA4B1; font-size: 16px; }
     .m-mo { background: #fff; margin: 6px 5px 0; border: 1px solid #AFBCCB; border-radius: 10px; overflow: hidden; }

@@ -44,7 +44,6 @@ body.v-pc .v-band{margin:18px 22px 0 20px}
 .v-bin .sc-stat{gap:22px;font-size:12px;color:#a9b0bf;margin-left:8px}
 .v-bin .sc-stat span{display:grid;text-align:center;gap:2px}
 .v-bin .sc-stat b{font-size:22px;margin:0;color:#fff;line-height:1}
-.v-bin .sc-stat .h b{color:#f0a070}
 /* 보드 */
 body.v-pc .sc-main{height:calc(100vh - 184px);padding:14px 22px 14px 20px;gap:14px}
 body.v-pc .sc-pool,body.v-pc .sc-day,body.v-pc .sc-memo{background:#fbf9f3;border:1px solid #e6e1d4;border-radius:14px;box-shadow:0 2px 10px rgba(60,50,20,.06)}
@@ -105,9 +104,8 @@ body.v-pc .tg { border-radius: 5px; font-weight: 600; }
 body.v-pc .tg.ty { background: #f1eee5; border-color: transparent; color: #5d5f66; }
 body.v-pc .tg.ty.dn { background: #e8f1ea; color: #4f8f5e; border-color: transparent; }
 body.v-pc .tg.pt { background: #ece8dc; color: #5d5f66; }
-body.v-pc .st-done { background: #f6f4ec; }
+body.v-pc .st-done { background: repeating-linear-gradient(135deg, #fff, #fff 8px, #f4f1e8 8px, #f4f1e8 16px); }
 body.v-pc .st-done .nm { color: #8d8f95; text-decoration-color: #c9c5b6; }
-body.v-pc .st-hold { border-color: #ebe6d8 !important; background: repeating-linear-gradient(135deg, #fff, #fff 8px, #f4f1e8 8px, #f4f1e8 16px); }
 body.v-pc .sc-ck { background: #f4f0e4; border-bottom-color: #e6e1d4; }
 body.v-pc .sc-ck > button { color: #8a6f3e; }
 body.v-pc .sc-ck .t { color: #8a6f3e; }
