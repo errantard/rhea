@@ -1540,10 +1540,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .detail-hero-topbar-right .detail-close { order: 3; }
             .detail-hero::after { content: ''; order: 3; flex-basis: 100%; height: 0; } /* 1줄 끝 (장소명은 늘 둘째 줄) */
             .detail-hero-titlewrap { order: 4; flex: 1 1 170px; min-width: 0; } /* 장소명이 170px도 안 남으면 버튼이 다음 줄 오른쪽으로 */
-            .detail-hero-topbar-right .detail-pick-badge { order: 5; gap: 4px; margin-left: auto; }
-            .detail-hero-topbar-right .detail-pick-badge + .detail-pick-badge { order: 6; margin-left: 0; }
             .detail-pick-opt.pick-end { font-size: 12px; padding: 5px 8px; gap: 3px; }
-            .detail-hero-topbar-right .detail-pick-opt svg { display: none; }
             .detail-place-name { font-size: 20px; margin-bottom: 2px; }
             .detail-as-live { gap: 6px; height: 30px; padding: 0 10px 0 3px; border-width: 1.2px; }
             .detail-as-live::before, .detail-as-live .al-orbit, .detail-as-live .al-bar { display: none; }
@@ -1860,12 +1857,6 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 36px)}
 #detailModal.v-panel .detail-hero{min-height:0;cursor:default;padding:14px 18px 12px;background:#f3f5f9 !important;border-bottom:1px solid #e2e6ee;user-select:auto}
 #detailModal.v-panel .detail-hero-glow,#detailModal.v-panel .detail-hero-ring,#detailModal.v-panel .detail-hero-glow-r{display:none}
 #detailModal.v-panel .detail-hero::before,#detailModal.v-panel .detail-hero::after{display:none !important}
-#detailModal.v-panel .detail-hero-group{background:#e8ecf3 !important;border:1px solid #d6dce7 !important;box-shadow:none !important}
-#detailModal.v-panel .detail-hero-group-icon{background:transparent !important;box-shadow:none !important}
-#detailModal.v-panel .detail-hero-group-icon svg{color:#8a5f1a}
-#detailModal.v-panel .detail-hero-group-name{color:#3b4252 !important;text-shadow:none !important;font-size:15px}
-#detailModal.v-panel .detail-pick-badge{background:#fff !important;border:1px solid #d6dce7 !important;box-shadow:none !important}
-#detailModal.v-panel .detail-pick-opt{color:#5c5e63 !important}
 #detailModal.v-panel .detail-place-name{color:#26272c !important;text-shadow:none !important;font-size:22px !important}
 #detailModal.v-panel .detail-address,#detailModal.v-panel .detail-address input,#detailModal.v-panel .loc-input{color:#6b6d74 !important;text-shadow:none !important}
 #detailModal.v-panel .detail-close{background:transparent !important;box-shadow:none !important;color:#e5533d;border:0 !important}
@@ -2141,12 +2132,6 @@ a.v-np,a.v-ri{text-decoration:none}
   #detailModal.v-panel .detail-hero{min-height:0;cursor:default;padding:14px 18px 12px;background:#f3f5f9 !important;border-bottom:1px solid #e2e6ee;user-select:auto}
   #detailModal.v-panel .detail-hero-glow,#detailModal.v-panel .detail-hero-ring,#detailModal.v-panel .detail-hero-glow-r{display:none}
   #detailModal.v-panel .detail-hero::before,#detailModal.v-panel .detail-hero::after{display:none !important}
-  #detailModal.v-panel .detail-hero-group{background:#e8ecf3 !important;border:1px solid #d6dce7 !important;box-shadow:none !important}
-  #detailModal.v-panel .detail-hero-group-icon{background:transparent !important;box-shadow:none !important}
-  #detailModal.v-panel .detail-hero-group-icon svg{color:#8a5f1a}
-  #detailModal.v-panel .detail-hero-group-name{color:#3b4252 !important;text-shadow:none !important;font-size:15px}
-  #detailModal.v-panel .detail-pick-badge{background:#fff !important;border:1px solid #d6dce7 !important;box-shadow:none !important}
-  #detailModal.v-panel .detail-pick-opt{color:#5c5e63 !important}
   #detailModal.v-panel .detail-place-name{color:#26272c !important;text-shadow:none !important;font-size:22px !important}
   #detailModal.v-panel .detail-address,#detailModal.v-panel .detail-address input,#detailModal.v-panel .loc-input{color:#6b6d74 !important;text-shadow:none !important}
   #detailModal.v-panel .detail-close{background:transparent !important;box-shadow:none !important;color:#e5533d;border:0 !important}
@@ -2177,6 +2162,81 @@ a.v-np,a.v-ri{text-decoration:none}
   #detailModal.v-panel .detail-main { background: #f3f5f9; padding: 4px 14px 14px; }
   #detailModal.v-panel .detail-footer .btn:not(.btn-danger):not(.btn-primary) { display: inline-flex; }
 }
+</style>
+<style id="v328">
+/* v328: 상세 머리 정리 — 그룹·AS·종료를 시안처럼 밝은 칩/글자로 (어두운 옛 버튼 제거) */
+#detailModal.v-panel .v-ttl{display:inline-flex;align-items:center;gap:7px;font:800 14.5px/1 'Pretendard Variable',Pretendard,sans-serif;color:#25262b}
+#detailModal.v-panel .v-ttl svg{width:17px;height:17px;color:#b58a3e}
+#detailModal.v-panel .detail-hero-topbar{margin-bottom:10px}
+#detailModal.v-panel .detail-hero-topbar-left{gap:0}
+#detailModal.v-panel .v-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+#detailModal.v-panel .v-chips,#detailModal.v-panel .v-asrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#detailModal.v-panel .v-asrow:not(:has(> .detail-pick-badge)){display:none}
+#detailModal.v-panel .detail-hero .detail-hero-titlewrap{margin-right:0 !important}
+#detailModal.v-panel .detail-hero-group{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 11px;border-radius:999px;background:#e8edf5;border:1px solid #d9e0ec;box-shadow:none;cursor:pointer}
+#detailModal.v-panel .detail-hero-group-icon{display:none}
+#detailModal.v-panel .detail-hero-group-name{font:700 12.5px/1.3 'Pretendard Variable',Pretendard,sans-serif;color:#3b4a63;text-shadow:none;letter-spacing:0}
+#detailModal.v-panel .detail-hero-group::after{content:'▾';font-size:10px;color:#8a96ab}
+#detailModal.v-panel .detail-hero-group:hover{background:#dfe6f1}
+#detailModal.v-panel .detail-hero-group.changed{border-color:#b58a3e;background:#fbf3de}
+#detailModal.v-panel .detail-chips{position:static !important;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;margin:0;width:auto;pointer-events:auto}
+#detailModal.v-panel .detail-chips:not(:has(> :not([style*="none"]))){display:none}
+#detailModal.v-panel .detail-stage{display:flex;flex-direction:row;align-items:center}
+#detailModal.v-panel .detail-stage .ds-chip{gap:5px;padding:3px 10px 3px 8px;font:700 12px/1.3 'Pretendard Variable',Pretendard,sans-serif;background:#fff;border:1px solid #d9e0ec;color:#51607a;box-shadow:none}
+#detailModal.v-panel .detail-stage .ds-chip svg{width:13px;height:13px}
+#detailModal.v-panel .detail-stage .ds-chip .ds-d{font:700 11.5px/1.3 'Pretendard Variable',Pretendard,sans-serif}
+#detailModal.v-panel .detail-stage.st-upcoming .ds-chip{background:#eaf1fb;border-color:#c9daf3;color:#2f5aa0}
+#detailModal.v-panel .detail-stage.st-ongoing .ds-chip{background:#e6f3ec;border-color:#bfe0cd;color:#1f7a53}
+#detailModal.v-panel .detail-stage.st-expiring .ds-chip{background:#fff3dc;border-color:#f0d49a;color:#9a6412}
+#detailModal.v-panel .detail-stage.st-awaiting .ds-chip{background:#fdeae6;border-color:#f1b8ae;color:#c0392b}
+#detailModal.v-panel .detail-stage.st-closing .ds-chip{background:#eef1f5;border-color:#d6dce7;color:#6b7280}
+#detailModal.v-panel .detail-devsum{gap:5px;padding:3px 10px 3px 8px;font:700 12px/1.3 'Pretendard Variable',Pretendard,sans-serif;background:#fff;border:1px solid #d9e0ec;color:#51607a;box-shadow:none}
+#detailModal.v-panel .detail-devsum:hover{border-color:#b9c5d8}
+#detailModal.v-panel .detail-devsum svg{width:13px;height:13px}
+#detailModal.v-panel .detail-devsum .dsum-k{color:#8a96ab}
+#detailModal.v-panel .detail-devsum .dsum-sale{color:#2f5aa0}
+#detailModal.v-panel .detail-devsum .dsum-lease{color:#1f7a53}
+#detailModal.v-panel .detail-devsum .dsum-router{color:#6b7280}
+#detailModal.v-panel .detail-as-center{flex:none;padding:0;justify-content:flex-start;transform:none;order:0}
+#detailModal.v-panel .detail-as-live{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;animation:none;gap:5px;color:#d23b2e}
+#detailModal.v-panel .detail-as-live::before,#detailModal.v-panel .detail-as-live .al-orbit,#detailModal.v-panel .detail-as-live .al-bar,#detailModal.v-panel .detail-as-live .al-dots{display:none}
+#detailModal.v-panel .detail-as-live .al-ic{width:15px;height:15px;background:none;box-shadow:none;border:0;color:#d23b2e;animation:none}
+#detailModal.v-panel .detail-as-live .al-ic svg{width:14px;height:14px;filter:none}
+#detailModal.v-panel .detail-as-live .al-tx{font:700 13px/1.3 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:0;text-shadow:none;color:#d23b2e}
+#detailModal.v-panel .detail-pick-badge{display:flex;gap:6px;flex-shrink:0}
+#detailModal.v-panel .detail-pick-opt{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;font:700 12px/1.3 'Pretendard Variable',Pretendard,sans-serif;border-radius:999px;background:#fff;border:1px solid #d6dce7;color:#51607a;box-shadow:none;text-shadow:none;cursor:pointer}
+#detailModal.v-panel .detail-pick-opt svg{width:12px;height:12px}
+#detailModal.v-panel .detail-pick-opt:hover:not(.active){background:#f1f4f9;color:#26272c}
+#detailModal.v-panel .detail-pick-opt.pick-as{background:#fff7ec;border-color:#f0d9b8;color:#9a6412}
+#detailModal.v-panel .detail-pick-opt.pick-as.is-req{background:#e6f3ec;border-color:#bfe0cd;color:#1f7a53;box-shadow:none}
+#detailModal.v-panel .detail-pick-opt.pick-end{color:#6b7280}
+#detailModal.v-panel .detail-pick-opt.pick-end.active{background:#fde8e6;border-color:#f1b8ae;color:#c0392b;box-shadow:none}
+#detailModal.v-panel .detail-pick-opt.pick-end.ds-glow:not(.active){animation:none;box-shadow:none;background:#fff5f3;border-color:#f1b8ae;color:#c0392b}
+#detailModal.v-panel .detail-footer .detail-pick-badge{margin-left:8px;align-self:center}
+@media (min-width:881px){
+#detailModal.v-panel #detailNaverMapLink{display:none !important}
+#detailModal.v-panel #rpDevPill{display:none !important}
+#detailModal.v-panel .ct-card{padding-right:70px}
+#detailModal.v-panel .ct-line{gap:2px}
+#detailModal.v-panel .ct-nm{flex:0 0 80px}
+#detailModal.v-panel .ct-tt{flex:0 0 84px}
+#detailModal.v-panel .ct-ex{flex-wrap:nowrap;gap:2px 12px;margin-top:0}
+#detailModal.v-panel .ct-ex .ct-f{flex:none;min-width:0;flex-direction:row;align-items:center;white-space:nowrap}
+#detailModal.v-panel .ct-ex .ct-f input{width:auto;max-width:100%}
+#detailModal.v-panel .ct-tel input{text-align:left}
+#detailModal.v-panel .ct-em::before{content:'✉';font-size:11px;color:#a9b2c3}
+#detailModal.v-panel .ct-t2::before{content:'☎';font-size:11px;color:#a9b2c3}
+#detailModal.v-panel .ct-mm::before{content:'참고';font-size:10.5px;color:#a9b2c3;margin-right:2px}
+#detailModal.v-panel .ct-act{top:6px;right:8px;transform:none;background:transparent;padding:0}
+#detailModal.v-panel .ct-act button:not(.pl):not(.x){display:none}
+}
+@media (min-width:881px){
+#detailModal.v-panel .dvr{position:relative;padding-right:66px !important}
+#detailModal.v-panel .dvr-del,#detailModal.v-panel .dvr-ic{position:absolute;top:50%;margin:-14px 0 0 0}
+#detailModal.v-panel .dvr-del{right:10px;margin-top:-12px}
+#detailModal.v-panel .dvr-ic{right:40px}
+}
+@media (max-width:880px){#detailModal.v-panel .v-ttl,#detailModal.v-panel .detail-hero-topbar-left{display:none}#detailModal.v-panel .detail-hero-topbar-right{display:flex;order:-1;flex:0 0 100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -2384,42 +2444,11 @@ a.v-np,a.v-ri{text-decoration:none}
                      정상/요청/종료 3분할이었던 상태뱃지를 "정상·요청"(좌, 그룹명 옆)과 "종료"(우, 닫기 버튼 옆)로 분리 —
                      대장님 요청 그대로. setDetailStatus()는 id 기반이라 DOM 위치가 바뀌어도 그대로 동작함. -->
                 <div class="detail-hero-topbar">
-                    <div class="detail-hero-topbar-left">
-                        <div class="detail-hero-group" id="detailGroupBtn" onclick="detailGroupMenu(this)" role="button" tabindex="0" title="눌러서 그룹 옮기기 (저장하면 반영)">
-                            <div class="detail-hero-group-icon">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M4 21V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M12 9h6a1 1 0 0 1 1 1v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M7 8h.01M7 11h.01M7 14h.01M7 17h.01M15 13h.01M15 16h.01M18 13h.01M18 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                    <path d="M2 21h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                </svg>
-                            </div>
-                            <span class="detail-hero-group-name" id="detailGroupTag">-</span>
-                        </div>
-                        <div class="detail-pick-badge">
-                            <span class="detail-pick-opt pick-as" id="detailPickAs" onclick="toggleDetailAs()">
-                                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span id="detailPickAsTxt">AS 요청</span>
-                            </span>
-                        </div>
-                    </div>
-                    <!-- v312: "AS 진행 중..." = 가운데 빈 곳에 상자 없이 (점은 고정 폭이라 아무것도 안 밀림) · [AS 요청]↔[AS 완료]는 제자리 -->
-                    <div class="detail-as-center"><span class="detail-as-live" id="detailAsLive" role="status"><span class="al-orbit" aria-hidden="true"><b></b></span><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(24 0) scale(-1 1)" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="al-bar"></span><span class="al-tx">AS 진행중</span><span class="al-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                    <div class="detail-hero-topbar-left"><span class="v-ttl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg>업체 상세 &amp; AS</span></div>
                     <div class="detail-hero-topbar-right">
-                        <div class="detail-pick-badge">
-                            <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="setDetailStatus('종료')">
-                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 5.8a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                                <span>종료</span>
-                            </span>
-                        </div>
                         <span class="detail-close" onclick="closeDetailModal()" role="button" tabindex="0" aria-label="닫기">
                             <svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
                         </span>
-                    </div>
-                    <!-- 16차-11: 임대 단계 칩 · v319: 그 아래 보유 기기 칩 (판매·임대·라우터 대수, 0대는 안 씀 · 누르면 기기 칸으로) -->
-                    <div class="detail-chips">
-                        <div class="detail-stage" id="detailStageChip" style="display:none;"></div>
-                        <button type="button" class="detail-devsum" id="detailDevSum" style="display:none;" onclick="scrollToDetailDevices()" title="기기 칸으로"></button>
                     </div>
                 </div>
 
@@ -2433,6 +2462,34 @@ a.v-np,a.v-ri{text-decoration:none}
                         <!-- 2026-09-19: 지역 요약은 본문 "지역" 섹션에 이미 표시되므로 헤더에서는 숨김
                              (syncDetailRegionSummary()가 참조하는 엘리먼트라 DOM에서 완전히 제거하지 않고 화면에서만 숨김) -->
                         <span id="detailRegionSummary" style="display:none;">-</span>
+                    </div>
+                    <div class="v-meta">
+                        <div class="v-chips">
+                        <div class="detail-hero-group" id="detailGroupBtn" onclick="detailGroupMenu(this)" role="button" tabindex="0" title="눌러서 그룹 옮기기 (저장하면 반영)">
+                            <div class="detail-hero-group-icon">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M4 21V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M12 9h6a1 1 0 0 1 1 1v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M7 8h.01M7 11h.01M7 14h.01M7 17h.01M15 13h.01M15 16h.01M18 13h.01M18 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M2 21h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <span class="detail-hero-group-name" id="detailGroupTag">-</span>
+                        </div>
+                        <div class="detail-chips">
+                        <div class="detail-stage" id="detailStageChip" style="display:none;"></div>
+                        <button type="button" class="detail-devsum" id="detailDevSum" style="display:none;" onclick="scrollToDetailDevices()" title="기기 칸으로"></button>
+                    </div>
+                        </div>
+                        <div class="v-asrow">
+                        <div class="detail-as-center"><span class="detail-as-live" id="detailAsLive" role="status"><span class="al-orbit" aria-hidden="true"><b></b></span><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(24 0) scale(-1 1)" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="al-bar"></span><span class="al-tx">AS 진행중</span><span class="al-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                        <div class="detail-pick-badge">
+                            <span class="detail-pick-opt pick-as" id="detailPickAs" onclick="toggleDetailAs()">
+                                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span id="detailPickAsTxt">AS 요청</span>
+                            </span>
+                        </div>
+                        </div>
                     </div>
                 </div>
                 <div class="v-ac">
@@ -2529,6 +2586,12 @@ a.v-np,a.v-ri{text-decoration:none}
             </div>
             <div class="detail-footer">
                 <button type="button" class="btn btn-danger" id="detailDeleteBtn" style="display:none;" onclick="deleteDetailItem()">삭제</button>
+                <div class="detail-pick-badge">
+                            <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="setDetailStatus('종료')">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 5.8a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                <span>종료</span>
+                            </span>
+                        </div>
                 <div style="margin-left: auto; display:flex; gap:10px;">
                     <button type="button" class="btn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
@@ -4637,13 +4700,15 @@ function generateUniqueId() {
         function ctCallsHtml(c, i) {
             return mParsePhones([c.tel, c.tel2].filter(Boolean).join(' / ')).map(p => { const nm = c.name || p.name; return `<a class="ct-call ${i ? '' : 'first'}" href="tel:${p.tel}">${CT_ICON_CALL}<b>${escapeHtml(nm ? nm + (c.title ? ' ' + c.title : '') : (c.title || '담당자'))}</b><span>${escapeHtml(p.shown)}</span></a>`; }).join('');
         }
+        // v328: 이메일·연락처2·참고 칸 폭 = 글자 수에 맞춤 (한글은 2칸 폭)
+        function ctW(x, min) { let n = 0; for (const ch of String(x || '')) n += ch.charCodeAt(0) > 255 ? 2 : 1; return Math.max(min || 4, n + 2); }
         function renderDetailContacts() {
             const box = document.getElementById('detailCtFields');
             if (!box) return;
             const v = (x) => escapeHtml(x || ''), n = detailCts.length;
             box.innerHTML = detailCts.map((c, i) => {
                 const t2 = c.tel2 || c._t2, em = c.email || c._em, mm = c.memo || c._mm;
-                const ex = (t2 || em || mm) ? `<div class="ct-ex">${t2 ? `<label class="ct-f ct-t2"><small>연락처 2</small><input type="text" data-c="tel2" value="${v(c.tel2)}" inputmode="tel" placeholder="사무실 번호 등"></label>` : ''}${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모"></label>` : ''}</div>` : '';
+                const ex = (t2 || em || mm) ? `<div class="ct-ex">${t2 ? `<label class="ct-f ct-t2"><small>연락처 2</small><input type="text" data-c="tel2" value="${v(c.tel2)}" inputmode="tel" placeholder="사무실 번호 등" style="width:${ctW(c.tel2, 12)}ch"></label>` : ''}${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}" style="width:${ctW(c.email, 12)}ch"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모" style="width:${ctW(c.memo, 12)}ch"></label>` : ''}</div>` : '';
                 return `<div class="ct-card ${i ? '' : 'first'}" data-ci="${i}">
                     <button type="button" class="ct-no" onclick="ctMenu(this, ${i})" title="${i ? '' : '전화 1순위 · '}순서 · 연락처 2 · 이메일 · 참고 · 삭제">${i ? i + 1 : CT_ICON_CALL}</button>
                     <div class="ct-body"><div class="ct-line">
@@ -4662,6 +4727,7 @@ function generateUniqueId() {
             const i = +card.dataset.ci, c = detailCts[i];
             if (!c) return;
             c[k] = el.value;
+            if (el.closest('.ct-ex')) el.style.width = ctW(el.value, 12) + 'ch';
             if (k !== 'email' && k !== 'memo') { const calls = card.querySelector('.ct-calls'); if (calls) calls.innerHTML = ctCallsHtml(c, i); }
         });
         function ctAdd() {
@@ -6164,7 +6230,8 @@ function generateUniqueId() {
         function vAddrRefresh() {
             const el = document.getElementById('vAddrLine'); if (!el) return;
             const g = (id) => ((document.getElementById(id) || {}).value || '').trim();
-            const t = [g('detailRegionSi'), g('detailRegionGu'), g('detailInstallAddress')].filter(Boolean).join(' ');
+            const si = g('detailRegionSi'), gu = g('detailRegionGu'), ad = g('detailInstallAddress');
+            const t = [si && !ad.includes(si) ? si : '', gu && !ad.includes(gu) ? gu : '', ad].filter(Boolean).join(' ');
             el.textContent = t || '주소 입력'; el.classList.toggle('empty', !t);
         }
         function vAddrEdit(on) {
