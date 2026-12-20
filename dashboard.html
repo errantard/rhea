@@ -2318,6 +2318,15 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 @media (min-width:881px){.v-head .v-np.as{width:150px}}
 #customerTable td.v-gc{overflow:visible;text-overflow:clip}
 .v-grp{white-space:nowrap}
+
+/* v348: 상세 패널 흰색-회색 계열, 목록 스크롤바 숨김(오른쪽 흰 띠 제거) */
+#detailModal.v-panel .detail-modal-content{background:#fff !important;border-color:#e3e7ee !important}
+#detailModal.v-panel .detail-main{background:#f3f4f7 !important}
+#detailModal.v-panel .detail-side{background:#fff !important;border-left:1px solid #e8eaf0 !important}
+#detailModal.v-panel .detail-footer{background:#fff !important;border-top:1px solid #e8eaf0 !important}
+#detailModal.v-panel .detail-main .dfields,#detailModal.v-panel .detail-main .ct-card{border-color:#e3e7ee !important}
+.table-container{scrollbar-width:none}
+.table-container::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
