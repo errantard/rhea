@@ -83,7 +83,7 @@ body:not(.v-pc) .sc-mc .ex{background:#FBF6E8;border-top:1px dashed var(--m-line
 body:not(.v-pc) .m-fab{background:linear-gradient(180deg,#e3c58a,#c9a468);box-shadow:0 4px 12px rgba(10,18,31,.3)}
 body.v-pc .v-band>.v-tab{left:21px;top:-12px}
 
-.v-head > .v-np { width: 148px; padding: 0 12px; justify-content: center; }
+.v-head > .v-np { width: 156px; padding: 0 12px; justify-content: center; }
 
 /* v337: 주간일정 PC — 시안 톤(파스텔 그룹색 · 부드러운 글자색) */
 body.v-pc {
@@ -119,3 +119,21 @@ body.v-pc .sc-pool, body.v-pc .sc-day, body.v-pc .sc-memo { background: #fff; bo
 body.v-pc .sc-dh, body.v-pc .sc-ph { border-bottom-color: #eef0f4; }
 body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #e6e9ef; }
 body.v-pc .sc-ck { background: #f6f4ea; }
+
+/* v341: 일정에도 AS 요청 버튼 · 머리줄 간격 절반 */
+.v-head { gap: 6px; }
+.v-brand { margin-right: 6px; }
+.v-np.as { background: transparent; }
+.v-np.as.is-empty { opacity: .6; }
+.v-bdg { min-width: 25px; height: 25px; border-radius: 7px; background: #e4623f; color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; margin-left: 2px; }
+
+/* v342: 선택 표시 = 금색 선 하나만(페이지를 옮기면 이전 자리에서 탄력 있게 미끄러짐) · 머리줄 바닥선도 같은 금색 계열 */
+.v-head { position: relative; border-bottom-color: rgba(201,164,104,.32); }
+.v-head .v-np.on { background: transparent; }
+.v-ul { position: absolute; bottom: -1px; height: 2px; background: #c9a468; pointer-events: none; z-index: 3; transition: left .5s cubic-bezier(.34,1.45,.5,1), width .5s cubic-bezier(.34,1.45,.5,1); }
+@media (min-width: 881px) {
+  .v-head .v-np:not(.sq) .v-lb { min-width: 60px; text-align: left; }
+  .v-head .v-np.as .v-bdg { position: absolute; right: 5px; top: 50%; margin: 0; transform: translateY(-50%); min-width: 22px; height: 22px; font-size: 13px; padding: 0 5px; }
+}
+@media (max-width: 880px) { .v-ul { display: none; } }
+@media (prefers-reduced-motion: reduce) { .v-ul { transition: none; } }

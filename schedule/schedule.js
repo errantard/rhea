@@ -242,11 +242,24 @@
     }
     const pick = (it, keys) => keys.reduce((o, k) => (o[k] = it[k], o), { id: it.id });
 
+    function vUl(n) {
+        const h = document.querySelector('.v-head'), on = h && h.querySelector('.v-np.on');
+        if (!on || innerWidth <= 880) return;
+        const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect();
+        if (!r.width) { if ((n || 0) < 10) setTimeout(() => vUl((n || 0) + 1), 200); return; }
+        let u = h.querySelector('.v-ul'); if (!u) { u = document.createElement('i'); u.className = 'v-ul'; h.appendChild(u); }
+        const x = Math.round(r.left - hr.left + 14), w = Math.round(r.width - 28);
+        let p = null; try { p = JSON.parse(sessionStorage.getItem('rvUl')); } catch (e) { }
+        u.style.transition = 'none'; u.style.left = (p ? p.x : x) + 'px'; u.style.width = (p ? p.w : w) + 'px'; void u.offsetWidth;
+        u.style.transition = ''; requestAnimationFrame(() => { u.style.left = x + 'px'; u.style.width = w + 'px'; });
+        try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
+    }
     function render() {
         if (!ready) return;
         document.body.classList.toggle('m', isMobile());
         document.body.classList.toggle('v-pc', !isMobile());
         if (isMobile()) renderMobile(); else renderPC();
+        vUl();
         saveUI();
     }
 
@@ -265,6 +278,7 @@
         const nav = mo
             ? `<button class="nb" data-act="mo" data-n="-1" title="지난달">◀</button><b>${monthLabel()}</b><button class="nb" data-act="mo" data-n="1" title="다음 달">▶</button><button class="nb" data-act="today" title="오늘이 있는 달로">오늘</button>`
             : `<button class="nb" data-act="wk" data-n="-1" title="지난주">◀</button><b>${weekLabel()}</b><button class="nb" data-act="wk" data-n="1" title="다음 주">▶</button><button class="nb" data-act="today" title="오늘이 있는 주로">오늘</button>`;
+        const asN = [...comps.values()].filter(c => c.status === '요청').length;
         $('#scApp').innerHTML = `
 <div class="v-top">
         <nav class="v-rail" aria-label="바로가기">
@@ -276,6 +290,7 @@
             <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
             <a class="v-np" href="${DASH}"><img class="v-pi" src="../assets/hd-office.png" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
             <span class="v-np on"><img class="v-pi" src="hd.png" alt="" width="28" height="28"><span class="v-lb">일정관리</span></span>
+            <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><img class="v-pi" src="../assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
             <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
             <span class="v-vl"></span>

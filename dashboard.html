@@ -2242,7 +2242,18 @@ a.v-np,a.v-ri{text-decoration:none}
 /* v333: 기기 줄 📷 N (이 기기 사진이 있을 때만) · 줄 크기는 그대로 */
 .dvr .dvr-cam{position:absolute;left:12px;bottom:2px;height:18px;padding:0 6px;box-shadow:0 1px 3px rgba(40,50,80,.15);border-radius:999px;border:1px solid #d6dce7;background:#fff;color:#5e6575;font:700 10.5px/1 'Pretendard Variable',Pretendard,sans-serif;cursor:pointer}
 .dvr .dvr-cam:hover{background:#eef1f6}
-@media (min-width:881px){ .v-head > .v-np:not(.sq), .v-head .v-mod .v-np { width: 148px; padding: 0 12px; justify-content: center; } }
+@media (min-width:881px){ .v-head > .v-np:not(.sq), .v-head .v-mod .v-np { width: 156px; padding: 0 12px; justify-content: center; } }
+.v-head { gap: 6px; } .v-brand { margin-right: 6px; }
+/* v342: 선택 표시 = 금색 선 하나만(페이지를 옮기면 이전 자리에서 탄력 있게 미끄러짐) · 머리줄 바닥선도 같은 금색 계열 */
+.v-head { position: relative; border-bottom-color: rgba(201,164,104,.32); }
+.v-head .v-np.on { background: transparent; }
+.v-ul { position: absolute; bottom: -1px; height: 2px; background: #c9a468; pointer-events: none; z-index: 3; transition: left .5s cubic-bezier(.34,1.45,.5,1), width .5s cubic-bezier(.34,1.45,.5,1); }
+@media (min-width: 881px) {
+  .v-head .v-np:not(.sq) .v-lb { min-width: 60px; text-align: left; }
+  .v-head .v-np.as .v-bdg { position: absolute; right: 5px; top: 50%; margin: 0; transform: translateY(-50%); min-width: 22px; height: 22px; font-size: 13px; padding: 0 5px; }
+}
+@media (max-width: 880px) { .v-ul { display: none; } }
+@media (prefers-reduced-motion: reduce) { .v-ul { transition: none; } }
 </style>
 </head>
 <body>
@@ -7639,5 +7650,20 @@ function generateUniqueId() {
     <button type="button" role="menuitem" onclick="closeUserMenu(); window.RheaRPG ? RheaRPG.openArmory() : handleEditNickname()"><span aria-hidden="true">⚔️</span>내 정보 · 무기고</button>
     <button type="button" role="menuitem" onclick="closeUserMenu(); handleLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M14 17l5-5-5-5"/><path d="M19 12H8"/></svg>로그아웃</button>
 </div>
+<script>
+function vUl(n) {
+    const h = document.querySelector('.v-head'), on = h && h.querySelector('.v-np.on');
+    if (!on || innerWidth <= 880) return;
+    const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect();
+    if (!r.width) { if ((n || 0) < 10) setTimeout(() => vUl((n || 0) + 1), 200); return; }
+    let u = h.querySelector('.v-ul'); if (!u) { u = document.createElement('i'); u.className = 'v-ul'; h.appendChild(u); }
+    const x = Math.round(r.left - hr.left + 14), w = Math.round(r.width - 28);
+    let p = null; try { p = JSON.parse(sessionStorage.getItem('rvUl')); } catch (e) { }
+    u.style.transition = 'none'; u.style.left = (p ? p.x : x) + 'px'; u.style.width = (p ? p.w : w) + 'px'; void u.offsetWidth;
+    u.style.transition = ''; requestAnimationFrame(() => { u.style.left = x + 'px'; u.style.width = w + 'px'; });
+    try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
+}
+window.addEventListener('load', () => vUl());
+</script>
 </body>
 </html>
