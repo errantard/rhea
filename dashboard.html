@@ -2324,20 +2324,16 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 #detailModal.v-panel .detail-hero:not(.is-as){background:#f3f4f7 !important;border-bottom-color:#e3e7ee !important}
 .container{scrollbar-width:none}
 .container::-webkit-scrollbar{display:none}
-/* v350: 폰 윗줄 아이콘 안 잘리게 왼쪽으로 */
+/* v350: 폰 윗줄 — 크기는 원래대로, 아이콘 사이 빈 간격만 없앰 */
 @media (max-width:880px){
-  .v-head{padding-right:14px;gap:4px}
-  .v-head .v-tools{gap:4px;flex-shrink:0}
-  .v-head .m-pt,.v-head .m-add,.v-head .user-profile,.v-head #modMSlot > *{width:28px !important;height:28px !important;min-width:28px !important}
-  .v-brand{gap:6px}
-  .v-brand .v-logo{height:44px}
-  .v-brand .v-wm b{font-size:16px}
-  .v-brand .v-wm i{font-size:7.5px;letter-spacing:.3em}
+  .v-head{padding-right:14px;gap:3px}
+  .v-head .v-tools{gap:3px;flex-shrink:0}
+  .v-head .user-profile{padding:0 !important;column-gap:0 !important}
 }
 /* v351: 폰 AS 버튼 → 다른 아이콘과 같은 28px 동그라미 'A3' */
 .v-asm{display:none}
 @media (max-width:880px){
-  #asPanel{width:28px !important;min-width:28px !important;height:28px !important;padding:0 !important;border-radius:50% !important;background:#e4623f !important;display:grid !important;place-items:center;flex:none}
+  #asPanel{width:30px !important;min-width:30px !important;height:30px !important;padding:0 !important;border-radius:50% !important;background:#e4623f !important;display:grid !important;place-items:center;flex:none}
   #asPanel .v-pi,#asPanel .v-lb,#asPanel .v-bdg{display:none !important}
   .v-head .v-np.as::before{content:none !important}
   #asPanel .v-asm{display:block;color:#fff;font:800 12px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
