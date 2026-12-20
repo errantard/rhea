@@ -85,3 +85,39 @@ body:not(.v-pc) .m-fab{background:linear-gradient(180deg,#e3c58a,#c9a468);box-sh
 body.v-pc .v-band>.v-tab{left:21px;top:-12px}
 
 .v-head > .v-np { width: 148px; padding: 0 12px; justify-content: center; }
+
+/* v337: 주간일정 PC — 시안 톤(파스텔 그룹색 · 부드러운 글자색) */
+body.v-pc {
+    --A:#3f8f8a; --Ab:#e9f2f1; --B:#4b6fb5; --Bb:#ebeff8; --C:#8a6bb0; --Cb:#f0ecf6;
+    --D:#c08a3e; --Db:#f7efe1; --E:#b8596a; --Eb:#f6eaed; --F:#6f8f5a; --Fb:#edf2e8;
+    --N:#7b8494; --Nb:#f1efe8;
+    --k-in:#4b6fb5; --k-as:#c0573b; --k-rt:#3f8f8a; --k-vi:#8a6bb0; --k-et:#7b8494;
+    --ok:#4f8f5e; --hold:#b8596a; --ink:#25262b; --muted:#7b7d84; --soft:#9a9ca3;
+}
+body.v-pc .sc-grp { border-left-width: 3px; border-radius: 4px 10px 10px 4px; padding: 6px 6px 6px 8px; }
+body.v-pc .sc-gh { font-size: 11.5px; font-weight: 600; color: #6b6d74; padding: 2px 2px 6px; }
+body.v-pc .sc-gl { border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #ebe6d8; border-radius: 10px; padding: 8px 10px; }
+body.v-pc .sc-card .nm, body.v-pc .sc-pi .nm { font-weight: 700; }
+body.v-pc .sc-card .gl2 { border-radius: 5px; font-size: 11px; font-weight: 700; }
+body.v-pc .sc-card .l2 .mt { color: #55575d; font-weight: 600; }
+body.v-pc .tg { border-radius: 5px; font-weight: 600; }
+body.v-pc .tg.ty { background: #f1eee5; border-color: transparent; color: #5d5f66; }
+body.v-pc .tg.ty.dn { background: #e8f1ea; color: #4f8f5e; border-color: transparent; }
+body.v-pc .tg.pt { background: #ece8dc; color: #5d5f66; }
+body.v-pc .st-done { background: #f6f4ec; }
+body.v-pc .st-done .nm { color: #8d8f95; text-decoration-color: #c9c5b6; }
+body.v-pc .st-hold { border-color: #ebe6d8 !important; background: repeating-linear-gradient(135deg, #fff, #fff 8px, #f4f1e8 8px, #f4f1e8 16px); }
+body.v-pc .sc-ck { background: #f4f0e4; border-bottom-color: #e6e1d4; }
+body.v-pc .sc-ck > button { color: #8a6f3e; }
+body.v-pc .sc-ck .t { color: #8a6f3e; }
+body.v-pc .sc-ck .bar { background: #e6dcc3; }
+body.v-pc .sc-ck .bar i { background: #6f9b6c; }
+body.v-pc .sc-dw { background: #2b3243; }
+body.v-pc .sc-pi { border-style: dashed; border-color: #d6d0c0; }
+/* v337b: 배경 톤을 업체관리와 같게 (차분한 회청색 바탕 + 흰 카드) */
+body.v-pc { background: #f3f5f9; }
+body.v-pc .sc-pool, body.v-pc .sc-day, body.v-pc .sc-memo { background: #fff; border-color: #e3e7ee; box-shadow: 0 1px 6px rgba(30,45,80,.05); }
+body.v-pc .sc-dh, body.v-pc .sc-ph { border-bottom-color: #eef0f4; }
+body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #e6e9ef; }
+body.v-pc .sc-ck { background: #f6f4ea; }
