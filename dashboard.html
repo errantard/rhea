@@ -1816,7 +1816,7 @@ body.v-detail-open .v-wide{display:none}
 <style id="v326-panel">
 /* v326 5단계: 업체 상세 = 팝업이 아니라 표 오른쪽 고정 패널 (닫으면 표가 전체 폭) */
 @media (min-width:881px){
-body{--v-pw:calc((100vw - 116px) * .56)}
+body{--v-pw:calc((100vw - 116px) * .60)}
 #detailModal.v-panel{position:fixed;z-index:60;left:auto;top:184px;right:22px;bottom:14px;width:var(--v-pw);height:auto;background:transparent;padding:0;display:none;pointer-events:auto}
 #detailModal.v-panel .detail-modal-content{width:100%;max-width:none;height:100%;max-height:none;border-radius:14px;background:#f3f5f9;border:1px solid #e2e6ee;box-shadow:0 2px 10px rgba(30,40,70,.08)}
 body.v-detail-open .filter-box{margin-right:calc(var(--v-pw) + 36px) !important}
@@ -2233,9 +2233,8 @@ a.v-np,a.v-ri{text-decoration:none}
 /* v332: AS 진행중이면 상단 영역 전체가 — 왼쪽 빨간 레일이 맥동 + 배경에 아주 옅은 사선이 천천히 흐름 (크기·위치 변화 0) */
 #detailModal.v-panel .detail-hero .v-rail{position:absolute;left:0;top:0;bottom:0;width:4px;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(180deg,#f97316,#e04f3e 50%,#dc2626);transition:opacity .3s}
 #detailModal.v-panel .detail-hero{transition:background-color .35s,box-shadow .35s}
-#detailModal.v-panel .detail-hero.is-as{background-color:#fff8f7 !important;background-image:repeating-linear-gradient(-45deg,rgba(224,79,62,.045) 0,rgba(224,79,62,.045) 10px,transparent 10px,transparent 20px) !important;background-size:28.28px 28.28px;border-bottom-color:rgba(224,79,62,.28);box-shadow:inset 0 0 0 1px rgba(224,79,62,.14);animation:vAsDrift 1.8s linear infinite}
+#detailModal.v-panel .detail-hero.is-as{background-color:#fff8f7 !important;border-bottom-color:rgba(224,79,62,.28);box-shadow:inset 0 0 0 1px rgba(224,79,62,.14)}
 #detailModal.v-panel .detail-hero.is-as .v-rail{opacity:1;animation:vRailPulse 2.2s ease-in-out infinite}
-@keyframes vAsDrift{to{background-position:28.28px 0}}
 @keyframes vRailPulse{0%,100%{opacity:.78;box-shadow:0 0 6px rgba(224,79,62,.35)}50%{opacity:1;box-shadow:0 0 14px rgba(224,79,62,.65)}}
 @media (prefers-reduced-motion:reduce){#detailModal.v-panel .detail-hero.is-as,#detailModal.v-panel .detail-hero.is-as .v-rail{animation:none}}
 
@@ -2258,6 +2257,40 @@ a.v-np,a.v-ri{text-decoration:none}
 .v-head > .v-np:hover, .v-head .v-mod .v-np:hover { background: transparent; }
 .v-head .v-np.as.active { box-shadow: none; }
 .v-rail { border-right-color: rgba(201,164,104,.32); }
+/* v344: 업체상세 — 이력칸이 오른쪽 끝까지 위아래 전부 차지, 머리(사진·이름·AS·길찾기)와 삭제·저장은 왼쪽 칸만. X는 이력칸 오른쪽 위 */
+@media (min-width:881px){
+#detailModal.v-panel .detail-modal-content{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,40%,520px);grid-template-rows:auto minmax(0,1fr) auto}
+#detailModal.v-panel .v-hrow{flex-wrap:wrap;row-gap:8px}
+#detailModal.v-panel .v-hrow .detail-hero-titlewrap{flex:1 1 190px}
+#detailModal.v-panel .v-hrow .v-ac{margin-left:auto}
+#detailModal.v-panel .detail-hero{grid-column:1;grid-row:1}
+#detailModal.v-panel .detail-body{display:contents}
+#detailModal.v-panel .detail-main{grid-column:1;grid-row:2;min-height:0}
+#detailModal.v-panel .detail-footer{grid-column:1;grid-row:3}
+#detailModal.v-panel .detail-side{grid-column:2;grid-row:1 / 4;min-height:0;position:relative;flex:none}
+#detailModal.v-panel .detail-side .as-header{padding-right:56px;min-height:40px}
+#detailModal.v-panel .v-sidex{position:absolute;top:10px;right:14px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid #f1cdc7;background:#fff;color:#e5533d;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#detailModal.v-panel .v-sidex:hover{background:#fdeceb}
+#detailModal.v-panel .v-sidex svg{width:20px;height:20px}
+}
+@media (max-width:880px){#detailModal .v-sidex{display:none !important}}
+
+/* 시안식: 상세 열렸을 땐 표를 핵심 열만 (기기·구분·설치일·메모·임대종료 숨김 → 잘림 없이 깔끔) */
+@media (min-width:881px){
+body.v-detail-open #customerTable th:nth-child(n+10),body.v-detail-open #customerTable td:nth-child(n+10){display:none}
+}
+@media (min-width:881px) and (max-width:1499px){
+body.v-detail-open #customerTable th:nth-child(8),body.v-detail-open #customerTable td:nth-child(8){display:none}
+}
+
+/* 시안식 간격 통일: 주소·담당·메모 칸 높이 44 / 모서리 12 / 같은 테두리 */
+@media (min-width:881px){
+#detailModal.v-panel .detail-main .dfields,#detailModal.v-panel .detail-main .ct-card{min-height:44px;box-sizing:border-box;border-radius:12px;border:1px solid #e2e6ee;background:#fff}
+#detailModal.v-panel .detail-main .ct-card{display:flex;align-items:center}
+#detailModal.v-panel .detail-main .dtag-row{padding-top:14px}
+#detailModal.v-panel .detail-main .dtag-row:first-child{padding-top:12px}
+body.v-detail-open .filter-box #sortSelect{display:none}
+}
 </style>
 </head>
 <body>
@@ -2517,7 +2550,6 @@ a.v-np,a.v-ri{text-decoration:none}
                 <div class="v-ac">
                     <button type="button" id="vAsBtn" class="v-asbtn" onclick="toggleDetailAs()" title="AS 요청이 들어왔으면 눌러주세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg><span class="vab-t"><b class="t-off">AS 요청</b><b class="t-on">AS 진행중</b><b class="t-done">AS 완료</b></span></button>
                     <button type="button" onclick="vDetailNavi()" title="길찾기"><svg viewBox="0 0 24 24" fill="none"><path d="M20 4 4 11l7 2 2 7 7-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
-                    <button type="button" class="v-xbtn" onclick="closeDetailModal()" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
                 </div>
                 </div>
             </div>
@@ -2595,6 +2627,7 @@ a.v-np,a.v-ri{text-decoration:none}
                     </div>
                 </div>
                 <div class="detail-side">
+                    <button type="button" class="v-xbtn v-sidex" onclick="closeDetailModal()" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
                     <div class="as-header"><span>이력<span class="help-tip" tabindex="0" data-help="memo" aria-label="입력 도움말">?</span></span> <span class="as-count" id="detailMemoCount"></span></div>
                     <div class="as-thread" id="detailMemoList"></div>
                     <div class="as-input-wrap">
