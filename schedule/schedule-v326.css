@@ -27,7 +27,7 @@
 .v-tab b { font-size: 13px; font-weight: 600; color: #e9edf5; }
 .v-band { margin: 10px 12px 0; overflow-x: auto; }
 .v-np{text-decoration:none}
-body.v-pc{background:#ece9e1;padding-left:60px}
+body.v-pc{background:#fff;padding-left:60px}
 body.v-pc .v-top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0a121f 0,#0a121f 154px,transparent 154px)}
 body.v-pc .v-head{margin-left:-60px}
 .v-brand{text-decoration:none}
@@ -114,7 +114,7 @@ body.v-pc .sc-ck .bar i { background: #6f9b6c; }
 body.v-pc .sc-dw { background: #2b3243; }
 body.v-pc .sc-pi { border-style: dashed; border-color: #d6d0c0; }
 /* v346: 배경 톤을 업체관리와 같게 (따뜻한 아이보리 바탕 + 아이보리 카드, 시안 색) */
-body.v-pc { background: #ece9e1; }
+body.v-pc { background: #fff; }
 body.v-pc .sc-pool, body.v-pc .sc-day, body.v-pc .sc-memo { background: #fbf9f3; border-color: #e6e1d4; box-shadow: 0 2px 10px rgba(60,50,20,.06); }
 body.v-pc .sc-dh, body.v-pc .sc-ph { border-bottom-color: #eee9dc; }
 body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #e6e1d4; background: #fff; }
