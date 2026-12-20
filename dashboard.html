@@ -2334,6 +2334,14 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
   .v-brand .v-wm b{font-size:16px}
   .v-brand .v-wm i{font-size:7.5px;letter-spacing:.3em}
 }
+/* v351: 폰 AS 버튼 → 다른 아이콘과 같은 28px 동그라미 'A3' */
+.v-asm{display:none}
+@media (max-width:880px){
+  #asPanel{width:28px !important;min-width:28px !important;height:28px !important;padding:0 !important;border-radius:50% !important;background:#e4623f !important;display:grid !important;place-items:center;flex:none}
+  #asPanel .v-pi,#asPanel .v-lb,#asPanel .v-bdg{display:none !important}
+  .v-head .v-np.as::before{content:none !important}
+  #asPanel .v-asm{display:block;color:#fff;font:800 12px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+}
 </style>
 </head>
 <body>
@@ -3651,7 +3659,7 @@ function showSyncStatus(msg, isError) {
             if (asN === 0 && asOnly) asOnly = false;
             asPanel.classList.toggle('is-empty', asN === 0);
             asPanel.classList.toggle('active', asOnly);
-            asPanel.innerHTML = `<img class="v-pi" src="assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}`;
+            asPanel.innerHTML = `<img class="v-pi" src="assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}<span class="v-asm">A${asN || 0}</span>`;
 
             // 그룹 깃발 — v313: 판매·임대 상관없이 그 그룹 업체 전부 · [전체] = 모든 조건 풀기 · 톱니 = 그룹 설정
             const groupChips = groupOrder.filter(g => !isGroupHidden(g) || currentGroup === g).map(g => {
