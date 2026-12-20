@@ -444,27 +444,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .detail-pick-opt.pick-as.is-req { background: linear-gradient(145deg, #57e6a8, #17a870); color: #06331f; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(60,220,150,0.6), 0 2px 8px rgba(10,110,70,0.5); }
         .detail-as-center { flex: 1; min-width: 0; display: flex; justify-content: center; }
         /* v312: AS 진행중 = 챗지피티 시안(청록 메탈 알약) · 스패너 | 글자 · 점 3개 차례로 밝아짐(폭 고정) · 테두리 숨쉬듯 발광 · 양옆 빛줄기 · 반딧불이 한 점이 둘레를 도는 고리 · 이미지 없이 CSS */
-        .detail-as-live { position: relative; display: none; align-items: center; gap: 10px; height: 42px; padding: 0 20px 0 4px; border-radius: 24px; border: 1.5px solid rgba(110,245,232,.75);
-            background: linear-gradient(180deg, #14454b 0%, #0b2c33 45%, #071a20 100%); color: #fff; white-space: nowrap; isolation: isolate;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.45), 0 0 12px rgba(0,255,229,.35); animation: asGlow 2.4s ease-in-out infinite; }
-        .detail-as-live::before { content: ''; position: absolute; left: -46px; right: -46px; top: 50%; height: 2px; margin-top: -1px; z-index: -1; border-radius: 2px;
-            background: linear-gradient(90deg, transparent, rgba(0,255,229,.55) 22%, rgba(0,255,229,.15) 40%, rgba(0,255,229,.15) 60%, rgba(0,255,229,.55) 78%, transparent); filter: blur(.6px); }
-        .detail-as-live .al-ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; flex-shrink: 0;
-            background: radial-gradient(circle at 35% 30%, #1fb6a8, #0a5a5b 60%, #06383d); border: 2px solid #7af7ec; box-shadow: 0 0 10px rgba(0,255,229,.65), inset 0 0 6px rgba(0,0,0,.4); }
-        .detail-as-live .al-ic svg { width: 19px; height: 19px; filter: drop-shadow(0 0 2px rgba(255,255,255,.6)); }
-        .detail-as-live .al-bar { width: 1.5px; height: 22px; background: rgba(160,250,240,.45); }
-        .detail-as-live .al-tx { font-size: 16px; font-weight: 900; letter-spacing: -.3px; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
-        .detail-as-live .al-dots { display: flex; gap: 8px; margin-left: 6px; }
-        .detail-as-live .al-dots i { width: 8px; height: 8px; border-radius: 50%; background: #6ffcec; box-shadow: 0 0 8px #35eacb; animation: asDot 1.2s ease-in-out infinite; }
-        .detail-as-live .al-dots i:nth-child(2) { animation-delay: .2s; }
-        .detail-as-live .al-dots i:nth-child(3) { animation-delay: .4s; }
-        .detail-as-live .al-orbit { position: absolute; inset: -9px -18px; border-radius: 50%; border: 1px solid rgba(0,255,229,.16); transform: rotate(-4deg); pointer-events: none; z-index: 2; }
-        .detail-as-live .al-orbit b { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #eafffd; box-shadow: 0 0 6px 2px rgba(0,255,229,.9), 0 0 14px 4px rgba(0,255,229,.45);
-            offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg; animation: asOrbit 4.5s linear infinite; }
-        @keyframes asOrbit { 0% { offset-distance: 0%; opacity: .2; } 15% { opacity: 1; } 50% { opacity: .9; } 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: .2; } }
-        @keyframes asDot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
-        @keyframes asGlow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.45), 0 0 8px rgba(0,255,229,.25); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.45), 0 0 18px rgba(0,255,229,.55); } }
-        @media (prefers-reduced-motion: reduce){ .detail-as-live, .detail-as-live .al-dots i, .detail-as-live .al-orbit b { animation: none; } .detail-as-live .al-dots i { opacity: .8; } .detail-as-live .al-orbit b { display: none; } }
+        .detail-as-live { display: none; align-items: center; gap: 5px; }
         .detail-as-live.show { display: inline-flex; }
         .detail-pick-opt.active.pick-end { background: linear-gradient(145deg, #ff7b7f, #e0323a); color: #fff; border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 16px rgba(255,90,90,0.6), 0 2px 8px rgba(150,20,20,0.5); }
         .detail-place-name {
@@ -1180,10 +1160,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .detail-pick-opt { font-size: 11px; padding: 5px 10px; gap: 4px; }
             .detail-as-center { order: 3; flex-basis: 100%; justify-content: flex-start; }
             .detail-as-center { padding: 6px 18px; }
-            .detail-as-live { gap: 8px; height: 36px; padding: 0 16px 0 3px; }
-            .detail-as-live .al-ic { width: 28px; height: 28px; }
-            .detail-as-live .al-ic svg { width: 17px; height: 17px; }
-            .detail-as-live .al-tx { font-size: 14px; }
             .detail-pick-opt svg { width: 11px; height: 11px; }
             .detail-close { width: 30px; height: 30px; }
             .detail-close svg { width: 16px; height: 16px; }
@@ -1542,13 +1518,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .detail-hero-titlewrap { order: 4; flex: 1 1 170px; min-width: 0; } /* 장소명이 170px도 안 남으면 버튼이 다음 줄 오른쪽으로 */
             .detail-pick-opt.pick-end { font-size: 12px; padding: 5px 8px; gap: 3px; }
             .detail-place-name { font-size: 20px; margin-bottom: 2px; }
-            .detail-as-live { gap: 6px; height: 30px; padding: 0 10px 0 3px; border-width: 1.2px; }
-            .detail-as-live::before, .detail-as-live .al-orbit, .detail-as-live .al-bar { display: none; }
-            .detail-as-live .al-ic { width: 23px; height: 23px; }
-            .detail-as-live .al-ic svg { width: 13px; height: 13px; }
-            .detail-as-live .al-tx { font-size: 12px; }
-            .detail-as-live .al-dots { gap: 4px; margin-left: 2px; }
-            .detail-as-live .al-dots i { width: 5px; height: 5px; }
         }
         @media (max-width: 380px){ .detail-as-live .al-tx { display: none; } .detail-hero-titlewrap { flex-basis: 100%; } }
         /* ===== 25차: 검색 안내줄 [전체에서 보기 ⏎] — 금색 주버튼 + 엔터 키 표시 ===== */
@@ -2165,8 +2134,6 @@ a.v-np,a.v-ri{text-decoration:none}
 </style>
 <style id="v328">
 /* v328: 상세 머리 정리 — 그룹·AS·종료를 시안처럼 밝은 칩/글자로 (어두운 옛 버튼 제거) */
-#detailModal.v-panel .v-ttl{display:inline-flex;align-items:center;gap:7px;font:800 14.5px/1 'Pretendard Variable',Pretendard,sans-serif;color:#25262b}
-#detailModal.v-panel .v-ttl svg{width:17px;height:17px;color:#b58a3e}
 #detailModal.v-panel .detail-hero-topbar{margin-bottom:10px}
 #detailModal.v-panel .detail-hero-topbar-left{gap:0}
 #detailModal.v-panel .v-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
@@ -2198,8 +2165,7 @@ a.v-np,a.v-ri{text-decoration:none}
 #detailModal.v-panel .detail-devsum .dsum-lease{color:#1f7a53}
 #detailModal.v-panel .detail-devsum .dsum-router{color:#6b7280}
 #detailModal.v-panel .detail-as-center{flex:none;padding:0;justify-content:flex-start;transform:none;order:0}
-#detailModal.v-panel .detail-as-live{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;animation:none;gap:5px;color:#d23b2e}
-#detailModal.v-panel .detail-as-live::before,#detailModal.v-panel .detail-as-live .al-orbit,#detailModal.v-panel .detail-as-live .al-bar,#detailModal.v-panel .detail-as-live .al-dots{display:none}
+#detailModal.v-panel .detail-as-live{color:#d23b2e}
 #detailModal.v-panel .detail-as-live .al-ic{width:15px;height:15px;background:none;box-shadow:none;border:0;color:#d23b2e;animation:none}
 #detailModal.v-panel .detail-as-live .al-ic svg{width:14px;height:14px;filter:none}
 #detailModal.v-panel .detail-as-live .al-tx{font:700 13px/1.3 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:0;text-shadow:none;color:#d23b2e}
@@ -2236,7 +2202,36 @@ a.v-np,a.v-ri{text-decoration:none}
 #detailModal.v-panel .dvr-del{right:10px;margin-top:-12px}
 #detailModal.v-panel .dvr-ic{right:40px}
 }
-@media (max-width:880px){#detailModal.v-panel .v-ttl,#detailModal.v-panel .detail-hero-topbar-left{display:none}#detailModal.v-panel .detail-hero-topbar-right{display:flex;order:-1;flex:0 0 100%;justify-content:flex-end}}
+@media (max-width:880px){#detailModal.v-panel .detail-hero-topbar-left{display:none}#detailModal.v-panel .detail-hero-topbar-right{display:flex;order:-1;flex:0 0 100%;justify-content:flex-end}}
+/* v329: 행 전체 클릭, 그룹 색 칩 */
+#customerTable tbody tr{cursor:pointer;scroll-margin-top:44px;scroll-margin-bottom:12px}
+.v-grp{background:color-mix(in srgb,var(--gc,#8a96ab) 15%,#fff);border-color:color-mix(in srgb,var(--gc,#8a96ab) 42%,#fff);color:color-mix(in srgb,var(--gc,#8a96ab) 50%,#1f2433)}
+.mc-tag.t-grp{background:color-mix(in srgb,var(--gc,#8a96ab) 15%,#fff);border-color:color-mix(in srgb,var(--gc,#8a96ab) 42%,#fff);color:color-mix(in srgb,var(--gc,#8a96ab) 50%,#1f2433)}
+
+/* v331: 표 그룹·시도 칸 폭 줄이고 가운데 정렬 / 상세 상단: 제목 없애고 [AS 버튼·길찾기·X]를 오른쪽 한 줄에 */
+#customerTable th.v-gc,#customerTable td.v-gc,#customerTable th.v-sc,#customerTable td.v-sc{width:1%;padding:0 8px !important;text-align:center}
+@media (min-width:881px){
+#detailModal.v-panel .detail-hero-topbar,#detailModal.v-panel .v-asrow{display:none}
+#detailModal.v-panel .v-ac{align-items:center}
+#detailModal.v-panel .v-ac button.v-xbtn{color:#e5533d;border-color:#f1cdc7}
+#detailModal.v-panel .v-ac button.v-xbtn:hover{background:#fdeceb}
+#detailModal.v-panel .v-ac button.v-asbtn{position:relative;width:auto;min-width:128px;padding:0 18px 0 14px;gap:8px;border-radius:999px;background:linear-gradient(135deg,#fffaf0,#f7e6c2);border:1px solid #e2c48a;color:#8a5a0c;font:800 13.5px/1 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 1px 2px rgba(120,80,10,.14),inset 0 1px 0 #fff;transition:transform .15s,box-shadow .15s,background .2s}
+#detailModal.v-panel .v-ac button.v-asbtn:hover{transform:translateY(-1px);background:linear-gradient(135deg,#fffdf6,#f9ebcd);box-shadow:0 4px 10px rgba(120,80,10,.2),inset 0 1px 0 #fff}
+#detailModal.v-panel .v-ac button.v-asbtn svg{width:18px;height:18px;flex:none}
+.v-asbtn .vab-t b{display:none;font-weight:800}
+.v-asbtn .vab-t .t-off{display:inline}
+.v-asbtn.is-req .t-off{display:none}
+.v-asbtn.is-req .t-on{display:inline}
+.v-asbtn.is-req:hover .t-on{display:none}
+.v-asbtn.is-req:hover .t-done{display:inline}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req{background:linear-gradient(135deg,#f46a55,#d23b2e);border-color:#c0352a;color:#fff;box-shadow:0 2px 8px rgba(210,59,46,.4),inset 0 1px 0 rgba(255,255,255,.3);animation:vAsPulse 2s ease-out infinite}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req svg{animation:vAsWrench 1.6s ease-in-out infinite;transform-origin:50% 60%}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req:hover{background:linear-gradient(135deg,#34c286,#1f8a5c);border-color:#1b7a52;animation:none;box-shadow:0 4px 12px rgba(31,138,92,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req:hover svg{animation:none}
+@keyframes vAsPulse{0%{box-shadow:0 2px 8px rgba(210,59,46,.4),0 0 0 0 rgba(229,83,61,.45)}70%,100%{box-shadow:0 2px 8px rgba(210,59,46,.4),0 0 0 11px rgba(229,83,61,0)}}
+@keyframes vAsWrench{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){#detailModal.v-panel .v-ac button.v-asbtn.is-req,#detailModal.v-panel .v-ac button.v-asbtn.is-req svg{animation:none}}
+}
 </style>
 </head>
 <body>
@@ -2414,8 +2409,8 @@ a.v-np,a.v-ri{text-decoration:none}
                         <tr>
                             <th class="v-no">#</th>
                             <th class="v-ck"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" title="전체 선택/해제"></th>
-                            <th class="sortable-th" data-sort-key="group">그룹</th>
-                            <th class="sortable-th" data-sort-key="regionSi">시도</th>
+                            <th class="v-gc sortable-th" data-sort-key="group">그룹</th>
+                            <th class="v-sc sortable-th" data-sort-key="regionSi">시도</th>
                             <th class="v-wide sortable-th" data-sort-key="regionGu">시군구</th>
                             <th class="sortable-th" data-sort-key="placeName">업체명</th>
                             <th class="manager-group sortable-th" data-field-label="ctName" data-sort-key="ctName">담당자</th>
@@ -2444,7 +2439,7 @@ a.v-np,a.v-ri{text-decoration:none}
                      정상/요청/종료 3분할이었던 상태뱃지를 "정상·요청"(좌, 그룹명 옆)과 "종료"(우, 닫기 버튼 옆)로 분리 —
                      대장님 요청 그대로. setDetailStatus()는 id 기반이라 DOM 위치가 바뀌어도 그대로 동작함. -->
                 <div class="detail-hero-topbar">
-                    <div class="detail-hero-topbar-left"><span class="v-ttl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg>업체 상세 &amp; AS</span></div>
+                    <div class="detail-hero-topbar-left"></div>
                     <div class="detail-hero-topbar-right">
                         <span class="detail-close" onclick="closeDetailModal()" role="button" tabindex="0" aria-label="닫기">
                             <svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
@@ -2482,7 +2477,7 @@ a.v-np,a.v-ri{text-decoration:none}
                     </div>
                         </div>
                         <div class="v-asrow">
-                        <div class="detail-as-center"><span class="detail-as-live" id="detailAsLive" role="status"><span class="al-orbit" aria-hidden="true"><b></b></span><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(24 0) scale(-1 1)" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="al-bar"></span><span class="al-tx">AS 진행중</span><span class="al-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                        <div class="detail-as-center"><span class="detail-as-live" id="detailAsLive" role="status"><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(24 0) scale(-1 1)" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="al-tx">AS 진행중</span></span></div>
                         <div class="detail-pick-badge">
                             <span class="detail-pick-opt pick-as" id="detailPickAs" onclick="toggleDetailAs()">
                                 <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2493,8 +2488,9 @@ a.v-np,a.v-ri{text-decoration:none}
                     </div>
                 </div>
                 <div class="v-ac">
-                    <button type="button" onclick="vDetailCall()" title="전화번호 복사 (폰에서는 바로 전화)"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+                    <button type="button" id="vAsBtn" class="v-asbtn" onclick="toggleDetailAs()" title="AS 요청이 들어왔으면 눌러주세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg><span class="vab-t"><b class="t-off">AS 요청</b><b class="t-on">AS 진행중</b><b class="t-done">AS 완료</b></span></button>
                     <button type="button" onclick="vDetailNavi()" title="길찾기"><svg viewBox="0 0 24 24" fill="none"><path d="M20 4 4 11l7 2 2 7 7-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+                    <button type="button" class="v-xbtn" onclick="closeDetailModal()" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
                 </div>
                 </div>
             </div>
@@ -3236,6 +3232,7 @@ function showSyncStatus(msg, isError) {
             const settings = settingsRes.data || {};
             customFieldLabels = settings.field_labels || {};
             customGroupLabels = settings.group_labels || {};
+            delete customGroupLabels.sys; // v329: 이 칸 이름은 '메모'로 고정 (옛 '고유넘버' 이름 저장값 무시)
             dashboardSettings = settings.dashboard_settings || null;
             groupColors = (dashboardSettings && dashboardSettings.groupColors) || {};
             hiddenGroups = new Set(((dashboardSettings && dashboardSettings.hiddenGroups) || []).map(String).filter(k => groupOrder.some(g => String(g) === k)));
@@ -4322,6 +4319,7 @@ function generateUniqueId() {
                 const tr = document.createElement('tr');
                 if (item.checked) tr.classList.add('checked-row');
                 if (item.status === '종료') tr.classList.add('row-terminated');
+                tr.dataset.id = item.id;
 
                 // 2026-09-18: "상태" 컬럼(뱃지) 자체를 표에서 없애면서 이 변수는 더 안 씀 — 대신 아래
                 // isUrgent만으로 No./장소명 색을 바꿔 "요청(AS 진행중)"만 눈에 띄게 표시.
@@ -4337,10 +4335,10 @@ function generateUniqueId() {
                 tr.innerHTML = `
                     <td class="v-no">${isUrgent ? '<b class="v-as" title="AS 요청중" aria-label="AS 요청중">!</b>' : (index + 1)}</td>
                     <td class="v-ck"><input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)"></td>
-                    <td><span class="v-grp">${escapeHtml(groupNames[item.groupId] || '-')}</span></td>
-                    <td class="v-t">${escapeHtml(siVal)}</td>
+                    <td class="v-gc"><span class="v-grp" style="--gc:${getGroupColor(item.groupId)}">${escapeHtml(groupNames[item.groupId] || '-')}</span></td>
+                    <td class="v-t v-sc">${escapeHtml(siVal)}</td>
                     <td class="v-t v-wide">${escapeHtml(guVal)}</td>
-                    <td class="v-nm" onclick="openDetailModal('${item.id}')" title="클릭하여 업체 상세정보 보기"><b class="place-name-link">${escapeHtml(item.placeName || '-')}</b>${routerBadgeHtml(item)}</td>
+                    <td class="v-nm"><b class="place-name-link">${escapeHtml(item.placeName || '-')}</b>${routerBadgeHtml(item)}</td>
                     <td class="manager-group v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="address-group v-t v-wide">${escapeHtml(item.installAddress || '-')}</td>
@@ -4964,7 +4962,7 @@ function generateUniqueId() {
             const g = groupNames[item.groupId];
             const rg = mRegion(item);
             const st = mCardTag(item);
-            return `${g ? `<span class="mc-tag t-grp">${escapeHtml(g)}</span>` : ''}${rg ? `<span class="mc-tag t-rg">${escapeHtml(rg)}</span>` : ''}${leaseInfo(item) || isEndedItem(item) ? st : '<span class="mc-tag t-sale">판매</span>'}`;
+            return `${g ? `<span class="mc-tag t-grp" style="--gc:${getGroupColor(item.groupId)}">${escapeHtml(g)}</span>` : ''}${rg ? `<span class="mc-tag t-rg">${escapeHtml(rg)}</span>` : ''}${leaseInfo(item) || isEndedItem(item) ? st : '<span class="mc-tag t-sale">판매</span>'}`;
         }
         function mCardTag(item) {
             if (isEndedItem(item)) return '<span class="mc-tag t-ended">종료</span>';
@@ -6163,6 +6161,8 @@ function generateUniqueId() {
             asBtn.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요';
             document.getElementById('detailPickAsTxt').textContent = req ? 'AS 완료' : 'AS 요청';
             document.getElementById('detailAsLive').classList.toggle('show', req);
+            const vb = document.getElementById('vAsBtn');
+            if (vb) { vb.classList.toggle('is-req', req); vb.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요'; }
             document.getElementById('detailPickEnd').classList.toggle('active', val === '종료');
         }
         function toggleDetailAs() {
@@ -6214,13 +6214,6 @@ function generateUniqueId() {
             P._api.signed([r.thumb_path]).then(u => { if (u[0] && document.getElementById('detailTargetId').value === id) { el.style.backgroundImage = `url("${u[0]}")`; el.classList.add('has'); } }).catch(() => {});
             if (!el._ob && document.getElementById('rpDevPill')) { el._ob = new MutationObserver(() => fillVPhoto(document.getElementById('detailTargetId').value)); el._ob.observe(document.getElementById('rpDevPill'), { childList: true, characterData: true, subtree: true }); }
         }
-        function vDetailCall() {
-            const c = (typeof detailCts !== 'undefined' ? detailCts : []).find(x => x && String(x.tel || '').trim());
-            if (!c) { showSyncStatus('연락처가 없어요', true); return; }
-            const n = String(c.tel).trim();
-            if (window.innerWidth <= 880) { location.href = 'tel:' + n.replace(/[^\d+]/g, ''); return; }
-            (navigator.clipboard ? navigator.clipboard.writeText(n) : Promise.reject()).then(() => showSyncStatus('📞 ' + n + ' 복사했어요'), () => showSyncStatus(n));
-        }
         function vDetailNavi() {
             const a = document.getElementById('detailNaverMapLink');
             if (!a || a.style.display === 'none') { showSyncStatus('주소를 먼저 넣어주세요', true); return; }
@@ -6249,6 +6242,34 @@ function generateUniqueId() {
                 vAddrEdit(false); vAddrRefresh();
             }, 0));
         })();
+        // v329: 행 아무 데나 눌러도 상세 / ↑↓ 키로 업체를 옮기며 상세 (마우스 휠은 그대로 스크롤)
+        (function () {
+            const body = document.getElementById('tableBody'); if (!body) return;
+            body.addEventListener('click', (e) => {
+                const tr = e.target.closest('tr'); if (!tr || !tr.dataset.id) return;
+                if (e.target.closest('input,button,a,select,textarea,.v-ck')) return;
+                if (String(window.getSelection()).length) return; // 글자 드래그 중이면 안 엶
+                openDetailModal(tr.dataset.id);
+            });
+            let kt = 0;
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                const t = e.target;
+                if (t.closest && t.closest('textarea,select,[contenteditable="true"],#detailModal,.modal,.v-qpop')) return;
+                if (t.tagName === 'INPUT' && t.type !== 'checkbox') return;
+                const rows = Array.from(body.querySelectorAll('tr[data-id]')); if (!rows.length) return;
+                const down = e.key === 'ArrowDown';
+                let i = rows.findIndex(r => r.classList.contains('detail-open-row'));
+                i = i < 0 ? (down ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, i + (down ? 1 : -1)));
+                e.preventDefault();
+                const tr = rows[i];
+                markDetailOpenRow(tr.dataset.id);
+                tr.scrollIntoView({ block: 'nearest' });
+                clearTimeout(kt); kt = setTimeout(() => openDetailModal(tr.dataset.id), 120); // 키를 꾹 눌러도 멈춘 곳만 열기
+            });
+        })();
+
         function openDetailModal(id) {
             const loc = findItemLocation(id);
             const item = loc.item;
@@ -6300,17 +6321,13 @@ function generateUniqueId() {
         }
 
         // 2026-09-23: 상세팝업이 열려있는 행을 표에서 하늘색으로 표시(위 CSS .detail-open-row 참고).
-        // v-nm(업체명) 셀의 onclick 속성에 id가 그대로 들어있는 걸 이용해서 행을 찾음
-        // (toggleCheck()가 체크박스 onchange 속성으로 행을 찾는 것과 같은 방식).
+        // 행의 data-id로 찾음.
         function markDetailOpenRow(id) {
             const tbody = document.getElementById('tableBody');
             if (!tbody) return;
             tbody.querySelectorAll('tr.detail-open-row').forEach(tr => tr.classList.remove('detail-open-row'));
-            const cell = Array.from(tbody.querySelectorAll('td.v-nm')).find(td => {
-                const oc = td.getAttribute('onclick');
-                return oc && oc.includes(`'${id}'`);
-            });
-            if (cell) cell.closest('tr').classList.add('detail-open-row');
+            const tr = tbody.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
+            if (tr) tr.classList.add('detail-open-row');
         }
 
         function clearDetailOpenRow() {
