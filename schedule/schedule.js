@@ -29,6 +29,9 @@
     const mapPick = new Set();
     const VIEW_KEY = 'rheaSchView';
     let view = (() => { try { return localStorage.getItem(VIEW_KEY) === 'm' ? 'm' : 'w'; } catch (e) { return 'w'; } })();
+    const W1_KEY = 'rheaSchW1';
+    let pcW1 = (() => { try { return localStorage.getItem(W1_KEY) === '1'; } catch (e) { return false; } })();
+    function setPcW1(v) { pcW1 = !!v; try { localStorage.setItem(W1_KEY, pcW1 ? '1' : '0'); } catch (e) { } }
     const MW_KEY = 'rheaSchMW';
     let mWeek = (() => { try { return localStorage.getItem(MW_KEY) === '1'; } catch (e) { return false; } })();
     function setMWeek(v) { mWeek = !!v; try { localStorage.setItem(MW_KEY, mWeek ? '1' : '0'); } catch (e) { } }
@@ -150,7 +153,7 @@
     function pcWeeks() {
         const starts = [weekStart, addDays(weekStart, 7)];
         const offs = [0, 1, 2, 3, 4].concat([5, 6].filter(i => starts.some(st => items.some(x => x.day === iso(addDays(st, i))))));
-        return starts.map(st => offs.map(i => iso(addDays(st, i))));
+        return (pcW1 ? starts.slice(0, 1) : starts).map(st => offs.map(i => iso(addDays(st, i))));
     }
     const inWeek = (d) => d && d >= iso(weekStart) && d <= iso(addDays(weekStart, 6));
     function gridDays() {
@@ -265,11 +268,11 @@
 
     function stats() {
         const mk = ymKey(monthStart);
-        const wk = items.filter(x => view === 'm' ? x.day && x.day.slice(0, 7) === mk : isMobile() ? inWeek(x.day) : inRange(x.day));
+        const wk = items.filter(x => view === 'm' ? x.day && x.day.slice(0, 7) === mk : isMobile() || pcW1 ? inWeek(x.day) : inRange(x.day));
         return { all: wk.length, done: wk.filter(x => x.status === '완료').length, none: items.filter(x => !x.day).length };
     }
     function weekLabel() {
-        const a = weekStart, b = addDays(weekStart, 11);
+        const a = weekStart, b = pcW1 ? parseISO(pcWeeks()[0].slice(-1)[0]) : addDays(weekStart, 11);
         return a.getMonth() === b.getMonth() ? `${a.getMonth() + 1}월 ${a.getDate()}일 ~ ${b.getDate()}일` : `${md(a)} ~ ${md(b)}`;
     }
 
@@ -299,7 +302,7 @@
         <section class="v-band"><div class="v-art"></div>
             <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Weekly Schedule</i><b>${mo ? '월간 현장 일정' : '주간 현장 일정'}</b></div>
             <div class="v-bin">
-                <div class="sc-vt"><button class="${mo ? '' : 'on'}" data-act="view" data-v="w">주간</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
+                <div class="sc-vt"><button class="${!mo && pcW1 ? 'on' : ''}" data-act="view" data-v="w1" title="이번 주 월~금만 길게">주간1</button><button class="${!mo && !pcW1 ? 'on' : ''}" data-act="view" data-v="w2" title="두 주 한 번에">주간2</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
                 <div class="sc-wk">${nav}</div>
                 <div class="sc-stat"><span>일정<b>${s.all}</b></span><span>완료<b>${s.done}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
                 <div class="sc-sp"></div>
@@ -366,7 +369,7 @@
         return `<div class="sc-ph"><h3>📌 날짜 미정 <small>${list.length}곳</small></h3>
             <div class="sc-ptools w-only"><button class="sc-psearch" data-act="add" data-day="none">🔍 검색해서 넣기</button>${sortBtn('sc-pbtn sc-psort')}<button class="sc-pbtn" data-act="import" title="임대 기간이 끝난 회수대기 업체 골라서 넣기">📦 회수대기</button></div></div>
             <div class="sc-plist">${body}</div>
-            ${list.length ? `<div class="sc-pmap"><button class="sc-pbtn map" data-act="map" data-day="none">🗺 ${mapPick.size ? `고른 ${mapPick.size}곳 지도` : '전체 지도'}</button>${mapPick.size ? '<button class="sc-pbtn" data-act="map-clear">체크 풀기</button>' : ''}</div>` : ''}
+            ${list.length ? `<div class="sc-pmap"><button class="sc-pbtn map" data-act="map" data-day="none">🗺 ${mapPick.size ? `고른 ${mapPick.size}곳 지도` : '전체 지도'}</button>${mapPick.size ? `${me.guest ? '' : '<button class="sc-pbtn" data-act="bulk-mv">📅 날짜 옮기기</button>'}<button class="sc-pbtn" data-act="map-clear">체크 풀기</button>` : ''}</div>` : ''}
             <div class="sc-phint">업체관리 AS 요청은 여기 자동으로 들어와 · 끌어서 요일 칸에 놓기 · 체크 = 지도로 볼 곳</div>`;
     }
     function poolRow(it) {
@@ -1155,6 +1158,33 @@
         const rows = await renumber(it.day, list); render(); await save('sch_items', rows);
     }
 
+    function bulkMove() {
+        const ids = [...mapPick].filter(id => { const it = items.find(x => x.id === id); return it && !it.day; });
+        if (!ids.length) { toast('날짜 미정에서 체크한 곳이 없어', true); return; }
+        const today = todayISO();
+        const body = `<div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="bkDay" style="width:160px" value="${today}"></div></div>
+            <label class="bk-done"><input type="checkbox" id="bkDone" checked> ✓ 이미 끝난 일정이라 완료로 표시</label>
+            <div class="hint">고른 <b>${ids.length}곳</b>을 한꺼번에 그 날로 옮겨. 완료로 표시하면 업체관리 반영(회수·AS·설치) 확인창이 업체별로 차례로 떠.</div>`;
+        openSheet(`📅 ${ids.length}곳 날짜 옮기기`, body, '<button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">옮기기</button>', (ov) => {
+            const dayEl = $('#bkDay', ov), doneEl = $('#bkDone', ov);
+            dayEl.onchange = () => { if (dayEl.value) doneEl.checked = dayEl.value <= today; };
+            ov.querySelector('[data-k=no]').onclick = () => closeSheet();
+            ov.querySelector('[data-k=yes]').onclick = async () => {
+                const day = dayEl.value; if (!day) { toast('날짜를 골라줘', true); return; }
+                const done = doneEl.checked; closeSheet();
+                const picked = ids.map(id => items.find(x => x.id === id)).filter(Boolean);
+                picked.forEach(it => { it.day = day; it._dirty = true; if (done) it.status = '완료'; });
+                const pid = new Set(picked.map(x => x.id));
+                let rows = await renumber(day, displayOrder(day));
+                rows = rows.concat(await renumber(null, dayList(null)));
+                if (done) rows.forEach(r => { if (pid.has(r.id)) r.status = '완료'; });
+                mapPick.clear(); openId = null; render();
+                if (!await save('sch_items', rows)) { await loadItems(); render(); return; }
+                toast(`${picked.length}곳을 ${dayTxt(day)}로 옮겼어${done ? ' · 완료 처리' : ''}`);
+                if (done) for (const it of picked) await syncCompany(it);
+            };
+        });
+    }
     async function dropTo(id, toDay, beforeId, toGrp) {
         const it = items.find(x => x.id === id); if (!it) return;
         const fromDay = it.day || null;
@@ -1645,7 +1675,7 @@
             case 'wk': weekStart = addDays(weekStart, 7 * +el.dataset.n); if (isMobile()) { mSel = null; openId = null; } reload(); break;
             case 'mo': monthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() + +el.dataset.n, 1); if (isMobile()) { mSel = null; openId = null; } reload(); break;
             case 'today': { const t = new Date(); weekStart = mondayOf(t); monthStart = new Date(t.getFullYear(), t.getMonth(), 1); mSel = todayISO(); openId = null; flashDay = isMobile() ? null : todayISO(); window.scrollTo(0, 0); render(); reload(); break; }
-            case 'view': setView(el.dataset.v); break;
+            case 'view': { const v = el.dataset.v; if (v === 'w1' || v === 'w2') { setPcW1(v === 'w1'); if (view !== 'w') setView('w'); else { openId = null; render(); } } else setView(v); break; }
             case 'mview': { const v = el.dataset.v; if (v === 'm') { setView('m'); break; } setMWeek(v === 'w'); openId = null; if (view === 'm') setView('w'); else { render(); window.scrollTo(0, 0); } break; }
             case 'm-day-go': setMWeek(false); mSel = el.dataset.day; openId = null; render(); window.scrollTo(0, 0); break;
             case 'mw-open': { setMWeek(false); mSel = el.dataset.day; openId = id; render(); const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) c.scrollIntoView({ block: 'center' }); break; }
@@ -1667,6 +1697,7 @@
             case 'map': openMap(el.dataset.day); break;
             case 'map-pick': e.stopPropagation(); if (el.checked) mapPick.add(id); else mapPick.delete(id); render(); break;
             case 'map-clear': mapPick.clear(); render(); break;
+            case 'bulk-mv': bulkMove(); break;
             case 'pgrp': e.stopPropagation(); if (!me.guest) openGrpPop(el, id); break;
             case 'pgrp-set': e.stopPropagation(); setGrp(id, el.dataset.v); break;
             case 'map-edit': closeSheet(); openEdit(id); break;

@@ -66,8 +66,8 @@ button { cursor: pointer; }
 .sc-pi { padding-left: 0 !important; }
 .sc-pi .mpk { align-self: stretch; display: flex; align-items: center; padding: 0 5px 0 9px; margin: -6px -3px -6px 0; cursor: pointer; border-radius: 7px 0 0 7px; }
 .sc-pi .mpk:hover { background: #EEF2F7; }
-.sc-pmap { display: flex; gap: 5px; padding: 7px 8px; border-top: 1px solid var(--line2); }
-.sc-pmap .map { flex: 1; background: var(--ink); color: #fff; border-color: var(--ink); }
+.sc-pmap { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 8px; border-top: 1px solid var(--line2); }
+.sc-pmap .map { flex: 1 1 100%; background: var(--ink); color: #fff; border-color: var(--ink); }
 .sc-dmap { border: 1px solid #B9C4D2; background: #fff; border-radius: 6px; height: 24px; padding: 0 7px; font-size: 12px; font-weight: 800; color: var(--ink2); white-space: nowrap; flex-shrink: 0; }
 .sc-dmap:hover { border-color: var(--gold); background: #FFF8E1; }
 .sc-dh > * { white-space: nowrap; }
@@ -627,3 +627,5 @@ body.guest .w-only { display: none !important; }
     html, body { background: #fff; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
     #scPrint { display: block; margin: 9mm 9mm 0; }
 }
+.sc-pmap .sc-pbtn:not(.map) { flex: 1 1 0; }
+.bk-done { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; font-weight: 700; font-size: 14px; }
