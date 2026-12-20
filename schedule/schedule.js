@@ -273,7 +273,7 @@
             <span class="v-ri on" title="일정관리"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
         </nav>
         <header class="v-head">
-            <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><img class="v-wm" src="../assets/logo-wordmark.png" alt="RHEAVISION Command Ledger"></a>
+            <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
             <a class="v-np" href="${DASH}"><img class="v-pi" src="../assets/hd-office.png" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
             <span class="v-np on"><img class="v-pi" src="hd.png" alt="" width="28" height="28"><span class="v-lb">일정관리</span></span>
             <div class="v-sp"></div>

@@ -1,10 +1,12 @@
 /* v326 7단계: 주간일정 PC 화면 — 업체관리와 같은 머리줄·왼쪽 레일·상단 띠 + 아이보리 보드 (폰 화면은 그대로) */
 :root{--v-gold:#c9a468;--v-navy:#0a121f}
 .v-head { display: flex; align-items: center; gap: 12px; height: 64px; flex: none; margin-left: -60px; padding: 0 20px 0 16px; background: var(--v-navy); border-bottom: 1px solid #2a303e; color: #e9edf5; }
-.v-brand { display: flex; align-items: center; gap: 12px; width: 200px; flex: none; cursor: pointer; }
+.v-brand { display: flex; align-items: center; gap: 12px; width: 220px; flex: none; cursor: pointer; }
 .v-brand img { width: auto; display: block; }
 .v-brand .v-logo { height: 56px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
-.v-brand .v-wm { height: 34px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+.v-brand .v-wm { display: flex; flex-direction: column; gap: 5px; line-height: 1; }
+.v-wm b { font: 700 21px/1 Cinzel, "Noto Serif KR", serif; letter-spacing: .06em; background: linear-gradient(180deg,#f7e0a0,#d4ac62 55%,#a98446); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.v-wm i { font: 600 9.5px/1 Cinzel, serif; letter-spacing: .42em; font-style: normal; color: #b99a62; white-space: nowrap; }
 .v-sp { flex: 1; }
 .v-vl { width: 1px; height: 26px; background: rgba(255,255,255,.13); margin: 0 5px; }
 .v-np { position: relative; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 17px; border-radius: 11px; background: transparent; border: 1px solid transparent; color: #f2ece0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; box-shadow: none; }
@@ -81,3 +83,5 @@ body:not(.v-pc) .sc-mc .l2{margin-top:4px}
 body:not(.v-pc) .sc-mc .ex{background:#FBF6E8;border-top:1px dashed var(--m-line)}
 body:not(.v-pc) .m-fab{background:linear-gradient(180deg,#e3c58a,#c9a468);box-shadow:0 4px 12px rgba(10,18,31,.3)}
 body.v-pc .v-band>.v-tab{left:21px;top:-12px}
+
+.v-head > .v-np { width: 148px; padding: 0 12px; justify-content: center; }

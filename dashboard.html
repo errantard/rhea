@@ -1653,10 +1653,12 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
     /* --- 머리줄 --- */
     .v-head { display: flex; align-items: center; gap: 12px; height: 64px; flex: none; margin-left: -60px; padding: 0 20px 0 16px; background: var(--v-navy); border-bottom: 1px solid #2a303e; color: #e9edf5; }
-    .v-brand { display: flex; align-items: center; gap: 12px; width: 200px; flex: none; cursor: pointer; }
+    .v-brand { display: flex; align-items: center; gap: 12px; width: 220px; flex: none; cursor: pointer; }
     .v-brand img { width: auto; display: block; }
     .v-brand .v-logo { height: 56px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
-    .v-brand .v-wm { height: 34px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+    .v-brand .v-wm { display: flex; flex-direction: column; gap: 5px; line-height: 1; }
+    .v-wm b { font: 700 21px/1 Cinzel, "Noto Serif KR", serif; letter-spacing: .06em; background: linear-gradient(180deg,#f7e0a0,#d4ac62 55%,#a98446); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .v-wm i { font: 600 9.5px/1 Cinzel, serif; letter-spacing: .42em; font-style: normal; color: #b99a62; white-space: nowrap; }
     .v-sp { flex: 1; }
     .v-mod { display: contents; }
     .v-tools { display: flex; align-items: center; gap: 10px; }
@@ -1987,7 +1989,7 @@ a.v-np,a.v-ri{text-decoration:none}
   .v-head { margin: 0; height: 56px; min-height: 0; padding: 0 12px; flex-wrap: nowrap; gap: 8px; border-bottom: 2px solid var(--v-gold); }
   .v-brand { width: auto; gap: 8px; min-width: 0; }
   .v-brand .v-logo { height: 42px; }
-  .v-brand .v-wm { display: block; height: 25px; }
+  .v-brand .v-wm { display: flex; } .v-wm b { font-size: 15px; } .v-wm i { font-size: 7px; letter-spacing: .39em; }
   @media (max-width: 380px) { .v-brand .v-wm { display: none; } }
   .v-head > .v-np:not(.as), .v-head .v-mod, .v-head .v-vl, .v-head .lo-btn, .v-head .desktop-only-action { display: none !important; }
   .v-tools { gap: 8px; margin-left: auto; }
@@ -2240,6 +2242,7 @@ a.v-np,a.v-ri{text-decoration:none}
 /* v333: 기기 줄 📷 N (이 기기 사진이 있을 때만) · 줄 크기는 그대로 */
 .dvr .dvr-cam{position:absolute;left:12px;bottom:2px;height:18px;padding:0 6px;box-shadow:0 1px 3px rgba(40,50,80,.15);border-radius:999px;border:1px solid #d6dce7;background:#fff;color:#5e6575;font:700 10.5px/1 'Pretendard Variable',Pretendard,sans-serif;cursor:pointer}
 .dvr .dvr-cam:hover{background:#eef1f6}
+@media (min-width:881px){ .v-head > .v-np:not(.sq), .v-head .v-mod .v-np { width: 148px; padding: 0 12px; justify-content: center; } }
 </style>
 </head>
 <body>
@@ -2274,7 +2277,7 @@ a.v-np,a.v-ri{text-decoration:none}
     <!-- v326 C안 머리줄: 방패 로고 + RHEAVISION 워드마크 | 업체관리 · (모듈 버튼) · AS 요청 | 거래처 · 데이터 · 로그아웃 · 이름표 -->
     <header class="v-head">
         <div class="v-brand brand-home" onclick="goHomeRefresh()" title="처음 화면으로 새로고침" role="link" tabindex="0">
-            <img class="v-logo" src="assets/logo-shield.png" alt=""><img class="v-wm" src="assets/logo-wordmark.png" alt="RHEAVISION Command Ledger">
+            <img class="v-logo" src="assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span>
         </div>
         <button type="button" class="v-np on" onclick="goHomeRefresh()" title="처음 화면으로 새로고침"><img class="v-pi" src="assets/hd-office.png" alt="" width="28" height="28"><span class="v-lb">업체관리</span></button>
         <span id="modPcSlot" class="v-mod desktop-only-action"></span>
