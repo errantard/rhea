@@ -2232,6 +2232,15 @@ a.v-np,a.v-ri{text-decoration:none}
 @keyframes vAsWrench{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){#detailModal.v-panel .v-ac button.v-asbtn.is-req,#detailModal.v-panel .v-ac button.v-asbtn.is-req svg{animation:none}}
 }
+
+/* v332: AS 진행중이면 상단 영역 전체가 — 왼쪽 빨간 레일이 맥동 + 배경에 아주 옅은 사선이 천천히 흐름 (크기·위치 변화 0) */
+#detailModal.v-panel .detail-hero .v-rail{position:absolute;left:0;top:0;bottom:0;width:4px;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(180deg,#f97316,#e04f3e 50%,#dc2626);transition:opacity .3s}
+#detailModal.v-panel .detail-hero{transition:background-color .35s,box-shadow .35s}
+#detailModal.v-panel .detail-hero.is-as{background-color:#fff8f7 !important;background-image:repeating-linear-gradient(-45deg,rgba(224,79,62,.045) 0,rgba(224,79,62,.045) 10px,transparent 10px,transparent 20px) !important;background-size:28.28px 28.28px;border-bottom-color:rgba(224,79,62,.28);box-shadow:inset 0 0 0 1px rgba(224,79,62,.14);animation:vAsDrift 1.8s linear infinite}
+#detailModal.v-panel .detail-hero.is-as .v-rail{opacity:1;animation:vRailPulse 2.2s ease-in-out infinite}
+@keyframes vAsDrift{to{background-position:28.28px 0}}
+@keyframes vRailPulse{0%,100%{opacity:.78;box-shadow:0 0 6px rgba(224,79,62,.35)}50%{opacity:1;box-shadow:0 0 14px rgba(224,79,62,.65)}}
+@media (prefers-reduced-motion:reduce){#detailModal.v-panel .detail-hero.is-as,#detailModal.v-panel .detail-hero.is-as .v-rail{animation:none}}
 </style>
 </head>
 <body>
@@ -2435,6 +2444,7 @@ a.v-np,a.v-ri{text-decoration:none}
                 <div class="detail-hero-glow"></div>
                 <div class="detail-hero-ring"></div>
                 <div class="detail-hero-glow-r"></div>
+                <i class="v-rail" aria-hidden="true"></i>
                 <!-- 2026-09-19: 상단 한 줄에 [아이콘+그룹명(크게)][정상/요청] ... [판매/임대][종료][닫기X] 배치.
                      정상/요청/종료 3분할이었던 상태뱃지를 "정상·요청"(좌, 그룹명 옆)과 "종료"(우, 닫기 버튼 옆)로 분리 —
                      대장님 요청 그대로. setDetailStatus()는 id 기반이라 DOM 위치가 바뀌어도 그대로 동작함. -->
@@ -6161,6 +6171,7 @@ function generateUniqueId() {
             asBtn.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요';
             document.getElementById('detailPickAsTxt').textContent = req ? 'AS 완료' : 'AS 요청';
             document.getElementById('detailAsLive').classList.toggle('show', req);
+            const hero = document.querySelector('#detailModal .detail-hero'); if (hero) hero.classList.toggle('is-as', req);
             const vb = document.getElementById('vAsBtn');
             if (vb) { vb.classList.toggle('is-req', req); vb.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요'; }
             document.getElementById('detailPickEnd').classList.toggle('active', val === '종료');
