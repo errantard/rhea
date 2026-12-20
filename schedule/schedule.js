@@ -243,7 +243,7 @@
     const pick = (it, keys) => keys.reduce((o, k) => (o[k] = it[k], o), { id: it.id });
 
     function vUl(n) {
-        const h = document.querySelector('.v-head'), on = h && h.querySelector('.v-np.on');
+        const h = document.querySelector('.v-head'), on = h && (h.querySelector('.v-np.as.active') || h.querySelector('.v-np.on'));
         if (!on || innerWidth <= 880) return;
         const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect();
         if (!r.width) { if ((n || 0) < 10) setTimeout(() => vUl((n || 0) + 1), 200); return; }

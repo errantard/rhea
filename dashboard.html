@@ -2254,6 +2254,10 @@ a.v-np,a.v-ri{text-decoration:none}
 }
 @media (max-width: 880px) { .v-ul { display: none; } }
 @media (prefers-reduced-motion: reduce) { .v-ul { transition: none; } }
+/* v343: 메뉴 마우스 올림 배경 없앰 · 왼쪽 레일 선도 같은 금색 계열 · AS 선택(모아보기 중)도 밑줄로 표시 */
+.v-head > .v-np:hover, .v-head .v-mod .v-np:hover { background: transparent; }
+.v-head .v-np.as.active { box-shadow: none; }
+.v-rail { border-right-color: rgba(201,164,104,.32); }
 </style>
 </head>
 <body>
@@ -7652,7 +7656,7 @@ function generateUniqueId() {
 </div>
 <script>
 function vUl(n) {
-    const h = document.querySelector('.v-head'), on = h && h.querySelector('.v-np.on');
+    const h = document.querySelector('.v-head'), on = h && (h.querySelector('.v-np.as.active') || h.querySelector('.v-np.on'));
     if (!on || innerWidth <= 880) return;
     const r = on.getBoundingClientRect(), hr = h.getBoundingClientRect();
     if (!r.width) { if ((n || 0) < 10) setTimeout(() => vUl((n || 0) + 1), 200); return; }
@@ -7663,7 +7667,7 @@ function vUl(n) {
     u.style.transition = ''; requestAnimationFrame(() => { u.style.left = x + 'px'; u.style.width = w + 'px'; });
     try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
 }
-window.addEventListener('load', () => vUl());
+window.addEventListener('load', () => { vUl(); const a = document.getElementById('asPanel'); if (a) new MutationObserver(() => vUl()).observe(a, { attributes: true, attributeFilter: ['class'] }); });
 </script>
 </body>
 </html>

@@ -137,3 +137,8 @@ body.v-pc .sc-ck { background: #f6f4ea; }
 }
 @media (max-width: 880px) { .v-ul { display: none; } }
 @media (prefers-reduced-motion: reduce) { .v-ul { transition: none; } }
+
+/* v343: 메뉴 마우스 올림 배경 없앰 · 왼쪽 레일 선도 같은 금색 계열 · AS 선택(모아보기 중)도 밑줄로 표시 */
+.v-head > .v-np:hover, .v-head .v-mod .v-np:hover { background: transparent; }
+.v-head .v-np.as.active { box-shadow: none; }
+.v-rail { border-right-color: rgba(201,164,104,.32); }
