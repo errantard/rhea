@@ -2438,6 +2438,9 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   #detailModal.v-panel .v-ac button.v-asbtn svg{width:15px;height:15px}
   #detailModal.v-panel .v-ac button:not(.v-asbtn){display:none !important}   /* 폰은 길찾기가 주소 칸에 있어서 윗칸 아이콘 없음 */
   #detailModal.v-panel .v-asrow{display:none !important}
+  /* v391: 칩 줄은 AS 버튼 아래라 오른쪽 여백을 풀어 한 줄로 · 왼쪽 정렬 */
+  #detailModal.v-panel .v-meta{margin-right:-92px}
+  #detailModal.v-panel .detail-chips{justify-content:flex-start !important;width:auto !important}
 }
 </style>
 </head>
