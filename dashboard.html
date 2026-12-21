@@ -2457,8 +2457,6 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 /* v392: 상세 타이틀 배너 배경 — 띠 장식과 같은 장면을 오른쪽에서 옅게 번지게 (글자·버튼은 그 위) */
 #detailModal.v-panel .detail-hero{position:relative;isolation:isolate;overflow:hidden}
 #detailModal.v-panel .detail-hero::before{display:block !important;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hero-img) center var(--hero-y,58%)/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent 28%,#000 100%);mask-image:linear-gradient(90deg,transparent 28%,#000 100%)}
-/* v392: 헤더 AS 요청~거래처 사이 빈 공간에도 같은 장면 (양쪽 끝은 남색으로 번짐) */
-.v-head .v-sp{align-self:stretch;margin:0 8px;background:var(--hero-img) center var(--hero-y,55%)/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
 #detailModal.v-panel #detailPickEnd br{display:none}
 /* v396: 상세 타이틀 배너 — 상단 띠와 같은 어두운 남색 바탕 + 밝은 글씨. AS 진행중도 왼쪽 빨간 줄만 다르고 나머지는 같게 */
 #detailModal.v-panel .detail-hero,#detailModal.v-panel .detail-hero:not(.is-as),#detailModal.v-panel .detail-hero.is-as{background:linear-gradient(180deg,#141d2b,#0e1622) !important;border-bottom:1px solid #2a303e !important;box-shadow:none !important}
@@ -2567,13 +2565,12 @@ body{--v-pw:calc((100vw - 116px) / 2)}
     <section class="v-band" id="headerFilterRow">
         <div class="v-art" id="vArt"></div>
         <script>
-        /* 띠 오른쪽 장식: 접속할 때마다 7장 중 하나 · cx,cy=그림 속 인물 중심(비율), s=그림 폭(px). 창 170x86 안에 인물이 통째로 들어오게 계산 */
+        /* 띠 오른쪽 장식: 성 고정(cx,cy=그림 속 인물 중심 비율, s=그림 폭px) · 상세 배너 장면은 접속할 때마다 7장 중 랜덤(성 제외) */
         (function(){
-            var A=[['camp',.58,.58,300],['lantern',.5,.5,330],['ride',.64,.6,250],['village',.5,.55,240],['battle',.66,.62,300],['castlein',.55,.6,300],['monster1',.66,.62,280]],a=A[Math.floor(Math.random()*A.length)],
-                r={camp:320/640,lantern:316/640,ride:316/640,village:264/640,battle:.5625,castlein:.5625,monster1:.5625}[a[0]],s=a[3],h=s*r,W=170,H=86,
-                x=Math.min(0,Math.max(W-s,W/2-a[1]*s)),y=Math.min(0,Math.max(H-h,H/2-a[2]*h)),el=document.getElementById('vArt');
-            el.style.setProperty('--art-img','url(assets/band-'+a[0]+'.webp)');document.documentElement.style.setProperty('--hero-img','url(assets/band-'+a[0]+'.webp)');document.documentElement.style.setProperty('--hero-y',(a[2]*100)+'%');
-            el.style.setProperty('--art-s',s+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
+            var C=['castle',.585,.61,300],R=[['camp',.58],['lantern',.5],['ride',.6],['village',.55],['battle',.62],['castlein',.6],['monster1',.62]],
+                h=C[3]*.5625,W=170,H=86,x=Math.min(0,Math.max(W-C[3],W/2-C[1]*C[3])),y=Math.min(0,Math.max(H-h,H/2-C[2]*h)),el=document.getElementById('vArt'),d=document.documentElement.style,b=R[Math.floor(Math.random()*R.length)];
+            el.style.setProperty('--art-img','url(assets/band-'+C[0]+'.webp)');el.style.setProperty('--art-s',C[3]+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
+            d.setProperty('--hero-img','url(assets/band-'+b[0]+'.webp)');d.setProperty('--hero-y',(b[1]*100)+'%');
         })();
         </script>
         <div class="v-in">
