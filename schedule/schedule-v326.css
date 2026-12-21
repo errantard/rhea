@@ -20,7 +20,6 @@
 .v-ri.on { background: #25221e; color: var(--v-gold); box-shadow: inset 0 0 0 1px rgba(201,164,104,.28); cursor: default; }
 .v-ri.on::before { content: ""; position: absolute; left: -7px; top: 11px; bottom: 11px; width: 3px; border-radius: 3px; background: var(--v-gold); }
 .v-band { position: relative; flex: none; height: 88px; margin: 18px 22px 0 20px; border-radius: 14px; color: #e9edf5; background: linear-gradient(180deg, #141d2b, #0e1622); border: 1px solid rgba(201,164,104,.5); box-shadow: 0 6px 18px rgba(10,19,34,.2); }
-.v-art { position: absolute; right: 0; top: 0; bottom: 0; width: 150px; border-radius: 0 13px 13px 0; background: url(../assets/band-load.webp?v=400) -57px -81px/300px auto no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 70%); mask-image: linear-gradient(90deg, transparent 0, #000 70%); opacity: .72; pointer-events: none; }
 .v-tab { position: absolute; top: -13px; left: -10px; height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 13px 0 8px; border-radius: 999px; background: var(--v-navy); border: 1px solid rgba(201,164,104,.55); white-space: nowrap; z-index: 6; cursor: pointer; }
 .v-tab img { height: 32px; width: auto; margin: -9px 0 -9px -4px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .v-tab i { font-style: normal; font-size: 10px; letter-spacing: .1em; color: var(--v-gold); text-transform: uppercase; font-weight: 600; }
@@ -145,3 +144,7 @@ body.v-pc .st-done { background: #fbf9f3; }
 .v-rail { border-right-color: rgba(201,164,104,.32); }
 /* 카드 오른쪽 꼬리표(AS·설치·회수·완료…) 폭 통일 */
 body.v-pc .sc-card .tg.ty{min-width:42px;box-sizing:border-box;text-align:center;padding:0 4px}
+
+/* v405: 헤더 빈 칸(AS 요청~로그인 사이)에 길 장면 고정 · 띠 오른쪽 장식은 없앰 */
+.v-head .v-sp{align-self:stretch;margin:0 8px;background:url(../assets/band-load.webp) center 85%/cover no-repeat;opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+body.v-pc .v-bin{padding-right:28px}

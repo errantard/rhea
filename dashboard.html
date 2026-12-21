@@ -1690,7 +1690,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
     /* --- 상단 띠 (높이 88 · 둥근 14 · 금색 1px 테두리 · 위 2/3는 남색 배경에 걸침) --- */
     .v-band { position: relative; flex: none; height: 88px; margin: 18px 22px 0 20px; border-radius: 14px; color: #e9edf5; background: linear-gradient(180deg, #141d2b, #0e1622); border: 1px solid rgba(201,164,104,.5); box-shadow: 0 6px 18px rgba(10,19,34,.2); }
-    .v-art { position: absolute; right: 0; top: 0; bottom: 0; width: 170px; border-radius: 0 13px 13px 0; background: var(--art-img) var(--art-x,0) var(--art-y,0)/var(--art-s,250px) auto no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 70%); mask-image: linear-gradient(90deg, transparent 0, #000 70%); opacity: .85; pointer-events: none; }
     .v-in { position: relative; display: flex; align-items: stretch; justify-content: flex-start; height: 100%; padding: 0 170px 0 30px; }
     .v-dv { flex: none; width: 1px; height: 62px; margin: 2px 0; align-self: center; background: rgba(255,255,255,.12); }
     .v-sec { position: relative; display: flex; flex-direction: row; align-items: center; flex: none; padding-top: 6px; cursor: default; }
@@ -2003,7 +2002,7 @@ a.v-np,a.v-ri{text-decoration:none}
 
   /* --- 그룹 칩 (띠) --- */
   .v-band { height: auto; margin: 0; border-radius: 0; border: 0; background: var(--m-bg); box-shadow: none; overflow: visible; color: var(--m-ink); }
-  .v-art, .v-tab, .v-dv, .v-gear, .v-band .v-gear { display: none !important; }
+  .v-tab, .v-dv, .v-gear, .v-band .v-gear { display: none !important; }
   .v-in { min-width: 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px 2px; }
   .v-sec { padding-top: 0; }
   .v-sec.v-g { flex: 1 1 100%; }
@@ -2507,6 +2506,9 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 #detailModal.v-panel .detail-hero{container-type:inline-size}
 #detailModal.v-panel .detail-hero::before{background:var(--hero-img) no-repeat;background-size:calc(var(--hs,100) * 1%) auto;background-position:calc(var(--hx,0) * 1cqw) calc(var(--hy,0) * 1cqw);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%)}
 }
+/* v405: 맨 위 헤더 빈 칸(AS 요청~데이터 사이)에 성 장면 고정 · 띠 오른쪽 장식은 없앰 · 순서: 업체관리 일정관리 거래처 AS요청 … 데이터 */
+.v-head .v-sp{align-self:stretch;margin:0 8px;background:url(assets/band-castle.webp) center 62%/cover no-repeat;opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+@media (min-width:881px){ .v-in{padding-right:30px} }
 </style>
 </head>
 <body>
@@ -2545,13 +2547,13 @@ body{--v-pw:calc((100vw - 116px) / 2)}
         </div>
         <button type="button" class="v-np on" onclick="goHomeRefresh()" title="처음 화면으로 새로고침"><img class="v-pi" src="assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></button>
         <span id="modPcSlot" class="v-mod desktop-only-action"></span>
+        <button type="button" class="v-np desktop-only-action" onclick="openPartners()" title="거래처 수첩 (공장·인증·부품…)"><img class="v-pi" src="assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></button>
         <div class="v-np as" id="asPanel" role="button" tabindex="0" onclick="toggleAsFilter()" title="AS 요청 업체를 표에서 모아보기 (다시 누르면 해제) · 마우스를 올리면 목록"></div>
         <div class="v-sp"></div>
         <div class="v-tools">
             <input type="file" id="excelUploadInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelUpload(this)">
             <input type="file" id="excelUpdateInput" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelUpdate(this)">
             <input type="file" id="ptUploadInput" accept=".xlsx, .xls" style="display: none;" onchange="ptImportExcel(this)">
-            <button type="button" class="v-np desktop-only-action" onclick="openPartners()" title="거래처 수첩 (공장·인증·부품…)"><img class="v-pi" src="assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></button>
             <div class="dl-wrap desktop-only-action" id="dlWrap">
                 <button type="button" class="v-np" onclick="toggleDownloadMenu(event)" title="데이터 · 내려받기 / 올리기 / 백업"><img class="v-pi" src="assets/hd-data.png" alt="" width="28" height="28"><span class="v-lb">데이터</span></button>
                     <div class="dl-menu" id="dlMenu">
@@ -2592,15 +2594,11 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 
     <!-- v326 C안 상단 띠: 그룹 깃발 · 임대 여정 · 보관소 — 내용은 renderHeaderFilters()가 그림 -->
     <section class="v-band" id="headerFilterRow">
-        <div class="v-art" id="vArt"></div>
         <script>
-        /* 띠 오른쪽 장식: 성 고정(cx,cy=그림 속 인물 중심 비율, s=그림 폭px) · 상세 배너 장면은 접속할 때마다 8장 중 랜덤(성 제외) */
+        /* 상세 배너 장면: 접속할 때마다 8장 중 랜덤(성 제외) — [이름, s=그림 폭(%), x·y=그림 왼쪽·위 위치(배너 폭의 %), 폰용 세로위치(%)] · 배너조정 도구로 맞춘 값 */
         (function(){
-            var C=['castle',.585,.61,300],
-                /* 상세 배너 장면 [이름, s=그림 폭(%), x·y=그림 왼쪽·위 위치(배너 폭의 %), 폰용 세로위치(%)] — 배너조정 도구로 맞춘 값 */
-                R=[['camp',80,15.2,-16.6,58],['lantern',75,25.2,-11.6,50],['ride',80,14.1,-7.1,60],['village',50,36.7,-2.3,55],['battle',50,32.4,-14.3,62],['castlein',70,24.6,-16,60],['monster1',65,27.8,-9.9,62],['load',100,20.1,-40.8,55]],
-                h=C[3]*.5625,W=170,H=86,x=Math.min(0,Math.max(W-C[3],W/2-C[1]*C[3])),y=Math.min(0,Math.max(H-h,H/2-C[2]*h)),el=document.getElementById('vArt'),d=document.documentElement.style,b=R[Math.floor(Math.random()*R.length)];
-            el.style.setProperty('--art-img','url(assets/band-'+C[0]+'.webp)');el.style.setProperty('--art-s',C[3]+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
+            var R=[['camp',80,15.2,-16.6,58],['lantern',75,25.2,-11.6,50],['ride',80,14.1,-7.1,60],['village',50,36.7,-2.3,55],['battle',50,32.4,-14.3,62],['castlein',70,24.6,-16,60],['monster1',65,27.8,-9.9,62],['load',100,20.1,-40.8,55]],
+                d=document.documentElement.style,b=R[Math.floor(Math.random()*R.length)];
             d.setProperty('--hero-img','url(assets/band-'+b[0]+'.webp)');d.setProperty('--hs',b[1]);d.setProperty('--hx',b[2]);d.setProperty('--hy',b[3]);d.setProperty('--hero-y',b[4]+'%');
         })();
         </script>

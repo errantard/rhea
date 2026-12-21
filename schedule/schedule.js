@@ -299,7 +299,7 @@
             <span class="v-vl"></span>
             <span class="v-me"><b>${esc(me.name || '')}</b>${me.guest ? '<small>보기 전용</small>' : ''}</span>
         </header>
-        <section class="v-band"><div class="v-art"></div>
+        <section class="v-band">
             <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Weekly Schedule</i><b>${mo ? '월간 현장 일정' : '주간 현장 일정'}</b></div>
             <div class="v-bin">
                 <div class="sc-vt"><button class="${!mo && pcW1 ? 'on' : ''}" data-act="view" data-v="w1" title="이번 주 월~금만 길게">주간1</button><button class="${!mo && !pcW1 ? 'on' : ''}" data-act="view" data-v="w2" title="두 주 한 번에">주간2</button><button class="${mo ? 'on' : ''}" data-act="view" data-v="m">월간</button></div>
