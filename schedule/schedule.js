@@ -293,6 +293,7 @@
             <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
             <a class="v-np" href="${DASH}"><img class="v-pi" src="../assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
             <span class="v-np on"><img class="v-pi" src="hd.png?v=390" alt="" width="28" height="28"><span class="v-lb">일정관리</span></span>
+            ${isMobile() ? '' : `<a class="v-np" href="${DASH}#partners" title="거래처 수첩 (업체관리에서 열려요)"><img class="v-pi" src="../assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></a>`}
             <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><img class="v-pi" src="../assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
             <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
