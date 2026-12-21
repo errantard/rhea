@@ -311,7 +311,7 @@
         const pill = $('#rpDevPill');
         if (!pill) return;
         cid = cid || $('#detailTargetId').value;
-        const n = loaded ? ofDevice(cid).length : 0;
+        const n = loaded ? ofDevice(cid).filter(r => r.device_pid).length : 0;   // 기기 이름표 붙은 사진만 (업체 사진은 왼쪽 위 칸)
         const guest = !!(cfg && cfg.isGuest && cfg.isGuest());
         pill.hidden = !loaded || (guest && !n);
         pill.classList.toggle('on', n > 0);
@@ -322,7 +322,8 @@
     function openDev(pid) { const cid = $('#detailTargetId').value; if (ofDev(cid, pid).length) open(cid, DEV, 0, pid); else addDevice(pid); }
     function devPill() {
         const cid = $('#detailTargetId').value;
-        if (ofDevice(cid).length) open(cid, DEV, 0); else addDevice();
+        const i = ofDevice(cid).findIndex(r => r.device_pid);
+        if (i >= 0) open(cid, DEV, i); else { const d = devs()[0]; addDevice(d ? d.pid : null); }   // 기기 사진 없으면 첫 기기로 올리기
     }
     function addDevice(pid) {
         if (window.guestBlocked && window.guestBlocked()) return;

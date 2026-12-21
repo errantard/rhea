@@ -2169,7 +2169,6 @@ a.v-np,a.v-ri{text-decoration:none}
 #detailModal.v-panel .detail-footer .detail-pick-badge{margin-left:8px;align-self:center}
 @media (min-width:881px){
 #detailModal.v-panel #detailNaverMapLink{display:none !important}
-#detailModal.v-panel #rpDevPill{display:none !important}
 #detailModal.v-panel .ct-card{padding-right:70px}
 #detailModal.v-panel .ct-line{gap:2px}
 #detailModal.v-panel .ct-nm{flex:0 0 80px}
@@ -2229,10 +2228,6 @@ a.v-np,a.v-ri{text-decoration:none}
 @keyframes vRailPulse{0%,100%{opacity:.78;box-shadow:0 0 6px rgba(224,79,62,.35)}50%{opacity:1;box-shadow:0 0 14px rgba(224,79,62,.65)}}
 @media (prefers-reduced-motion:reduce){#detailModal.v-panel .detail-hero.is-as,#detailModal.v-panel .detail-hero.is-as .v-rail{animation:none}}
 
-/* v333: 기기 줄 📷 N (이 기기 사진이 있을 때만) · 줄 크기는 그대로 */
-#detailModal.v-panel .dvr:has(.dvr-cam){padding-right:112px !important}
-.dvr .dvr-cam{position:absolute;right:68px;top:50%;transform:translateY(-50%);height:22px;padding:0 8px;box-shadow:0 1px 3px rgba(40,50,80,.15);border-radius:999px;border:1px solid #ddd8c9;background:#fff;color:#5e6575;font:700 10.5px/1 'Pretendard Variable',Pretendard,sans-serif;cursor:pointer}
-.dvr .dvr-cam:hover{background:#efe9d8}
 @media (min-width:881px){ .v-head > .v-np:not(.sq), .v-head .v-mod .v-np { width: 126px; padding: 0 10px; justify-content: center; } }
 .v-head { gap: 6px; } .v-brand { margin-right: 6px; }
 /* v342: 선택 표시 = 금색 선 하나만(페이지를 옮기면 이전 자리에서 탄력 있게 미끄러짐) · 머리줄 바닥선도 같은 금색 계열 */
@@ -4677,16 +4672,12 @@ function generateUniqueId() {
                 : ['ok', '임대중', s.end ? `D-${s.dd}` : '종료 미정'];
             return { cls, html: `<span>${a}</span><span>${b}${DV_ICON.caret}</span>` };
         }
-        function devCamHtml(d) { // v333: 이 기기 사진이 있으면 📷 N (누르면 이 기기 사진만 · 없으면 안 보임)
-            const n = (window.RheaPhoto && d.pid && RheaPhoto.devCount) ? RheaPhoto.devCount(d.pid) : 0;
-            return n ? `<button type="button" class="dvr-cam" onclick="RheaPhoto.openDev('${d.pid}')" title="이 기기 사진 ${n}장 보기">📷 ${n}</button>` : '';
-        }
         function dvFields(d, i) {
             const v = (x) => escapeHtml(x || '');
             return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><button type="button" class="dvr-kiob" onclick="devIconPop(this, ${i})" title="아이콘 바꾸기 (${(DEV_ICONS.find(x => x[0] === devIconKey(d)) || [])[1]})">${devIconSvg(devIconKey(d), 'dvr-kio')}</button>
                 <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}" placeholder="모델명"></label>
                 <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}" placeholder="옵션"></label>
-                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}"></label>${devCamHtml(d)}`;
+                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}"></label>`;
         }
         function dvSaleRow(d) {
             const i = detailDevs.indexOf(d);
