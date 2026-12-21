@@ -2506,8 +2506,9 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 #detailModal.v-panel .detail-hero{container-type:inline-size}
 #detailModal.v-panel .detail-hero::before{background:var(--hero-img) no-repeat;background-size:calc(var(--hs,100) * 1%) auto;background-position:calc(var(--hx,0) * 1cqw) calc(var(--hy,0) * 1cqw);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%)}
 }
-/* v405: 맨 위 헤더 빈 칸(AS 요청~데이터 사이)에 성 장면 고정 · 띠 오른쪽 장식은 없앰 · 순서: 업체관리 일정관리 거래처 AS요청 … 데이터 */
-.v-head .v-sp{align-self:stretch;margin:0 8px;background:url(assets/band-castle.webp) center 62%/cover no-repeat;opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+/* v405: 맨 위 헤더 빈 칸(AS 요청~데이터 사이)에 성 장면 고정 · 위치·크기는 배너조정 도구로 맞춘 값(칸 폭 기준 cqw) · 띠 오른쪽 장식은 없앰 · 순서: 업체관리 일정관리 거래처 AS요청 … 데이터 */
+.v-head .v-sp{align-self:stretch;margin:0 8px;position:relative;overflow:hidden;container-type:inline-size;pointer-events:none}
+.v-head .v-sp::before{content:"";position:absolute;inset:0;background:url(assets/band-castle.webp) no-repeat;background-size:100% auto;background-position:calc(3 * 1cqw) calc(-29.8 * 1cqw);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 7%,#000 16%,#000 84%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 7%,#000 16%,#000 84%,rgba(0,0,0,0) 100%)}
 @media (min-width:881px){ .v-in{padding-right:30px} }
 </style>
 </head>
