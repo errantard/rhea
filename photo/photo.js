@@ -488,7 +488,6 @@
                 <span class="rp-tools">
                     <button type="button" class="rp-more" title="기기 사진 더 넣기" hidden>＋ 추가</button>
                     <button type="button" class="rp-ext" title="보조 모니터에 크게 띄우기" hidden>🖥 보조 모니터로</button>
-                    <button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>☆</button>
                     <button type="button" class="rp-dl" title="이 사진 받기">⬇</button>
                     <button type="button" class="rp-del" title="이 사진 지우기">🗑</button>
                     <button type="button" class="rp-x" title="닫기 (Esc)">✕</button>
@@ -500,7 +499,7 @@
                 <button type="button" class="rp-nav next" title="다음 (→)">›</button>
                 <span class="rp-load">불러오는 중…</span>
             </div>
-            <div class="rp-foot"><span class="rp-cap"></span><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
+            <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>☆</button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
         document.body.appendChild(p);
         p.querySelector('.rp-x').onclick = closePanel;
         p.querySelector('.prev').onclick = () => step(-1);

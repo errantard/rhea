@@ -110,6 +110,8 @@ body.is-guest .as-entry .rp-add { display: none; }
 .rp-devsel { margin-left: auto; margin-right: 10px; max-width: 46%; height: 24px; border-radius: 6px; border: 1px solid rgba(255,255,255,.16); background: #1c1e24; color: #d8dbe2; font-size: 11.5px; }
 .rp-devsel[hidden] { display: none; }
 
-.rp-star { font-size: 18px; line-height: 1; }
-.rp-star.on { color: #f2b01e; }
+.rp-star { margin-left: auto; margin-right: 8px; width: 26px; height: 26px; padding: 0; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #cfd3dc; font-size: 19px; line-height: 1; cursor: pointer; }
+.rp-star + .rp-devsel { margin-left: 0; }
+.rp-star:hover { background: rgba(255,255,255,.16); }
+.rp-star.on { color: #f2b01e; border-color: #f2b01e; }
 .rp-star[hidden] { display: none; }
