@@ -499,7 +499,7 @@
                 <button type="button" class="rp-nav next" title="다음 (→)">›</button>
                 <span class="rp-load">불러오는 중…</span>
             </div>
-            <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden><i>☆</i>대표사진</button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
+            <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>대표사진<i>☆</i></button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
         document.body.appendChild(p);
         p.querySelector('.rp-x').onclick = closePanel;
         p.querySelector('.prev').onclick = () => step(-1);
@@ -516,6 +516,7 @@
                 rows.forEach(x => { if (x.company_id === r.company_id) x.is_cover = (x === r && on); });
                 toast(on ? '⭐ 대표 사진으로 정했어요' : '대표 사진을 풀었어요');
             } catch (err) { console.error(err); toast('⭐ 대표 사진 지정 실패', true); }
+            { const k = list().indexOf(r); if (k >= 0) panelState.idx = k; }   // 순서가 바뀌어도 지금 보던 사진에 머무름
             rerender(panelState.cid);
         };
         p.querySelector('.rp-devsel').onchange = async (e) => {

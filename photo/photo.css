@@ -110,9 +110,9 @@ body.is-guest .as-entry .rp-add { display: none; }
 .rp-devsel { margin-left: auto; margin-right: 10px; max-width: 46%; height: 24px; border-radius: 6px; border: 1px solid rgba(255,255,255,.16); background: #1c1e24; color: #d8dbe2; font-size: 11.5px; }
 .rp-devsel[hidden] { display: none; }
 
-.rp-star { margin-left: auto; margin-right: 8px; height: 28px; padding: 0 12px 0 8px; display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #cfd3dc; font: 700 12.5px/1 inherit; font-family: inherit; cursor: pointer; }
+.rp-star { margin-left: auto; margin-right: 10px; height: 28px; padding: 0; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: #aeb3be; font: 700 11.5px/1 inherit; font-family: inherit; cursor: pointer; }
 .rp-star i { font-style: normal; font-size: 24px; line-height: 1; margin-top: -2px; }
 .rp-star + .rp-devsel { margin-left: 0; }
-.rp-star:hover { background: rgba(255,255,255,.16); }
-.rp-star.on { color: #f2b01e; border-color: #f2b01e; }
+.rp-star:hover { color: #e6e8ee; }
+.rp-star.on, .rp-star.on:hover { color: #f2b01e; }
 .rp-star[hidden] { display: none; }
