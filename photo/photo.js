@@ -499,7 +499,7 @@
                 <button type="button" class="rp-nav next" title="다음 (→)">›</button>
                 <span class="rp-load">불러오는 중…</span>
             </div>
-            <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>☆</button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
+            <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden><i>☆</i>대표사진</button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
         document.body.appendChild(p);
         p.querySelector('.rp-x').onclick = closePanel;
         p.querySelector('.prev').onclick = () => step(-1);
@@ -582,7 +582,7 @@
         p.querySelector('.rp-cap').textContent = `${capText()} · ${panelState.idx + 1}/${l.length}`;
         p.querySelector('.rp-dots').innerHTML = l.map((_, i) => `<i class="${i === panelState.idx ? 'on' : ''}"></i>`).join('');
         p.querySelector('.prev').hidden = p.querySelector('.next').hidden = l.length < 2;
-        const st = p.querySelector('.rp-star'); st.textContent = r.is_cover ? '★' : '☆'; st.classList.toggle('on', !!r.is_cover);
+        const st = p.querySelector('.rp-star'); st.firstElementChild.textContent = r.is_cover ? '★' : '☆'; st.classList.toggle('on', !!r.is_cover);
         p.querySelector('.rp-more').hidden = panelState.mid !== DEV || l.length >= LIMIT.device || !!(cfg.isGuest && cfg.isGuest());
         const sel = p.querySelector('.rp-devsel'), dl = devs();
         sel.hidden = !(panelState.mid === DEV && dl.length > 0 && !(cfg.isGuest && cfg.isGuest()));
