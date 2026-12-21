@@ -2564,7 +2564,7 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
                 </div>
 
                 <div class="v-hrow">
-                <div class="v-ph" id="vPhoto" role="button" tabindex="0" onclick="if(window.RheaPhoto)RheaPhoto.devPill()" title="기기 사진 (넣기·보기)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="6.2"/><path d="M6.6 9.6h1.7l1-1.7h5.4l1 1.7h1.7a.9.9 0 0 1 .9.9v5.4a.9.9 0 0 1-.9.9H6.6a.9.9 0 0 1-.9-.9v-5.4a.9.9 0 0 1 .9-.9Z"/><circle cx="12" cy="13" r="2.4"/><path d="M7.4 7.6h1.5"/></svg><b>사진</b></div>
+                <div class="v-ph" id="vPhoto" role="button" tabindex="0" onclick="if(window.RheaPhoto)RheaPhoto.devPill()" title="업체 사진 (넣기·보기)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="6.2"/><path d="M6.6 9.6h1.7l1-1.7h5.4l1 1.7h1.7a.9.9 0 0 1 .9.9v5.4a.9.9 0 0 1-.9.9H6.6a.9.9 0 0 1-.9-.9v-5.4a.9.9 0 0 1 .9-.9Z"/><circle cx="12" cy="13" r="2.4"/><path d="M7.4 7.6h1.5"/></svg><b>사진</b></div>
                 <div class="detail-hero-titlewrap">
                     <input type="text" class="detail-place-name" id="detailPlaceName" placeholder="장소명" title="클릭해서 장소명 수정" oninput="autoSizeDetailPlaceName()">
                     <div class="detail-address">
@@ -6359,7 +6359,7 @@ function generateUniqueId() {
             const el = document.getElementById('vPhoto'); if (!el) return;
             el.style.backgroundImage = ''; el.classList.remove('has');
             const P = window.RheaPhoto; if (!P || !P._api) return;
-            const r = P._api.rows().filter(x => x.company_id === id && x.kind === 'device').sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0];
+            const r = P._api.rows().filter(x => x.company_id === id && x.kind === 'device').sort((a, b) => (a.device_pid ? 1 : 0) - (b.device_pid ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)))[0]; // 업체 사진(기기 지정 없음) 먼저
             if (!r) return;
             P._api.signed([r.thumb_path]).then(u => { if (u[0] && document.getElementById('detailTargetId').value === id) { el.style.backgroundImage = `url("${u[0]}")`; el.classList.add('has'); } }).catch(() => {});
             if (!el._ob && document.getElementById('rpDevPill')) { el._ob = new MutationObserver(() => fillVPhoto(document.getElementById('detailTargetId').value)); el._ob.observe(document.getElementById('rpDevPill'), { childList: true, characterData: true, subtree: true }); }

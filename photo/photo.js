@@ -41,7 +41,7 @@
     const ofCompany = (cid) => rows.filter(r => r.company_id === cid);
     const ofDev = (cid, pid) => pid === undefined ? ofDevice(cid) : ofDevice(cid).filter(r => (r.device_pid || null) === (pid || null));
     const devs = () => (window.RheaDevList ? window.RheaDevList() : []);
-    const devLabel = (pid) => { const d = devs().find(x => x.pid === pid); return d ? d.label : '업체 전체'; };
+    const devLabel = (pid) => { const d = devs().find(x => x.pid === pid); return d ? d.label : '업체 사진'; };
     const DEV = '__dev';     // 보기 창에서 "기기 사진 묶음"을 뜻하는 표시 (AS 카드 id 자리에 씀)
     const ofDevice = (cid) => rows.filter(r => r.company_id === cid && r.kind === 'device')
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
@@ -324,21 +324,6 @@
         const cid = $('#detailTargetId').value;
         if (ofDevice(cid).length) open(cid, DEV, 0); else addDevice();
     }
-    // 어느 기기? 기기가 1대면 자동 · 2대 이상이면 고르기 (닫으면 취소)
-    function askDevice() {
-        const dl = devs();
-        if (dl.length < 2) return Promise.resolve(dl.length ? dl[0].pid : null);
-        return new Promise((res) => {
-            const o = document.createElement('div');
-            o.className = 'rp-ask';
-            o.innerHTML = '<div class="rp-ask-box"><b>어느 기기 사진이에요?</b>' + dl.map(d => `<button type="button" data-p="${d.pid}">${d.label.replace(/</g, '&lt;')}</button>`).join('') + '<button type="button" data-p="" class="all">업체 전체</button><button type="button" data-c="1" class="cancel">취소</button></div>';
-            const done = (v) => { o.remove(); document.removeEventListener('keydown', esc, true); res(v); };
-            const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(undefined); } };
-            o.onclick = (e) => { const b = e.target.closest('button'); if (b) done(b.dataset.c ? undefined : (b.dataset.p || null)); else if (e.target === o) done(undefined); };
-            document.addEventListener('keydown', esc, true);
-            document.body.appendChild(o);
-        });
-    }
     function addDevice(pid) {
         if (window.guestBlocked && window.guestBlocked()) return;
         if (busy) return;
@@ -347,7 +332,7 @@
         if (left <= 0) { toast(`📷 기기 사진은 ${LIMIT.device}장까지예요`, true); return; }
         pickFiles(async (files) => {
             if (files.length > left) { toast(`📷 ${left}장만 더 넣을 수 있어서 앞의 ${left}장만 올려요`, true); files = files.slice(0, left); }
-            const tag = (typeof pid === 'string') ? pid : await askDevice();
+            const tag = (typeof pid === 'string') ? pid : null;   // 질문 없이 '업체' 사진으로 · 기기는 사진 창 아래 선택칸에서 고름
             if (tag === undefined) return;
             busy = true;
             try { await uploadMany(files, cid, 'device', tag); }
@@ -546,7 +531,7 @@
     function list() { return !panelState ? [] : panelState.mid === DEV ? ofDev(panelState.cid, panelState.pid) : ofMemo(panelState.cid, panelState.mid); }
     // 아래 줄 글자: AS = "AS 2026-11-20" · 기기 = "기기 사진"
     function capText() {
-        if (panelState.mid === DEV) { const r0 = cur(); return '기기 사진' + (devs().length > 1 ? ' · ' + devLabel(r0 && r0.device_pid) : ''); }
+        if (panelState.mid === DEV) { const r0 = cur(); return '기기 사진' + (devs().length > 0 ? ' · ' + devLabel(r0 && r0.device_pid) : ''); }
         const it = cfg.getItem(panelState.cid) || {};
         const memo = (it.memoList || []).find(m => m.id === panelState.mid) || {};
         const r = cur() || {};
@@ -582,8 +567,8 @@
         p.querySelector('.prev').hidden = p.querySelector('.next').hidden = l.length < 2;
         p.querySelector('.rp-more').hidden = panelState.mid !== DEV || l.length >= LIMIT.device || !!(cfg.isGuest && cfg.isGuest());
         const sel = p.querySelector('.rp-devsel'), dl = devs();
-        sel.hidden = !(panelState.mid === DEV && dl.length > 1 && !(cfg.isGuest && cfg.isGuest()));
-        if (!sel.hidden) { sel.innerHTML = '<option value="">업체 전체</option>' + dl.map(d => `<option value="${d.pid}">${d.label.replace(/</g, '&lt;')}</option>`).join(''); sel.value = r.device_pid || ''; }
+        sel.hidden = !(panelState.mid === DEV && dl.length > 0 && !(cfg.isGuest && cfg.isGuest()));
+        if (!sel.hidden) { sel.innerHTML = '<option value="">업체 사진</option>' + dl.map(d => `<option value="${d.pid}">${d.label.replace(/</g, '&lt;')}</option>`).join(''); sel.value = r.device_pid || ''; }
         const img = p.querySelector('.rp-img');
         const load = p.querySelector('.rp-load');
         load.hidden = false; load.textContent = '불러오는 중…';
