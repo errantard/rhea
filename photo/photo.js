@@ -44,7 +44,8 @@
     const devLabel = (pid) => { const d = devs().find(x => x.pid === pid); return d ? d.label : '업체 사진'; };
     const DEV = '__dev';     // 보기 창에서 "기기 사진 묶음"을 뜻하는 표시 (AS 카드 id 자리에 씀)
     const ofDevice = (cid) => rows.filter(r => r.company_id === cid && r.kind === 'device')
-        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+        .sort((a, b) => devRank(a) - devRank(b) || String(a.created_at).localeCompare(String(b.created_at)));   // 순서: 업체 사진 → 기기 사진(기기1, 기기2…)
+    const devRank = (r) => { if (!r.device_pid) return -1; const i = devs().findIndex(d => d.pid === r.device_pid); return i < 0 ? 999 : i; };
 
     /* ───────── 1. 시작 · 목록 ───────── */
     async function init(options) {
@@ -339,7 +340,7 @@
             try { await uploadMany(files, cid, 'device', tag); }
             finally {
                 busy = false;
-                if (panelState && panelState.mid === DEV) panelState.idx = ofDevice(cid).length - 1; // 사진 창에서 넣었으면 새 사진 보여주기
+                if (panelState && panelState.mid === DEV) { const l = ofDevice(cid); let k = 0; l.forEach((r, i) => { if (String(r.created_at) >= String(l[k].created_at)) k = i; }); panelState.idx = k; } // 사진 창에서 넣었으면 새 사진 보여주기 (가장 늦게 올린 것)
                 rerender(cid);
             }
         });
