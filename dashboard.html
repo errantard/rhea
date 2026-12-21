@@ -4866,7 +4866,7 @@ function generateUniqueId() {
             const parts = [['sale', '판매', saleKiosks(tmp).length], ['lease', '임대', leaseKiosks(tmp).length], ['router', '라우터', rn]].filter(x => x[2] > 0);
             const el = document.getElementById('detailDevSum');
             if (el) {
-                el.innerHTML = parts.length ? `<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="dsum-k">보유 기기</span>` + parts.map(([c, t, n]) => `<span class="ds-sep">·</span><span class="dsum-${c}">${t} <b>${n}</b></span>`).join('') : '';
+                el.innerHTML = parts.length ? `<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>` + parts.map(([c, t, n]) => `<span class="dsum-${c}"${c === 'router' ? ' title="라우터"' : ''}>${c === 'router' ? '📶' : t} <b>${n}</b></span>`).join('<span class="ds-sep">·</span>') : ''; // v397: '보유 기기' 글자 빼고, 라우터는 📶 아이콘으로 (한 줄에 들어가게)
                 el.style.display = parts.length ? '' : 'none';
             }
             updateDetailStageChip();
@@ -5664,7 +5664,7 @@ function generateUniqueId() {
             const d = st === 'upcoming' ? `시작 D-${s.dd}` : s.open ? '무기한' : st === 'awaiting' ? `만료 D+${-s.dd}` : s.end ? (s.dd === 0 ? '오늘 종료' : `D-${s.dd}`) : '종료일 미입력';
             const label = { upcoming: '예정', ongoing: '임대중', expiring: '종료임박', awaiting: '회수대기' }[st];
             box.className = 'detail-stage st-' + st;
-            box.innerHTML = `<span class="ds-chip">${STAGE_ICONS[st]}${label}${d ? `<span class="ds-sep">·</span><span class="ds-d">${d}</span>` : ''}</span>`;
+            box.innerHTML = `<span class="ds-chip" title="${label}">${STAGE_ICONS[st]}${d ? `<span class="ds-d">${d}</span>` : label}</span>`; // v397: 단계 이름은 빼고 모래시계 아이콘+날짜만 (자세한 건 마우스 올리면)
             box.style.display = ''; if (hero) hero.classList.add('has-stage');
             const glow = st === 'awaiting' && !saleKiosks(tmp).length; // 임대만 있는 업체 = 회수 끝나면 [종료]
             if (endBtn) { endBtn.classList.toggle('ds-glow', glow); endBtn.title = glow ? '기기 회수가 끝나면 눌러서 저장' : ''; }
