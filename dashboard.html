@@ -2460,6 +2460,21 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 /* v392: 헤더 AS 요청~거래처 사이 빈 공간에도 같은 장면 (양쪽 끝은 남색으로 번짐) */
 .v-head .v-sp{align-self:stretch;margin:0 8px;background:var(--hero-img) center var(--hero-y,55%)/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
 #detailModal.v-panel #detailPickEnd br{display:none}
+/* v396: 상세 타이틀 배너 — 상단 띠와 같은 어두운 남색 바탕 + 밝은 글씨. AS 진행중도 왼쪽 빨간 줄만 다르고 나머지는 같게 */
+#detailModal.v-panel .detail-hero,#detailModal.v-panel .detail-hero:not(.is-as),#detailModal.v-panel .detail-hero.is-as{background:linear-gradient(180deg,#141d2b,#0e1622) !important;border-bottom:1px solid #2a303e !important;box-shadow:none !important}
+#detailModal.v-panel .detail-hero::before{opacity:.85;-webkit-mask-image:linear-gradient(90deg,transparent 22%,#000 92%);mask-image:linear-gradient(90deg,transparent 22%,#000 92%)}
+#detailModal.v-panel .detail-hero .detail-place-name{color:#fff !important}
+#detailModal.v-panel .detail-hero .detail-place-name::placeholder{color:#7d889c}
+#detailModal.v-panel .detail-hero .loc-input{color:#c3ccdb !important}
+#detailModal.v-panel .detail-hero .loc-input::placeholder{color:#8a96ab}
+#detailModal.v-panel .detail-hero .navermap-link{color:#8fc0ff !important}
+#detailModal.v-panel .detail-hero .detail-hero-group,#detailModal.v-panel .detail-hero .detail-devsum,#detailModal.v-panel .detail-hero .detail-stage .ds-chip{background:rgba(255,255,255,.12) !important;border-color:rgba(255,255,255,.26) !important;color:#e9edf5 !important}
+#detailModal.v-panel .detail-hero .detail-hero-group-name{color:#e9edf5 !important}
+#detailModal.v-panel .detail-hero .detail-hero-group::after{color:#aab4c6}
+#detailModal.v-panel .detail-hero .detail-devsum .dsum-k{color:#aab4c6 !important}
+#detailModal.v-panel .detail-hero .detail-devsum .dsum-sale{color:#a9ccff !important}
+#detailModal.v-panel .detail-hero .detail-devsum .dsum-lease{color:#a8ebc8 !important}
+#detailModal.v-panel .detail-hero .detail-devsum .dsum-router{color:#d5dce4 !important}
 </style>
 </head>
 <body>
