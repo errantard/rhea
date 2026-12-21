@@ -2356,7 +2356,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 }
 /* v370: 상세를 닫았을 때도 열 폭 그대로 (표가 화면 따라 늘어나지 않음) */
 @media (min-width:881px){
-  body:not(.v-detail-open) #customerTable{width:max-content}
+  #customerTable{width:max-content}   /* v395: 상세가 열려 있든 닫혀 있든 열 폭 고정 */
   #customerTable th[data-sort-key=regionSi]{width:56px}
 }
 /* v380: 폰 윗띠 — 그룹은 한 줄 가로 스와이프, 임대 여정·보관소는 버튼 하나로 접기 · 색은 머리줄 남색 */
@@ -7946,6 +7946,17 @@ function vUl(n) {
     try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
 }
 window.addEventListener('load', () => { vUl(); const a = document.getElementById('asPanel'); if (a) new MutationObserver(() => vUl()).observe(a, { attributes: true, attributeFilter: ['class'] }); });
+</script>
+<script>
+/* v395: 마우스를 올릴 때 뜨는 기본 말풍선(title)은 어두운 곳(맨위 머리줄·상단 띠·왼쪽 메뉴)에서만. 나머지는 올리는 순간 title을 치워서 안 뜨게 한다 */
+(function(){
+    var KEEP='.v-head,.v-band,#vRail';
+    document.addEventListener('mouseover',function(e){
+        for(var el=e.target;el&&el!==document;el=el.parentElement){
+            if(el.hasAttribute&&el.hasAttribute('title')&&!el.closest(KEEP)){el.setAttribute('data-t',el.getAttribute('title'));el.removeAttribute('title');}
+        }
+    },true);
+})();
 </script>
 </body>
 </html>
