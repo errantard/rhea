@@ -6057,6 +6057,7 @@ function generateUniqueId() {
             // 2026-09-18: 메모 저장은 여기서 updated_at을 바꾸는데 화면에 캐시된 item.updatedAt은 그대로라
             // 곧바로 상세팝업 "저장"을 누르면 동시편집 충돌로 오인되는 문제가 있었음 → 여기서도 동기화해줌
             item.updatedAt = now;
+            if (detailOpenSnap && detailOpenSnap.id === item.id) { rememberUndo(item.id, detailOpenSnap.row, now); refreshUndoBtn(); } // 이력을 넣고 고쳐도 저장 취소 버튼이 생김
         }
 
         function autoGrowTextarea(el) {
