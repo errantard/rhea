@@ -2341,6 +2341,14 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 #customerTable th[data-sort-key=ctName]{width:124px}
 #customerTable th[data-sort-key=placeName]{width:200px}
 body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), calc(100vw - 116px - 960px)))}
+/* v362: 상세 안 정보:이력 폭 버튼 (50:50 → 45:55 → 40:60) */
+.v-split-btn{display:none}
+@media (min-width:881px){
+  #detailModal.v-panel .detail-modal-content{grid-template-columns:minmax(0,var(--vl,1fr)) minmax(0,var(--vr,1fr)) !important}
+  #detailModal.v-panel .detail-footer{position:relative;padding-right:40px}
+  .v-split-btn{display:grid;place-items:center;position:absolute;right:7px;top:50%;transform:translateY(-50%);width:26px;height:36px;padding:0;border-radius:13px;border:1px solid #d8dbe3;background:#fff;color:#8a5f1a;font:700 14px/1 sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .v-split-btn:hover{background:#faf6e8;border-color:#b8975a}
+}
 </style>
 </head>
 <body>
@@ -2691,6 +2699,7 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
                 </div>
             </div>
             <div class="detail-footer">
+                <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <button type="button" class="btn btn-danger" id="detailDeleteBtn" style="display:none;" onclick="deleteDetailItem()">삭제</button>
                 <div class="detail-pick-badge">
                             <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="setDetailStatus('종료')">
@@ -6276,6 +6285,22 @@ function generateUniqueId() {
            이 팝업 하나로 통합 — 모든 값이 처음부터 input/select라서 클릭하면 그 자리에서 바로 고칠 수 있고,
            상단 판매/임대·정상/요청/종료도 배지 클릭 한 번으로 바뀜. */
         // v308 (대장님): 정상/요청 두 버튼 → [AS 요청] 하나. 요청이면 버튼이 [AS 완료]로 바뀌고 옆에 빨간 "AS 진행 중"
+        /* v362: 상세 정보:이력 폭 — 50:50 → 45:55 → 40:60 → 처음으로 (고른 건 이 PC에 기억) */
+        const DET_SPLITS = [[1,1,'50:50'],[9,11,'45:55'],[2,3,'40:60']];
+        function applyDetailSplit(i) {
+            const m = document.querySelector('#detailModal .detail-modal-content'), b = document.getElementById('vSplitBtn');
+            const [l, r, t] = DET_SPLITS[i] || DET_SPLITS[0];
+            if (m) { m.style.setProperty('--vl', l + 'fr'); m.style.setProperty('--vr', r + 'fr'); }
+            if (b) b.title = '정보 : 이력 폭 바꾸기 (지금 ' + t + ')';
+        }
+        function cycleDetailSplit() {
+            let i = 0; try { i = (parseInt(localStorage.getItem('rheaDetSplit'), 10) || 0); } catch (e) {}
+            i = (i + 1) % DET_SPLITS.length;
+            try { localStorage.setItem('rheaDetSplit', String(i)); } catch (e) {}
+            applyDetailSplit(i);
+        }
+        document.addEventListener('DOMContentLoaded', () => { let i = 0; try { i = parseInt(localStorage.getItem('rheaDetSplit'), 10) || 0; } catch (e) {} applyDetailSplit(i); });
+
         function setDetailStatus(val) {
             document.getElementById('detailStatusValue').value = val;
             const req = val === '요청';
