@@ -2567,10 +2567,10 @@ body{--v-pw:calc((100vw - 116px) / 2)}
     <section class="v-band" id="headerFilterRow">
         <div class="v-art" id="vArt"></div>
         <script>
-        /* 띠 오른쪽 장식: 접속할 때마다 4장 중 하나 · cx,cy=그림 속 인물 중심(비율), s=그림 폭(px). 창 170x86 안에 인물이 통째로 들어오게 계산 */
+        /* 띠 오른쪽 장식: 접속할 때마다 7장 중 하나 · cx,cy=그림 속 인물 중심(비율), s=그림 폭(px). 창 170x86 안에 인물이 통째로 들어오게 계산 */
         (function(){
-            var A=[['camp',.58,.58,300],['lantern',.5,.5,330],['ride',.64,.6,250],['village',.5,.55,240]],a=A[Math.floor(Math.random()*A.length)],
-                r={camp:320/640,lantern:316/640,ride:316/640,village:264/640}[a[0]],s=a[3],h=s*r,W=170,H=86,
+            var A=[['camp',.58,.58,300],['lantern',.5,.5,330],['ride',.64,.6,250],['village',.5,.55,240],['battle',.66,.62,300],['castlein',.55,.6,300],['monster1',.66,.62,280]],a=A[Math.floor(Math.random()*A.length)],
+                r={camp:320/640,lantern:316/640,ride:316/640,village:264/640,battle:.5625,castlein:.5625,monster1:.5625}[a[0]],s=a[3],h=s*r,W=170,H=86,
                 x=Math.min(0,Math.max(W-s,W/2-a[1]*s)),y=Math.min(0,Math.max(H-h,H/2-a[2]*h)),el=document.getElementById('vArt');
             el.style.setProperty('--art-img','url(assets/band-'+a[0]+'.webp)');document.documentElement.style.setProperty('--hero-img','url(assets/band-'+a[0]+'.webp)');document.documentElement.style.setProperty('--hero-y',(a[2]*100)+'%');
             el.style.setProperty('--art-s',s+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
