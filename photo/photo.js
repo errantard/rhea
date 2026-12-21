@@ -45,14 +45,14 @@
     const DEV = '__dev';     // 보기 창에서 "기기 사진 묶음"을 뜻하는 표시 (AS 카드 id 자리에 씀)
     const ofDevice = (cid) => rows.filter(r => r.company_id === cid && r.kind === 'device')
         .sort((a, b) => devRank(a) - devRank(b) || String(a.created_at).localeCompare(String(b.created_at)));   // 순서: 업체 사진 → 기기 사진(기기1, 기기2…)
-    const devRank = (r) => { if (!r.device_pid) return -1; const i = devs().findIndex(d => d.pid === r.device_pid); return i < 0 ? 999 : i; };
+    const devRank = (r) => { if (r.is_cover) return -2; if (!r.device_pid) return -1; const i = devs().findIndex(d => d.pid === r.device_pid); return i < 0 ? 999 : i; };
 
     /* ───────── 1. 시작 · 목록 ───────── */
     async function init(options) {
         cfg = options;
         try {
             const { data, error } = await cfg.sb.from('photos')
-                .select('id,company_id,kind,memo_id,device_pid,path,thumb_path,bytes,taken_at,created_at');
+                .select('id,company_id,kind,memo_id,device_pid,path,thumb_path,bytes,taken_at,created_at,is_cover');
             if (error) throw error;
             rows = data || [];
             loaded = true;
@@ -487,6 +487,7 @@
                 <span class="rp-tools">
                     <button type="button" class="rp-more" title="기기 사진 더 넣기" hidden>＋ 추가</button>
                     <button type="button" class="rp-ext" title="보조 모니터에 크게 띄우기" hidden>🖥 보조 모니터로</button>
+                    <button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>☆</button>
                     <button type="button" class="rp-dl" title="이 사진 받기">⬇</button>
                     <button type="button" class="rp-del" title="이 사진 지우기">🗑</button>
                     <button type="button" class="rp-x" title="닫기 (Esc)">✕</button>
@@ -505,6 +506,18 @@
         p.querySelector('.next').onclick = () => step(1);
         p.querySelector('.rp-dl').onclick = () => { const r = cur(); if (r) download(r); };
         p.querySelector('.rp-del').onclick = delCurrent;
+        p.querySelector('.rp-star').onclick = async () => {   // 대표 사진: 업체당 1장 · 한 번 더 누르면 해제
+            const r = cur(); if (!r || r.kind !== 'device') return;
+            const on = !r.is_cover;
+            try {
+                const { error: e1 } = await cfg.sb.from('photos').update({ is_cover: false }).eq('company_id', r.company_id).eq('kind', 'device').eq('is_cover', true);
+                if (e1) throw e1;
+                if (on) { const { error: e2 } = await cfg.sb.from('photos').update({ is_cover: true }).eq('id', r.id); if (e2) throw e2; }
+                rows.forEach(x => { if (x.company_id === r.company_id) x.is_cover = (x === r && on); });
+                toast(on ? '⭐ 대표 사진으로 정했어요' : '대표 사진을 풀었어요');
+            } catch (err) { console.error(err); toast('⭐ 대표 사진 지정 실패', true); }
+            rerender(panelState.cid);
+        };
         p.querySelector('.rp-devsel').onchange = async (e) => {
             const r = cur(); if (!r) return;
             const v = e.target.value || null;
@@ -552,6 +565,7 @@
         const ext = p.querySelector('.rp-ext');
         ext.hidden = isMobile() || !(window.screen && screen.isExtended);
         p.querySelector('.rp-del').hidden = !!(window.isGuestUser && window.isGuestUser());
+        p.querySelector('.rp-star').hidden = p.querySelector('.rp-del').hidden || mid !== DEV;
         refreshPanel();
         startFollow();
     }
@@ -568,6 +582,7 @@
         p.querySelector('.rp-cap').textContent = `${capText()} · ${panelState.idx + 1}/${l.length}`;
         p.querySelector('.rp-dots').innerHTML = l.map((_, i) => `<i class="${i === panelState.idx ? 'on' : ''}"></i>`).join('');
         p.querySelector('.prev').hidden = p.querySelector('.next').hidden = l.length < 2;
+        const st = p.querySelector('.rp-star'); st.textContent = r.is_cover ? '★' : '☆'; st.classList.toggle('on', !!r.is_cover);
         p.querySelector('.rp-more').hidden = panelState.mid !== DEV || l.length >= LIMIT.device || !!(cfg.isGuest && cfg.isGuest());
         const sel = p.querySelector('.rp-devsel'), dl = devs();
         sel.hidden = !(panelState.mid === DEV && dl.length > 0 && !(cfg.isGuest && cfg.isGuest()));

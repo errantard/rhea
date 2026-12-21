@@ -6366,7 +6366,7 @@ function generateUniqueId() {
             const el = document.getElementById('vPhoto'); if (!el) return;
             el.style.backgroundImage = ''; el.classList.remove('has');
             const P = window.RheaPhoto; if (!P || !P._api) return;
-            const r = P._api.rows().filter(x => x.company_id === id && x.kind === 'device').sort((a, b) => (a.device_pid ? 1 : 0) - (b.device_pid ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)))[0]; // 업체 사진(기기 지정 없음) 먼저
+            const r = P._api.rows().filter(x => x.company_id === id && x.kind === 'device').sort((a, b) => (b.is_cover ? 1 : 0) - (a.is_cover ? 1 : 0) || (a.device_pid ? 1 : 0) - (b.device_pid ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)))[0]; // 업체 사진(기기 지정 없음) 먼저
             if (!r) return;
             P._api.signed([r.thumb_path]).then(u => { if (u[0] && document.getElementById('detailTargetId').value === id) { el.style.backgroundImage = `url("${u[0]}")`; el.classList.add('has'); } }).catch(() => {});
             if (!el._ob && document.getElementById('rpDevPill')) { el._ob = new MutationObserver(() => fillVPhoto(document.getElementById('detailTargetId').value)); el._ob.observe(document.getElementById('rpDevPill'), { childList: true, characterData: true, subtree: true }); }
