@@ -2764,7 +2764,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
                 <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <div style="margin-left: auto; display:flex; gap:10px;">
                     <button type="button" class="btn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
-                    <button type="button" class="v-undo-btn" id="detailUndoBtn" style="display:none" onclick="undoLastSave()" title="저장 취소 — 이 상세에서 한 입력·이력 추가까지 방금 저장 전으로 되돌려요 (사진은 그대로)" aria-label="저장 취소">↶</button>
+                    <button type="button" class="v-undo-btn" id="detailUndoBtn" style="display:none" onclick="undoLastSave()" title="저장 취소 — 방금 한 저장을 저장 전 정보로 되돌려요 (이력·사진은 그대로)" aria-label="저장 취소">↶</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
                 </div>
             </div>
@@ -6057,7 +6057,6 @@ function generateUniqueId() {
             // 2026-09-18: 메모 저장은 여기서 updated_at을 바꾸는데 화면에 캐시된 item.updatedAt은 그대로라
             // 곧바로 상세팝업 "저장"을 누르면 동시편집 충돌로 오인되는 문제가 있었음 → 여기서도 동기화해줌
             item.updatedAt = now;
-            if (detailOpenSnap && detailOpenSnap.id === item.id) { rememberUndo(item.id, detailOpenSnap.row, now); refreshUndoBtn(); } // 이력을 넣고 고쳐도 저장 취소 버튼이 생김
         }
 
         function autoGrowTextarea(el) {
@@ -6563,10 +6562,10 @@ function generateUniqueId() {
         }
         /* 저장 취소 (방금 한 저장 1회분만 · 이 화면을 닫기 전까지) — 사진·이력(AS 카드)은 그대로 두고 입력 칸 값만 되돌림 */
         let lastSaveUndo = null; // { id, row, afterAt }
-        let detailOpenSnap = null; // 상세를 연 순간의 모습 (이 안에서 한 입력·이력 추가까지 한꺼번에 되돌리려고)
+        let detailOpenSnap = null; // 상세를 연 순간의 모습 (저장 취소 기준)
         function rememberUndo(id, row, afterAt) {
             if (detailOpenSnap && detailOpenSnap.id === id) row = detailOpenSnap.row;
-            const r = Object.assign({}, row); delete r.updated_at;
+            const r = Object.assign({}, row); delete r.updated_at; delete r.memo_list; // 이력은 되돌리지 않음 (정보 칸만)
             lastSaveUndo = { id, row: r, afterAt };
         }
         function refreshUndoBtn() {
@@ -6578,7 +6577,7 @@ function generateUniqueId() {
             if (guestBlocked() || !lastSaveUndo) return;
             const u = lastSaveUndo, loc = findItemLocation(u.id);
             if (!loc.item) { lastSaveUndo = null; refreshUndoBtn(); return; }
-            let msg = '방금 저장한 걸 저장 전 상태로 되돌릴까요?\n(이 상세에서 한 입력과 이력 추가까지 되돌려요. 사진은 그대로예요)';
+            let msg = '방금 저장한 걸 저장 전 상태로 되돌릴까요?\n(주소·담당·기기·메모 같은 정보 칸만 되돌려요. 이력과 사진은 그대로예요)';
             try {
                 const { data: cur } = await sb.from('companies').select('updated_at').eq('id', u.id).single();
                 if (cur && cur.updated_at !== u.afterAt) msg = '⚠️ 저장한 뒤로 이 업체가 또 바뀌었어요 (다른 사람 수정 등).\n그래도 저장 전 상태로 되돌릴까요?';
@@ -6658,8 +6657,8 @@ function generateUniqueId() {
                         if (retry.data && retry.data.length) {
                             rememberUndo(id, undoBefore, retry.data[0].updated_at);
                             if (loc.index !== -1) loc.arr[loc.index] = Object.assign(dbRowToItem(retry.data[0]), { checked: targetItem.checked });
-                            closeDetailModal();
                             renderTable();
+                            openDetailModal(id); // 저장해도 창은 그대로 (저장 취소 버튼이 바로 뜸)
                             showSyncStatus('☁️ 저장 완료');
                             return;
                         }
@@ -6682,8 +6681,8 @@ function generateUniqueId() {
                         (allGroupsData[targetGroupKey] = allGroupsData[targetGroupKey] || []).push(saved);
                     } else loc.arr[loc.index] = saved;
                 }
-                closeDetailModal();
                 renderTable();
+                openDetailModal(id); // 저장해도 창은 그대로 (저장 취소 버튼이 바로 뜸)
                 showSyncStatus('☁️ 저장 완료');
             } catch (err) {
                 console.error(err);
