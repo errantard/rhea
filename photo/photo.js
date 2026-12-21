@@ -436,15 +436,16 @@
     }
 
     /* ───────── 7. 받을 때 이름 (규칙 B) ─────────
-       장소명_AS01_251120.webp (같은 날 사진은 01·02… 차례) / 장소명_기기01.webp */
+       장소명_AS001_251120.webp (같은 날 사진은 001·002… 차례) / 장소명_업체1.webp / 장소명_기기1.webp */
     function fileName(r) {
         const it = cfg.getItem(r.company_id) || {};
         const place = placeOf(r.company_id) || '장소';
         const ext = (r.path.match(/\.(\w+)$/) || [, 'webp'])[1];
         if (r.kind === 'device') {
-            const n = rows.filter(x => x.company_id === r.company_id && x.kind === 'device')
+            const biz = !r.device_pid;   // 기기 이름표 없음 = 업체 사진
+            const n = rows.filter(x => x.company_id === r.company_id && x.kind === 'device' && !x.device_pid === biz)
                 .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).indexOf(r) + 1;
-            return `${place}_기기${String(n).padStart(2, '0')}.${ext}`;
+            return `${place}_${biz ? '업체' : '기기'}${n}.${ext}`;
         }
         // 날짜 = 지금 AS 카드 날짜 (카드 날짜를 나중에 고쳐도 따라감) · 카드가 없으면 올린 날
         const dOf = (x) => { const m = (it.memoList || []).find(mm => mm.id === x.memo_id); return String((m && m.date) || x.taken_at || '').slice(0, 10); };
@@ -452,7 +453,7 @@
         const same = rows.filter(x => x.company_id === r.company_id && x.kind === 'as' && dOf(x) === day)
             .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
         const n = same.indexOf(r) + 1;
-        return `${place}_AS${String(n).padStart(2, '0')}_${d.slice(2)}.${ext}`;
+        return `${place}_AS${String(n).padStart(3, '0')}_${d.slice(2)}.${ext}`;
     }
     async function download(r) {
         try {
