@@ -2502,6 +2502,11 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 #detailModal.v-panel .v-ac button.v-mapbtn{right:-49px;bottom:-2px;width:40px;height:40px}
 #detailModal.v-panel .v-ac button.v-mapbtn img{width:40px;height:40px}
 }
+/* v404: PC 상세 배너 — 장면마다 배너조정 도구로 맞춘 크기·위치(배너 폭 기준 cqw) · 흐림은 왼쪽 23→51%, 오른쪽은 51%부터 끝까지 사라짐. 폰은 예전 cover 방식 그대로 */
+@media (min-width:881px){
+#detailModal.v-panel .detail-hero{container-type:inline-size}
+#detailModal.v-panel .detail-hero::before{background:var(--hero-img) no-repeat;background-size:calc(var(--hs,100) * 1%) auto;background-position:calc(var(--hx,0) * 1cqw) calc(var(--hy,0) * 1cqw);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,transparent 23%,rgba(0,0,0,.55) 35.2%,#000 51%,rgba(0,0,0,0) 100%)}
+}
 </style>
 </head>
 <body>
@@ -2589,12 +2594,14 @@ body{--v-pw:calc((100vw - 116px) / 2)}
     <section class="v-band" id="headerFilterRow">
         <div class="v-art" id="vArt"></div>
         <script>
-        /* 띠 오른쪽 장식: 성 고정(cx,cy=그림 속 인물 중심 비율, s=그림 폭px) · 상세 배너 장면은 접속할 때마다 7장 중 랜덤(성 제외) */
+        /* 띠 오른쪽 장식: 성 고정(cx,cy=그림 속 인물 중심 비율, s=그림 폭px) · 상세 배너 장면은 접속할 때마다 8장 중 랜덤(성 제외) */
         (function(){
-            var C=['castle',.585,.61,300],R=[['camp',.58],['lantern',.5],['ride',.6],['village',.55],['battle',.62],['castlein',.6],['monster1',.62]],
+            var C=['castle',.585,.61,300],
+                /* 상세 배너 장면 [이름, s=그림 폭(%), x·y=그림 왼쪽·위 위치(배너 폭의 %), 폰용 세로위치(%)] — 배너조정 도구로 맞춘 값 */
+                R=[['camp',80,15.2,-16.6,58],['lantern',75,25.2,-11.6,50],['ride',80,14.1,-7.1,60],['village',50,36.7,-2.3,55],['battle',50,32.4,-14.3,62],['castlein',48,39.3,-10.1,60],['monster1',65,27.8,-9.9,62],['load',100,20.1,-40.8,55]],
                 h=C[3]*.5625,W=170,H=86,x=Math.min(0,Math.max(W-C[3],W/2-C[1]*C[3])),y=Math.min(0,Math.max(H-h,H/2-C[2]*h)),el=document.getElementById('vArt'),d=document.documentElement.style,b=R[Math.floor(Math.random()*R.length)];
             el.style.setProperty('--art-img','url(assets/band-'+C[0]+'.webp)');el.style.setProperty('--art-s',C[3]+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
-            d.setProperty('--hero-img','url(assets/band-'+b[0]+'.webp)');d.setProperty('--hero-y',(b[1]*100)+'%');
+            d.setProperty('--hero-img','url(assets/band-'+b[0]+'.webp)');d.setProperty('--hs',b[1]);d.setProperty('--hx',b[2]);d.setProperty('--hy',b[3]);d.setProperty('--hero-y',b[4]+'%');
         })();
         </script>
         <div class="v-in">
