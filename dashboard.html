@@ -2344,8 +2344,7 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
 .v-split-btn{display:none}
 @media (min-width:881px){
   #detailModal.v-panel .detail-modal-content{grid-template-columns:minmax(0,var(--vl,1fr)) minmax(0,var(--vr,1fr)) !important}
-  #detailModal.v-panel .detail-footer{position:relative;padding-right:40px}
-  .v-split-btn{display:grid;place-items:center;position:absolute;right:7px;top:50%;transform:translateY(-50%);width:26px;height:36px;padding:0;border-radius:13px;border:1px solid #d8dbe3;background:#fff;color:#8a5f1a;font:700 14px/1 sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .v-split-btn{display:grid;place-items:center;align-self:center;margin-left:8px;width:30px;height:24px;padding:0;border-radius:999px;border:1px solid #d8dbe3;background:#fff;color:#8a5f1a;font:700 13px/1 sans-serif;cursor:pointer}
   .v-split-btn:hover{background:#faf6e8;border-color:#b8975a}
 }
 </style>
@@ -2698,7 +2697,6 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
                 </div>
             </div>
             <div class="detail-footer">
-                <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <button type="button" class="btn btn-danger" id="detailDeleteBtn" style="display:none;" onclick="deleteDetailItem()">삭제</button>
                 <div class="detail-pick-badge">
                             <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="toggleDetailEnd()">
@@ -2706,6 +2704,7 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
                                 <span>종료</span>
                             </span>
                         </div>
+                <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <div style="margin-left: auto; display:flex; gap:10px;">
                     <button type="button" class="btn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
