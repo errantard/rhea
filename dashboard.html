@@ -2399,6 +2399,9 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   .v-ar.active{background:#f3ead2 !important;border-color:#f3ead2 !important;color:var(--v-navy) !important}
   .v-ar.active svg,.v-ar.active em{color:#8a5f1a !important}
 }
+/* v383: 저장 취소 버튼 (저장 왼쪽) */
+.v-undo-btn{height:34px;padding:0 12px;border-radius:999px;border:1px solid #d8dbe3;background:#fff;color:#6b7280;font:700 12.5px/1 'Pretendard Variable',Pretendard,sans-serif;cursor:pointer}
+.v-undo-btn:hover{background:#faf6e8;border-color:#b8975a;color:#8a5f1a}
 </style>
 </head>
 <body>
@@ -2760,6 +2763,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
                 <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <div style="margin-left: auto; display:flex; gap:10px;">
                     <button type="button" class="btn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
+                    <button type="button" class="v-undo-btn" id="detailUndoBtn" style="display:none" onclick="undoLastSave()" title="방금 한 저장을 저장 전 상태로 되돌려요 (사진·이력은 그대로)">↶ 저장 취소</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
                 </div>
             </div>
@@ -6515,6 +6519,7 @@ function generateUniqueId() {
             if (window.RheaPhoto) { RheaPhoto.renderDevice(id); fillVPhoto(id); } // v290 기기 사진
 
             document.getElementById('detailDeleteBtn').style.display = isAdminUser() ? 'inline-block' : 'none';
+            refreshUndoBtn();
 
             document.getElementById('detailModal').style.display = 'flex';
             document.body.classList.add('v-detail-open'); // v326: 패널 열림 → 표는 반폭, 시군구·설치주소·설치일 열 숨김
@@ -6552,6 +6557,40 @@ function generateUniqueId() {
                 if (JSON.stringify(va) !== JSON.stringify(vb)) return false;
             }
             return true;
+        }
+        /* 저장 취소 (방금 한 저장 1회분만 · 이 화면을 닫기 전까지) — 사진·이력(AS 카드)은 그대로 두고 입력 칸 값만 되돌림 */
+        let lastSaveUndo = null; // { id, row, afterAt }
+        function rememberUndo(id, row, afterAt) {
+            const r = Object.assign({}, row); delete r.memo_list; delete r.updated_at;
+            lastSaveUndo = { id, row: r, afterAt };
+        }
+        function refreshUndoBtn() {
+            const b = document.getElementById('detailUndoBtn'); if (!b) return;
+            const id = (document.getElementById('detailTargetId') || {}).value;
+            b.style.display = (lastSaveUndo && lastSaveUndo.id === id) ? '' : 'none';
+        }
+        async function undoLastSave() {
+            if (guestBlocked() || !lastSaveUndo) return;
+            const u = lastSaveUndo, loc = findItemLocation(u.id);
+            if (!loc.item) { lastSaveUndo = null; refreshUndoBtn(); return; }
+            let msg = '방금 저장한 걸 저장 전 상태로 되돌릴까요?\n(사진과 이력은 그대로 두고, 입력 칸 값만 되돌려요)';
+            try {
+                const { data: cur } = await sb.from('companies').select('updated_at').eq('id', u.id).single();
+                if (cur && cur.updated_at !== u.afterAt) msg = '⚠️ 저장한 뒤로 이 업체가 또 바뀌었어요 (이력 추가나 다른 사람 수정).\n그래도 저장 전 상태로 되돌릴까요?';
+            } catch (e) { /* 확인 실패는 그냥 진행 */ }
+            if (!confirm(msg)) return;
+            try {
+                const { data, error } = await sb.from('companies').update(Object.assign({}, u.row, { updated_at: new Date().toISOString() })).eq('id', u.id).select();
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('되돌릴 업체를 못 찾았어요');
+                const saved = Object.assign(dbRowToItem(data[0]), { checked: loc.item.checked });
+                loc.arr.splice(loc.index, 1);
+                (allGroupsData[u.row.group_id] = allGroupsData[u.row.group_id] || []).push(saved);
+                lastSaveUndo = null;
+                renderTable();
+                openDetailModal(u.id);
+                showSyncStatus('↶ 저장 전으로 되돌렸어요');
+            } catch (err) { console.error(err); alert('되돌리기에 실패했습니다: ' + (err.message || err)); }
         }
         async function saveDetailEdit() {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
@@ -6591,6 +6630,7 @@ function generateUniqueId() {
             // v308: 요청 → [AS 완료]로 저장하면 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
             if (targetItem.status === '요청' && formItem.status === '정상') formItem.memoList = withAsDoneMemo(formItem.memoList);
 
+            const undoBefore = itemToDbRow(targetItem, loc.groupKey); // 저장 취소용: 저장 직전 모습
             const saveBtn = document.getElementById('detailSaveBtn');
             saveBtn.disabled = true; saveBtn.textContent = '저장 중...';
 
@@ -6610,6 +6650,7 @@ function generateUniqueId() {
                         const retry = await sb.from('companies').update(dbRow).eq('id', id).eq('updated_at', latestRow.updated_at).select();
                         if (retry.error) throw retry.error;
                         if (retry.data && retry.data.length) {
+                            rememberUndo(id, undoBefore, retry.data[0].updated_at);
                             if (loc.index !== -1) loc.arr[loc.index] = Object.assign(dbRowToItem(retry.data[0]), { checked: targetItem.checked });
                             closeDetailModal();
                             renderTable();
@@ -6627,6 +6668,7 @@ function generateUniqueId() {
                     return;
                 }
 
+                rememberUndo(id, undoBefore, data[0].updated_at);
                 if (loc.index !== -1) {
                     const saved = Object.assign(dbRowToItem(data[0]), { checked: targetItem.checked });
                     if (targetGroupKey !== loc.groupKey) { // v319: 다른 그룹으로 옮김
