@@ -145,7 +145,5 @@ body.v-pc .st-done { background: #fbf9f3; }
 /* 카드 오른쪽 꼬리표(AS·설치·회수·완료…) 폭 통일 */
 body.v-pc .sc-card .tg.ty{min-width:42px;box-sizing:border-box;text-align:center;padding:0 4px}
 
-/* v405: 헤더 빈 칸(AS 요청~로그인 사이)에 길 장면 고정 · 띠 오른쪽 장식은 없앰 */
-.v-head .v-sp{align-self:stretch;margin:0 8px;position:relative;overflow:hidden;container-type:inline-size;pointer-events:none}
-.v-head .v-sp::before{content:"";position:absolute;inset:0;background:url(../assets/band-load.webp) no-repeat;background-size:60% auto;background-position:calc(38.5 * 1cqw) calc(-24.8 * 1cqw);opacity:.8;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 7%,#000 16%,#000 84%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 7%,#000 16%,#000 84%,rgba(0,0,0,0) 100%)}
+/* v405: 띠 오른쪽 장식 없앰 */
 body.v-pc .v-bin{padding-right:28px}
