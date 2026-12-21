@@ -1794,8 +1794,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-nm{cursor:pointer;font-weight:600;color:#33343a}
 .v-nm .place-name-link{font-weight:600}
 .v-nm:hover .place-name-link{color:#8a5f1a;text-decoration:underline}
-.v-nm .rt-ic{color:#3f6fb5;opacity:1;margin:0 0 0 6px;font-size:inherit;vertical-align:-2px}
-.v-nm .rt-ic svg{width:15px;height:15px}
+.v-nm .rt-ic{opacity:.9;margin:0 0 0 6px;font-size:13px;vertical-align:0}
 .v-wn{color:#33343a;font-weight:600}
 .v-wn em{font-style:normal;color:#8a8c93;font-weight:500;margin-left:3px;font-size:12.5px}
 .v-wt{color:#55575e;font-size:12.5px}
@@ -2338,8 +2337,8 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
   #asPanel .v-asm{display:block;color:#fff;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
 }
 /* v361: 업체명 고정폭 + 상세 폭을 목록이 열을 다 보여줄 만큼만 */
-#customerTable th[data-sort-key=ctName]{width:124px}
-#customerTable th[data-sort-key=placeName]{width:200px}
+#customerTable th[data-sort-key=ctName]{width:160px}
+#customerTable th[data-sort-key=placeName]{width:150px}
 body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), calc(100vw - 116px - 960px)))}
 /* v362: 상세 안 정보:이력 폭 버튼 (50:50 → 45:55 → 40:60) */
 .v-split-btn{display:none}
@@ -2702,7 +2701,7 @@ body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), ca
                 <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
                 <button type="button" class="btn btn-danger" id="detailDeleteBtn" style="display:none;" onclick="deleteDetailItem()">삭제</button>
                 <div class="detail-pick-badge">
-                            <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="setDetailStatus('종료')">
+                            <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="toggleDetailEnd()">
                                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 5.8a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                                 <span>종료</span>
                             </span>
@@ -4592,7 +4591,7 @@ function generateUniqueId() {
             const s = routerSummary(item);
             if (!s.count) return '';
             const tip = `라우터${s.count > 1 ? ' ' + s.count + '대' : ''} · ${s.label} · ${routerFeeText(s.router.fee)}`;
-            return `<span class="rt-ic ${s.warn ? 'warn' : ''}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${VB_ICONS.router}</span>`;
+            return `<span class="rt-ic ${s.warn ? 'warn' : ''}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">📶</span>`;
         }
         function deviceListText(item) {
             const list = allDevices(item);
@@ -6301,6 +6300,9 @@ function generateUniqueId() {
         }
         document.addEventListener('DOMContentLoaded', () => { let i = 0; try { i = parseInt(localStorage.getItem('rheaDetSplit'), 10) || 0; } catch (e) {} applyDetailSplit(i); });
 
+        function toggleDetailEnd() { // 한 번 더 누르면 종료 해제
+            setDetailStatus(document.getElementById('detailStatusValue').value === '종료' ? '정상' : '종료');
+        }
         function setDetailStatus(val) {
             document.getElementById('detailStatusValue').value = val;
             const req = val === '요청';
