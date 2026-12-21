@@ -146,3 +146,6 @@ body.v-pc .sc-card .tg.ty{min-width:42px;box-sizing:border-box;text-align:center
 
 /* v405: 띠 오른쪽 장식 없앰 */
 body.v-pc .v-bin{padding-right:28px}
+
+/* v409: 머리줄 글꼴을 업체관리와 똑같이(일정관리만 글꼴이 달라 글자 폭이 달랐음) */
+.v-head, .v-head * { font-family: 'Pretendard Variable', Pretendard, 'Public Sans', 'Malgun Gothic', 'Segoe UI', sans-serif; }
