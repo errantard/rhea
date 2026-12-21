@@ -2346,6 +2346,17 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   .v-split-btn{display:grid;place-items:center;align-self:center;margin-left:8px;width:30px;height:24px;padding:0;border-radius:999px;border:1px solid #d8dbe3;background:#fff;color:#8a5f1a;font:700 13px/1 sans-serif;cursor:pointer}
   .v-split-btn:hover{background:#faf6e8;border-color:#b8975a}
 }
+/* v368: AS 버튼은 업체명 줄 오른쪽 위(작게) · 길찾기는 보유기기 줄 오른쪽 아래 */
+@media (min-width:881px){
+  #detailModal.v-panel .v-hrow{position:relative}
+  #detailModal.v-panel .v-ac{display:contents}
+  #detailModal.v-panel .v-ac button.v-asbtn{position:absolute;top:2px;right:0;height:30px;min-width:0;width:auto;padding:0 14px 0 10px;gap:6px;font-size:12.5px}
+  #detailModal.v-panel .v-ac button.v-asbtn svg{width:15px;height:15px}
+  #detailModal.v-panel .v-ac button:not(.v-asbtn){position:absolute;right:0;bottom:0;width:34px;height:34px}
+  #detailModal.v-panel .v-ac button:not(.v-asbtn) svg{width:17px;height:17px}
+  #detailModal.v-panel .detail-place-name{max-width:calc(100% - 118px)}
+  #detailModal.v-panel .v-meta{padding-right:42px}
+}
 </style>
 </head>
 <body>
