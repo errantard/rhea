@@ -2598,7 +2598,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
         (function(){
             var C=['castle',.585,.61,300],
                 /* 상세 배너 장면 [이름, s=그림 폭(%), x·y=그림 왼쪽·위 위치(배너 폭의 %), 폰용 세로위치(%)] — 배너조정 도구로 맞춘 값 */
-                R=[['camp',80,15.2,-16.6,58],['lantern',75,25.2,-11.6,50],['ride',80,14.1,-7.1,60],['village',50,36.7,-2.3,55],['battle',50,32.4,-14.3,62],['castlein',48,39.3,-10.1,60],['monster1',65,27.8,-9.9,62],['load',100,20.1,-40.8,55]],
+                R=[['camp',80,15.2,-16.6,58],['lantern',75,25.2,-11.6,50],['ride',80,14.1,-7.1,60],['village',50,36.7,-2.3,55],['battle',50,32.4,-14.3,62],['castlein',70,24.6,-16,60],['monster1',65,27.8,-9.9,62],['load',100,20.1,-40.8,55]],
                 h=C[3]*.5625,W=170,H=86,x=Math.min(0,Math.max(W-C[3],W/2-C[1]*C[3])),y=Math.min(0,Math.max(H-h,H/2-C[2]*h)),el=document.getElementById('vArt'),d=document.documentElement.style,b=R[Math.floor(Math.random()*R.length)];
             el.style.setProperty('--art-img','url(assets/band-'+C[0]+'.webp)');el.style.setProperty('--art-s',C[3]+'px');el.style.setProperty('--art-x',x+'px');el.style.setProperty('--art-y',y+'px');
             d.setProperty('--hero-img','url(assets/band-'+b[0]+'.webp)');d.setProperty('--hs',b[1]);d.setProperty('--hx',b[2]);d.setProperty('--hy',b[3]);d.setProperty('--hero-y',b[4]+'%');
