@@ -2286,8 +2286,8 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th.v-gc{width:88px}
 #customerTable th.v-sc{width:52px}
 #customerTable th[data-sort-key=regionGu]{width:96px}
-#customerTable th[data-sort-key=ctName]{width:80px}
-#customerTable th[data-sort-key=ctTel]{width:118px}
+#customerTable th[data-sort-key=ctName]{width:124px}
+#customerTable th[data-sort-key=ctTel]{width:140px}
 #customerTable th[data-sort-key=installAddress]{width:260px}
 #customerTable th[data-sort-key=deviceModel]{width:150px}
 #customerTable th[data-sort-key=division]{width:60px}
@@ -2302,8 +2302,6 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 @media (min-width:881px) and (max-width:1799px){body.v-detail-open #customerTable th:nth-child(10),body.v-detail-open #customerTable td:nth-child(10){display:none}}
 @media (min-width:881px) and (max-width:1499px){body.v-detail-open #customerTable th:nth-child(8),body.v-detail-open #customerTable td:nth-child(8),body.v-detail-open #customerTable th:nth-child(11),body.v-detail-open #customerTable td:nth-child(11){display:none}}
 /* 표시 항목 맨 위 '기본 보기' */
-.v-qdef span{font-weight:700;color:#8a5f1a}
-.v-qsep{height:1px;background:#e6e1d4;margin:5px 2px 6px}
 
 /* v347: 머리줄 세로줄 제거, 그룹 칩 안 잘리게, 위 메뉴 간격 축소 */
 #customerTable th,#customerTable td{border-right:0}
@@ -2339,6 +2337,10 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
   .v-head .v-np.as::before{content:none !important}
   #asPanel .v-asm{display:block;color:#fff;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
 }
+/* v361: 업체명 고정폭 + 상세 폭을 목록이 열을 다 보여줄 만큼만 */
+#customerTable th[data-sort-key=ctName]{width:124px}
+#customerTable th[data-sort-key=placeName]{width:200px}
+body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), calc(100vw - 116px - 960px)))}
 </style>
 </head>
 <body>
@@ -2478,8 +2480,6 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
                     <button type="button" class="v-sel v-qbtn" id="colPopBtn" onclick="toggleColPop(event)" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>표시 항목 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                     <div class="v-qpop" id="colPop">
                         <div class="v-qph">표시 항목</div>
-                        <label class="v-qpi v-qdef" title="그룹·시도·업체명·담당자·연락처·기기정보·구분"><input type="checkbox" id="toggleDefault" onchange="this.checked=true;applyDefaultView()"><span>기본 보기</span></label>
-                        <div class="v-qsep"></div>
                         <label class="v-qpi"><input type="checkbox" id="toggleAddress" onchange="handleColumnToggle('address-group', this.checked)"><span data-group-label="address">주소</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleManager" checked onchange="handleColumnToggle('manager-group', this.checked)"><span data-group-label="manager">담당</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleDevice" checked onchange="handleColumnToggle('device-group', this.checked)"><span data-group-label="device">기기정보</span></label>
@@ -6680,23 +6680,8 @@ function generateUniqueId() {
         /* ===================== ⑯ 화면설정(컬럼 표시/숨김 토글) 저장·복원 — Supabase app_settings에 저장돼 새로고침해도 유지됨 ===================== */
         function handleColumnToggle(className, show) {
             toggleColumnGroup(className, show);
-            syncDefaultView();
             saveSettings();
         }
-        // '기본 보기' = 주소·메모·임대정보는 끄고 담당·기기정보만 켠 상태 (그룹·시도·업체명·담당자·연락처·기기정보·구분)
-        function isDefaultView() {
-            const on = (id) => document.getElementById(id).checked;
-            return !on('toggleAddress') && on('toggleManager') && on('toggleDevice') && !on('toggleSys') && !on('toggleRental');
-        }
-        function syncDefaultView() { const c = document.getElementById('toggleDefault'); if (c) c.checked = isDefaultView(); }
-        function applyDefaultView() {
-            const set = (id, v) => { document.getElementById(id).checked = v; };
-            set('toggleAddress', false); set('toggleManager', true); set('toggleDevice', true); set('toggleSys', false); set('toggleRental', false);
-            applyColumnVisibilities();
-            saveSettings();
-        }
-
-
         function toggleColumnGroup(className, show) {
             const elements = document.querySelectorAll(`table th.${className}, table td.${className}`);
             elements.forEach(el => {
@@ -6739,7 +6724,6 @@ function generateUniqueId() {
             toggleColumnGroup('device-group', document.getElementById('toggleDevice').checked);
             toggleColumnGroup('sys-group', document.getElementById('toggleSys').checked);
             toggleColumnGroup('rental-group', document.getElementById('toggleRental').checked);
-            syncDefaultView();
         }
 
         /* ===================== ⑰ 내보내기(PDF/엑셀) 공통 준비 — 컬럼 정의, 표시컬럼 필터링, 내보낼 데이터 가공 ===================== */
