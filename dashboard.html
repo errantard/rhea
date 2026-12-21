@@ -2336,8 +2336,8 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
   #asPanel .v-asm{display:block;color:#fff;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
 }
 /* v361: 업체명 고정폭 + 상세 폭을 목록이 열을 다 보여줄 만큼만 */
-#customerTable th[data-sort-key=ctName]{width:160px}
-#customerTable th[data-sort-key=placeName]{width:150px}
+#customerTable th[data-sort-key=ctName]{width:150px}
+#customerTable th[data-sort-key=placeName]{width:160px}
 body{--v-pw:calc((100vw - 116px) / 2)}
 /* v362: 상세 안 정보:이력 폭 버튼 (50:50 → 45:55 → 40:60) */
 .v-split-btn{display:none}
@@ -2356,6 +2356,11 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   #detailModal.v-panel .v-ac button:not(.v-asbtn) svg{width:17px;height:17px}
   #detailModal.v-panel .detail-place-name{max-width:calc(100% - 118px)}
   #detailModal.v-panel .v-meta{padding-right:42px}
+}
+/* v370: 상세를 닫았을 때도 열 폭 그대로 (표가 화면 따라 늘어나지 않음) */
+@media (min-width:881px){
+  body:not(.v-detail-open) #customerTable{width:max-content}
+  #customerTable th[data-sort-key=regionSi]{width:56px}
 }
 </style>
 </head>
