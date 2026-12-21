@@ -1815,7 +1815,6 @@ body.v-detail-open .v-wide{display:none}
 <style id="v326-panel">
 /* v326 5단계: 업체 상세 = 팝업이 아니라 표 오른쪽 고정 패널 (닫으면 표가 전체 폭) */
 @media (min-width:881px){
-body{--v-pw:calc((100vw - 116px) * .56)}
 #detailModal.v-panel{position:fixed;z-index:60;left:auto;top:184px;right:22px;bottom:14px;width:var(--v-pw);height:auto;background:transparent;padding:0;display:none;pointer-events:auto}
 #detailModal.v-panel .detail-modal-content{width:100%;max-width:none;height:100%;max-height:none;border-radius:14px;background:#fbf9f3;border:1px solid #e6e1d4;box-shadow:0 2px 10px rgba(30,40,70,.08)}
 body.v-detail-open .filter-box{margin-right:calc(var(--v-pw) + 36px) !important}
@@ -2339,7 +2338,7 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 /* v361: 업체명 고정폭 + 상세 폭을 목록이 열을 다 보여줄 만큼만 */
 #customerTable th[data-sort-key=ctName]{width:160px}
 #customerTable th[data-sort-key=placeName]{width:150px}
-body{--v-pw:max(calc((100vw - 116px) * .44), min(calc((100vw - 116px) * .56), calc(100vw - 116px - 960px)))}
+body{--v-pw:calc((100vw - 116px) / 2)}
 /* v362: 상세 안 정보:이력 폭 버튼 (50:50 → 45:55 → 40:60) */
 .v-split-btn{display:none}
 @media (min-width:881px){
