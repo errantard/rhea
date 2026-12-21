@@ -2439,6 +2439,17 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   #detailModal.v-panel .v-ac button:not(.v-asbtn){display:none !important}   /* 폰은 길찾기가 주소 칸에 있어서 윗칸 아이콘 없음 */
   #detailModal.v-panel .v-asrow{display:none !important}
   /* v391: 칩 줄은 AS 버튼 아래라 오른쪽 여백을 풀어 한 줄로 · 왼쪽 정렬 */
+  /* v394: 폰 하단 — 관리종료는 두 글자씩 두 줄로 다른 버튼과 높이 맞추고, 그 오른쪽에 저장 취소 ↶ */
+  #detailModal.v-panel .detail-footer{gap:8px}
+  #detailModal.v-panel .detail-footer .v-fr{display:contents !important}
+  #detailModal.v-panel .detail-footer .detail-pick-badge{order:1;margin-left:0;align-self:stretch}
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end{height:100%;box-sizing:border-box;padding:0 10px;border-radius:12px;font-size:12.5px;line-height:1.15}
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg{display:none}
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end span{display:block;text-align:center}
+  #detailModal.v-panel .detail-footer #detailPickEnd br{display:inline !important}
+  #detailModal.v-panel .detail-footer .v-undo-btn{order:2}
+  #detailModal.v-panel .detail-footer .v-closebtn{order:3;margin-left:auto}
+  #detailModal.v-panel .detail-footer #detailSaveBtn{order:4}
   #detailModal.v-panel .v-meta{margin-right:-92px}
   #detailModal.v-panel .detail-chips{justify-content:flex-start !important;width:auto !important}
 }
@@ -2448,6 +2459,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 #detailModal.v-panel .detail-hero::before{display:block !important;content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hero-img) center var(--hero-y,58%)/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent 28%,#000 100%);mask-image:linear-gradient(90deg,transparent 28%,#000 100%)}
 /* v392: 헤더 AS 요청~거래처 사이 빈 공간에도 같은 장면 (양쪽 끝은 남색으로 번짐) */
 .v-head .v-sp{align-self:stretch;margin:0 8px;background:var(--hero-img) center var(--hero-y,55%)/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+#detailModal.v-panel #detailPickEnd br{display:none}
 </style>
 </head>
 <body>
@@ -2813,12 +2825,12 @@ body{--v-pw:calc((100vw - 116px) / 2)}
                 <div class="detail-pick-badge">
                             <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="toggleDetailEnd()">
                                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 5.8a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                                <span>관리종료</span>
+                                <span>관리<br>종료</span>
                             </span>
                         </div>
                 <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (50:50)">⇄</button>
-                <div style="margin-left: auto; display:flex; gap:10px;">
-                    <button type="button" class="btn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
+                <div class="v-fr" style="margin-left: auto; display:flex; gap:10px;">
+                    <button type="button" class="btn v-closebtn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
                     <button type="button" class="v-undo-btn" id="detailUndoBtn" style="display:none" onclick="undoLastSave()" title="저장 취소 — 방금 한 저장을 저장 전 정보로 되돌려요 (이력·사진은 그대로)" aria-label="저장 취소">↶</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
                 </div>
