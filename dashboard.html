@@ -2494,6 +2494,14 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 #detailModal.v-panel .v-sidex{background:rgba(255,255,255,.1);border:1px solid rgba(255,138,120,.55);color:#ff8a78;backdrop-filter:blur(2px)}
 #detailModal.v-panel .v-sidex:hover{background:rgba(229,83,61,.3);border-color:#ff8a78}
 }
+/* v403: 새 네이버 지도 아이콘(투명 배경) — 동그란 틀 없이 아이콘만, PC는 ✕ 아래 오른쪽 끝으로 */
+#detailModal.v-panel .v-ac button.v-mapbtn{background:transparent !important;box-shadow:none !important;overflow:visible;border-radius:0}
+#detailModal.v-panel .v-ac button.v-mapbtn img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));transition:transform .15s}
+#detailModal.v-panel .v-ac button.v-mapbtn:hover img{transform:scale(1.08)}
+@media (min-width:881px){
+#detailModal.v-panel .v-ac button.v-mapbtn{right:-49px;bottom:-2px;width:40px;height:40px}
+#detailModal.v-panel .v-ac button.v-mapbtn img{width:40px;height:40px}
+}
 </style>
 </head>
 <body>
@@ -2762,7 +2770,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
                 </div>
                 <div class="v-ac">
                     <button type="button" id="vAsBtn" class="v-asbtn" onclick="toggleDetailAs()" title="AS 요청이 들어왔으면 눌러주세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg><span class="vab-t"><b class="t-off">AS 요청</b><b class="t-on">AS 진행중</b><b class="t-done">AS 완료</b></span></button>
-                    <button type="button" class="v-mapbtn" onclick="vDetailNavi()" title="네이버 지도로 길찾기"><img src="assets/hd-map.png?v=402" alt="" width="40" height="40"></button>
+                    <button type="button" class="v-mapbtn" onclick="vDetailNavi()" title="네이버 지도로 길찾기"><img src="assets/hd-map.png?v=403" alt="" width="40" height="40"></button>
                 </div>
                 </div>
             </div>
