@@ -51,8 +51,9 @@
     async function init(options) {
         cfg = options;
         try {
-            const { data, error } = await cfg.sb.from('photos')
-                .select('id,company_id,kind,memo_id,device_pid,path,thumb_path,bytes,taken_at,created_at,is_cover');
+            const base = 'id,company_id,kind,memo_id,device_pid,path,thumb_path,bytes,taken_at,created_at';
+            let { data, error } = await cfg.sb.from('photos').select(base + ',is_cover');
+            if (error) ({ data, error } = await cfg.sb.from('photos').select(base));   // is_cover 칸을 아직 안 만들었어도 사진은 뜸
             if (error) throw error;
             rows = data || [];
             loaded = true;
