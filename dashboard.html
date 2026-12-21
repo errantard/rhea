@@ -2403,6 +2403,42 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 .v-undo-btn{flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #d8dbe3;background:#fff;color:#6b7280;font:700 18px/1 sans-serif;cursor:pointer;white-space:nowrap}
 #detailModal.v-panel .detail-footer .btn,#detailModal.v-panel .detail-footer .detail-pick-badge,#detailModal.v-panel .detail-footer .v-split-btn{white-space:nowrap;flex:none}
 .v-undo-btn:hover{background:#faf6e8;border-color:#b8975a;color:#8a5f1a}
+/* v388: 기기 제목 옆 사진 숫자 — 테두리 없이 평범하게 */
+#detailModal.v-panel #rpDevPill{border:0 !important;background:none !important;padding:0 2px !important;min-width:0 !important;height:auto !important;color:#8a8578 !important;font:600 12.5px/1 'Pretendard Variable',Pretendard,sans-serif !important;opacity:1 !important;filter:none !important;align-self:center}
+#detailModal.v-panel #rpDevPill.on{color:#5e6575 !important}
+#detailModal.v-panel #rpDevPill:hover{color:#8a5f1a !important}
+/* v388: 폰 상세 윗칸 — 왼쪽 업체명·주소·그룹/기기수 3줄, 오른쪽 X · AS · 길찾기 */
+@media (max-width:880px){
+#detailModal.v-panel .detail-chips{top:auto !important;bottom:12px !important;right:16px !important}
+#detailModal.v-panel .v-ac button{width:40px;height:40px;border-radius:50%;border:1px solid #ddd8c9;background:#fff;color:#26272c;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#detailModal.v-panel .v-ac button:hover{background:#efe9d8}
+#detailModal.v-panel .v-ac button.v-asbtn{position:relative;width:auto;min-width:128px;padding:0 18px 0 14px;gap:8px;border-radius:999px;background:linear-gradient(135deg,#fffaf0,#f7e6c2);border:1px solid #e2c48a;color:#8a5a0c;font:800 13.5px/1 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 1px 2px rgba(120,80,10,.14),inset 0 1px 0 #fff;transition:transform .15s,box-shadow .15s,background .2s}
+#detailModal.v-panel .v-ac button.v-asbtn:hover{transform:translateY(-1px);background:linear-gradient(135deg,#fffdf6,#f9ebcd);box-shadow:0 4px 10px rgba(120,80,10,.2),inset 0 1px 0 #fff}
+#detailModal.v-panel .v-ac button.v-asbtn svg{width:18px;height:18px;flex:none}
+.v-asbtn .vab-t b{display:none;font-weight:800}
+.v-asbtn .vab-t .t-off{display:inline}
+.v-asbtn.is-req .t-off{display:none}
+.v-asbtn.is-req .t-on{display:inline}
+.v-asbtn.is-req:hover .t-on{display:none}
+.v-asbtn.is-req:hover .t-done{display:inline}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req{background:linear-gradient(135deg,#f46a55,#d23b2e);border-color:#c0352a;color:#fff;box-shadow:0 2px 8px rgba(210,59,46,.4),inset 0 1px 0 rgba(255,255,255,.3);animation:vAsPulse 2s ease-out infinite}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req svg{animation:vAsWrench 1.6s ease-in-out infinite;transform-origin:50% 60%}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req:hover{background:linear-gradient(135deg,#34c286,#1f8a5c);border-color:#1b7a52;animation:none;box-shadow:0 4px 12px rgba(31,138,92,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#detailModal.v-panel .v-ac button.v-asbtn.is-req:hover svg{animation:none}
+@keyframes vAsPulse{0%{box-shadow:0 2px 8px rgba(210,59,46,.4),0 0 0 0 rgba(229,83,61,.45)}70%,100%{box-shadow:0 2px 8px rgba(210,59,46,.4),0 0 0 11px rgba(229,83,61,0)}}
+@keyframes vAsWrench{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+
+  #detailModal.v-panel .detail-hero{position:relative;padding:16px 108px 14px 16px !important;min-height:122px;display:block !important}
+  #detailModal.v-panel .detail-hero-topbar{display:block !important;margin:0 !important;position:static !important;flex:none !important}
+  #detailModal.v-panel .detail-hero-topbar-right{position:absolute !important;top:10px;right:12px;display:block !important;flex:none !important;width:auto !important;order:0 !important}
+  #detailModal.v-panel .detail-hero-topbar-right .detail-close{width:30px;height:30px}
+  #detailModal.v-panel .v-hrow{display:block !important}
+  #detailModal.v-panel .v-ac{display:block !important}
+  #detailModal.v-panel .v-ac button.v-asbtn{position:absolute;top:48px;right:12px;height:30px;min-width:0;width:auto;padding:0 12px 0 9px;gap:5px;font-size:13px}
+  #detailModal.v-panel .v-ac button.v-asbtn svg{width:15px;height:15px}
+  #detailModal.v-panel .v-ac button:not(.v-asbtn){position:absolute;right:12px;bottom:12px;width:34px;height:34px}
+  #detailModal.v-panel .v-asrow{display:none !important}
+}
 </style>
 </head>
 <body>
