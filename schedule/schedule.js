@@ -526,7 +526,7 @@
                 ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
                 ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
                 <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
-                <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">✓ 완료</button>
+                <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${it.status === '완료' ? '✓ 완료됨' : '✓ 완료'}</button>
                     <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button>${det}</div>
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
@@ -872,7 +872,7 @@
         const it = items.find(x => x.id === id); if (!it) return;
         const old = it.status; it.status = it.status === st ? '예정' : st; render();
         if (!await save('sch_items', { id, status: it.status })) { it.status = old; render(); }
-        else if (it.status === '완료') syncCompany(it);
+        else { toast(it.status === '완료' ? '완료했어 ✅' : '완료 취소했어'); if (it.status === '완료') syncCompany(it); }
     }
     const doneDay = (it) => it.day && it.day <= todayISO() ? it.day : todayISO();
     const dayTxt = (d) => `${md(parseISO(d))} (${dowKo(d)})`;

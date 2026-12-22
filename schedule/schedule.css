@@ -262,7 +262,7 @@ button { cursor: pointer; }
 .bt.del { color: var(--hold); border-color: #EFB0B0; }
 .bt.call { background: #0F6E5C; border-color: #0F6E5C; color: #fff; }
 .bt.ok { color: var(--ok); border-color: #86C79B; }
-.bt.on.ok { background: #E3F5E8; }
+.bt.on.ok { background: #15803D; border-color: #15803D; color: #fff; }   /* 완료된 상태는 꽉 찬 초록 */
 .bt:disabled { opacity: .4; cursor: default; }
 
 .fl { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
