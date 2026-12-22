@@ -960,17 +960,17 @@
         const kiosk = (Array.isArray(c.devices) ? c.devices : []).map((x, i) => ({ x, i })).filter(o => !o.x.kind || o.x.kind === 'kiosk');
         const empty = kiosk.map((o, k) => Object.assign({ n: k + 1 }, o)).filter(o => !o.x.date);
         if (!empty.length) return;
-        const body = `<div class="ask"><p>업체관리 "${esc(c.place_name)}"에 설치날짜 <b>${dayTxt(d)}</b> 넣을까?</p></div>
-            ${empty.length ? `<div class="imp">${empty.map(o => `<label><input type="checkbox" data-i="${o.i}" checked><span class="nm">기기 ${o.n}${[o.x.model, o.x.type].filter(Boolean).length ? ' · ' + esc([o.x.model, o.x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">${o.x.lease ? `임대 ${esc(o.x.period || '1개월')}${o.x.period !== '무기한' && !o.x.end && endOf(d, o.x.period) ? ' → 끝 ' + dayTxt(iso(endOf(d, o.x.period))) : ''}` : '설치날짜 빈 칸'}</span></label>`).join('')}</div>` : ''}
+        const body = `<div class="ask"><p>업체관리 "${esc(c.place_name)}"에 설치날짜 <b>${dayTxt(d)}</b> 넣을까?${empty.length > 1 ? '<br>설치한 기기를 골라줘' : ''}</p></div>
+            ${empty.length > 1 ? `<div class="imp">${empty.map(o => `<label><input type="checkbox" data-i="${o.i}"><span class="nm">기기 ${o.n}${[o.x.model, o.x.type].filter(Boolean).length ? ' · ' + esc([o.x.model, o.x.type].filter(Boolean).join(' ')) : ''}</span><span class="rg">${o.x.lease ? `임대 ${esc(o.x.period || '1개월')}${o.x.period !== '무기한' && !o.x.end && endOf(d, o.x.period) ? ' → 끝 ' + dayTxt(iso(endOf(d, o.x.period))) : ''}` : '설치날짜 빈 칸'}</span></label>`).join('')}</div>` : ''}
             <div class="hint">· 이력에 "• 기기 설치 완료" 기록</div>`;
         const picks = await new Promise(res => {
             const ov = openSheet('확인', body, '<button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">설치날짜 넣기</button>');
             const yes = ov.querySelector('[data-k=yes]');
-            const upd = () => { yes.disabled = !ov.querySelector('.imp input:checked'); };
+            const upd = () => { yes.disabled = empty.length > 1 && !ov.querySelector('.imp input:checked'); };
             ov.querySelectorAll('.imp input').forEach(x => x.onchange = upd); upd();
             ov.querySelector('[data-k=no]').onclick = () => { closeSheet(); res(null); };
             ov.querySelector('[data-act=close]').onclick = () => { closeSheet(); res(null); };
-            yes.onclick = () => { const p = [...ov.querySelectorAll('.imp input:checked')].map(x => +x.dataset.i); closeSheet(); res(p); };
+            yes.onclick = () => { const p = empty.length > 1 ? [...ov.querySelectorAll('.imp input:checked')].map(x => +x.dataset.i) : [empty[0].i]; closeSheet(); res(p); };
         });
         if (!picks) return;
         synced(await compWrite(it.ref_id, 'devices,memo_list', row => {
