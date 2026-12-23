@@ -2505,6 +2505,9 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 }
 /* v405: 순서 업체관리 일정관리 거래처 AS요청 … 데이터 · 띠 오른쪽 장식 없앰 */
 @media (min-width:881px){ .v-in{padding-right:30px} }
+/* v414: 머리줄 묶음(z 70)이 상세 패널 위 버튼(AS요청·✕)을 가려 클릭이 안 되던 것 — 안 보이는 검색줄 영역은 클릭 통과 */
+.header-fixed{pointer-events:none}
+.header-fixed > .v-head, .header-fixed > .v-band{pointer-events:auto}
 </style>
 </head>
 <body>
