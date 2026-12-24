@@ -72,7 +72,10 @@
     function buildDays() {
         const mkey = monthKey(), map = new Map();
         const put = (date, o) => { if (!map.has(date)) map.set(date, []); map.get(date).push(o); };
-        items.forEach(it => {
+        const seq = [...items].sort((a, b) => (a.ord - b.ord) || String(a.created_at).localeCompare(String(b.created_at))), gi = {};
+        seq.forEach(it => { const k = it.day + '|' + (it.grp || ''); if (!(k in gi)) gi[k] = Object.keys(gi).length; });
+        seq.sort((a, b) => gi[a.day + '|' + (a.grp || '')] - gi[b.day + '|' + (b.grp || '')]);
+        seq.forEach(it => {
             if (!it.day || it.day.slice(0, 7) !== mkey) return;
             const i = infoOf(it);
             put(it.day, { name: i.name, key: i.key, addr: i.addr, work: it.kind || '', z: i.key ? zoneOfKey(i.key) : null });
@@ -116,7 +119,7 @@
     }
     async function loadMonth() {
         const from = monthKey() + '-01', to = monthKey() + '-31';
-        const r = await sb.from('sch_items').select('id,day,status,kind,target,ref_id,title,note').eq('status', '완료').gte('day', from).lte('day', to);
+        const r = await sb.from('sch_items').select('id,day,status,kind,target,ref_id,title,note,grp,ord,created_at').eq('status', '완료').gte('day', from).lte('day', to);
         if (r.error) throw r.error;
         items = (r.data || []).filter(x => x.note !== SKIP);
     }
