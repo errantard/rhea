@@ -167,24 +167,11 @@ body.v-pc .tg.end{background:#f9e3e1;color:#b0605a}body.v-pc .tg.dr{background:#
 body.v-pc{--k-mv:#7a86b8}
 .k-mv{--kc:var(--k-mv)}
 
-/* v428 일정창 디자인: 남색 머리띠 + 금빛 선 + 종이톤 바탕 */
-.sc-sheet.ed-sheet{width:min(720px,100%);border-radius:16px;background:#fbf9f4}
-.ed-sheet .sc-sh{background:var(--v-navy);border-bottom:2px solid var(--v-gold);padding:14px 18px}
-.ed-sheet .sc-sh h3{font-family:'Noto Serif KR','Pretendard Variable',serif;font-weight:700;font-size:17px;letter-spacing:.02em;color:#f3e3b6}
-.ed-sheet .sc-x{color:#aeb6c6;border-radius:8px}
-.ed-sheet .sc-x:hover{background:rgba(255,255,255,.1);color:#fff}
-.ed-sheet .sc-sb{padding:16px 18px;gap:13px}
-.ed-sheet .fl>label{font-size:12.5px;font-weight:700;color:#8a7a55;letter-spacing:.03em}
-.ed-sheet .in{border-color:#e4dccb;border-radius:10px;background:#fff}
-.ed-sheet .seg button{border-color:#e4dccb;border-radius:9px;background:#fff}
-.ed-sheet .tgt{background:#fff;border-color:#e4dccb;border-radius:10px}
-.ed-sheet .sc-sf{background:#f4efe2;border-top:1px solid #e8e0cc;padding:12px 18px}
-.ed-sheet .bt{border-radius:10px}
-.ed-sheet .bt.pri{background:var(--v-navy);border-color:var(--v-navy);color:#f3e3b6}
-.ed-sheet .bt.del{background:#fbeeee;border-color:#ecc9c9;color:#b0605a}
+/* v428 일정창 폭 + 지역칸 */
+.sc-sheet.ed-sheet{width:min(720px,100%)}
 .regbox{position:relative}
 .regbox .in{padding-left:34px}
-.ed-pin{position:absolute;left:11px;top:11px;width:14px;height:14px;border:2px solid #b9a36a;border-radius:50% 50% 50% 0;transform:rotate(-45deg) scale(.82);pointer-events:none}
-.ed-pin::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#b9a36a}
-.regbox .res{margin-top:6px;background:#fff;border-color:#e4dccb;border-radius:10px;box-shadow:0 6px 18px rgba(60,50,20,.12)}
+.ed-pin{position:absolute;left:11px;top:11px;width:14px;height:14px;border:2px solid #9a9ca3;border-radius:50% 50% 50% 0;transform:rotate(-45deg) scale(.82);pointer-events:none}
+.ed-pin::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#9a9ca3}
+.regbox .res{margin-top:6px}
 .regbox .res button.hi{background:#fff8e1}
