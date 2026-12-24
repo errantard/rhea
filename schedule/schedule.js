@@ -647,8 +647,7 @@
         });
         inp.addEventListener('keydown', e => {
             if (e.isComposing || res.hidden) return;
-            const dn = ['ArrowDown', 'PageDown', 'End'].includes(e.key), up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key);
-            if (dn || up) { e.preventDefault(); hi = Math.max(0, Math.min(cur.length - 1, hi + (e.key.startsWith('Arrow') ? 1 : 999) * (dn ? 1 : -1))); draw(); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, Math.min(cur.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); draw(); }
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); e.stopPropagation(); pick(cur[hi]); }
             else if (e.key === 'Escape') { e.stopPropagation(); close(); }
         });
@@ -696,8 +695,7 @@
         inp.oninput = () => { hi = 0; draw(); };
         inp.onkeydown = (e) => {
             if (e.isComposing || e.keyCode === 229) return;
-            const dn = ['ArrowDown', 'PageDown', 'End'].includes(e.key), up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key);
-            if ((dn || up) && res.querySelector('button')) { e.preventDefault(); move((e.key.startsWith('Arrow') ? 1 : 999) * (dn ? 1 : -1)); }
+            if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && res.querySelector('button')) { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
             else if (e.key === 'Enter') { e.preventDefault(); choose((res._all || [])[hi]); }
         };
         draw();
