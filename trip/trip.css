@@ -32,7 +32,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-t tbody tr.sel{background:#fff8e6;box-shadow:inset 3px 0 0 #c9a468}
 .tp-t tr.off td{color:#9a9ca3}
 .tp-t td.amt{text-align:right;font-weight:700;white-space:nowrap}
-.tp-t .rq{background:#5f73c4;color:#fff;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.tp-t .rq{background:#101c30;color:#f0d49b;border:1px solid #b28a4d;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
 .tp-t td.dt{white-space:nowrap;font-weight:600}
 .tp-t td.dt i{font-style:normal;color:#9a9ca3;font-weight:500;margin-left:4px;font-size:12px}
 .tp-t .pl b{display:block;font-weight:700;color:#25262b;line-height:1.35}
@@ -41,7 +41,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-foot{padding:11px 18px;background:#faf8f2;border-top:1px solid #eee9dc;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#7b7d84}
 .zb{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;border-radius:6px;padding:3px 9px;white-space:nowrap;color:#fff}
 .zb.z0{background:#e3e0d4;color:#55575d}.zb.z1{background:#16a34a}.zb.z2{background:#dc2626}
-.zb.zn{background:#5f73c4;color:#fff;border:1px solid #5f73c4}
+.zb.zn{background:#101c30;color:#f0d49b;border:1px solid #b28a4d}
 .st{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700}
 .st.w{background:#fdecc8;color:#8a5a10}.st.d{background:#d5f2e0;color:#17703a}
 /* 상세 */
