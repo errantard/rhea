@@ -208,3 +208,6 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 @media (prefers-reduced-motion:no-preference){.tp-t .rq,.zb.zn:not(.hd){animation:rqb 4s ease-in-out infinite}}
 
 .zb.zn.hd{background:#f1efe8;color:#6b6d74;border:0;align-self:stretch;display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600}
+
+.zb.zn.hd b{font-weight:800}
+.zb.zn.hd b.rd{color:#dc2626}
