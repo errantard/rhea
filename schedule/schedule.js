@@ -647,7 +647,7 @@
         });
         inp.addEventListener('keydown', e => {
             if (e.isComposing || res.hidden) return;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + cur.length) % cur.length; draw(); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, Math.min(cur.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); draw(); }
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); e.stopPropagation(); pick(cur[hi]); }
             else if (e.key === 'Escape') { e.stopPropagation(); close(); }
         });
@@ -682,7 +682,7 @@
         };
         const move = (d) => {
             const bs = [...res.querySelectorAll('button')]; if (!bs.length) return;
-            hi = (hi + d + bs.length) % bs.length;
+            hi = Math.max(0, Math.min(bs.length - 1, hi + d));
             bs.forEach((b, i) => b.classList.toggle('hi', i === hi));
             bs[hi].scrollIntoView({ block: 'nearest' });
         };
