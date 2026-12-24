@@ -309,25 +309,25 @@
         const y = ym.getFullYear(), m = ym.getMonth() + 1, last = new Date(y, m, 0).getDate();
         const py = m === 12 ? y + 1 : y, pm = m === 12 ? 1 : m + 1;
         const s = z => rows.filter(r => r.z === z), sum = a => a.reduce((t, r) => t + r.amt, 0), total = sum(rows);
-        const sumRow = z => `<tr><td class="c ${z === 1 ? 'z1t' : 'z2t'}">${ZN[z]}</td><td class="r">${fmt(RATE[z])}원</td><td class="c">${s(z).length}일</td><td class="r"><b>${fmt(sum(s(z)))}원</b></td></tr>`;
         const nl = buildDays().filter(r => r.z === 0 && !r.inc).length;
-        $('#tpRep').innerHTML = `<div class="bar"><b>A4 보고서 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어.</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
+        const WDK = r => { const [yy, mm, dd] = r.date.split('-').map(Number); return pad(mm) + '.' + pad(dd) + ' (' + WD[new Date(yy, mm - 1, dd).getDay()] + ')'; };
+        const pill = z => z == null ? '<span class="pl0">확인 필요</span>' : `<span class="pl${z}">${ZN[z]}</span>`;
+        $('#tpRep').innerHTML = `<div class="bar"><b>A4 보고서 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어. (머리글/바닥글은 끄면 깔끔해)</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
         <div class="scr"><div class="a4">
-        <div class="top"><div><small>RHEAVISION TRAVEL ALLOWANCE REPORT</small><h1>${y}년 ${m}월 지방출장 정산 보고서</h1></div>
+        <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>출발지 경기도 고양시 덕양구 향동로 217 · 정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
             <table class="appr"><tr><th rowspan="2">결재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td>${esc(trip.name)}</td><td></td><td></td></tr></table></div>
-        <h2>1. 정산 기본 정보</h2>
-        <table><tr><th style="width:90px">성명</th><td style="width:30%">${esc(trip.name)}</td><th style="width:90px">소속</th><td>(주)레아비전</td></tr>
-        <tr><th>정산 기간</th><td>${y}.${pad(m)}.01 ~ ${pad(m)}.${last}</td><th>지급 예정일</th><td>${py}.${pad(pm)}.15</td></tr>
-        <tr><th>출발지</th><td colspan="3">경기도 고양시 덕양구 향동로 217</td></tr>
-        <tr><th>총 청구금액</th><td colspan="3"><b style="font-size:15px">금 ${fmt(total)}원</b> <span style="color:#666">(총 ${rows.length}일)</span></td></tr></table>
-        <h2>2. 권역별 집계</h2>
-        <table><tr><th style="width:90px">권역</th><th>기준 단가</th><th>일수</th><th>소계 금액</th></tr>${sumRow(1)}${sumRow(2)}<tr class="tot"><td class="c">합계</td><td class="r">-</td><td class="c">${rows.length}일</td><td class="r">${fmt(total)}원</td></tr></table>
-        <h2>3. 상세 출장 내역</h2>
-        <table><tr><th style="width:26px">No</th><th style="width:82px">출장일</th><th>방문처</th><th style="width:84px">지역</th><th>작업내용</th><th style="width:48px">권역</th><th style="width:66px">금액</th><th style="width:90px">비고</th></tr>
-        ${rows.length ? rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td class="c">${r.date}</td><td>${esc(r.its.map(x => x.name).join(', '))}</td><td>${esc(regionsOf(r))}</td><td>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</td><td class="c ${r.z === 1 ? 'z1t' : r.z === 2 ? 'z2t' : ''}">${r.z == null ? '-' : ZN[r.z]}</td><td class="r">${fmt(r.amt)}</td><td>${esc(r.note || '')}</td></tr>`).join('') : '<tr><td colspan="8" class="c" style="padding:18px">청구할 출장 내역이 없습니다.</td></tr>'}</table>
-        <div class="std"><b>※ 출장비 산정 기준</b><br>• 수도권(서울·경기·인천)은 지급 제외 ${nl ? `(이달 ${nl}일)` : ''} · 1권역 10,000원 · 2권역 20,000원 (1일 1건, 같은 날 여러 곳이면 먼 권역 기준)<br>• 출장보고서 필수</div>
-        <div class="end">위와 같이 지방출장비 정산을 청구합니다.<br><b>${y}년 ${m}월 ${last}일</b></div>
-        <div class="sig">청구인 : <b>${esc(trip.name)}</b> &nbsp; (인)</div></div></div>`;
+        <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div class="gd"><small>출장비 총액</small><b style="font-size:26px">${fmt(total)}원</b><em>권역별 지급 기준 적용</em></div><div><small>정산 일정</small><b style="font-size:17px">월말 마감 · 익월 15일</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
+        <div class="rt"><div class="rth"><b>출장 내역 상세</b><span>${y}년 ${m}월 기준</span></div>
+        <table><thead><tr><th style="width:34px">No.</th><th style="width:84px">출장일자</th><th>방문업체</th><th style="width:130px">지역</th><th style="width:70px">권역</th><th style="width:78px">출장비</th><th>비고</th></tr></thead><tbody>
+        ${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${WDK(r)}</td><td><b>${esc(r.its.map(x => x.name).join(', '))}</b></td><td>${esc(regionsOf(r))}</td><td>${pill(r.z)}</td><td class="am">${fmt(r.amt)}원</td><td>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', '))}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:#888">청구할 출장 내역이 없습니다.</td></tr>'}
+        </tbody></table></div>
+        <div class="rb"><b class="bt">권역별 정산 합계</b>
+            <div class="sb"><small style="color:#15803d">● 1권역 · 일반 지방</small><strong>${s(1).length}일 &nbsp;${fmt(sum(s(1)))}원</strong></div>
+            <div class="sb"><small style="color:#b91c1c">● 2권역 · 장거리</small><strong>${s(2).length}일 &nbsp;${fmt(sum(s(2)))}원</strong></div>
+            <div class="sb"><small style="color:#6b7280">● 수도권 · 지급 제외</small><strong>${nl}일 &nbsp;0원</strong></div>
+            <div class="gr"><small>최종 출장비 합계</small><strong>${fmt(total)}원</strong></div></div>
+        <div class="rf"><span>※ 1권역 10,000원 · 2권역 20,000원 (1일 1건, 같은 날 여러 곳이면 먼 권역 기준) · 수도권(서울·경기·인천) 지급 제외 · 출장보고서 필수</span><span>청구인 : <b>${esc(trip.name)}</b> &nbsp; (인)</span></div>
+        </div></div>`;
         $('#tpRep').classList.add('on');
     }
 
