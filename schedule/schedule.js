@@ -647,7 +647,8 @@
         });
         inp.addEventListener('keydown', e => {
             if (e.isComposing || res.hidden) return;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, Math.min(cur.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); draw(); }
+            const dn = e.key === 'ArrowDown' || e.key === 'PageDown', up = e.key === 'ArrowUp' || e.key === 'PageUp';
+            if (dn || up) { e.preventDefault(); hi = Math.max(0, Math.min(cur.length - 1, hi + (e.ctrlKey || e.key.startsWith('Page') ? 999 : 1) * (dn ? 1 : -1))); draw(); }
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); e.stopPropagation(); pick(cur[hi]); }
             else if (e.key === 'Escape') { e.stopPropagation(); close(); }
         });
@@ -695,7 +696,8 @@
         inp.oninput = () => { hi = 0; draw(); };
         inp.onkeydown = (e) => {
             if (e.isComposing || e.keyCode === 229) return;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
+            const dn = e.key === 'ArrowDown' || e.key === 'PageDown', up = e.key === 'ArrowUp' || e.key === 'PageUp';
+            if (dn || up) { e.preventDefault(); move((e.ctrlKey || e.key.startsWith('Page') ? 999 : 1) * (dn ? 1 : -1)); }
             else if (e.key === 'Enter') { e.preventDefault(); choose((res._all || [])[hi]); }
         };
         draw();
