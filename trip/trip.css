@@ -193,3 +193,5 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 .tp-zcol.z0{background:#fafaf7}.tp-zcol.z1{background:#f4fbf6}.tp-zcol.z2{background:#fff6f6}
 .tp-zcol .chip{font-size:13.5px;padding:5px 13px}
 .tp-h4{font-size:13.5px;margin:4px 0 8px}.tp-h4 small{color:#8d8f95;font-weight:400;margin-left:6px}
+.tp-map.flat path.r.sel{stroke:#2f5fd0;stroke-width:3}
+@media (max-width:1500px){.tp-main.cal>.tp-card[style*="grid-column"]{grid-column:2}}

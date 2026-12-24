@@ -204,10 +204,7 @@
         const selR = rows.find(r => r.date === selDay);
         return `<main class="tp-main cal">
         <div style="display:grid;gap:18px">
-            <div class="tp-card"><div class="tp-ch"><h3>📍 출장비 기준 지도</h3><span class="sp"></span><button class="tp-btn" data-a="tab" data-t="reg">지역 설정</button></div>
-                <div class="tp-map flat">${mapSvg(false, visited)}</div>
-                <div class="tp-zc"><div><b style="color:#7b7d84">수도권</b><strong>제외</strong><small>서울·경기·인천</small></div><div><b style="color:#16a34a">1권역</b><strong>10,000원</strong><small>일반지방 · 당일</small></div><div><b style="color:#dc2626">2권역</b><strong>20,000원</strong><small>장거리 · 1일</small></div></div>
-                <div class="tp-mn">금색 테두리 = 이번 달에 다녀온 지역 · 색은 ‘지역 설정’에서 바꿔</div></div>
+            ${mapCard(false, visited)}
             <div class="tp-card"><div class="tp-ch" style="display:block"><h3 style="font-size:14px">권역 기준 요약표</h3><small style="color:#8d8f95">출발지: 고양시 덕양구 향동로 217 기준</small></div><div class="tp-ref">${refHtml()}</div></div>
         </div>
         <div style="display:grid;gap:18px">
@@ -264,6 +261,12 @@
         const paths = KMAP.regions.map(r => `<path class="r z${zoneOfKey(r.k)}${selReg === r.k ? ' sel' : ''}${visited && visited.has(r.k) ? ' vis' : ''}"${interactive ? ` data-a="rg" data-k="${esc(r.k)}"` : ' style="cursor:default"'} d="${r.d}"><title>${esc(r.k)} · ${ZN[zoneOfKey(r.k)]}</title></path>`).join('');
         return `<svg viewBox="0 0 ${KMAP.w} ${KMAP.h}" role="img" aria-label="대한민국 시군 권역 지도">${paths}${KMAP.sido.map(x => `<path class="s" d="${x.d}"/>`).join('')}</svg>`;
     }
+    function mapCard(edit, visited) {
+        return `<div class="tp-card"><div class="tp-ch"><h3>📍 출장비 기준 지도</h3><span class="sp"></span><button class="tp-btn" data-a="tab" data-t="${edit ? 'calc' : 'reg'}">${edit ? '정산 보기' : '지역 설정'}</button></div>
+            <div class="tp-map flat">${mapSvg(edit, visited)}</div>
+            <div class="tp-zc"><div><b style="color:#7b7d84">수도권</b><strong>제외</strong><small>서울·경기·인천</small></div><div><b style="color:#16a34a">1권역</b><strong>10,000원</strong><small>일반지방 · 당일</small></div><div><b style="color:#dc2626">2권역</b><strong>20,000원</strong><small>장거리 · 1일</small></div></div>
+            <div class="tp-mn">금색 테두리 = 이번 달에 다녀온 지역 · ${edit ? '지도나 칩을 눌러 권역을 바꿔' : '색은 ‘지역 설정’에서 바꿔'}</div></div>`;
+    }
     function regHtml() {
         const keysOf = si => Object.keys(REG).filter(k => REG[k].si === si).concat(Object.keys(trip.zones).filter(k => !REG[k] && k.split(' ')[0] === si));
         const zsOf = si => [...new Set(keysOf(si).map(zoneOfKey))];
@@ -286,11 +289,10 @@
             const z = zoneOfKey(selReg);
             pick = `<b>${esc(selReg)}</b>${[0, 1, 2].map(x => `<button class="tp-btn ${x === z ? 'gold' : ''}" data-a="zk" data-k="${esc(selReg)}" data-z="${x}">${ZN[x]}</button>`).join('')}${REG[selReg] ? `<button class="tp-btn" data-a="zdef" data-k="${esc(selReg)}">기본값으로</button>` : `<button class="tp-btn" data-a="zdel" data-k="${esc(selReg)}">삭제</button>`}`;
         }
-        return `<main class="tp-main"><div class="tp-card" style="grid-column:1/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
-        <div class="tp-rg"><div><div class="tp-map">${mapSvg(true)}
-            <div class="tp-leg"><span><i class="dot z0"></i>수도권 · 지급 없음</span><span><i class="dot z1"></i>1권역 · 10,000원</span><span><i class="dot z2"></i>2권역 · 20,000원</span></div></div>
-            <div class="tp-pick">${pick}</div></div>
-        <div><div class="tp-zcols">${cols}</div><h4 class="tp-h4">세부 조정 <small>시군별로 권역이 갈리는 곳</small></h4>${det}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></div></main>`;
+        const visited = new Set(buildDays().filter(r => r.inc).flatMap(r => r.its.map(x => x.key).filter(Boolean)));
+        return `<main class="tp-main cal"><div style="display:grid;gap:18px">${mapCard(true, visited)}<div class="tp-card"><div class="tp-pick" style="margin:12px">${pick}</div></div></div>
+        <div class="tp-card" style="grid-column:2/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
+        <div style="padding:18px"><div class="tp-zcols">${cols}</div><h4 class="tp-h4">세부 조정 <small>시군별로 권역이 갈리는 곳</small></h4>${det}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></main>`;
     }
     function setZone(k, z) { if (REG[k] && z === defZone(k)) delete trip.zones[k]; else trip.zones[k] = z; saveTrip(); render(); }
 
