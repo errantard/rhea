@@ -29,6 +29,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-t td{padding:11px 10px;border-bottom:1px solid #f0ece0;vertical-align:middle}
 .tp-t tbody tr{cursor:pointer}
 .tp-t tbody tr:hover{background:#fbf9f3}
+.tp-t tbody tr.unk{background:#fffaf0;box-shadow:inset 3px 0 0 #ecc27a}
 .tp-t tbody tr.sel{background:#fff8e6;box-shadow:inset 3px 0 0 #c9a468}
 .tp-t tr.off td{color:#9a9ca3}
 .tp-t td.amt{text-align:right;font-weight:700;white-space:nowrap}

@@ -194,7 +194,7 @@
     function calcHtml(rows, inc, total, unk) {
         const list = rows.filter(r => filt === 'all' ? true : filt === '1' ? r.z === 1 : filt === '2' ? r.z === 2 : r.z !== 0);
         if (!rows.find(r => r.date === selDay)) selDay = (rows.find(r => r.inc) || rows[0] || {}).date || null;
-        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}" class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}">
+        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}" class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}${r.z == null ? ' unk' : ''}">
             <td style="width:34px;text-align:center" data-stop="1"><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}></td>
             <td class="dt">${dtLabel(r.date)}</td>
             <td class="pl"><b>${esc(placeOf(r))}</b><small>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</small></td>
