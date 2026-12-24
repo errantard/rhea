@@ -149,3 +149,7 @@ body.v-pc .v-bin{padding-right:28px}
 
 /* v409: 머리줄 글꼴을 업체관리와 똑같이(일정관리만 글꼴이 달라 글자 폭이 달랐음) */
 .v-head, .v-head * { font-family: 'Pretendard Variable', Pretendard, 'Public Sans', 'Malgun Gothic', 'Segoe UI', sans-serif; }
+
+/* v418 레일: 업체관리와 같은 모양(빈 칸 밀어내기·숨김 버튼) */
+.v-rail .v-fill{flex:1}
+.v-ri[hidden]{display:none}

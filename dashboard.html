@@ -2508,6 +2508,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 /* v414: 머리줄 묶음(z 70)이 상세 패널 위 버튼(AS요청·✕)을 가려 클릭이 안 되던 것 — 안 보이는 검색줄 영역은 클릭 통과 */
 .header-fixed{pointer-events:none}
 .header-fixed > .v-head, .header-fixed > .v-band, .header-fixed .filter-box *{pointer-events:auto}   /* 검색줄 안의 검색·지역·표시항목·신규는 계속 클릭 */
+.v-ri[hidden]{display:none}   /* v418 */
 </style>
 </head>
 <body>
@@ -2533,7 +2534,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
         <span id="modRailSlot" class="v-rail-slot"></span>
         <button type="button" class="v-ri" onclick="openPartners()" title="거래처 수첩" aria-label="거래처 수첩"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/></svg></button>
         <button type="button" class="v-ri" onclick="toggleAsFilter()" title="AS 요청 모아보기" aria-label="AS 요청 모아보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg></button>
-        <button type="button" class="v-ri" onclick="document.querySelector('#dlWrap > .v-np').click()" title="데이터 (내려받기 · 올리기 · 백업)" aria-label="데이터"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></button>
+        <button type="button" class="v-ri" id="railTrip" hidden onclick="location.href='trip/'" title="출장비 (지방 출장비 정산)" aria-label="출장비"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></button>
         <div class="v-fill"></div>
         <button type="button" class="v-ri" onclick="document.getElementById('grpBtn').click()" title="그룹 설정 · 숨김 · 순서" aria-label="그룹 설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button>
     </nav>
@@ -3244,6 +3245,7 @@ function showSyncStatus(msg, isError) {
         function applyRolePermissions() {
             const admin = isAdminUser();
             const guest = isGuestUser();
+            { const rt = document.getElementById('railTrip'); if (rt) rt.hidden = !admin; }   // v418: 출장비는 관리자만
             document.body.classList.toggle('is-guest', guest); // 17차-2: 게스트면 쓰기 버튼 전부 숨김 (CSS)
 
             const badge = document.getElementById('userProfileBadge');
@@ -3374,6 +3376,11 @@ function showSyncStatus(msg, isError) {
         async function persistAppSettings(partial, toastMsg) {
             if (isGuestUser()) return; // 17차-2: 게스트는 칸 표시 등을 바꿔도 자기 화면에서만 (공용 설정 안 건드림)
             try {
+                if (partial.dashboard_settings) {   // v418: 출장비(trip) 설정이 오래된 화면 값에 덮이지 않게 최신 것을 붙여서 저장
+                    const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
+                    const tr = cur.data && cur.data.dashboard_settings && cur.data.dashboard_settings.trip;
+                    if (tr) partial = Object.assign({}, partial, { dashboard_settings: Object.assign({}, partial.dashboard_settings, { trip: tr }) });
+                }
                 const { error } = await sb.from('app_settings').update(partial).eq('id', 1);
                 if (error) throw error;
                 showSyncStatus(toastMsg || '☁️ 저장 완료');
