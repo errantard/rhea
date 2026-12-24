@@ -23,7 +23,7 @@
     let sb, me = { email: '', name: '' };
     let trip = { zones: {}, days: {}, extra: [], name: '김대환' };
     let ym = new Date(); ym = new Date(ym.getFullYear(), ym.getMonth(), 1);
-    let tab = 'calc', filt = 'all', selDay = null, selReg = null, openSi = new Set();
+    let tab = 'calc', filt = 'all', selDay = null, selReg = null, selSi = null, openSi = new Set(['전북', '경북']);
     const comps = new Map(), parts = new Map();
     let items = [];
     const REG = {}; (window.KMAP ? KMAP.regions : []).forEach(r => { REG[r.k] = r; });
@@ -265,26 +265,32 @@
         return `<svg viewBox="0 0 ${KMAP.w} ${KMAP.h}" role="img" aria-label="대한민국 시군 권역 지도">${paths}${KMAP.sido.map(x => `<path class="s" d="${x.d}"/>`).join('')}</svg>`;
     }
     function regHtml() {
-        const groups = SI_ORDER.map(si => {
-            const ks = Object.keys(REG).filter(k => REG[k].si === si).sort((a, b) => a.localeCompare(b, 'ko'));
-            const cu = Object.keys(trip.zones).filter(k => !REG[k] && k.split(' ')[0] === si);
-            const all = ks.concat(cu);
+        const keysOf = si => Object.keys(REG).filter(k => REG[k].si === si).concat(Object.keys(trip.zones).filter(k => !REG[k] && k.split(' ')[0] === si));
+        const zsOf = si => [...new Set(keysOf(si).map(zoneOfKey))];
+        const SPLIT = ['전북', '경북'];
+        const split = SI_ORDER.filter(si => SPLIT.includes(si) || zsOf(si).length > 1);
+        const whole = SI_ORDER.filter(si => !split.includes(si));
+        const sch = si => `<button class="chip z${zsOf(si)[0]}${selSi === si ? ' sel' : ''}" data-a="sipick" data-s="${si}">${si}</button>`;
+        const cols = [0, 1, 2].map(z => `<div class="tp-zcol z${z}"><div class="zh"><span class="zb z${z}">${ZN[z]}</span><small>${z ? fmt(RATE[z]) + '원' : '지급 없음'}</small></div><div class="tp-chips">${whole.filter(si => zsOf(si)[0] === z).map(sch).join('') || '<small style="color:#aaa">없음</small>'}</div></div>`).join('');
+        const det = split.map(si => {
+            const all = keysOf(si).sort((x, y) => x.localeCompare(y, 'ko'));
             const chip = k => `<button class="chip z${zoneOfKey(k)}${selReg === k ? ' sel' : ''}${REG[k] ? '' : ' cu'}" data-a="chip" data-k="${esc(k)}">${esc(keyLabel(k))}</button>`;
-            const cnt = [0, 1, 2].map(z => all.filter(k => zoneOfKey(k) === z).length);
-            const metro = ['서울', '경기', '인천'].includes(si);
-            const zs = (metro ? [0, 1, 2] : [1, 2]).map(z => `<button data-a="siset" data-s="${si}" data-z="${z}">전체 ${ZN[z]}</button>`).join('');
-            return `<details class="tp-sg" data-si="${si}"${openSi.has(si) || (selReg && (REG[selReg] || {}).si === si) ? ' open' : ''}><summary><b>${si}</b><em>${all.length}곳</em><span class="cn">${cnt.map((n, z) => n ? `<i class="dot z${z}"></i>${n}` : '').join('')}</span></summary><div class="tp-sgb">${zs}<button data-a="sidef" data-s="${si}">기본값</button></div><div class="tp-chips">${all.map(chip).join('')}</div></details>`;
+            const cnt = [0, 1, 2].map(z => [z, all.filter(k => zoneOfKey(k) === z).length]).filter(x => x[1]).map(([z, n]) => `<i class="dot z${z}"></i>${n}`).join('');
+            return `<details class="tp-sg" data-si="${si}"${openSi.has(si) || (selReg && (REG[selReg] || {}).si === si) ? ' open' : ''}><summary><b>${si}</b><em>${all.length}곳 · 시군별로 나눠서 정해</em><span class="cn">${cnt}</span></summary><div class="tp-sgb">${[1, 2].map(z => `<button data-a="siset" data-s="${si}" data-z="${z}">전체 ${ZN[z]}</button>`).join('')}<button data-a="sidef" data-s="${si}">기본값</button></div><div class="tp-chips">${all.map(chip).join('')}</div></details>`;
         }).join('');
-        let pick = '<span style="color:#8d8f95">지도나 칩을 눌러서 고르면 여기서 권역을 바꿀 수 있어. 칩을 누르면 수도권 → 1권역 → 2권역 순서로 돌아가.</span>';
-        if (selReg) {
+        let pick = '<span style="color:#8d8f95">시도(또는 지도·시군 칩)를 눌러서 고르면 여기서 권역을 바꿀 수 있어.</span>';
+        if (selSi) {
+            const z = zsOf(selSi)[0], metro = ['서울', '경기', '인천'].includes(selSi);
+            pick = `<b>${selSi} 전체</b>${(metro ? [0, 1, 2] : [1, 2]).map(x => `<button class="tp-btn ${x === z ? 'gold' : ''}" data-a="siset" data-s="${selSi}" data-z="${x}">${ZN[x]}</button>`).join('')}<button class="tp-btn" data-a="sidef" data-s="${selSi}">기본값으로</button>`;
+        } else if (selReg) {
             const z = zoneOfKey(selReg);
             pick = `<b>${esc(selReg)}</b>${[0, 1, 2].map(x => `<button class="tp-btn ${x === z ? 'gold' : ''}" data-a="zk" data-k="${esc(selReg)}" data-z="${x}">${ZN[x]}</button>`).join('')}${REG[selReg] ? `<button class="tp-btn" data-a="zdef" data-k="${esc(selReg)}">기본값으로</button>` : `<button class="tp-btn" data-a="zdel" data-k="${esc(selReg)}">삭제</button>`}`;
         }
-        return `<main class="tp-main"><div class="tp-card" style="grid-column:1/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시·군을 어느 권역으로 칠지 정해. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
+        return `<main class="tp-main"><div class="tp-card" style="grid-column:1/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
         <div class="tp-rg"><div><div class="tp-map">${mapSvg(true)}
             <div class="tp-leg"><span><i class="dot z0"></i>수도권 · 지급 없음</span><span><i class="dot z1"></i>1권역 · 10,000원</span><span><i class="dot z2"></i>2권역 · 20,000원</span></div></div>
             <div class="tp-pick">${pick}</div></div>
-        <div>${groups}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></div></main>`;
+        <div><div class="tp-zcols">${cols}</div><h4 class="tp-h4">세부 조정 <small>시군별로 권역이 갈리는 곳</small></h4>${det}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></div></main>`;
     }
     function setZone(k, z) { if (REG[k] && z === defZone(k)) delete trip.zones[k]; else trip.zones[k] = z; saveTrip(); render(); }
 
@@ -359,11 +365,12 @@
         else if (a === 'xdel') { trip.extra = trip.extra.filter(x => x.id !== t.dataset.x); saveTrip(); render(); }
         else if (a === 'rg' || a === 'chip') {
             if (a === 'chip' && selReg === k) { setZone(k, (zoneOfKey(k) + 1) % 3); return; }
-            selReg = k; if (REG[k]) openSi.add(REG[k].si); render();
+            selReg = k; selSi = null; if (REG[k]) openSi.add(REG[k].si); render();
         }
         else if (a === 'zk') setZone(k, Number(t.dataset.z));
         else if (a === 'zdef') { delete trip.zones[k]; saveTrip(); render(); }
         else if (a === 'zdel') { delete trip.zones[k]; selReg = null; saveTrip(); render(); }
+        else if (a === 'sipick') { selSi = t.dataset.s; selReg = null; render(); }
         else if (a === 'zreset') { if (!confirm('지역 설정을 전부 처음 기본값으로 되돌릴까? (직접 추가한 지역도 지워져)')) return; trip.zones = {}; selReg = null; saveTrip(); render(); toast('기본값으로 되돌렸어 ✅'); }
         else if (a === 'sidef') {
             const si = t.dataset.s; Object.keys(trip.zones).filter(q => (REG[q] ? REG[q].si : q.split(' ')[0]) === si && REG[q]).forEach(q => delete trip.zones[q]); saveTrip(); render();

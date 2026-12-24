@@ -185,3 +185,11 @@ details.tp-sg .cn .dot{margin-left:6px;border:1px solid #cfcab8}
 .tp-sgb button[data-a=sidef]{margin-left:auto;color:#777}
 details.tp-sg .tp-chips{padding:0 14px 12px}
 .a4 .bt{border:0;background:none;text-align:left;padding:0;height:auto;box-shadow:none;font-weight:800}
+
+/* v424 지역 설정: 권역별 큰 칸 */
+.tp-zcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tp-zcol{border:1px solid #e6e1d4;border-radius:10px;background:#fff;padding:10px 12px;min-height:110px}
+.tp-zcol .zh{display:flex;align-items:center;gap:8px;margin-bottom:9px}.tp-zcol .zh small{color:#8d8f95;font-size:11.5px}
+.tp-zcol.z0{background:#fafaf7}.tp-zcol.z1{background:#f4fbf6}.tp-zcol.z2{background:#fff6f6}
+.tp-zcol .chip{font-size:13.5px;padding:5px 13px}
+.tp-h4{font-size:13.5px;margin:4px 0 8px}.tp-h4 small{color:#8d8f95;font-weight:400;margin-left:6px}
