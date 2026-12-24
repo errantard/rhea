@@ -23,7 +23,7 @@
     let sb, me = { email: '', name: '' };
     let trip = { zones: {}, days: {}, extra: [], name: '김대환' };
     let ym = new Date(); ym = new Date(ym.getFullYear(), ym.getMonth(), 1);
-    let tab = 'calc', filt = 'all', selDay = null, selReg = null;
+    let tab = 'calc', filt = 'all', selDay = null, selReg = null, openSi = new Set();
     const comps = new Map(), parts = new Map();
     let items = [];
     const REG = {}; (window.KMAP ? KMAP.regions : []).forEach(r => { REG[r.k] = r; });
@@ -268,14 +268,17 @@
             const cu = Object.keys(trip.zones).filter(k => !REG[k] && k.split(' ')[0] === si);
             const all = ks.concat(cu);
             const chip = k => `<button class="chip z${zoneOfKey(k)}${selReg === k ? ' sel' : ''}${REG[k] ? '' : ' cu'}" data-a="chip" data-k="${esc(k)}">${esc(keyLabel(k))}</button>`;
-            return `<div class="tp-sg"><h4>${si}<span>${[0, 1, 2].map(z => `<button data-a="siset" data-s="${si}" data-z="${z}">전체 ${ZN[z]}</button>`).join('')}</span></h4><div class="tp-chips">${all.map(chip).join('')}</div></div>`;
+            const cnt = [0, 1, 2].map(z => all.filter(k => zoneOfKey(k) === z).length);
+            const metro = ['서울', '경기', '인천'].includes(si);
+            const zs = (metro ? [0, 1, 2] : [1, 2]).map(z => `<button data-a="siset" data-s="${si}" data-z="${z}">전체 ${ZN[z]}</button>`).join('');
+            return `<details class="tp-sg" data-si="${si}"${openSi.has(si) || (selReg && (REG[selReg] || {}).si === si) ? ' open' : ''}><summary><b>${si}</b><em>${all.length}곳</em><span class="cn">${cnt.map((n, z) => n ? `<i class="dot z${z}"></i>${n}` : '').join('')}</span></summary><div class="tp-sgb">${zs}<button data-a="sidef" data-s="${si}">기본값</button></div><div class="tp-chips">${all.map(chip).join('')}</div></details>`;
         }).join('');
         let pick = '<span style="color:#8d8f95">지도나 칩을 눌러서 고르면 여기서 권역을 바꿀 수 있어. 칩을 누르면 수도권 → 1권역 → 2권역 순서로 돌아가.</span>';
         if (selReg) {
             const z = zoneOfKey(selReg);
             pick = `<b>${esc(selReg)}</b>${[0, 1, 2].map(x => `<button class="tp-btn ${x === z ? 'gold' : ''}" data-a="zk" data-k="${esc(selReg)}" data-z="${x}">${ZN[x]}</button>`).join('')}${REG[selReg] ? `<button class="tp-btn" data-a="zdef" data-k="${esc(selReg)}">기본값으로</button>` : `<button class="tp-btn" data-a="zdel" data-k="${esc(selReg)}">삭제</button>`}`;
         }
-        return `<main class="tp-main"><div class="tp-card" style="grid-column:1/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시·군을 어느 권역으로 칠지 정해. 정산에 바로 반영돼.</small></div>
+        return `<main class="tp-main"><div class="tp-card" style="grid-column:1/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시·군을 어느 권역으로 칠지 정해. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
         <div class="tp-rg"><div><div class="tp-map">${mapSvg(true)}
             <div class="tp-leg"><span><i class="dot z0"></i>수도권 · 지급 없음</span><span><i class="dot z1"></i>1권역 · 10,000원</span><span><i class="dot z2"></i>2권역 · 20,000원</span></div></div>
             <div class="tp-pick">${pick}</div></div>
@@ -316,7 +319,7 @@
         <div class="scr"><div class="a4">
         <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>출발지 경기도 고양시 덕양구 향동로 217 · 정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
             <table class="appr"><tr><th rowspan="2">결재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td>${esc(trip.name)}</td><td></td><td></td></tr></table></div>
-        <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div class="gd"><small>출장비 총액</small><b style="font-size:26px">${fmt(total)}원</b><em>권역별 지급 기준 적용</em></div><div><small>정산 일정</small><b style="font-size:17px">월말 마감 · 익월 15일</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
+        <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div class="gd"><small>출장비 총액</small><b style="font-size:26px">${fmt(total)}원</b><em>권역별 지급 기준 적용</em></div><div><small>정산 일정</small><b style="font-size:14px">월말 마감<br>익월 15일 지급</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
         <div class="rt"><div class="rth"><b>출장 내역 상세</b><span>${y}년 ${m}월 기준</span></div>
         <table><thead><tr><th style="width:34px">No.</th><th style="width:84px">출장일자</th><th>방문업체</th><th style="width:130px">지역</th><th style="width:70px">권역</th><th style="width:78px">출장비</th><th>비고</th></tr></thead><tbody>
         ${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${WDK(r)}</td><td><b>${esc(r.its.map(x => x.name).join(', '))}</b></td><td>${esc(regionsOf(r))}</td><td>${pill(r.z)}</td><td class="am">${fmt(r.amt)}원</td><td>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', '))}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:#888">청구할 출장 내역이 없습니다.</td></tr>'}
@@ -353,11 +356,15 @@
         else if (a === 'xdel') { trip.extra = trip.extra.filter(x => x.id !== t.dataset.x); saveTrip(); render(); }
         else if (a === 'rg' || a === 'chip') {
             if (a === 'chip' && selReg === k) { setZone(k, (zoneOfKey(k) + 1) % 3); return; }
-            selReg = k; render();
+            selReg = k; if (REG[k]) openSi.add(REG[k].si); render();
         }
         else if (a === 'zk') setZone(k, Number(t.dataset.z));
         else if (a === 'zdef') { delete trip.zones[k]; saveTrip(); render(); }
         else if (a === 'zdel') { delete trip.zones[k]; selReg = null; saveTrip(); render(); }
+        else if (a === 'zreset') { if (!confirm('지역 설정을 전부 처음 기본값으로 되돌릴까? (직접 추가한 지역도 지워져)')) return; trip.zones = {}; selReg = null; saveTrip(); render(); toast('기본값으로 되돌렸어 ✅'); }
+        else if (a === 'sidef') {
+            const si = t.dataset.s; Object.keys(trip.zones).filter(q => (REG[q] ? REG[q].si : q.split(' ')[0]) === si && REG[q]).forEach(q => delete trip.zones[q]); saveTrip(); render();
+        }
         else if (a === 'siset') {
             const z = Number(t.dataset.z), si = t.dataset.s;
             Object.keys(REG).filter(q => REG[q].si === si).forEach(q => { if (z === defZone(q)) delete trip.zones[q]; else trip.zones[q] = z; });
@@ -390,6 +397,7 @@
         try { await Promise.all([loadTrip(), loadRefs()]); await loadMonth(); }
         catch (e) { console.error(e); $('#tpApp').innerHTML = '<div style="padding:60px;text-align:center">불러오지 못했어: ' + esc(e.message || e) + '</div>'; return; }
         render();
+        document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.si) { if (d.open) openSi.add(d.dataset.si); else openSi.delete(d.dataset.si); } }, true);
         document.addEventListener('click', onClick);
         document.addEventListener('change', onChange);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = $('#tpAdd'); if (o) o.remove(); $('#tpRep').classList.remove('on'); } });
