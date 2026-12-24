@@ -3908,6 +3908,8 @@ function showSyncStatus(msg, isError) {
         }
         function daysBetween(a, b) { return Math.round((a - b) / 86400000); }
         function todayZero() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+        // v416: D-3/D+2 대신 글자로 — 시작 전(start=true)은 "3일후 시작", 종료 기준은 "45일 남음/2일 지남" (n = 오늘 기준 남은 날, 음수면 지난 날)
+        function ddWord(start, n) { return start ? (n <= 0 ? '오늘 시작' : `${n}일후 시작`) : n < 0 ? `${-n}일 지남` : n === 0 ? '오늘 종료' : `${n}일 남음`; }
 
         function buildPopoverContent(kind) {
             const all = getAllGroupsFlatData();
@@ -3961,12 +3963,12 @@ function showSyncStatus(msg, isError) {
                 let sub, tag = '', warn = false, btn = '';
                 if (kind === 'upcoming') {
                     sub = `설치 ${start ? formatDateYMD(start).slice(5).replace('-', '/') : '미정'}`;
-                    if (start) tag = `D-${daysBetween(start, t)}`;
+                    if (start) tag = ddWord(true, daysBetween(start, t));
                 } else if (li.open) {
                     sub = '무기한';
                 } else {
                     sub = `임대종료 ${end ? formatDateYMD(end).slice(5).replace('-', '/') : '미입력'}`;
-                    if (end) { const dd = daysBetween(end, t); tag = dd >= 0 ? `D-${dd}` : `D+${-dd}`; warn = kind !== 'ongoing'; }
+                    if (end) { tag = ddWord(false, daysBetween(end, t)); warn = kind !== 'ongoing'; }
                     if (kind === 'awaiting') btn = `<button type="button" class="hf-pop-btn" onclick="event.stopPropagation(); markLeaseReturned('${i.id}')">회수완료</button>`;
                 }
                 return rowHtml(i, escapeHtml([regionOf(i), sub].filter(Boolean).join(' · ')), tag, warn, btn);
@@ -4740,10 +4742,10 @@ function generateUniqueId() {
         // 라우터 한 대 상태 → 뱃지 글자 · 주황 여부 (임대종료가 30일 안이거나 지났으면 주황)
         function routerState(r) {
             const t = todayZero(), s = parseLooseDate(r.start), e = parseLooseDate(r.end);
-            if (e) { const dd = daysBetween(e, t); if (dd < 0) return { label: `종료 ${-dd}일 지남`, warn: true, rank: 0 }; if (dd <= 30) return { label: `종료 D-${dd}`, warn: true, rank: 1 }; }
+            if (e) { const dd = daysBetween(e, t); if (dd < 0) return { label: `종료 ${-dd}일 지남`, warn: true, rank: 0 }; if (dd <= 30) return { label: `종료 ${dd}일 남음`, warn: true, rank: 1 }; }
             if (!s) return { label: '제공중', warn: false, rank: 3 };
             const days = daysBetween(t, s);
-            if (days < 0) return { label: `제공 D-${-days}`, warn: false, rank: 3 };
+            if (days < 0) return { label: `${-days}일후 제공`, warn: false, rank: 3 };
             const months = (t.getFullYear() - s.getFullYear()) * 12 + t.getMonth() - s.getMonth() - (t.getDate() < s.getDate() ? 1 : 0);
             return { label: days === 0 ? '오늘 제공' : months < 1 ? `${days}일째` : `${months}개월째`, warn: false, rank: 2 };
         }
@@ -4819,17 +4821,17 @@ function generateUniqueId() {
         function elapsedText(start) {
             if (!start) return '날짜 없음';
             const t = todayZero(), days = daysBetween(t, start);
-            if (days < 0) return `D-${-days}`;
+            if (days < 0) return `${-days}일후 시작`;
             const months = (t.getFullYear() - start.getFullYear()) * 12 + t.getMonth() - start.getMonth() - (t.getDate() < start.getDate() ? 1 : 0);
             return days === 0 ? '오늘 시작' : months < 1 ? `${days}일째` : `${months}개월째`;
         }
         function devPill(d) {
             const s = leaseDevState(d);
-            const [cls, a, b] = s.stage === 'upcoming' ? ['up', '예정', `D-${s.dd}`]
+            const [cls, a, b] = s.stage === 'upcoming' ? ['up', '예정', ddWord(true, s.dd)]
                 : s.open ? ['open', '무기한', elapsedText(s.start)]
-                : s.stage === 'awaiting' ? ['late', '회수대기', `D+${-s.dd}`]
-                : s.stage === 'expiring' ? ['due', '종료임박', `D-${s.dd}`]
-                : ['ok', '임대중', s.end ? `D-${s.dd}` : '종료 미정'];
+                : s.stage === 'awaiting' ? ['late', '회수대기', ddWord(false, s.dd)]
+                : s.stage === 'expiring' ? ['due', '종료임박', ddWord(false, s.dd)]
+                : ['ok', '임대중', s.end ? ddWord(false, s.dd) : '종료 미정'];
             return { cls, html: `<span>${a}</span><span>${b}${DV_ICON.caret}</span>` };
         }
         function dvFields(d, i) {
@@ -5265,12 +5267,12 @@ function generateUniqueId() {
             if (isEndedItem(item)) return '<span class="mc-tag t-ended">종료</span>';
             const s = leaseInfo(item);
             if (!s) return `<span class="mc-tag t-sale">${escapeHtml(groupNames[item.groupId] || '판매')}</span>`;
-            if (s.stage === 'upcoming') return `<span class="mc-tag t-lease">예정${s.start ? ' D-' + s.dd : ''}</span>`;
+            if (s.stage === 'upcoming') return `<span class="mc-tag t-lease">예정${s.start ? ' ' + ddWord(true, s.dd) : ''}</span>`;
             if (s.open) return '<span class="mc-tag t-lease">무기한</span>';
             if (!s.end) return '<span class="mc-tag t-lease">임대</span>';
-            if (s.stage === 'awaiting') return `<span class="mc-tag t-warn">회수대기 D+${-s.dd}</span>`;
-            if (s.stage === 'expiring') return `<span class="mc-tag t-warn">종료임박 D-${s.dd}</span>`;
-            return `<span class="mc-tag t-lease">임대중 D-${s.dd}</span>`;
+            if (s.stage === 'awaiting') return `<span class="mc-tag t-warn">회수대기 ${ddWord(false, s.dd)}</span>`;
+            if (s.stage === 'expiring') return `<span class="mc-tag t-warn">종료임박 ${ddWord(false, s.dd)}</span>`;
+            return `<span class="mc-tag t-lease">임대중 ${ddWord(false, s.dd)}</span>`;
         }
 
         function renderMobileCards(filteredData, hiddenByText, widerCount) {
@@ -5383,9 +5385,9 @@ function generateUniqueId() {
                 html += `<div class="m-rows">${items.map(i => {
                     const li = leaseInfo(i) || {}, end = li.end, start = li.start;
                     let sub, tag = '', warn = false;
-                    if (kind === 'upcoming') { sub = `설치 ${start ? formatDateYMD(start).slice(5).replace('-', '/') : '미정'}`; if (start) tag = `D-${daysBetween(start, t0)}`; }
+                    if (kind === 'upcoming') { sub = `설치 ${start ? formatDateYMD(start).slice(5).replace('-', '/') : '미정'}`; if (start) tag = ddWord(true, daysBetween(start, t0)); }
                     else if (li.open) sub = '무기한';
-                    else { sub = `임대종료 ${end ? formatDateYMD(end).slice(5).replace('-', '/') : '미입력'}`; if (end) { const dd = daysBetween(end, t0); tag = dd >= 0 ? `D-${dd}` : `D+${-dd}`; warn = kind !== 'ongoing'; } }
+                    else { sub = `임대종료 ${end ? formatDateYMD(end).slice(5).replace('-', '/') : '미입력'}`; if (end) { tag = ddWord(false, daysBetween(end, t0)); warn = kind !== 'ongoing'; } }
                     const right = kind === 'awaiting' ? `<button type="button" class="m-rb" onclick="mMarkReturned('${i.id}')">회수완료</button>` : callHtml(i);
                     return row(i, [mRegion(i), sub].filter(Boolean).join(' · '), tag, warn, right);
                 }).join('') || `<div class="m-empty">${M_STAGE_LABEL[kind]} 업체가 없어요</div>`}</div>`;
@@ -5692,7 +5694,7 @@ function generateUniqueId() {
             const s = leaseInfo(tmp); // 종료(status)면 null
             if (!s) return hide();
             const st = s.stage;
-            const d = st === 'upcoming' ? `시작 D-${s.dd}` : s.open ? '무기한' : st === 'awaiting' ? `만료 D+${-s.dd}` : s.end ? (s.dd === 0 ? '오늘 종료' : `D-${s.dd}`) : '종료일 미입력';
+            const d = st === 'upcoming' ? ddWord(true, s.dd) : s.open ? '무기한' : s.end ? ddWord(false, s.dd) : '종료일 미입력';
             const label = { upcoming: '예정', ongoing: '임대중', expiring: '종료임박', awaiting: '회수대기' }[st];
             box.className = 'detail-stage st-' + st;
             box.innerHTML = `<span class="ds-chip" title="${label}">${STAGE_ICONS[st]}${d ? `<span class="ds-d">${d}</span>` : label}</span>`; // v397: 단계 이름은 빼고 모래시계 아이콘+날짜만 (자세한 건 마우스 올리면)
@@ -5891,10 +5893,10 @@ function generateUniqueId() {
             const s = leaseInfo(item);
             if (!s) return '-';
             if (s.open) return '<span class="dday dday-open">무기한</span>';
-            if (s.stage === 'upcoming') return `${s.end ? escapeHtml(formatDateYMD(s.end)) : ''}<span class="dday dday-upcoming">예정 D-${s.dd}</span>`;
+            if (s.stage === 'upcoming') return `${s.end ? escapeHtml(formatDateYMD(s.end)) : ''}<span class="dday dday-upcoming">${ddWord(true, s.dd)}</span>`;
             if (!s.end) return '<span style="color:#b2bec3;">종료일 미입력</span>';
             const cls = { awaiting: 'dday-expired', expiring: 'dday-expiring', ongoing: 'dday-ongoing' }[s.stage];
-            const txt = s.stage === 'awaiting' ? `만료 D+${-s.dd}` : s.stage === 'expiring' ? `만료예정 D-${s.dd}` : `진행 D-${s.dd}`;
+            const txt = ddWord(false, s.dd);
             return `${escapeHtml(formatDateYMD(s.end))}<span class="dday ${cls}">${txt}</span>`;
         }
 
