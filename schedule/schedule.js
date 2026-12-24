@@ -667,7 +667,7 @@
         }
         info.innerHTML = '';
         syncHint(ov, f); syncReg(ov, f);
-        box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름 (없으면 직접 입력)" autocomplete="off"><div class="res" id="edRes" style="margin-top:6px"></div>`;
+        box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름 (없으면 직접 입력)" autocomplete="off"><div class="res" id="edRes"></div>`;
         const inp = $('#edSearch', ov), res = $('#edRes', ov);
         let hits = [];
         const draw = () => {

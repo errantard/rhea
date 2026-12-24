@@ -200,3 +200,9 @@ body.v-pc{--k-mv:#7a86b8}
 .dcard .bt{flex:none;height:34px;padding:0 12px;font-size:13px;background:var(--v-gold);border-color:var(--v-gold);color:#1b1b1b}
 @media (max-width:720px){.ed-sheet .fl.dt{grid-template-columns:1fr}.ed-sheet .sc-sh{height:60px}}
 .ed-sheet .seg.grp button:not(.on){color:var(--muted)}
+
+/* v432 검색 목록은 창 위에 떠서 보이게(창 높이가 변하지 않게) + 창은 위쪽에 고정 */
+#edTgt{position:relative}
+#edTgt .res,.regbox .res{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(10,23,41,.18)}
+#edTgt .res:has(.none){display:none}
+@media (min-width:721px){.sc-ov:has(.ed-sheet){align-items:flex-start;padding-top:8vh}}
