@@ -628,7 +628,7 @@
         const box = $('#edTgt', ov), info = $('#edInfo', ov);
         if (!searching && f.target) {
             const inf = infoOf(f);
-            const tag = f.target === 'partner' ? '<span class="tg pt">거래처</span>' : f.target === 'free' ? '<span class="tg fr">직접</span>' : inf.ended ? '<span class="tg fr">종료</span>' : inf.tag ? `<span class="tg fr">${inf.tag}</span>` : '';
+            const tag = f.target === 'partner' ? '<span class="tg pt">거래처</span>' : f.target === 'free' ? '<span class="tg dr">직접</span>' : inf.ended ? '<span class="tg end">종료</span>' : inf.tag ? `<span class="tg fr">${inf.tag}</span>` : '';
             box.innerHTML = `<div class="tgt"><span class="nm">${esc(inf.name)}</span>${tag}<span class="rg">${esc(regionText(inf))}</span>${me.guest ? '' : '<button id="edChg">바꾸기</button>'}</div>`;
             if ($('#edChg', ov)) $('#edChg', ov).onclick = () => drawTarget(ov, f, true);
             info.innerHTML = infoBlock(f);
@@ -643,9 +643,9 @@
         const draw = () => {
             const q = inp.value.trim();
             hits = searchTargets(q);
-            const free = q ? [{ target: 'free', ref_id: null, title: q, name: q, sub: '직접 입력', tag: '<span class="tg fr">직접</span>' }] : [];
+            const free = q ? [{ target: 'free', ref_id: null, title: q, name: q, sub: '직접 입력', tag: '<span class="tg dr">직접</span>' }] : [];
             const all = hits.concat(free);
-            res.innerHTML = all.length ? all.map((h, i) => `<button data-i="${i}" class="${i === 0 ? 'hi' : ''}"><span class="nm">${esc(h.name)}</span>${h.tag || ''}<span class="rg">${esc(h.sub)}</span></button>`).join('')
+            res.innerHTML = all.length ? all.map((h, i) => `<button data-i="${i}" class="${i === 0 ? 'hi' : ''}${h.target === 'free' ? ' fr' : ''}"><span class="nm">${esc(h.name)}</span>${h.tag || ''}<span class="rg">${esc(h.sub)}</span></button>`).join('')
                 : `<div class="none">이름을 쓰면 업체·거래처가 나와</div>`;
             res.querySelectorAll('button').forEach(b => b.onclick = () => choose(all[+b.dataset.i]));
             res._all = all;
@@ -669,7 +669,7 @@
         comps.forEach(c => {
             if (has(c.place_name) || has(c.region_gu) || has(c.install_address)) {
                 const nameHit = has(c.place_name);
-                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg fr">종료</span>' : leaseLive(c).length ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
+                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg end">종료</span>' : leaseLive(c).length ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
             }
         });
         parts.forEach(p => { if (has(p.name) || has(p.kind) || has(p.address)) out.push({ target: 'partner', ref_id: String(p.id), name: p.name, sub: String(p.address || '').split(/\s+/).slice(0, 2).join(' '), tag: '<span class="tg pt">거래처</span>', score: has(p.name) ? 0 : 2 }); });

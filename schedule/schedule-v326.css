@@ -153,3 +153,11 @@ body.v-pc .v-bin{padding-right:28px}
 /* v418 레일: 업체관리와 같은 모양(빈 칸 밀어내기·숨김 버튼) */
 .v-rail .v-fill{flex:1}
 .v-ri[hidden]{display:none}
+
+/* v426 종료/직접 구분색 (파스텔) */
+.tg.end{background:#f9e3e1;color:#b0605a}
+.tg.dr{background:#e1f1e6;color:#4a8a60}
+body.v-pc .tg.end{background:#f9e3e1;color:#b0605a}body.v-pc .tg.dr{background:#e1f1e6;color:#4a8a60}
+.res button.fr{background:#f6fbf7;border-top:1px dashed #cfe5d6}
+.res button.fr .rg{color:#4a8a60}
+.res button.fr.hi{background:#fff8e1}
