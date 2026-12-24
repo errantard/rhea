@@ -130,8 +130,10 @@
             const p = parts.get(it.ref_id);
             if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
         }
-        return { name: it.title || '(이름 없음)', si: '기타', gu: '', addr: '', loc: '', tag: it.target === 'free' ? '' : '' };
+        const w = it.target === 'free' ? String(it.note || '').trim().split(/\s+/).filter(Boolean) : [];
+        return { name: it.title || '(이름 없음)', si: shortSi(w[0]) || '기타', gu: w.slice(1).join(' '), addr: '', loc: '', tag: '' };
     }
+    const noteOf = (it) => (it.target === 'free' ? '' : it.note || '');
     const regionText = (inf) => [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
     function shortRegion(inf) {
         if (!inf.gu) return inf.si === '기타' ? '' : inf.si;
@@ -414,7 +416,7 @@
         const st = it.status === '완료' ? 'st-done' : '';
         const badge = it.status === '완료' ? '<span class="tg ty dn">✓ 완료</span>'
             : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        const tip = [it.memo, it.note].filter(Boolean).join('\n');
+        const tip = [it.memo, noteOf(it)].filter(Boolean).join('\n');
         return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
             <div class="l1">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}</div>
             <div class="l2"><span class="rg">${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
@@ -530,7 +532,7 @@
                 ${p0 ? `<div class="r"><span class="k">${esc(p0.tag)}</span><span>${esc(p0.name)} · ${esc(p0.shown)}${ph.length > 1 ? ` <small style="color:#8792A2">외 ${ph.length - 1}</small>` : ''}</span></div>` : ''}
                 ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
                 ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
-                ${it.note ? `<div class="r note"><span class="k">메모</span><span>${esc(it.note)}</span></div>` : ''}
+                ${noteOf(it) ? `<div class="r note"><span class="k">메모</span><span>${esc(noteOf(it))}</span></div>` : ''}
                 <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
                 <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${it.status === '완료' ? '✓ 완료됨' : '✓ 완료'}</button>
                     <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button>${det}</div>
@@ -593,11 +595,12 @@
         const ro = me.guest;
         const body = `
             <div class="fl"><label>어디</label><div id="edTgt"></div></div>
+            <div class="fl" id="edRegRow" hidden><label>지역</label><div class="regbox"><i class="ed-pin" aria-hidden="true"></i><input class="in" id="edReg" placeholder="가는 지역 (예: 부산, 경북 구미)" autocomplete="off" value="${esc(f.target === 'free' ? f.note || '' : '')}" ${ro ? 'disabled' : ''}><div class="res" id="edRegRes" hidden></div></div></div>
             <div class="fl"><label>날짜</label><div class="row"><input class="in" type="date" id="edDay" style="width:160px" value="${f.day || ''}" ${ro ? 'disabled' : ''}><button class="bt" id="edNone" style="height:38px" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button><input class="in ed-time" id="edTime" placeholder="시간 예: 09:30 · 오전" value="${esc(f.time)}" ${ro ? 'disabled' : ''}></div></div>
             <div class="fl top"><label>그룹</label><div><div class="row ed-gk"><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div><span class="ed-k">종류</span><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div><div class="hint sync" id="edSync"></div></div></div>
             ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>` : ''}
             <div id="edInfo"></div>
-            <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="2" placeholder="예: 결제기 교체 [결제기 / 케이블] (이 일정에만)" ${ro ? 'disabled' : ''}>${esc([f.memo, f.note].filter(Boolean).join('\n'))}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>`;
+            <div class="fl top"><label>할 것</label><div><textarea class="in" id="edMemo" rows="2" placeholder="예: 결제기 교체 [결제기 / 케이블] (이 일정에만)" ${ro ? 'disabled' : ''}>${esc([f.memo, noteOf(f)].filter(Boolean).join('\n'))}</textarea><div class="hint">[ ] 안에 쓴 건 출발 전 체크로 모여 (/ 로 여러 개)</div></div></div>`;
         const foot = `${it && it.created_by ? `<span class="by">넣은 사람 ${esc(it.created_by)}</span>` : '<span class="by"></span>'}
             ${it && !ro ? '<button class="bt del" id="edDel">삭제</button>' : ''}<button class="bt" data-act="close">${ro ? '닫기' : '취소'}</button>${ro ? '' : `<button class="bt pri" id="edSave">${it ? '저장' : '넣기'}</button>`}`;
         openSheet(it ? '일정' : '＋ 일정 넣기', body, foot, (ov) => {
@@ -605,14 +608,9 @@
             bindFloat(ov); if (fp) setFloat(ov, fp);
             sheet = { f, isNew: !it };
             const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
-                const was = f.kind;
                 if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
                 ov.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x.dataset.v === f[key]));
-                if (key === 'kind') {
-                    if (f.kind === '이동' && was !== '이동') { f.target = 'free'; f.ref_id = null; f.title = ''; drawMove(ov, f); }
-                    else if (f.kind !== '이동' && was === '이동') { f.target = ''; f.ref_id = null; f.title = ''; drawTarget(ov, f, true); }
-                    syncHint(ov, f);
-                }
+                if (key === 'kind') syncHint(ov, f);
             });
             segPick('#edGrp', 'grp'); segPick('#edKind', 'kind'); segPick('#edSt', 'status');
             const dayIn = $('#edDay', ov), noneBtn = $('#edNone', ov);
@@ -620,6 +618,7 @@
             dayIn.onchange = () => { f.day = dayIn.value || null; syncNone(); };
             noneBtn.onclick = () => { f.day = null; dayIn.value = ''; syncNone(); };
             syncNone();
+            bindRegion(ov);
             drawTarget(ov, f, !f.target && !ro);
             if ($('#edSave', ov)) $('#edSave', ov).onclick = () => submitEdit(ov);
             if ($('#edDel', ov)) $('#edDel', ov).onclick = async () => {
@@ -629,15 +628,32 @@
             ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'edSearch' && !e.isComposing && $('#edSave', ov)) submitEdit(ov); });
         });
     }
-    function drawMove(ov, f) {
-        $('#edInfo', ov).innerHTML = '';
-        $('#edTgt', ov).innerHTML = `<input class="in" id="edMv" list="kreg" placeholder="가는 지역 (예: 부산, 경북 구미시)" autocomplete="off" value="${esc(f.title || '')}" ${me.guest ? 'disabled' : ''}><datalist id="kreg">${(window.KREG || []).map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
-        const inp = $('#edMv', ov);
-        inp.oninput = () => { f.target = 'free'; f.ref_id = null; f.title = inp.value.trim(); };
-        if (!f.title) setTimeout(() => inp.focus(), 30);
+    function syncReg(ov, f) { $('#edRegRow', ov).hidden = f.target === 'company' || f.target === 'partner'; }
+    function bindRegion(ov) {
+        const inp = $('#edReg', ov), res = $('#edRegRes', ov); if (!inp || inp.disabled) return;
+        const list = window.KREG || []; let hi = -1, cur = [];
+        const norm = (q) => Object.keys(SI_SHORT).reduce((a, k) => a.split(k).join(SI_SHORT[k]), q.replace(/\s+/g, '')).replace(/(특별자치도|특별자치시|특별시|광역시)/g, '');
+        const close = () => { res.hidden = true; res.innerHTML = ''; hi = -1; cur = []; };
+        const draw = () => {
+            res.innerHTML = cur.map((k, i) => `<button type="button" class="${i === hi ? 'hi' : ''}" data-k="${esc(k)}"><span class="nm">${esc(k)}</span></button>`).join('');
+            res.hidden = !cur.length;
+        };
+        const pick = (k) => { inp.value = k; close(); inp.focus(); };
+        inp.addEventListener('input', () => {
+            const q = norm(inp.value); if (!q) { close(); return; }
+            cur = list.filter(k => k.replace(/\s+/g, '').includes(q)).sort((a, b) => (a.replace(/\s+/g, '').startsWith(q) ? 0 : 1) - (b.replace(/\s+/g, '').startsWith(q) ? 0 : 1)).slice(0, 8);
+            hi = cur.length ? 0 : -1; draw();
+        });
+        inp.addEventListener('keydown', e => {
+            if (e.isComposing || res.hidden) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + cur.length) % cur.length; draw(); }
+            else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); e.stopPropagation(); pick(cur[hi]); }
+            else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+        });
+        res.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); pick(b.dataset.k); } });
+        inp.addEventListener('blur', () => setTimeout(close, 120));
     }
     function drawTarget(ov, f, searching) {
-        if (f.kind === '이동') { drawMove(ov, f); return; }
         const box = $('#edTgt', ov), info = $('#edInfo', ov);
         if (!searching && f.target) {
             const inf = infoOf(f);
@@ -645,12 +661,12 @@
             box.innerHTML = `<div class="tgt"><span class="nm">${esc(inf.name)}</span>${tag}<span class="rg">${esc(regionText(inf))}</span>${me.guest ? '' : '<button id="edChg">바꾸기</button>'}</div>`;
             if ($('#edChg', ov)) $('#edChg', ov).onclick = () => drawTarget(ov, f, true);
             info.innerHTML = infoBlock(f);
-            syncHint(ov, f);
+            syncHint(ov, f); syncReg(ov, f);
             return;
         }
         info.innerHTML = '';
-        syncHint(ov, f);
-        box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름이나 지역" autocomplete="off"><div class="res" id="edRes" style="margin-top:6px"></div>`;
+        syncHint(ov, f); syncReg(ov, f);
+        box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름 (없으면 직접 입력)" autocomplete="off"><div class="res" id="edRes" style="margin-top:6px"></div>`;
         const inp = $('#edSearch', ov), res = $('#edRes', ov);
         let hits = [];
         const draw = () => {
@@ -710,14 +726,15 @@
     async function submitEdit(ov) {
         const s = sheet; if (!s) return;
         const f = s.f;
-        if (f.kind === '이동' && !(f.title || '').trim()) { toast('가는 지역을 써줘', true); return; }
+        const region = ($('#edReg', ov) || {}).value.trim();
         if (!f.target) {
-            const q = ($('#edSearch', ov) || {}).value; if (q && q.trim()) { f.target = 'free'; f.title = q.trim(); }
+            const q = ($('#edSearch', ov) || {}).value; const nm = (q && q.trim()) || region;
+            if (nm) { f.target = 'free'; f.title = nm; }
         }
         if (!f.target) { toast('어디 가는지 먼저 골라줘', true); return; }
         f.time = $('#edTime', ov).value.trim();
         f.memo = $('#edMemo', ov).value.replace(/\s+$/, '');
-        f.note = '';
+        f.note = f.target === 'free' ? region : '';
         const fields = ['day', 'time', 'grp', 'kind', 'target', 'ref_id', 'title', 'memo', 'chk', 'status', 'note'];
         if (s.isNew) {
             const peers = dayList(f.day);
@@ -1339,7 +1356,7 @@
             list.forEach((it, i) => {
                 const lab = labelOf(it), inf = infoOf(it);
                 const tags = [lab && `[${lab}]`, it.time, it.kind && `(${it.kind})`].filter(Boolean).join(' ');
-                L.push(`${i + 1}. ${it.status === '완료' ? '✔ ' : ''}${inf.name}${tags ? ' ' + tags : ''}${it.memo ? ' : ' + it.memo.replace(/\n+/g, ' ') : ''}${it.note ? ' → ' + it.note.replace(/\n+/g, ' ') : ''}`);
+                L.push(`${i + 1}. ${it.status === '완료' ? '✔ ' : ''}${inf.name}${tags ? ' ' + tags : ''}${it.memo ? ' : ' + it.memo.replace(/\n+/g, ' ') : ''}${noteOf(it) ? ' → ' + noteOf(it).replace(/\n+/g, ' ') : ''}`);
             });
         });
         const pool = dayList(null);

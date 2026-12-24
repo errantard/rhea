@@ -63,7 +63,7 @@
             const p = parts.get(String(it.ref_id));
             if (p) return { name: p.name, key: addrKey(p.address), addr: p.address || '' };
         }
-        return { name: it.title || '(제목 없음)', key: addrKey(it.kind === '이동' ? it.title : it.note), addr: '' };
+        return { name: it.title || '(제목 없음)', key: addrKey(it.note), addr: '' };
     }
     const keyLabel = k => k ? (k.indexOf(' ') > 0 ? k.split(' ')[1] : k) : '지역 미확인';
 
