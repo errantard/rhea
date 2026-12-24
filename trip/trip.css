@@ -204,7 +204,7 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 @media (max-width:1180px){.tp-main.cal.reg{grid-template-columns:1fr}}
 .tp-zb{margin-left:auto;display:flex;gap:6px}
 
-@keyframes rqb{0%,100%{color:#f0d49b}50%{color:#fff}}
+@keyframes rqb{0%,100%{color:#d6b46a}50%{color:#fff}}
 @media (prefers-reduced-motion:no-preference){.tp-t .rq,.zb.zn:not(.hd){animation:rqb 4s ease-in-out infinite}}
 
 .zb.zn.hd{background:#f1efe8;color:#6b6d74;border:0;align-self:stretch;display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600}
