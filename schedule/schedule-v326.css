@@ -180,6 +180,7 @@ body.v-pc{--k-mv:#7a86b8}
 .ed-ic{flex:none;width:42px;height:42px;border-radius:11px;background:var(--v-navy);border:1.5px solid var(--v-gold);display:flex;align-items:center;justify-content:center}
 .ed-sheet .sc-x{color:#e9edf5;font-size:24px}
 .ed-sheet .sc-sb{padding:16px 18px;gap:13px}
+.ed-sheet .fl[hidden]{display:none}
 .ed-sheet .fl>label{font-size:13px;font-weight:700;color:#8a7a55}
 .ed-sheet .in{border-color:#e4dccb;border-radius:10px}
 .ed-sheet .tgt{background:#fff;border-color:#e4dccb;border-radius:10px}
