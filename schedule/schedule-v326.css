@@ -212,3 +212,4 @@ body.v-pc{--k-mv:#7a86b8}
 @media (prefers-reduced-motion:no-preference){.rq{animation:rqb 4s ease-in-out infinite}}
 
 body.v-pc .st-done.nr{opacity:1}
+body.v-pc .sc-card.st-done.nr .l1,body.v-pc .sc-card.st-done.nr .l2>:not(.rg),body.v-pc .sc-card.st-done.nr .l2>.rg:not(:has(.rq)),body.v-pc .mo-it.st-done.nr>:not(.rq){opacity:.6}
