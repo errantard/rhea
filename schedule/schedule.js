@@ -337,9 +337,9 @@
     }
     function moChip(it) {
         const inf = infoOf(it);
-        const st = it.status === '완료' ? 'st-done' : '';
+        const st = it.status === '완료' ? 'st-done' : '', nr = noReg(it) ? ' nr' : '';
         const tip = [it.time, inf.name, it.kind, it.memo].filter(Boolean).join(' · ');
-        return `<div class="mo-it ${KCLS[it.kind] || 'k-et'} ${st}" data-id="${it.id}" data-act="edit" ${me.guest ? '' : 'draggable="true"'} title="${esc(tip)}"><span class="nm">${esc(inf.name)}</span>${noReg(it) ? RQ : ''}${it.kind ? `<span class="mo-k">${esc(it.kind)}</span>` : ''}</div>`;
+        return `<div class="mo-it ${KCLS[it.kind] || 'k-et'} ${st}${nr}" data-id="${it.id}" data-act="edit" ${me.guest ? '' : 'draggable="true"'} title="${esc(tip)}"><span class="nm">${esc(inf.name)}</span>${noReg(it) ? RQ : ''}${it.kind ? `<span class="mo-k">${esc(it.kind)}</span>` : ''}</div>`;
     }
     function monthHtml(today) {
         const mk = ymKey(monthStart);
@@ -415,11 +415,11 @@
     }
     function pcCard(it, lab) {
         const inf = infoOf(it);
-        const st = it.status === '완료' ? 'st-done' : '';
+        const st = it.status === '완료' ? 'st-done' : '', nr = noReg(it) ? ' nr' : '';
         const badge = it.status === '완료' ? '<span class="tg ty dn">✓ 완료</span>'
             : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
         const tip = [it.memo, noteOf(it)].filter(Boolean).join('\n');
-        return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
+        return `<div class="sc-card ${st}${nr}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
             <div class="l1">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}</div>
             <div class="l2"><span class="rg">${noReg(it) ? RQ : esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
     }
