@@ -96,7 +96,7 @@
         });
     }
     const dtLabel = date => { const [y, m, dd] = date.split('-').map(Number); return `${pad(m)}/${pad(dd)}<i>${WD[new Date(y, m - 1, dd).getDay()]}</i>`; };
-    const zbHtml = z => z == null ? '<span class="zb zn">확인 필요</span>' : `<span class="zb z${z}">${ZN[z]}</span>`;
+    const zbHtml = z => z == null ? '<span class="zb zn">지역 미확인</span>' : `<span class="zb z${z}">${ZN[z]}</span>`;
     function placeOf(r) { const n = r.its[0].name; return r.its.length > 1 ? `${n} 외 ${r.its.length - 1}곳` : n; }
     const regionsHtml = r => [...new Set(r.its.map(x => x.key ? esc(keyLabel(x.key)) : '<span class="rq">지역 미확인</span>'))].join(' · ');
     const regionsOf = r => [...new Set(r.its.map(x => keyLabel(x.key)))].join(' · ');
@@ -215,7 +215,7 @@
             <div class="tp-card">
                 <div class="tp-ch"><h3>출장 내역 상세</h3>
                     <div class="tp-flt">${[['all', '전체'], ['1', '1권역'], ['2', '2권역'], ['x', '수도권 제외']].map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" data-a="flt" data-f="${k}">${l}</button>`).join('')}</div>
-                    ${unk ? `<span class="zb zn">확인 필요 ${unk}일</span>` : ''}
+                    ${unk ? `<span class="zb zn">지역 미확인 ${unk}</span>` : ''}
                     <span class="sp"></span><button class="tp-btn gold" data-a="addm">+ 수동 추가</button></div>
                 <table class="tp-t"><thead><tr><th></th><th>출장일</th><th>방문처</th><th>지역</th><th style="text-align:center">권역</th><th style="text-align:right">금액</th><th style="text-align:center">상태</th></tr></thead><tbody>${body}</tbody></table>
                 <div class="tp-foot"><span>총 ${rows.length}일 중 ${inc.length}일 청구 · 합계 ${fmt(total)}원</span><span>* 같은 날 여러 곳을 가도 하루 1건, 가장 먼 권역 기준이야. 완료한 일정만 세.</span></div>
@@ -312,7 +312,7 @@
         <div><label class="tp-lb">작업 내용</label><input class="tp-in" id="aWk" placeholder="예: 키오스크 점검"></div>
         <div class="ac"><button type="button" class="tp-btn" data-a="addx">취소</button><button class="tp-btn gold" type="submit">목록에 추가</button></div></form></div>`;
         document.body.appendChild(ov);
-        const upd = () => { const k = addrKey($('#aAd').value); const z = k ? zoneOfKey(k) : null; $('#aBd').className = 'zb ' + (z == null ? 'zn' : 'z' + z); $('#aBd').textContent = z == null ? '확인 필요' : ZN[z]; $('#aAm').textContent = fmt(z == null ? 0 : RATE[z]) + '원'; };
+        const upd = () => { const k = addrKey($('#aAd').value); const z = k ? zoneOfKey(k) : null; $('#aBd').className = 'zb ' + (z == null ? 'zn' : 'z' + z); $('#aBd').textContent = z == null ? '지역 미확인' : ZN[z]; $('#aAm').textContent = fmt(z == null ? 0 : RATE[z]) + '원'; };
         $('#aAd').addEventListener('input', upd);
         $('#addF').addEventListener('submit', e => {
             e.preventDefault();
@@ -330,7 +330,7 @@
         const its = rows.flatMap(r => r.its).filter(x => x.work !== '이동'), vn = new Set(its.map(x => x.name)).size, wc = {}; its.forEach(x => { if (x.work) wc[x.work] = (wc[x.work] || 0) + 1; }); const wk = Object.entries(wc).map(([k, n]) => k + ' ' + n).join(' · ');
         const nl = buildDays().filter(r => r.z === 0 && !r.inc).length;
         const WDK = r => { const [yy, mm, dd] = r.date.split('-').map(Number); return pad(mm) + '.' + pad(dd) + ' (' + WD[new Date(yy, mm - 1, dd).getDay()] + ')'; };
-        const pill = z => z == null ? '<span class="pl0">확인 필요</span>' : `<span class="pl${z}">${ZN[z]}</span>`;
+        const pill = z => z == null ? '<span class="pl0">지역 미확인</span>' : `<span class="pl${z}">${ZN[z]}</span>`;
         $('#tpRep').innerHTML = `<div class="bar"><b>A4 보고서 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어. (머리글/바닥글은 끄면 깔끔해)</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
         <div class="scr"><div class="a4">
         <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
