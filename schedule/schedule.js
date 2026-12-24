@@ -669,16 +669,22 @@
         syncHint(ov, f); syncReg(ov, f);
         box.innerHTML = `<input class="in" id="edSearch" placeholder="업체·거래처 이름 (없으면 직접 입력)" autocomplete="off"><div class="res" id="edRes"></div>`;
         const inp = $('#edSearch', ov), res = $('#edRes', ov);
-        let hits = [];
+        let hits = [], hi = 0;
         const draw = () => {
             const q = inp.value.trim();
             hits = searchTargets(q);
             const free = q ? [{ target: 'free', ref_id: null, title: q, name: q, sub: '직접 입력', tag: '<span class="tg dr">직접</span>' }] : [];
             const all = hits.concat(free);
-            res.innerHTML = all.length ? all.map((h, i) => `<button data-i="${i}" class="${i === 0 ? 'hi' : ''}${h.target === 'free' ? ' fr' : ''}"><span class="nm">${esc(h.name)}</span>${h.tag || ''}<span class="rg">${esc(h.sub)}</span></button>`).join('')
+            res.innerHTML = all.length ? all.map((h, i) => `<button data-i="${i}" class="${i === hi ? 'hi' : ''}${h.target === 'free' ? ' fr' : ''}"><span class="nm">${esc(h.name)}</span>${h.tag || ''}<span class="rg">${esc(h.sub)}</span></button>`).join('')
                 : `<div class="none">이름을 쓰면 업체·거래처가 나와</div>`;
             res.querySelectorAll('button').forEach(b => b.onclick = () => choose(all[+b.dataset.i]));
             res._all = all;
+        };
+        const move = (d) => {
+            const bs = [...res.querySelectorAll('button')]; if (!bs.length) return;
+            hi = (hi + d + bs.length) % bs.length;
+            bs.forEach((b, i) => b.classList.toggle('hi', i === hi));
+            bs[hi].scrollIntoView({ block: 'nearest' });
         };
         const choose = (h) => {
             if (!h) return;
@@ -686,8 +692,12 @@
             drawTarget(ov, f, false);
             const t = $('#edTime', ov); if (t) t.focus();
         };
-        inp.oninput = draw;
-        inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); choose((res._all || [])[0]); } };
+        inp.oninput = () => { hi = 0; draw(); };
+        inp.onkeydown = (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
+            else if (e.key === 'Enter') { e.preventDefault(); choose((res._all || [])[hi]); }
+        };
         draw();
         setTimeout(() => inp.focus(), 30);
     }
