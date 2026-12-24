@@ -21,7 +21,7 @@
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
     let sb, me = { email: '', name: '' };
-    let trip = { zones: {}, days: {}, extra: [], name: '김대환' };
+    let trip = { zones: {}, def: {}, days: {}, extra: [], name: '김대환' };
     let ym = new Date(); ym = new Date(ym.getFullYear(), ym.getMonth(), 1);
     let tab = 'calc', filt = 'all', selDay = null, selReg = null, selSi = null, openSi = new Set(['전북', '경북']);
     const comps = new Map(), parts = new Map();
@@ -112,7 +112,7 @@
     async function loadTrip() {
         const r = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
         const t = r.data && r.data.dashboard_settings && r.data.dashboard_settings.trip;
-        if (t) trip = Object.assign({ zones: {}, days: {}, extra: [], name: '김대환' }, t);
+        if (t) trip = Object.assign({ zones: {}, def: {}, days: {}, extra: [], name: '김대환' }, t);
     }
     async function loadMonth() {
         const from = monthKey() + '-01', to = monthKey() + '-31';
@@ -291,9 +291,10 @@
         }
         const visited = new Set(buildDays().filter(r => r.inc).flatMap(r => r.its.map(x => x.key).filter(Boolean)));
         return `<main class="tp-main cal reg"><div style="display:grid;gap:18px">${mapCard(true, visited)}<div class="tp-card"><div class="tp-pick" style="margin:12px">${pick}</div></div></div>
-        <div class="tp-card" style="grid-column:2/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
+        <div class="tp-card" style="grid-column:2/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><span class="tp-zb"><button class="tp-btn" data-a="zsave">기본값 저장</button><button class="tp-btn" data-a="zreset">↺ 기본값으로 초기화</button><button class="tp-btn" data-a="zfac" title="저장한 기본값을 지우고 처음 승인 기준으로">승인 기준</button></span></div>
         <div style="padding:18px"><div class="tp-zcols">${cols}</div><h4 class="tp-h4">세부 조정 <small>시군별로 권역이 갈리는 곳</small></h4>${det}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></main>`;
     }
+    function resetKey(k) { if (k in trip.def) trip.zones[k] = trip.def[k]; else delete trip.zones[k]; }
     function setZone(k, z) { if (REG[k] && z === defZone(k)) delete trip.zones[k]; else trip.zones[k] = z; saveTrip(); render(); }
 
     /* ───── 수동 추가 / 보고서 ───── */
@@ -370,12 +371,14 @@
             selReg = k; selSi = null; if (REG[k]) openSi.add(REG[k].si); render();
         }
         else if (a === 'zk') setZone(k, Number(t.dataset.z));
-        else if (a === 'zdef') { delete trip.zones[k]; saveTrip(); render(); }
+        else if (a === 'zdef') { resetKey(k); saveTrip(); render(); }
         else if (a === 'zdel') { delete trip.zones[k]; selReg = null; saveTrip(); render(); }
         else if (a === 'sipick') { selSi = t.dataset.s; selReg = null; render(); }
-        else if (a === 'zreset') { if (!confirm('지역 설정을 전부 처음 기본값으로 되돌릴까? (직접 추가한 지역도 지워져)')) return; trip.zones = {}; selReg = null; saveTrip(); render(); toast('기본값으로 되돌렸어 ✅'); }
+        else if (a === 'zreset') { if (!confirm('지역 설정을 저장해 둔 기본값으로 되돌릴까?')) return; trip.zones = Object.assign({}, trip.def); selReg = null; selSi = null; saveTrip(); render(); toast('기본값으로 되돌렸어 ✅'); }
+        else if (a === 'zsave') { if (!confirm('지금 설정을 기본값으로 저장할까?')) return; trip.def = Object.assign({}, trip.zones); saveTrip(); render(); toast('기본값으로 저장했어 ✅'); }
+        else if (a === 'zfac') { if (!confirm('저장한 기본값을 지우고 처음 승인 기준으로 되돌릴까? (직접 추가한 지역도 지워져)')) return; trip.def = {}; trip.zones = {}; selReg = null; selSi = null; saveTrip(); render(); toast('승인 기준으로 되돌렸어 ✅'); }
         else if (a === 'sidef') {
-            const si = t.dataset.s; Object.keys(trip.zones).filter(q => (REG[q] ? REG[q].si : q.split(' ')[0]) === si && REG[q]).forEach(q => delete trip.zones[q]); saveTrip(); render();
+            const si = t.dataset.s; Object.keys(REG).filter(q => REG[q].si === si).forEach(resetKey); saveTrip(); render();
         }
         else if (a === 'siset') {
             const z = Number(t.dataset.z), si = t.dataset.s;

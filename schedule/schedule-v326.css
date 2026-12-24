@@ -175,3 +175,28 @@ body.v-pc{--k-mv:#7a86b8}
 .ed-pin::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#9a9ca3}
 .regbox .res{margin-top:6px}
 .regbox .res button.hi{background:#fff8e1}
+
+/* v431 일정창 디자인: 남색 머리띠(그림) + 날짜·시간 카드 + 금색 저장 */
+.sc-sheet.ed-sheet{border-radius:16px;background:#fbf9f4}
+.ed-sheet .sc-sh{height:72px;padding:0 18px;gap:12px;border-bottom:2px solid var(--v-gold);background:linear-gradient(90deg,#0a121f 34%,rgba(10,18,31,.6) 60%,rgba(10,18,31,.08)),url(../assets/band-castlein.webp) right 30%/cover}
+.ed-sheet .sc-sh h3{color:#fff;font-size:20px;font-weight:800}
+.ed-ic{flex:none;width:42px;height:42px;border-radius:11px;background:var(--v-navy);border:1.5px solid var(--v-gold);display:flex;align-items:center;justify-content:center}
+.ed-sheet .sc-x{color:#e9edf5;font-size:24px}
+.ed-sheet .sc-sb{padding:16px 18px;gap:13px}
+.ed-sheet .fl>label{font-size:13px;font-weight:700;color:#8a7a55}
+.ed-sheet .in{border-color:#e4dccb;border-radius:10px}
+.ed-sheet .tgt{background:#fff;border-color:#e4dccb;border-radius:10px}
+.ed-sheet .sc-sf{background:#f4efe2;border-top:1px solid #e8e0cc;padding:12px 18px}
+.ed-sheet .bt{border-radius:10px}
+.ed-sheet .bt.pri{background:var(--v-gold);border-color:var(--v-gold);color:#1b1b1b}
+.ed-sheet .bt.del{background:#fbeeee;border-color:#ecc9c9;color:#b0605a}
+.ed-sheet .fl.dt{grid-template-columns:1.3fr 1fr;gap:10px}
+.dcard{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:8px 12px;border-radius:12px;background:var(--v-navy);color:#e9edf5}
+.dcard svg{flex:none;width:26px;height:26px;stroke:#d9bb78}
+.dcard .dv{flex:1;min-width:0;display:flex;flex-direction:column}
+.dcard small{font-size:11px;font-weight:600;color:#9aa3b5}
+.dcard input{width:100%;height:24px;padding:0;border:0;outline:0;background:transparent;color:#fff;font-size:16px;font-weight:700;color-scheme:dark}
+.dcard input::placeholder{color:#7b8494;font-weight:500}
+.dcard .bt{flex:none;height:34px;padding:0 12px;font-size:13px;background:var(--v-gold);border-color:var(--v-gold);color:#1b1b1b}
+@media (max-width:720px){.ed-sheet .fl.dt{grid-template-columns:1fr}.ed-sheet .sc-sh{height:60px}}
+.ed-sheet .seg.grp button:not(.on){color:var(--muted)}
