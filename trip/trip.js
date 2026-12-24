@@ -219,6 +219,8 @@
                 <table class="tp-t"><thead><tr><th></th><th>출장일</th><th>방문처</th><th>지역</th><th style="text-align:center">권역</th><th style="text-align:right">금액</th><th style="text-align:center">상태</th></tr></thead><tbody>${body}</tbody></table>
                 <div class="tp-foot"><span>총 ${rows.length}일 중 ${inc.length}일 청구 · 합계 ${fmt(total)}원</span><span>* 같은 날 여러 곳을 가도 하루 1건, 가장 먼 권역 기준이야. 완료한 일정만 세.</span></div>
             </div>
+        </div>
+        <div class="tp-dcol">
             <div class="tp-card"><div class="tp-dk"><h3>선택한 출장 상세</h3>${selR ? zbHtml(selR.z) : ''}</div>${detailHtml(selR)}</div>
         </div></main>`;
     }

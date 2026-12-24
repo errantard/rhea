@@ -156,15 +156,16 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
   .a4{width:100%;min-height:auto;box-shadow:none;padding:0;margin:0}
 }
 /* 정산 화면 (왼쪽 지도 + 오른쪽 표) */
-.tp-main.cal{grid-template-columns:minmax(360px,.8fr) minmax(0,1.65fr)}
+.tp-main.cal{grid-template-columns:460px minmax(0,1fr) 380px;max-width:1860px}.tp-dcol{position:sticky;top:184px}
 .tp-map.flat{position:static;margin:12px;background:#f8f7f1;border-color:#ebe8df}
-.tp-map.flat svg{max-height:520px;margin:0 auto}
+.tp-map.flat svg{max-height:468px;margin:0 auto}
 .tp-map path.r.vis{stroke:#c9a468;stroke-width:2.6}
 .tp-zc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:0 12px}
 .tp-zc div{border:1px solid #e6e1d4;border-radius:8px;padding:8px;text-align:center}
 .tp-zc b{display:block;font-size:12px;margin-bottom:3px}.tp-zc strong{font-size:15px}.tp-zc small{display:block;color:#8d8f95;font-size:10.5px;margin-top:2px}
 .tp-mn{font-size:11.5px;color:#8d8f95;padding:9px 16px 12px}
-@media (max-width:1180px){.tp-main.cal{grid-template-columns:1fr}}
+@media (max-width:1500px){.tp-main.cal{grid-template-columns:420px minmax(0,1fr)}.tp-dcol{position:static;grid-column:2}}
+@media (max-width:1180px){.tp-main.cal{grid-template-columns:1fr}.tp-dcol{grid-column:auto}}
 
 /* v420 세로 A4 보정 */
 .a4 .rh{flex-wrap:wrap}.a4 .rm{grid-template-columns:1fr 1fr 1.25fr 1.25fr}.a4 .rm b{font-size:18px}
