@@ -98,6 +98,7 @@
     const dtLabel = date => { const [y, m, dd] = date.split('-').map(Number); return `${pad(m)}/${pad(dd)}<i>${WD[new Date(y, m - 1, dd).getDay()]}</i>`; };
     const zbHtml = z => z == null ? '<span class="zb zn">확인 필요</span>' : `<span class="zb z${z}">${ZN[z]}</span>`;
     function placeOf(r) { const n = r.its[0].name; return r.its.length > 1 ? `${n} 외 ${r.its.length - 1}곳` : n; }
+    const regionsHtml = r => [...new Set(r.its.map(x => x.key ? esc(keyLabel(x.key)) : '<span class="rq">지역 미확인</span>'))].join(' · ');
     const regionsOf = r => [...new Set(r.its.map(x => keyLabel(x.key)))].join(' · ');
 
     /* ───── 저장 ───── */
@@ -198,7 +199,7 @@
             <td style="width:34px;text-align:center" data-stop="1"><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}></td>
             <td class="dt">${dtLabel(r.date)}</td>
             <td class="pl"><b>${esc(placeOf(r))}</b><small>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</small></td>
-            <td style="color:#6b6d74;white-space:nowrap">${esc(regionsOf(r))}</td>
+            <td style="color:#6b6d74;white-space:nowrap">${regionsHtml(r)}</td>
             <td style="text-align:center">${zbHtml(r.z)}</td>
             <td class="amt">${fmt(r.amt)}원</td>
             <td style="text-align:center"><span class="st ${r.st === '보고완료' ? 'd' : 'w'}">${r.st}</span></td></tr>`).join('')

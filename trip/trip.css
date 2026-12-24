@@ -32,6 +32,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-t tbody tr.sel{background:#fff8e6;box-shadow:inset 3px 0 0 #c9a468}
 .tp-t tr.off td{color:#9a9ca3}
 .tp-t td.amt{text-align:right;font-weight:700;white-space:nowrap}
+.tp-t .rq{background:#5f73c4;color:#fff;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
 .tp-t td.dt{white-space:nowrap;font-weight:600}
 .tp-t td.dt i{font-style:normal;color:#9a9ca3;font-weight:500;margin-left:4px;font-size:12px}
 .tp-t .pl b{display:block;font-weight:700;color:#25262b;line-height:1.35}
