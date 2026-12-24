@@ -63,7 +63,7 @@
             const p = parts.get(String(it.ref_id));
             if (p) return { name: p.name, key: addrKey(p.address), addr: p.address || '' };
         }
-        return { name: it.title || '(제목 없음)', key: addrKey(it.note), addr: '' };
+        return { name: it.title || '(제목 없음)', key: addrKey(it.kind === '이동' ? it.title : it.note), addr: '' };
     }
     const keyLabel = k => k ? (k.indexOf(' ') > 0 ? k.split(' ')[1] : k) : '지역 미확인';
 
@@ -322,7 +322,7 @@
         const y = ym.getFullYear(), m = ym.getMonth() + 1, last = new Date(y, m, 0).getDate();
         const py = m === 12 ? y + 1 : y, pm = m === 12 ? 1 : m + 1;
         const s = z => rows.filter(r => r.z === z), sum = a => a.reduce((t, r) => t + r.amt, 0), total = sum(rows);
-        const its = rows.flatMap(r => r.its), vn = new Set(its.map(x => x.name)).size, wc = {}; its.forEach(x => { if (x.work) wc[x.work] = (wc[x.work] || 0) + 1; }); const wk = Object.entries(wc).map(([k, n]) => k + ' ' + n).join(' · ');
+        const its = rows.flatMap(r => r.its).filter(x => x.work !== '이동'), vn = new Set(its.map(x => x.name)).size, wc = {}; its.forEach(x => { if (x.work) wc[x.work] = (wc[x.work] || 0) + 1; }); const wk = Object.entries(wc).map(([k, n]) => k + ' ' + n).join(' · ');
         const nl = buildDays().filter(r => r.z === 0 && !r.inc).length;
         const WDK = r => { const [yy, mm, dd] = r.date.split('-').map(Number); return pad(mm) + '.' + pad(dd) + ' (' + WD[new Date(yy, mm - 1, dd).getDay()] + ')'; };
         const pill = z => z == null ? '<span class="pl0">확인 필요</span>' : `<span class="pl${z}">${ZN[z]}</span>`;

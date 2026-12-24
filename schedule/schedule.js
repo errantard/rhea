@@ -8,7 +8,7 @@
     const MOBILE_MAX = 880;
     const DAY_KO = ['월', '화', '수', '목', '금', '토', '일'];
     const GRPS = ['A', 'B', 'C', 'D', 'E', 'F'];
-    const KINDS = ['설치', 'AS', '회수', '방문', '기타'];
+    const KINDS = ['설치', 'AS', '회수', '방문', '기타', '이동'];
     const STATUS = ['예정', '완료'];
     const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,contacts,status,memo_list,devices';
     const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
@@ -54,7 +54,7 @@
             return u;
         } catch (e) { return null; }
     }
-    const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 방문: 'k-vi', 기타: 'k-et' };
+    const KCLS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 방문: 'k-vi', 기타: 'k-et', 이동: 'k-mv' };
     const HOLI = {
         '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴', '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
         '2026-05-01': '노동절', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날', '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일',
@@ -605,9 +605,14 @@
             bindFloat(ov); if (fp) setFloat(ov, fp);
             sheet = { f, isNew: !it };
             const segPick = (sel, key) => ov.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
+                const was = f.kind;
                 if (key === 'kind' && f.kind === b.dataset.v) { f.kind = ''; } else f[key] = b.dataset.v;
                 ov.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x.dataset.v === f[key]));
-                if (key === 'kind') syncHint(ov, f);
+                if (key === 'kind') {
+                    if (f.kind === '이동' && was !== '이동') { f.target = 'free'; f.ref_id = null; f.title = ''; drawMove(ov, f); }
+                    else if (f.kind !== '이동' && was === '이동') { f.target = ''; f.ref_id = null; f.title = ''; drawTarget(ov, f, true); }
+                    syncHint(ov, f);
+                }
             });
             segPick('#edGrp', 'grp'); segPick('#edKind', 'kind'); segPick('#edSt', 'status');
             const dayIn = $('#edDay', ov), noneBtn = $('#edNone', ov);
@@ -624,7 +629,15 @@
             ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'edSearch' && !e.isComposing && $('#edSave', ov)) submitEdit(ov); });
         });
     }
+    function drawMove(ov, f) {
+        $('#edInfo', ov).innerHTML = '';
+        $('#edTgt', ov).innerHTML = `<input class="in" id="edMv" list="kreg" placeholder="가는 지역 (예: 부산, 경북 구미시)" autocomplete="off" value="${esc(f.title || '')}" ${me.guest ? 'disabled' : ''}><datalist id="kreg">${(window.KREG || []).map(k => `<option value="${esc(k)}">`).join('')}</datalist>`;
+        const inp = $('#edMv', ov);
+        inp.oninput = () => { f.target = 'free'; f.ref_id = null; f.title = inp.value.trim(); };
+        if (!f.title) setTimeout(() => inp.focus(), 30);
+    }
     function drawTarget(ov, f, searching) {
+        if (f.kind === '이동') { drawMove(ov, f); return; }
         const box = $('#edTgt', ov), info = $('#edInfo', ov);
         if (!searching && f.target) {
             const inf = infoOf(f);
@@ -697,6 +710,7 @@
     async function submitEdit(ov) {
         const s = sheet; if (!s) return;
         const f = s.f;
+        if (f.kind === '이동' && !(f.title || '').trim()) { toast('가는 지역을 써줘', true); return; }
         if (!f.target) {
             const q = ($('#edSearch', ov) || {}).value; if (q && q.trim()) { f.target = 'free'; f.title = q.trim(); }
         }
