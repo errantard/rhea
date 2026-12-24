@@ -319,7 +319,7 @@
         const pill = z => z == null ? '<span class="pl0">확인 필요</span>' : `<span class="pl${z}">${ZN[z]}</span>`;
         $('#tpRep').innerHTML = `<div class="bar"><b>A4 보고서 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어. (머리글/바닥글은 끄면 깔끔해)</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
         <div class="scr"><div class="a4">
-        <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>출발지 경기도 고양시 덕양구 향동로 217 · 정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
+        <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
             <table class="appr"><tr><th rowspan="2">결재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td>${esc(trip.name)}</td><td></td><td></td></tr></table></div>
         <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div class="gd"><small>출장비 총액</small><b style="font-size:26px">${fmt(total)}원</b><em>권역별 지급 기준 적용</em></div><div><small>정산 일정</small><b style="font-size:14px">월말 마감<br>익월 15일 지급</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
         <div class="rt"><div class="rth"><b>출장 내역 상세</b><span>${y}년 ${m}월 기준</span></div>
