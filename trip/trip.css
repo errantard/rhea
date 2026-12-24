@@ -195,3 +195,9 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 .tp-h4{font-size:13.5px;margin:4px 0 8px}.tp-h4 small{color:#8d8f95;font-weight:400;margin-left:6px}
 .tp-map.flat path.r.sel{stroke:#2f5fd0;stroke-width:3}
 @media (max-width:1500px){.tp-main.cal>.tp-card[style*="grid-column"]{grid-column:2}}
+
+/* 지역 설정 탭: 지도 30% 크게 (460 → 600) */
+.tp-main.cal.reg{grid-template-columns:600px minmax(0,1fr)}
+.tp-main.reg .tp-map.flat svg{max-height:600px}
+@media (max-width:1500px){.tp-main.cal.reg{grid-template-columns:520px minmax(0,1fr)}}
+@media (max-width:1180px){.tp-main.cal.reg{grid-template-columns:1fr}}

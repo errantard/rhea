@@ -290,7 +290,7 @@
             pick = `<b>${esc(selReg)}</b>${[0, 1, 2].map(x => `<button class="tp-btn ${x === z ? 'gold' : ''}" data-a="zk" data-k="${esc(selReg)}" data-z="${x}">${ZN[x]}</button>`).join('')}${REG[selReg] ? `<button class="tp-btn" data-a="zdef" data-k="${esc(selReg)}">기본값으로</button>` : `<button class="tp-btn" data-a="zdel" data-k="${esc(selReg)}">삭제</button>`}`;
         }
         const visited = new Set(buildDays().filter(r => r.inc).flatMap(r => r.its.map(x => x.key).filter(Boolean)));
-        return `<main class="tp-main cal"><div style="display:grid;gap:18px">${mapCard(true, visited)}<div class="tp-card"><div class="tp-pick" style="margin:12px">${pick}</div></div></div>
+        return `<main class="tp-main cal reg"><div style="display:grid;gap:18px">${mapCard(true, visited)}<div class="tp-card"><div class="tp-pick" style="margin:12px">${pick}</div></div></div>
         <div class="tp-card" style="grid-column:2/-1"><div class="tp-ch"><h3>지역 설정</h3><small style="color:#8d8f95">시도는 통째로, 경북·전북만 시군별로 나눠. 정산에 바로 반영돼.</small><button class="tp-btn" style="margin-left:auto" data-a="zreset">↺ 전체 기본값으로 초기화</button></div>
         <div style="padding:18px"><div class="tp-zcols">${cols}</div><h4 class="tp-h4">세부 조정 <small>시군별로 권역이 갈리는 곳</small></h4>${det}<div class="tp-addr"><b style="font-size:13px">지도에 없는 지역 추가</b><select class="tp-sel" id="nrSi" style="width:auto">${SI_ORDER.map(s => `<option>${s}</option>`).join('')}</select><input class="tp-in" id="nrNm" style="width:140px" placeholder="예: 울릉도"><select class="tp-sel" id="nrZ" style="width:auto">${[0, 1, 2].map(z => `<option value="${z}" ${z === 1 ? 'selected' : ''}>${ZN[z]}</option>`).join('')}</select><button class="tp-btn gold" data-a="nradd">추가</button></div></div></div></main>`;
     }
@@ -353,7 +353,7 @@
         const a = t.dataset.a, d = t.dataset.d, k = t.dataset.k;
         if (t.tagName === 'INPUT' && t.type === 'checkbox' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'number')) return;
         if (a === 'mo') { ym = new Date(ym.getFullYear(), ym.getMonth() + Number(t.dataset.n), 1); selDay = null; try { await loadMonth(); } catch (er) { toast('불러오기 실패', true); } render(); }
-        else if (a === 'tab') { tab = t.dataset.t; render(); }
+        else if (a === 'tab') { tab = t.dataset.t; selSi = null; selReg = null; render(); }
         else if (a === 'reload') { try { await loadRefs(); await loadMonth(); render(); toast('일정을 다시 불러왔어 ✅'); } catch (er) { toast('불러오기 실패', true); } }
         else if (a === 'rep') openReport();
         else if (a === 'repx') $('#tpRep').classList.remove('on');
