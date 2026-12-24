@@ -209,6 +209,6 @@ body.v-pc{--k-mv:#7a86b8}
 .mo-it .rq{margin-left:auto;margin-right:4px}
 
 @keyframes rqb{0%,100%{opacity:1}50%{opacity:.5}}
-@media (prefers-reduced-motion:no-preference){.rq{animation:rqb 2.4s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.rq{animation:rqb 4s ease-in-out infinite}}
 
 body.v-pc .st-done.nr{opacity:1}

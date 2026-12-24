@@ -205,4 +205,4 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 .tp-zb{margin-left:auto;display:flex;gap:6px}
 
 @keyframes rqb{0%,100%{opacity:1}50%{opacity:.5}}
-@media (prefers-reduced-motion:no-preference){.tp-t .rq,.zb.zn{animation:rqb 2.4s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.tp-t .rq,.zb.zn{animation:rqb 4s ease-in-out infinite}}
