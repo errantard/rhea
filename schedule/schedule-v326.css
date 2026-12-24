@@ -207,3 +207,6 @@ body.v-pc{--k-mv:#7a86b8}
 
 .rq{flex:none;background:#5f73c4;color:#fff;border-radius:20px;padding:1px 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
 .mo-it .rq{margin-left:auto;margin-right:4px}
+
+@keyframes rqb{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:no-preference){.rq{animation:rqb 2.4s ease-in-out infinite}}
