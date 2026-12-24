@@ -313,7 +313,7 @@
         const pill = $('#rpDevPill');
         if (!pill) return;
         cid = cid || $('#detailTargetId').value;
-        const n = loaded ? ofDevice(cid).filter(r => r.device_pid).length : 0;   // 기기 이름표 붙은 사진만 (업체 사진은 왼쪽 위 칸)
+        const n = loaded ? ofDevice(cid).length : 0;   // v417: 업체 사진도 함께 셈 (눌러서 보기 창이 열리므로)
         const guest = !!(cfg && cfg.isGuest && cfg.isGuest());
         pill.hidden = !loaded || (guest && !n);
         pill.classList.toggle('on', n > 0);
@@ -324,8 +324,8 @@
     function openDev(pid) { const cid = $('#detailTargetId').value; if (ofDev(cid, pid).length) open(cid, DEV, 0, pid); else addDevice(pid); }
     function devPill() {
         const cid = $('#detailTargetId').value;
-        const i = ofDevice(cid).findIndex(r => r.device_pid);
-        if (i >= 0) open(cid, DEV, i); else { const d = devs()[0]; addDevice(d ? d.pid : null); }   // 기기 사진 없으면 첫 기기로 올리기
+        if (ofDevice(cid).length) open(cid, DEV, Math.max(0, ofDevice(cid).findIndex(r => r.is_cover)));   // v417: 사진이 있으면(업체 사진뿐이어도) 보기 창 먼저 · 대표가 있으면 그 사진부터
+        else { const d = devs()[0]; addDevice(d ? d.pid : null); }   // 하나도 없을 때만 올리기
     }
     function addDevice(pid) {
         if (window.guestBlocked && window.guestBlocked()) return;
@@ -338,12 +338,13 @@
             const tag = (typeof pid === 'string') ? pid : null;   // 질문 없이 '업체' 사진으로 · 기기는 사진 창 아래 선택칸에서 고름
             if (tag === undefined) return;
             busy = true;
-            try { await uploadMany(files, cid, 'device', tag); }
+            let ok = 0;
+            try { ok = await uploadMany(files, cid, 'device', tag); }
             finally {
                 busy = false;
-                if (panelState && panelState.mid === DEV) { const l = ofDevice(cid); let k = 0; l.forEach((r, i) => { if (String(r.created_at) >= String(l[k].created_at)) k = i; }); panelState.idx = k; } // 사진 창에서 넣었으면 새 사진 보여주기 (가장 늦게 올린 것)
                 rerender(cid);
             }
+            if (ok > 0) { const l = ofDevice(cid); let k = 0; l.forEach((r, i) => { if (String(r.created_at) >= String(l[k].created_at)) k = i; }); open(cid, DEV, k); }   // v417: 올린 뒤 창을 닫지 않고(없었으면 열어서) 새 사진부터 보여줌 → 바로 ★ 대표 지정
         });
     }
 
@@ -493,12 +494,12 @@
                     <button type="button" class="rp-x" title="닫기 (Esc)">✕</button>
                 </span>
             </div>
-            <div class="rp-stage" title="더블클릭 = 화면 가득">
+            <div class="rp-body"><div class="rp-stage" title="더블클릭 = 화면 가득">
                 <img class="rp-img" alt="">
                 <button type="button" class="rp-nav prev" title="이전 (←)">‹</button>
                 <button type="button" class="rp-nav next" title="다음 (→)">›</button>
                 <span class="rp-load">불러오는 중…</span>
-            </div>
+            </div><div class="rp-side"></div></div>
             <div class="rp-foot"><span class="rp-cap"></span><button type="button" class="rp-star" title="대표 사진으로 (왼쪽 위 사진 칸에 나와요)" hidden>대표사진<i>☆</i></button><select class="rp-devsel" hidden title="이 사진은 어느 기기 사진?"></select><span class="rp-dots"></span></div>`;
         document.body.appendChild(p);
         p.querySelector('.rp-x').onclick = closePanel;
@@ -588,6 +589,7 @@
         const sel = p.querySelector('.rp-devsel'), dl = devs();
         sel.hidden = !(panelState.mid === DEV && dl.length > 0 && !(cfg.isGuest && cfg.isGuest()));
         if (!sel.hidden) { sel.innerHTML = '<option value="">업체 사진</option>' + dl.map(d => `<option value="${d.pid}">${d.label.replace(/</g, '&lt;')}</option>`).join(''); sel.value = r.device_pid || ''; }
+        fillSide(p, l);
         const img = p.querySelector('.rp-img');
         const load = p.querySelector('.rp-load');
         load.hidden = false; load.textContent = '불러오는 중…';
@@ -600,6 +602,27 @@
             big.onerror = () => { load.textContent = '못 불러왔어요'; };
             big.src = fu;
         } catch (e) { load.textContent = '못 불러왔어요'; console.warn(e); }
+    }
+    // v417: 오른쪽 세로 사진 목록 — 누르면 왼쪽에 크게 · ★ = 대표 · 올린 직후에도 창이 안 닫히고 여기서 바로 고름
+    const sideUrl = new Map();
+    async function fillSide(p, l) {
+        const side = p.querySelector('.rp-side');
+        side.hidden = l.length < 2;
+        side.innerHTML = l.map((r, i) => `<button type="button" class="rp-sd${i === panelState.idx ? ' on' : ''}" data-i="${i}" title="${i + 1}번 사진">${r.is_cover ? '<b>★</b>' : ''}</button>`).join('');
+        const btns = [...side.querySelectorAll('.rp-sd')];
+        btns.forEach(b => {
+            const r = l[+b.dataset.i];
+            if (sideUrl.has(r.thumb_path)) b.style.backgroundImage = `url("${sideUrl.get(r.thumb_path)}")`;
+            b.onclick = () => { panelState.idx = +b.dataset.i; if (extAlive()) sendExternal(); else refreshPanel(); };
+        });
+        const on = side.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+        const need = l.filter(r => !sideUrl.has(r.thumb_path));
+        if (!need.length) return;
+        try {
+            const urls = await signed(need.map(r => r.thumb_path));
+            need.forEach((r, i) => { if (urls[i]) sideUrl.set(r.thumb_path, urls[i]); });
+            btns.forEach(b => { const r = l[+b.dataset.i], u = sideUrl.get(r.thumb_path); if (u) b.style.backgroundImage = `url("${u}")`; });
+        } catch (e) { console.warn('[photo] 옆 목록 그림 실패', e); }
     }
     function step(d) {
         if (!panelState) return;

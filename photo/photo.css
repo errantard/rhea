@@ -116,3 +116,14 @@ body.is-guest .as-entry .rp-add { display: none; }
 .rp-star:hover { color: #e6e8ee; }
 .rp-star.on, .rp-star.on:hover { color: #f2b01e; }
 .rp-star[hidden] { display: none; }
+
+/* v417 보기 창 오른쪽 세로 사진 목록 (왼쪽 = 큰 사진) */
+.rp-body { flex: 1; min-height: 0; display: flex; }
+.rp-body .rp-stage { flex: 1; min-width: 0; }
+.rp-side { flex: none; width: 92px; padding: 10px 10px 10px 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.rp-side[hidden] { display: none; }
+.rp-sd { position: relative; flex: none; width: 82px; height: 62px; padding: 0; border: 2px solid transparent; border-radius: 8px; background: #2a2d34 center / cover no-repeat; cursor: pointer; opacity: .7; }
+.rp-sd:hover { opacity: 1; }
+.rp-sd.on { border-color: #E6C674; opacity: 1; }
+.rp-sd b { position: absolute; top: 2px; left: 3px; font-size: 14px; line-height: 1; color: #f2b01e; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.rp-panel.full .rp-side, .rp-panel.big .rp-side { display: none; }
