@@ -204,3 +204,6 @@ body.v-pc{--k-mv:#7a86b8}
 #edTgt .res,.regbox .res{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(10,23,41,.18)}
 #edTgt .res:has(.none){display:none}
 @media (min-width:721px){.sc-ov:has(.ed-sheet){align-items:flex-start;padding-top:8vh}}
+
+.rq{flex:none;background:#5f73c4;color:#fff;border-radius:20px;padding:1px 7px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.mo-it .rq{margin-left:auto;margin-right:4px}

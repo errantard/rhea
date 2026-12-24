@@ -133,6 +133,8 @@
         const w = it.target === 'free' ? String(it.note || '').trim().split(/\s+/).filter(Boolean) : [];
         return { name: it.title || '(이름 없음)', si: shortSi(w[0]) || '기타', gu: w.slice(1).join(' '), addr: '', loc: '', tag: '' };
     }
+    const noReg = it => it.target === 'free' && it.status === '완료' && !String(it.note || '').trim();
+    const RQ = '<span class="rq">지역 미확인</span>';
     const noteOf = (it) => (it.target === 'free' ? '' : it.note || '');
     const regionText = (inf) => [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
     function shortRegion(inf) {
@@ -337,7 +339,7 @@
         const inf = infoOf(it);
         const st = it.status === '완료' ? 'st-done' : '';
         const tip = [it.time, inf.name, it.kind, it.memo].filter(Boolean).join(' · ');
-        return `<div class="mo-it ${KCLS[it.kind] || 'k-et'} ${st}" data-id="${it.id}" data-act="edit" ${me.guest ? '' : 'draggable="true"'} title="${esc(tip)}"><span class="nm">${esc(inf.name)}</span>${it.kind ? `<span class="mo-k">${esc(it.kind)}</span>` : ''}</div>`;
+        return `<div class="mo-it ${KCLS[it.kind] || 'k-et'} ${st}" data-id="${it.id}" data-act="edit" ${me.guest ? '' : 'draggable="true"'} title="${esc(tip)}"><span class="nm">${esc(inf.name)}</span>${noReg(it) ? RQ : ''}${it.kind ? `<span class="mo-k">${esc(it.kind)}</span>` : ''}</div>`;
     }
     function monthHtml(today) {
         const mk = ymKey(monthStart);
@@ -419,7 +421,7 @@
         const tip = [it.memo, noteOf(it)].filter(Boolean).join('\n');
         return `<div class="sc-card ${st}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
             <div class="l1">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}</div>
-            <div class="l2"><span class="rg">${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
+            <div class="l2"><span class="rg">${noReg(it) ? RQ : esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
     }
     function memoChips() {
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
