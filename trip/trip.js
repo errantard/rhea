@@ -314,6 +314,7 @@
         const y = ym.getFullYear(), m = ym.getMonth() + 1, last = new Date(y, m, 0).getDate();
         const py = m === 12 ? y + 1 : y, pm = m === 12 ? 1 : m + 1;
         const s = z => rows.filter(r => r.z === z), sum = a => a.reduce((t, r) => t + r.amt, 0), total = sum(rows);
+        const its = rows.flatMap(r => r.its), vn = new Set(its.map(x => x.name)).size, wc = {}; its.forEach(x => { if (x.work) wc[x.work] = (wc[x.work] || 0) + 1; }); const wk = Object.entries(wc).map(([k, n]) => k + ' ' + n).join(' · ');
         const nl = buildDays().filter(r => r.z === 0 && !r.inc).length;
         const WDK = r => { const [yy, mm, dd] = r.date.split('-').map(Number); return pad(mm) + '.' + pad(dd) + ' (' + WD[new Date(yy, mm - 1, dd).getDay()] + ')'; };
         const pill = z => z == null ? '<span class="pl0">확인 필요</span>' : `<span class="pl${z}">${ZN[z]}</span>`;
@@ -321,7 +322,7 @@
         <div class="scr"><div class="a4">
         <div class="rh"><div class="rc">✥</div><div style="flex:1"><h1>${y}년 ${m}월 지방출장비 정산 보고서</h1><p>정산기간 ${y}.${pad(m)}.01 ~ ${pad(m)}.${last} · 지급 예정 ${py}.${pad(pm)}.15</p></div>
             <table class="appr"><tr><th rowspan="2">결재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td>${esc(trip.name)}</td><td></td><td></td></tr></table></div>
-        <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div class="gd"><small>출장비 총액</small><b style="font-size:26px">${fmt(total)}원</b><em>권역별 지급 기준 적용</em></div><div><small>정산 일정</small><b style="font-size:14px">월말 마감<br>익월 15일 지급</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
+        <div class="rm"><div><small>청구 출장일</small><b>${rows.length}일</b><em>완료한 일정 기준</em></div><div><small>정산 대상</small><b>${rows.length}일</b><em>수도권 제외${nl ? ` (수도권 ${nl}일)` : ''}</em></div><div><small>방문 업체</small><b>${vn}곳</b><em>${esc(wk || '작업 내용 미입력')}</em></div><div><small>정산 일정</small><b style="font-size:14px">월말 마감<br>익월 15일 지급</b><em>청구인 ${esc(trip.name)} · (주)레아비전</em></div></div>
         <div class="rt"><div class="rth"><b>출장 내역 상세</b><span>${y}년 ${m}월 기준</span></div>
         <table><thead><tr><th style="width:34px">No.</th><th style="width:84px">출장일자</th><th>방문업체</th><th style="width:130px">지역</th><th style="width:70px">권역</th><th style="width:78px">출장비</th><th>비고</th></tr></thead><tbody>
         ${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${WDK(r)}</td><td><b>${esc(r.its.map(x => x.name).join(', '))}</b></td><td>${esc(regionsOf(r))}</td><td>${pill(r.z)}</td><td class="am">${fmt(r.amt)}원</td><td>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', '))}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:#888">청구할 출장 내역이 없습니다.</td></tr>'}
