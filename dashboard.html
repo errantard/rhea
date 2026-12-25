@@ -2356,18 +2356,18 @@ body{--v-pw:calc((100vw - 116px) / 2)}
   #customerTable th[data-sort-key=regionSi]{width:56px}
 }
 /* v380: 폰 윗띠 — 그룹은 한 줄 가로 스와이프, 임대 여정·보관소는 버튼 하나로 접기 · 색은 머리줄 남색 */
-.m-fold{display:none}
 @media (max-width:880px){
   .v-band{background:var(--v-navy) !important;color:#e9edf5 !important}
-  .v-in{display:grid !important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px !important;padding:2px 12px 12px !important}
+  .v-in{display:grid !important;grid-template-columns:minmax(0,1fr);align-items:center;gap:0 8px !important;padding:2px 12px 12px !important}
   .v-in > .v-sec.v-g{grid-column:1;grid-row:1;min-width:0;height:34px;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none}
   .v-in > .v-sec.v-g::-webkit-scrollbar{display:none}
   .v-sec.v-g .v-bd{width:max-content;flex:none;display:flex;align-items:center}
   .v-sec.v-g .v-row{flex-wrap:nowrap !important;width:max-content !important;gap:6px !important;align-items:center}
-  .m-fold{display:grid;place-items:center;position:relative;grid-column:2;grid-row:1;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(227,197,138,.45);background:rgba(255,255,255,.07);color:#e3c58a}
-  .m-fold svg{width:18px;height:18px}
-  .o-all .m-fold{background:#e3c58a;color:var(--v-navy);border-color:#e3c58a}
-  .v-band:not(.o-all):has(.v-rh .v-gp.on) .m-fold::after,.v-band:not(.o-all):has(#hfArchiveBox .v-ar.active) .m-fold::after{content:'';position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#e4623f;box-shadow:0 0 0 2px var(--v-navy)}
+  /* v459 쓸어내려 열기: 아래로 쓸면 열리고 위로 쓸면 닫힘 · 맨 아래 손잡이 줄로 알려줌 */
+  .v-band{position:relative}
+  .v-band::after{content:'';position:absolute;left:50%;bottom:4px;width:40px;height:4px;border-radius:4px;background:rgba(227,197,138,.5);transform:translateX(-50%)}
+  .o-all.v-band::after{background:#e3c58a}
+  .v-band:not(.o-all):has(.v-rh .v-gp.on)::before,.v-band:not(.o-all):has(#hfArchiveBox .v-ar.active)::before{content:'';position:absolute;left:calc(50% + 30px);bottom:3px;width:6px;height:6px;border-radius:50%;background:#e4623f}
   /* 접히는 두 줄: [제목] + 내용 */
   .v-in > .v-rh,.v-in > #hfArchiveBox{grid-column:1/-1;grid-row:auto;display:flex !important;align-items:center;gap:10px;max-height:0;opacity:0;overflow:hidden !important;padding:0 !important;margin:0 !important;flex:none;transition:max-height .25s ease,opacity .2s ease,padding .25s ease}
   .v-in > .v-rh::before{content:'임대 여정'}
@@ -2510,6 +2510,18 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 .header-fixed > .v-head, .header-fixed > .v-band, .header-fixed .filter-box *{pointer-events:auto}   /* 검색줄 안의 검색·지역·표시항목·신규는 계속 클릭 */
 .v-ri[hidden]{display:none}   /* v418 */
 </style>
+<style id="v459-menu">
+.m-scrim{display:none}
+@media (max-width:880px){
+  .m-scrim.on{display:block;position:fixed;inset:0;background:rgba(10,18,31,.55);z-index:199}
+  #vRail.m-open{display:flex !important;position:fixed;left:0;top:0;bottom:0;width:252px;z-index:200;align-items:stretch;padding:max(20px,env(safe-area-inset-top)) 12px 20px;gap:4px;overflow-y:auto;animation:mSlide .22s ease-out}
+  #vRail.m-open .v-ri{width:auto;height:50px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:0 14px;border-radius:12px;color:#c8ceda}
+  #vRail.m-open .v-ri::after{content:attr(title);font:600 15px/1 'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;white-space:nowrap}
+  #vRail.m-open .v-ri.on{color:var(--v-gold)}
+  #vRail.m-open .v-ri.on::before{left:-12px}
+  @keyframes mSlide{from{transform:translateX(-100%)}to{transform:none}}
+}
+</style>
 </head>
 <body>
     <!-- ═══════════════════════════════════════════════════════════════
@@ -2538,11 +2550,12 @@ body{--v-pw:calc((100vw - 116px) / 2)}
         <div class="v-fill"></div>
         <button type="button" class="v-ri" onclick="document.getElementById('grpBtn').click()" title="그룹 설정 · 숨김 · 순서" aria-label="그룹 설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button>
     </nav>
+    <div class="m-scrim" id="mScrim" onclick="toggleMenu(false)"></div>
 
     <div class="header-fixed">
     <!-- v326 C안 머리줄: 방패 로고 + RHEAVISION 워드마크 | 업체관리 · (모듈 버튼) · AS 요청 | 거래처 · 데이터 · 로그아웃 · 이름표 -->
     <header class="v-head">
-        <div class="v-brand brand-home" onclick="goHomeRefresh()" title="처음 화면으로 새로고침" role="link" tabindex="0">
+        <div class="v-brand brand-home" onclick="brandTap()" title="처음 화면으로 새로고침" role="link" tabindex="0">
             <img class="v-logo" src="assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span>
         </div>
         <button type="button" class="v-np on" id="navOffice" onclick="goHomeRefresh()" title="처음 화면으로 새로고침"><img class="v-pi" src="assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></button>
@@ -2604,7 +2617,6 @@ body{--v-pw:calc((100vw - 116px) / 2)}
         </script>
         <div class="v-in">
             <div class="v-sec v-g" id="hfGroupBox"></div>
-            <button type="button" class="m-fold" onclick="toggleBandFold()" title="임대 여정 · 보관소" aria-label="임대 여정 · 보관소 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
             <span class="v-dv"></span>
             <div class="v-rh"><div class="v-sec" id="hfStageBox"></div></div>
             <span class="v-dv"></span>
@@ -6475,9 +6487,22 @@ function generateUniqueId() {
         }
         document.addEventListener('DOMContentLoaded', () => { let i = 0; try { i = parseInt(localStorage.getItem('rheaDetSplit'), 10) || 0; } catch (e) {} applyDetailSplit(i); });
 
-        function toggleBandFold() { // 폰: 임대 여정 · 보관소 줄을 버튼 하나로 열고 닫기
-            const b = document.getElementById('headerFilterRow'); if (b) b.classList.toggle('o-all');
+        function toggleMenu(open) { // 폰: 방패 로고를 누르면 왼쪽 메뉴가 슬라이드로 나옴(PC 왼쪽 메뉴를 그대로 씀)
+            const r = document.getElementById('vRail'), sc = document.getElementById('mScrim'); if (!r || !sc) return;
+            const o = open === undefined ? !r.classList.contains('m-open') : open;
+            r.classList.toggle('m-open', o); sc.classList.toggle('on', o);
         }
+        function brandTap() { if (window.matchMedia('(max-width:880px)').matches) toggleMenu(true); else goHomeRefresh(); }
+        document.addEventListener('DOMContentLoaded', () => { // 폰: 그룹 띠를 아래로 쓸면 임대 여정·보관소가 열리고 위로 쓸면 닫힘
+            const b = document.getElementById('headerFilterRow'), r = document.getElementById('vRail'); let x0 = 0, y0 = 0;
+            if (r) r.addEventListener('click', e => { if (e.target.closest('.v-ri')) toggleMenu(false); });
+            if (!b) return;
+            b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+            b.addEventListener('touchend', e => {
+                const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+                if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx) * 1.5 && window.matchMedia('(max-width:880px)').matches) b.classList.toggle('o-all', dy > 0);
+            }, { passive: true });
+        });
         function toggleDetailEnd() { // 한 번 더 누르면 종료 해제
             setDetailStatus(document.getElementById('detailStatusValue').value === '종료' ? '정상' : '종료');
         }
