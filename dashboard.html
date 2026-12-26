@@ -1638,7 +1638,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         }
     </style>
     <!-- 17차-5: 모험가(RPG) 모듈 — 업무 기능과 분리. 없어도 업체관리는 정상 -->
-    <link rel="stylesheet" href="rpg/rpg.css?v=463">
+    <link rel="stylesheet" href="rpg/rpg.css?v=464">
     <link rel="stylesheet" href="photo/photo.css?v=417">
     <style id="v326-ui">
     /* ===================== v326 C안: 머리줄 · 왼쪽 레일 · 상단 띠 (시안 업체관리) =====================
@@ -2603,6 +2603,7 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 #detailModal.v-panel .as-thread{flex:1; gap:0; min-height:60px; padding:6px 18px 0; overflow-y:auto}
 #detailModal.v-panel .as-entry{flex:none; padding:0 0 18px 22px; border:0; border-radius:0; background:none; box-shadow:none}
 #detailModal.v-panel .as-entry::before{content:''; position:absolute; left:0; top:5px; width:9px; height:9px; border-radius:50%; background:#b9bbc0}
+#detailModal.v-panel .as-entry:last-child::before{background:#f4ad72} /* v464: 가장 최근 이력 = 파스텔 주황 점 */
 #detailModal.v-panel .as-entry::after{content:''; position:absolute; left:4px; top:20px; bottom:-3px; width:1px; background:var(--c-line2)}
 #detailModal.v-panel .as-entry:last-child::after{display:none}
 #detailModal.v-panel .as-entry .meta{gap:8px; margin-bottom:4px; padding-right:48px}
@@ -2662,7 +2663,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 #detailModal.v-panel .as-date-row .rp-stage-btn{padding:0 8px}
 }
 </style>
-<link rel="stylesheet" href="assets/rhea-head.css?v=463">
+<link rel="stylesheet" href="assets/rhea-head.css?v=464">
 </head>
 <body>
     <!-- ═══════════════════════════════════════════════════════════════
@@ -8156,6 +8157,7 @@ function vUl(n) {
     u.style.transition = ''; requestAnimationFrame(() => { u.style.left = x + 'px'; u.style.width = w + 'px'; });
     try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
 }
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => vUl()); // v464: 글꼴이 늦게 뜨면 밑줄 다시 맞춤
 window.addEventListener('load', () => { vUl(); const a = document.getElementById('asPanel'); if (a) new MutationObserver(() => vUl()).observe(a, { attributes: true, attributeFilter: ['class'] }); });
 </script>
 <script>

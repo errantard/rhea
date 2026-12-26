@@ -262,6 +262,7 @@
         u.style.transition = ''; requestAnimationFrame(() => { u.style.left = x + 'px'; u.style.width = w + 'px'; });
         try { sessionStorage.setItem('rvUl', JSON.stringify({ x, w })); } catch (e) { }
     }
+    if (document.fonts) document.fonts.addEventListener('loadingdone', () => vUl()); // 글꼴이 늦게 뜨면 밑줄 다시 맞춤
     function render() {
         if (!ready) return;
         document.body.classList.toggle('m', isMobile());
