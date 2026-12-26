@@ -300,7 +300,7 @@
             <a class="v-ri" href="${DASH}" title="설정 (업체관리에서)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
         </nav>
         <header class="v-head">
-            <a class="v-brand" href="${DASH}" title="업체관리로"><img class="v-logo" src="../assets/logo-shield.png" alt=""><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
+            <a class="v-brand" href="${DASH}" title="업체관리로"><span class="v-emb"><img class="v-logo" src="../assets/logo-shield.png?v=461" alt=""><span class="v-sheen"></span></span><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
             <a class="v-np" href="${DASH}"><img class="v-pi" src="../assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
             <span class="v-np on"><img class="v-pi" src="hd.png?v=390" alt="" width="28" height="28"><span class="v-lb">일정관리</span></span>
             ${isMobile() ? '' : `<a class="v-np" href="${DASH}#partners" title="거래처 수첩 (업체관리에서 열려요)"><img class="v-pi" src="../assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></a>`}
