@@ -212,6 +212,8 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 
 .zb.zn.hd b{font-weight:800}
 .zb.zn.hd b.rd{color:#dc2626}
+/* 폰에서만 쓰는 머리줄 그림 아이콘 (PC는 선 아이콘) */
+.v-head .v-pim{display:none}
 /* v462: 폰 머리줄 — 업체관리 폰 머리줄과 같은 높이·로고 크기, 메뉴는 그림만 */
 @media (max-width:880px){
   body.v-pc .v-head{height:56px;gap:6px;padding:0 8px 0 12px}
@@ -220,6 +222,8 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
   body.v-pc .v-head .v-wm b{font-size:15px}body.v-pc .v-head .v-wm i{font-size:7px;letter-spacing:.39em}
   body.v-pc .v-head .v-np{width:40px;height:40px;padding:0;justify-content:center}
   body.v-pc .v-head .v-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.v-pc .v-head .v-pi{display:none}
+  body.v-pc .v-head .v-pim{display:block;width:28px;height:28px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   body.v-pc .v-head :is(.v-sp,.sc-sync,.v-vl,.v-me){display:none}
 }
 @media (max-width:380px){body.v-pc .v-head .v-wm{display:none}}

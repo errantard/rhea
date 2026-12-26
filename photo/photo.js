@@ -291,7 +291,7 @@
     function entryHtml(cid, mid) {
         if (!mid) return '';
         const list = loaded ? ofMemo(cid, mid) : [];
-        const add = (list.length < LIMIT.as) ? `<span class="rp-add" title="사진 넣기 (${list.length}/${LIMIT.as})" onclick="RheaPhoto.addTo('${esc(mid)}')">📷</span>` : '';
+        const add = (list.length < LIMIT.as) ? `<span class="rp-add" title="사진 넣기 (${list.length}/${LIMIT.as})" onclick="RheaPhoto.addTo('${esc(mid)}')"><i class="emo-cam">📷</i></span>` : '';
         const thumbs = list.map((r, i) =>
             `<button type="button" class="rp-th" data-tp="${esc(r.thumb_path)}" onclick="RheaPhoto.open('${esc(cid)}','${esc(mid)}',${i})" title="사진 크게 보기"></button>`).join('');
         return `${add}<div class="rp-strip"${list.length ? '' : ' hidden'}>${thumbs}</div>`;
@@ -317,7 +317,7 @@
         const guest = !!(cfg && cfg.isGuest && cfg.isGuest());
         pill.hidden = !loaded || (guest && !n);
         pill.classList.toggle('on', n > 0);
-        pill.textContent = n ? '📷 ' + n : '📷';
+        pill.innerHTML = '<i class="emo-cam">📷</i>' + (n ? ' ' + n : '');   // PC는 CSS가 선 아이콘으로 바꿈
         pill.title = n ? `기기 사진 ${n}장 보기` : `기기 사진 넣기 (명판·설치 모습 · ${LIMIT.device}장까지)`;
     }
     const devCount = (pid) => { const cid = $('#detailTargetId').value; return loaded ? ofDev(cid, pid).length : 0; };
@@ -407,7 +407,7 @@
     function renderStaged() {
         const box = $('#rpStaged');
         const btn = $('#rpStageBtn');
-        if (btn) { btn.textContent = `📷 ${staged.length}/${LIMIT.as}`; btn.classList.toggle('on', staged.length > 0); }
+        if (btn) { btn.innerHTML = `<i class="emo-cam">📷</i> ${staged.length}/${LIMIT.as}`; btn.classList.toggle('on', staged.length > 0); }
         if (!box) return;
         box.hidden = !staged.length;
         box.innerHTML = staged.map((s, i) =>

@@ -76,10 +76,11 @@ function rpgTierColor(key) {
     if (key === 'crook') return '#C08A55';
     const t = rpgTierOf(key); return t ? t.color : '#F2C94C';
 }
-// 이름표 메달 (A안 + 롤오버: 테두리 빛 + 무기 효과)
+// 이름표 메달: 바깥 금색 고리 = 다음 레벨까지 쌓인 경험치 · 안쪽 테두리 = 무기 등급색 · 올리면 무기 효과
 function rpgBadgeIcon() {
-    const k = rpgCurrentIcon();
-    return `<span class="up-ic" style="--tc:${rpgTierColor(k)}">${rpgFxIcon(k)}</span>`;
+    const k = rpgCurrentIcon(), pct = Math.round((rpgExp() % RPG_EXP.perLv) / RPG_EXP.perLv * 100);
+    const ring = `<svg class="up-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="t" cx="24" cy="24" r="22"/>${pct ? `<circle class="p" cx="24" cy="24" r="22" pathLength="100" stroke-dasharray="${pct} 100"/>` : ''}</svg>`;
+    return `<span class="up-ic" style="--tc:${rpgTierColor(k)}" data-exp="${pct}">${ring}${rpgFxIcon(k)}</span>`;
 }
 function rpgExp() { return (rpgState.exp || 0) + (isAdminUser() ? RPG_EXP.masterBase : 0); }
 function rpgLevel() { return Math.floor(rpgExp() / RPG_EXP.perLv); }
@@ -334,6 +335,7 @@ window.RheaRPG = {
     badgeIcon: rpgBadgeIcon,                         // 17차-6: 이름표 메달 html
     currentIcon: rpgCurrentIcon,                     // 지금 장착한 아이콘 키 (AS메모에 같이 저장)
     roleText: () => `${rpgTitle(rpgLevel())} Lv.${rpgLevel()}`, // 이름표 "칭호 Lv.N"
+    level: () => rpgLevel(),                         // 관리자 이름표 "마스터 · Lv.N"
     ensureDefs: rpgInjectDefs,
     openArmory: () => (typeof openArmory === 'function' ? openArmory() : null),
     openWall: rpgOpenWall, openGames: rpgOpenGames, // 23차

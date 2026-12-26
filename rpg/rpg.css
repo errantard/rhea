@@ -15,6 +15,19 @@
 .user-profile:hover .up-ic { transform: scale(1.05);
     box-shadow: 0 0 0 2px #0A1729, 0 4px 10px rgba(0,0,0,.45), 0 0 14px 3px color-mix(in srgb, var(--tc, #F2C94C) 75%, transparent), 0 0 26px 6px color-mix(in srgb, var(--tc, #F2C94C) 35%, transparent); }
 .user-profile .up-role { margin-left: 4px; }
+.up-ring { display: none; }
+/* 업체관리 PC 머리줄: 48px 메달 — 금색 경험치 고리 + 무기 */
+@media (min-width: 881px) {
+    .v-head .user-profile .up-ic { width: 48px; height: 48px; margin: 0; border: 0; background: none; box-shadow: none; }
+    .v-head .user-profile .up-ic::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #7389ae, #25375a); border: 1px solid var(--tc, #c9a96e); }
+    .v-head .user-profile:hover .up-ic { transform: scale(1.06); box-shadow: none; }
+    .v-head .user-profile .up-ic > :not(.up-ring) { position: relative; z-index: 1; }
+    .v-head .user-profile .up-ring { display: block; position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 3; }
+    .v-head .user-profile .up-ring .t { stroke: #3a3426; }
+    .v-head .user-profile .up-ring .p { stroke: #e5c88b; stroke-linecap: round; }
+    .v-head .user-profile .up-ic .rpg-ic { width: 36px; height: 36px; }
+    .v-head .user-profile .up-ic .rb-frame { width: 36px; height: 36px; }
+}
 .user-profile .up-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rpg-av { --tc: #F2C94C; border-color: var(--tc) !important; }
 .as-entry .author .as-ic { width: 15px; height: 15px; vertical-align: -3px; margin-right: 2px; }
