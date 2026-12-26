@@ -1,0 +1,141 @@
+/* v465: 일정관리 PC 화면(body.v-pc) — 업체관리(v463)와 같은 계열. 일정 페이지만 불러옴(출장비와 분리) */
+body.v-pc{
+  --c-pg:#f7f7f5; --c-card:#fdfdfc; --c-soft:#f3f3f0; --c-line:#e7e6e2; --c-line2:#dcdbd6;
+  --c-ink:#23262d; --c-sub:#646a74; --c-navy:#2f4a6d; --c-navy-bg:#edf2fa; --c-navy-line:#bfcde4;
+  --c-as:#b8452f; --c-gold:#c9a96e; --c-sel:#f8f2e4; --c-row:#edece8;
+  background:var(--c-pg); color:var(--c-ink)}
+body.v-pc .v-top{background:none}
+body.v-pc .ico{width:16px; height:16px; flex:none}
+
+/* ── 라벨 탭 (업체관리 그룹 탭과 같은 값) · 일정 현황 칩 (= 임대 여정) ── */
+body.v-pc .sc-tabrow{position:relative; z-index:2; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; box-sizing:border-box; height:57px; margin:0 0 -1px; padding:16px 20px 0}
+body.v-pc .sc-tabs{display:flex; align-items:flex-end; gap:4px; height:41px}
+body.v-pc .sc-tb{display:inline-flex; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; width:92px; height:34px; margin:0 0 1px; padding:0; border:1px solid var(--c-line); border-bottom:0; border-radius:10px 10px 0 0; background:#edece7; color:#575d67; font-size:13px; font-weight:600}
+body.v-pc .sc-tb:hover{background:#e6e5df; color:var(--c-ink)}
+body.v-pc .sc-tb b{font-size:13px; font-weight:700; font-variant-numeric:tabular-nums}
+body.v-pc .sc-tb.on{position:relative; height:41px; margin:0; background:var(--c-card); color:var(--c-ink); font-weight:700}
+body.v-pc .sc-tb.on::before{content:''; position:absolute; left:10px; right:10px; top:-1px; height:3px; border-radius:0 0 3px 3px; background:var(--c-gold)}
+body.v-pc .sc-tb.on b{color:var(--c-navy)}
+body.v-pc .sc-sum{display:flex; align-self:flex-start; align-items:center; gap:6px; height:32px}
+body.v-pc .sc-sum em{margin-right:4px; color:var(--c-sub); font-size:12px; font-style:normal; font-weight:600}
+body.v-pc .sc-sum span{display:inline-flex; align-items:center; gap:7px; box-sizing:border-box; height:32px; padding:0 12px; border:1px solid var(--c-line); border-radius:8px; background:var(--c-card); font-size:13px; font-weight:600; white-space:nowrap}
+body.v-pc .sc-sum b{color:var(--c-navy); font-weight:700; font-variant-numeric:tabular-nums}
+
+/* ── 배치: 달력 카드 | 날짜 미정 패널 ── */
+body.v-pc .sc-main{display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-rows:minmax(0,1fr); gap:20px; box-sizing:border-box; height:calc(100vh - 120px); padding:0 20px 16px}
+@media (max-width:1600px){ body.v-pc .sc-main{grid-template-columns:minmax(0,1fr) 270px; gap:14px} }
+body.v-pc .sc-right{gap:0; overflow:hidden; border:1px solid var(--c-line); border-radius:0 14px 14px 14px; background:var(--c-card)}
+
+/* ── 도구줄: 날짜 이동 + 단추 (보기를 바꿔도 자리 고정) ── */
+body.v-pc .sc-tool{display:flex; flex:none; align-items:center; gap:8px; padding:12px 14px}
+body.v-pc .sc-tool .sc-wk{gap:8px}
+body.v-pc .sc-tool .sc-wk b{width:170px; padding:0; color:var(--c-ink); font-size:18px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums}
+body.v-pc .sc-tool .nb{display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; height:40px; padding:0 14px; border:1px solid var(--c-line2); border-radius:8px; background:var(--c-card); color:var(--c-ink); font-size:13px; font-weight:600}
+body.v-pc .sc-tool .nb:hover{border-color:var(--c-gold)}
+body.v-pc .sc-tool .nb .ico{color:var(--c-sub)}
+body.v-pc .sc-tool .nb.ar{width:40px; padding:0}
+body.v-pc .sc-tool .nb.gold{border-color:var(--c-navy); background:var(--c-navy); color:#fff; font-weight:700}
+body.v-pc .sc-tool .nb.gold .ico{color:#fff}
+body.v-pc .sc-tool .inv{visibility:hidden}
+
+/* ── 달력 = 표: 회색 머리줄 + 가는 선 ── */
+body.v-pc .sc-weeks, body.v-pc .sc-board{gap:0}
+body.v-pc .sc-board{grid-template-columns:repeat(var(--cols,5), minmax(150px,1fr)); overflow:auto hidden}
+body.v-pc .sc-day{border:0; border-right:1px solid var(--c-row); border-radius:0; background:var(--c-card); box-shadow:none}
+body.v-pc .sc-day:last-child{border-right:0}
+body.v-pc .sc-dh{gap:6px; box-sizing:border-box; height:37px; padding:0 8px 0 12px; border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line); background:var(--c-soft)}
+body.v-pc .sc-dw{padding:0; background:none; color:var(--c-sub); font-size:12px; font-weight:600}
+body.v-pc .sc-dd{font-size:14px; font-weight:800}
+body.v-pc .sc-hol{color:var(--c-as); font-size:11px}
+body.v-pc .sc-day.hol .sc-dw, body.v-pc .sc-day.hol .sc-dd{background:none; color:var(--c-as)}
+body.v-pc .sc-tchip{padding:1px 8px; border-radius:999px; background:var(--c-gold); color:#fff; font-size:11px}
+body.v-pc .sc-cnt{color:var(--c-sub); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums}
+body.v-pc .sc-dmap, body.v-pc .sc-plus{display:inline-grid; flex:none; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:6px; background:none; color:var(--c-sub)}
+body.v-pc .sc-dmap:hover, body.v-pc .sc-plus:hover{background:#e6e5df; color:var(--c-ink)}
+body.v-pc .sc-dmap .ico, body.v-pc .sc-plus .ico{width:15px; height:15px}
+body.v-pc .sc-day.today{border:0; border-right:1px solid var(--c-row); background:#fefcf6}
+body.v-pc .sc-day.today:last-child{border-right:0}
+body.v-pc .sc-day.today .sc-dh{background:var(--c-sel); box-shadow:inset 0 3px 0 var(--c-gold)}
+body.v-pc .sc-day.today .sc-dw{background:none; color:var(--c-ink)}
+body.v-pc .sc-day.over{background:var(--c-navy-bg)}
+@media (max-width:1500px){ body.v-pc .sc-dh{gap:4px; padding:0 4px 0 8px} body.v-pc .sc-dh .sc-tchip{display:none} }   /* 좁은 창: 금색 머리줄로 '오늘' 표시 충분 */
+body.v-pc .sc-db{gap:0; padding:0}
+body.v-pc .sc-dempty{margin:10px; padding:14px 0; border:0; color:#b3b7bf; font-size:12px}
+
+/* ── 업무 = 표의 줄. 팀 색은 왼쪽 선과 번호에만 ── */
+body.v-pc .sc-grp{position:relative; padding:0; border:0; border-radius:0; background:none}
+body.v-pc .sc-grp:not(.g-N)::before{content:''; position:absolute; left:0; top:0; bottom:0; z-index:1; width:3px; background:var(--c)}
+body.v-pc .sc-gh{gap:6px; padding:7px 12px 1px; color:var(--c-sub); font-size:11.5px; font-weight:600}
+body.v-pc .sc-gl{padding:0; border-radius:0; background:none; color:var(--c); font-size:12px; font-weight:800}
+body.v-pc .sc-card{margin:0; padding:8px 10px 8px 12px; border:0; border-bottom:1px solid var(--c-row); border-radius:0; background:transparent}
+body.v-pc .sc-card:hover{border-color:var(--c-row); background:#f6f5f1}
+body.v-pc .sc-card .l1{gap:6px}
+body.v-pc .sc-card .gl2{box-sizing:border-box; min-width:24px; padding:0 3px; border:1px solid var(--c); border-radius:5px; background:none; color:var(--c); font-size:11px; font-weight:700; line-height:16px; text-align:center}
+body.v-pc .sc-card .nm{color:var(--c-ink); font-size:14px; font-weight:700}
+body.v-pc .sc-card .l2{margin-top:3px; color:var(--c-sub); font-size:12px}
+body.v-pc .sc-card .l2 .jb{color:#575d67; font-size:12px}
+body.v-pc .sc-card .l2 .mt{color:var(--c-navy); font-weight:700}
+body.v-pc .sc-card .tg.ty{box-sizing:border-box; min-width:36px; padding:0 5px; border:1px solid var(--c-line2); border-radius:6px; background:var(--c-card); color:#575d67; font-size:11px; font-weight:600; line-height:16px; text-align:center}
+body.v-pc .sc-card .tg.ty.k-in{border-color:var(--c-navy-line); background:var(--c-navy-bg); color:var(--c-navy)}
+body.v-pc .sc-card .tg.ty.k-as{border-color:#ebc6be; background:#fbeae6; color:var(--c-as)}
+
+/* ── 완료 = 번호 자리에 초록 ✓ · 글자만 연하게 (흐림·취소선 없음) ── */
+body.v-pc .okc{display:inline-grid; flex:none; place-items:center; width:24px; height:18px; border-radius:5px; background:#e2f0e6; color:#2f7d50}
+body.v-pc .okc .ico{width:13px; height:13px; stroke-width:3}
+body.v-pc .st-done .nm{color:#8a8f98; font-weight:600; text-decoration:none}
+body.v-pc .sc-card.st-done .l2, body.v-pc .sc-card.st-done .l2 .jb, body.v-pc .sc-card.st-done .l2 .mt{color:#a9adb5}
+body.v-pc .sc-card.st-done .tg.ty{border-color:var(--c-line); background:none; color:#a9adb5}
+
+/* ── 출발 전 챙길 것 · 잊지 말 것 ── */
+body.v-pc .sc-ck{border-bottom:1px solid var(--c-row); background:#fbf8ef}
+body.v-pc .sc-ck > button, body.v-pc .sc-ck .t{color:#8a6f3e}
+body.v-pc .sc-ck .ico{width:15px; height:15px}
+body.v-pc .sc-ck .bar{background:#e6dcc3}
+body.v-pc .sc-ck .bar i{background:#6f9b6c}
+body.v-pc .sc-memo{flex:none; box-sizing:border-box; min-height:40px; padding:5px 16px; border:0; border-top:1px solid var(--c-line); border-radius:0; background:var(--c-card); box-shadow:none}
+body.v-pc .sc-memo h4{display:flex; align-items:center; gap:6px; color:var(--c-ink); font-size:13px; font-weight:700}
+body.v-pc .sc-memo h4 .ico{color:var(--c-sub)}
+body.v-pc .mi{border-color:var(--c-line); border-radius:8px; background:var(--c-card); font-size:13px}
+body.v-pc .mi-add{border:0; background:none; color:var(--c-sub); font-size:12px; font-weight:600}
+
+/* ── 날짜 미정 = 업체 상세창처럼 그림 띠 + 흰 카드 ── */
+body.v-pc .sc-pool{overflow:hidden; border:1px solid var(--c-line); border-radius:14px; background:var(--c-card); box-shadow:none}
+body.v-pc .sc-pool.over{border-color:var(--c-gold); box-shadow:0 0 0 3px rgba(201,169,110,.3)}
+body.v-pc .sc-ph{padding:0; border-bottom:1px solid var(--c-line)}
+body.v-pc .sc-phero{position:relative; isolation:isolate; box-sizing:border-box; height:104px; overflow:hidden; padding:24px 18px 0; background:linear-gradient(180deg,#141d2b,#0e1622); color:#fff}
+body.v-pc .sc-phero::before{content:''; position:absolute; inset:0; z-index:-1; background:url(../assets/band-ride.webp) right 28%/cover no-repeat; -webkit-mask-image:linear-gradient(90deg,transparent 12%,rgba(0,0,0,.5) 45%,#000 80%); mask-image:linear-gradient(90deg,transparent 12%,rgba(0,0,0,.5) 45%,#000 80%)}
+body.v-pc .sc-phero h3{display:flex; align-items:center; gap:10px; color:#fff; font-size:21px; font-weight:800; text-shadow:0 1px 6px rgba(0,0,0,.6)}
+body.v-pc .sc-phero h3 small{box-sizing:border-box; height:24px; margin:0; padding:0 9px; border:1px solid rgba(255,255,255,.24); border-radius:999px; background:rgba(255,255,255,.12); color:#e9edf5; font-size:12px; font-weight:700; line-height:22px}
+body.v-pc .sc-phero p{margin-top:7px; color:#c6cedc; font-size:12.5px; text-shadow:0 1px 6px rgba(0,0,0,.7)}
+body.v-pc .sc-ptools{gap:6px; margin:0; padding:12px 14px}
+body.v-pc .sc-psearch{display:flex; align-items:center; gap:8px; height:40px; border:1px solid var(--c-line2); border-radius:8px; background:var(--c-card); color:var(--c-sub); font-size:13px}
+body.v-pc .sc-ptools .sc-pbtn{display:inline-flex; flex:1 1 0; align-items:center; justify-content:center; gap:5px; height:32px; padding:0 10px; border:1px solid var(--c-line2); border-radius:8px; background:var(--c-card); color:var(--c-ink); font-size:12px; font-weight:600}
+body.v-pc .sc-ptools .sc-psort{margin-left:0}
+body.v-pc .sc-ptools .sc-pbtn .ico{width:14px; height:14px; color:var(--c-sub)}
+body.v-pc .sc-plist{padding:0}
+body.v-pc .sc-reg{margin:0; padding:7px 14px; border-bottom:1px solid var(--c-line); background:var(--c-soft); color:var(--c-sub); font-size:12px; font-weight:600}
+body.v-pc .sc-plist .sc-reg:not(:first-child){margin-top:-1px; border-top:1px solid var(--c-line)}
+body.v-pc .sc-pi{margin:0; padding:9px 12px 9px 0; border:0; border-bottom:1px solid var(--c-row); border-radius:0; background:transparent}
+body.v-pc .sc-pi:hover{background:#f6f5f1}
+body.v-pc .sc-pi .mpk{padding:0 6px 0 14px}
+body.v-pc .sc-pi .nm{font-size:14px; font-weight:700}
+body.v-pc .sc-pi .tg.ty{padding:0 5px; border:1px solid var(--c-line2); border-radius:6px; background:var(--c-card); color:#575d67; font-size:11px; font-weight:600; line-height:16px}
+body.v-pc .sc-pi .tg.ty.k-in{border-color:var(--c-navy-line); background:var(--c-navy-bg); color:var(--c-navy)}
+body.v-pc .sc-pi .tg.ty.k-as{border-color:#ebc6be; background:#fbeae6; color:var(--c-as)}
+body.v-pc .sc-pmap{padding:12px 14px 6px; border-top:1px solid var(--c-line)}
+body.v-pc .sc-pmap .sc-pbtn{display:inline-flex; align-items:center; justify-content:center; gap:6px}
+body.v-pc .sc-pbtn.map{height:40px; border:0; border-radius:8px; background:var(--c-navy); color:#fff; font-size:13px; font-weight:700}
+body.v-pc .sc-phint{padding:4px 14px 10px; border:0}
+
+/* ── 월간도 같은 표 모양 ── */
+body.v-pc .sc-month{border:0; border-radius:0; background:var(--c-card)}
+body.v-pc .mo-top{padding:6px 16px; border-top:1px solid var(--c-line); border-bottom:0; color:var(--c-sub); font-size:12px}
+body.v-pc .mo-wk{border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line); background:var(--c-soft)}
+body.v-pc .mo-wk span{color:var(--c-sub); font-weight:600}
+body.v-pc .mo-c{border-color:var(--c-row)}
+body.v-pc .mo-c.out{background:#f7f7f4}
+body.v-pc .mo-c.today{background:#fefcf6; box-shadow:inset 0 3px 0 var(--c-gold)}
+body.v-pc .mo-c.over{background:#fff6d9; box-shadow:inset 0 0 0 2px var(--c-gold)}
+body.v-pc .mo-it.st-done{border-color:var(--c-line); border-left-color:#8fc3a2; background:var(--c-card)}
+body.v-pc .mo-it.st-done .nm::before{content:'✓ '; color:#2f7d50; font-weight:800}
+body.v-pc .mo-it.st-done .mo-k{background:#d8dade}

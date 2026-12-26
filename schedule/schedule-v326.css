@@ -1,4 +1,4 @@
-/* v326 7단계: 주간일정 PC 화면 — 업체관리와 같은 머리줄·왼쪽 레일·상단 띠 + 아이보리 보드 (폰 화면은 그대로) */
+/* v326 7단계: PC 머리줄·왼쪽 레일(일정·출장비 공용) + 출장비 상단 띠 + 일정 폰 화면·일정 창. 일정 PC 달력은 schedule-pc.css (v465) */
 :root{--v-gold:#c9a468;--v-navy:#0a121f}
 .v-head { display: flex; align-items: center; gap: 12px; height: 64px; flex: none; margin-left: -60px; padding: 0 20px 0 16px; background: var(--v-navy); border-bottom: 1px solid #2a303e; color: #e9edf5; }
 .v-brand { display: flex; align-items: center; gap: 12px; width: 220px; flex: none; cursor: pointer; }
@@ -40,19 +40,6 @@ body.v-pc .v-band{margin:18px 22px 0 20px}
 .v-bin .sc-wk b{font-size:20px;font-weight:700;color:#fff}
 .v-bin .nb{height:36px;border-radius:999px;border:1px solid rgba(201,164,104,.4);background:rgba(255,255,255,.04)}
 .v-bin .nb.gold{background:linear-gradient(180deg,#e8cc8a,#cba45a);border-color:#c39c52;color:#1f2433}
-.v-bin .sc-stat{gap:22px;font-size:12px;color:#a9b0bf;margin-left:8px}
-.v-bin .sc-stat span{display:grid;text-align:center;gap:2px}
-.v-bin .sc-stat b{font-size:22px;margin:0;color:#fff;line-height:1}
-/* 보드 */
-body.v-pc .sc-main{height:calc(100vh - 184px);padding:14px 22px 14px 20px;gap:14px}
-body.v-pc .sc-pool,body.v-pc .sc-day,body.v-pc .sc-memo{background:#fbf9f3;border:1px solid #e6e1d4;border-radius:14px;box-shadow:0 2px 10px rgba(60,50,20,.06)}
-body.v-pc .sc-pool.over,body.v-pc .sc-day.over{border-color:#c39c52}
-body.v-pc .sc-day.today{border:2px solid #c9a468}
-body.v-pc .sc-dh,body.v-pc .sc-ph{background:transparent;border-bottom:1px solid #eee9dc}
-body.v-pc .sc-day.today .sc-dw{background:#c9a468;color:#1f2433}
-body.v-pc .sc-card,body.v-pc .sc-pi{background:#fff;border-color:#e6e1d4;border-radius:10px}
-body.v-pc .sc-card:hover{border-color:#c9a468}
-body.v-pc .sc-weeks,body.v-pc .sc-board{gap:14px}
 @media (max-width:1180px){body.v-pc{padding-left:0}body.v-pc .v-head{margin-left:0}.v-rail{display:none}}   /* v462: 레일이 없으면 머리줄도 당기지 않음 */
 body.v-pc .v-band,body.v-pc .v-top{overflow:visible}
 
@@ -92,33 +79,8 @@ body.v-pc {
     --k-in:#4b6fb5; --k-as:#c0573b; --k-rt:#3f8f8a; --k-vi:#8a6bb0; --k-et:#7b8494;
     --ok:#4f8f5e; --hold:#b8596a; --ink:#25262b; --muted:#7b7d84; --soft:#9a9ca3;
 }
-body.v-pc .sc-grp { border-left-width: 3px; border-radius: 4px 10px 10px 4px; padding: 6px 6px 6px 8px; }
-body.v-pc .sc-gh { font-size: 11.5px; font-weight: 600; color: #6b6d74; padding: 2px 2px 6px; }
-body.v-pc .sc-gl { border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
-body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #ebe6d8; border-radius: 10px; padding: 8px 10px; }
-body.v-pc .sc-card .nm, body.v-pc .sc-pi .nm { font-weight: 700; }
-body.v-pc .sc-card .gl2 { border-radius: 5px; font-size: 11px; font-weight: 700; }
-body.v-pc .sc-card .l2 .mt { color: #55575d; font-weight: 600; }
 body.v-pc .tg { border-radius: 5px; font-weight: 600; }
-body.v-pc .tg.ty { background: #f1eee5; border-color: transparent; color: #5d5f66; }
-body.v-pc .tg.ty.dn { background: #e8f1ea; color: #4f8f5e; border-color: transparent; }
 body.v-pc .tg.pt { background: #ece8dc; color: #5d5f66; }
-body.v-pc .st-done { background: #fff; opacity: .6; }
-body.v-pc .st-done .nm { color: #8d8f95; text-decoration: line-through; text-decoration-color: #b9bcc4; }
-body.v-pc .sc-ck { background: #f4f0e4; border-bottom-color: #e6e1d4; }
-body.v-pc .sc-ck > button { color: #8a6f3e; }
-body.v-pc .sc-ck .t { color: #8a6f3e; }
-body.v-pc .sc-ck .bar { background: #e6dcc3; }
-body.v-pc .sc-ck .bar i { background: #6f9b6c; }
-body.v-pc .sc-dw { background: #2b3243; }
-body.v-pc .sc-pi { border-style: dashed; border-color: #d6d0c0; }
-/* v346: 배경 톤을 업체관리와 같게 (따뜻한 아이보리 바탕 + 아이보리 카드, 시안 색) */
-body.v-pc { background: #fff; }
-body.v-pc .sc-pool, body.v-pc .sc-day, body.v-pc .sc-memo { background: #fbf9f3; border-color: #e6e1d4; box-shadow: 0 2px 10px rgba(60,50,20,.06); }
-body.v-pc .sc-dh, body.v-pc .sc-ph { border-bottom-color: #eee9dc; }
-body.v-pc .sc-card, body.v-pc .sc-pi { border-color: #e6e1d4; background: #fff; }
-body.v-pc .sc-ck { background: #f4f1e8; }
-body.v-pc .st-done { background: #fbf9f3; }
 
 /* v341: 일정에도 AS 요청 버튼 · 머리줄 간격 절반 */
 .v-head { gap: 6px; }
@@ -141,8 +103,6 @@ body.v-pc .st-done { background: #fbf9f3; }
 .v-head .v-np:hover { background: transparent; }
 .v-head .v-np.as.active { box-shadow: none; }
 .v-rail { border-right-color: rgba(201,164,104,.32); }
-/* 카드 오른쪽 꼬리표(AS·설치·회수·완료…) 폭 통일 */
-body.v-pc .sc-card .tg.ty{min-width:42px;box-sizing:border-box;text-align:center;padding:0 4px}
 
 /* v405: 띠 오른쪽 장식 없앰 */
 body.v-pc .v-bin{padding-right:28px}
@@ -211,5 +171,3 @@ body.v-pc{--k-mv:#7a86b8}
 @keyframes rqb{0%,100%{color:#d6b46a}50%{color:#fff}}
 @media (prefers-reduced-motion:no-preference){.rq{animation:rqb 4s ease-in-out infinite}}
 
-body.v-pc .st-done.nr{opacity:1}
-body.v-pc .sc-card.st-done.nr .l1,body.v-pc .sc-card.st-done.nr .l2>:not(.rg),body.v-pc .sc-card.st-done.nr .l2>.rg:not(:has(.rq)),body.v-pc .mo-it.st-done.nr>:not(.rq){opacity:.6}

@@ -25,8 +25,6 @@ button { cursor: pointer; }
 .nb:hover { background: rgba(255,255,255,.1); }
 .nb.gold { background: var(--gold); color: var(--ink); border-color: var(--gold); }
 .nb.gold:hover { background: var(--gold-hi); }
-.sc-stat { display: flex; gap: 12px; font-size: 13px; color: #9FB0C4; white-space: nowrap; }
-.sc-stat b { color: #fff; font-size: 14.5px; margin-left: 3px; }
 .sc-sp { flex: 1; }
 .sc-sync { font-size: 12.5px; font-weight: 700; color: #7EE0B0; white-space: nowrap; min-width: 64px; text-align: right; }
 .sc-sync.busy { color: #F3D68C; }
@@ -34,8 +32,7 @@ button { cursor: pointer; }
 
 .sc-main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; padding: 12px 16px; height: calc(100vh - 57px); }
 .sc-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-@media (max-width: 1600px) { .sc-main { grid-template-columns: 240px minmax(0, 1fr); padding: 10px 12px; gap: 10px; } .sc-board { gap: 8px; } .sc-hrow { gap: 10px; padding: 0 14px; } .sc-stat { gap: 9px; } }
-@media (max-width: 1280px) { .sc-stat { display: none; } }
+@media (max-width: 1600px) { .sc-main { grid-template-columns: 240px minmax(0, 1fr); padding: 10px 12px; gap: 10px; } .sc-board { gap: 8px; } .sc-hrow { gap: 10px; padding: 0 14px; } }
 .sc-weeks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .sc-weeks .sc-board { flex: 1 1 0; }
 .sc-board { display: grid; gap: 10px; flex: 1; min-height: 0; grid-template-columns: repeat(var(--cols, 5), minmax(190px, 1fr)); overflow-x: auto; }
