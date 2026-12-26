@@ -53,7 +53,7 @@ body.v-pc .sc-day.today .sc-dw{background:#c9a468;color:#1f2433}
 body.v-pc .sc-card,body.v-pc .sc-pi{background:#fff;border-color:#e6e1d4;border-radius:10px}
 body.v-pc .sc-card:hover{border-color:#c9a468}
 body.v-pc .sc-weeks,body.v-pc .sc-board{gap:14px}
-@media (max-width:1180px){body.v-pc{padding-left:0}.v-rail{display:none}}
+@media (max-width:1180px){body.v-pc{padding-left:0}body.v-pc .v-head{margin-left:0}.v-rail{display:none}}   /* v462: 레일이 없으면 머리줄도 당기지 않음 */
 body.v-pc .v-band,body.v-pc .v-top{overflow:visible}
 
 /* ===== v326 폰 (v-pc 아닐 때): 제미나이 시안 02 모양 — 구성·자리는 그대로, 색·카드만 ===== */

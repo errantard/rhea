@@ -212,3 +212,14 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 
 .zb.zn.hd b{font-weight:800}
 .zb.zn.hd b.rd{color:#dc2626}
+/* v462: 폰 머리줄 — 업체관리 폰 머리줄과 같은 높이·로고 크기, 메뉴는 그림만 */
+@media (max-width:880px){
+  body.v-pc .v-head{height:56px;gap:6px;padding:0 8px 0 12px}
+  body.v-pc .v-head .v-brand{width:auto;gap:8px;margin:0 auto 0 0}
+  body.v-pc .v-head .v-logo{height:34px}
+  body.v-pc .v-head .v-wm b{font-size:15px}body.v-pc .v-head .v-wm i{font-size:7px;letter-spacing:.39em}
+  body.v-pc .v-head .v-np{width:40px;height:40px;padding:0;justify-content:center}
+  body.v-pc .v-head .v-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.v-pc .v-head :is(.v-sp,.sc-sync,.v-vl,.v-me){display:none}
+}
+@media (max-width:380px){body.v-pc .v-head .v-wm{display:none}}
