@@ -98,7 +98,9 @@
     const dtLabel = date => { const [y, m, dd] = date.split('-').map(Number); return `${pad(m)}/${pad(dd)}<i>${WD[new Date(y, m - 1, dd).getDay()]}</i>`; };
     const zbHtml = z => z == null ? '<span class="zb zn">지역 미확인</span>' : `<span class="zb z${z}">${ZN[z]}</span>`;
     function placeOf(r) { const n = r.its[0].name; return r.its.length > 1 ? `${n} 외 ${r.its.length - 1}곳` : n; }
-    const regionsHtml = r => [...new Set(r.its.map(x => x.key ? esc(keyLabel(x.key)) : '<span class="rq">지역 미확인</span>'))].join(' · ');
+    const regionsHtml = r => [...new Set(r.its.filter(x => x.key).map(x => esc(keyLabel(x.key))))].join(' · ') || '–';
+    // 못 읽은 곳이 있어 금액이 덜 잡혔을 수 있는 날 (2권역이거나 직접 고른 날은 제외)
+    const needChk = r => r.unk && r.d.z == null && r.z !== 2;
     const regionsOf = r => [...new Set(r.its.map(x => keyLabel(x.key)))].join(' · ');
 
     /* ───── 저장 ───── */
@@ -173,7 +175,7 @@
         const rows = buildDays(), inc = rows.filter(r => r.inc);
         const n1 = inc.filter(r => r.z === 1).length, n2 = inc.filter(r => r.z === 2).length;
         const total = inc.reduce((s, r) => s + r.amt, 0);
-        const unk = rows.filter(r => r.unk && r.d.z == null).length;
+        const unk = rows.filter(needChk).length;
         const band = `<section class="v-band">
             <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Travel Allowance</i><b>지방 출장비 정산</b></div>
             <div class="v-bin">
@@ -200,7 +202,7 @@
             <td class="dt">${dtLabel(r.date)}</td>
             <td class="pl"><b>${esc(placeOf(r))}</b><small>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</small></td>
             <td style="color:#6b6d74;white-space:nowrap">${regionsHtml(r)}</td>
-            <td style="text-align:center">${zbHtml(r.z)}</td>
+            <td style="text-align:center"><span class="zw">${zbHtml(r.z)}${r.z != null && needChk(r) ? '<i class="zdot" title="지역을 못 읽은 곳이 있어"></i>' : ''}</span></td>
             <td class="amt">${fmt(r.amt)}원</td>
             <td style="text-align:center"><span class="st ${r.st === '보고완료' ? 'd' : 'w'}">${r.st}</span></td></tr>`).join('')
             : `<tr><td colspan="7" class="tp-empty">이 달에 완료한 일정이 없어. 일정관리에서 ‘완료’를 누르거나 ‘+ 수동 추가’로 넣어줘.</td></tr>`;

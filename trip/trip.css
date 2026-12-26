@@ -21,7 +21,7 @@ body.v-pc{background:#f1efe8;padding-left:60px}
 .tp-chip{display:inline-flex;gap:6px;align-items:center;padding:3px 11px;border-radius:999px;border:1px solid rgba(201,164,104,.45);font-size:11.5px;color:#e3c58a;white-space:nowrap}
 .v-bin .sc-vt button{height:32px}
 /* 표 */
-.tp-flt{display:flex;gap:3px;background:#f1efe8;padding:3px;border-radius:9px}
+.tp-flt{display:flex;height:34px;box-sizing:border-box;gap:3px;background:#f1efe8;padding:3px;border-radius:9px}
 .tp-flt button{border:0;background:transparent;padding:4px 11px;border-radius:7px;font-size:12.5px;font-weight:600;color:#6b6d74;cursor:pointer}
 .tp-flt button.on{background:#fff;color:#25262b;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
@@ -32,7 +32,8 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-t tbody tr.sel{background:#fff8e6;box-shadow:inset 3px 0 0 #c9a468}
 .tp-t tr.off td{color:#9a9ca3}
 .tp-t td.amt{text-align:right;font-weight:700;white-space:nowrap}
-.tp-t .rq{background:#101c30;color:#f0d49b;border:1px solid #b28a4d;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.zw{display:inline-block;position:relative}
+.zdot{position:absolute;right:-10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#dc2626}
 .tp-t td.dt{white-space:nowrap;font-weight:600}
 .tp-t td.dt i{font-style:normal;color:#9a9ca3;font-weight:500;margin-left:4px;font-size:12px}
 .tp-t .pl b{display:block;font-weight:700;color:#25262b;line-height:1.35}
@@ -205,9 +206,9 @@ details.tp-sg .tp-chips{padding:0 14px 12px}
 .tp-zb{margin-left:auto;display:flex;gap:6px}
 
 @keyframes rqb{0%,100%{color:#d6b46a}50%{color:#fff}}
-@media (prefers-reduced-motion:no-preference){.tp-t .rq,.zb.zn:not(.hd){animation:rqb 4s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.zb.zn:not(.hd){animation:rqb 4s ease-in-out infinite}}
 
-.zb.zn.hd{background:#f1efe8;color:#6b6d74;border:0;align-self:stretch;display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600}
+.zb.zn.hd{background:#f1efe8;color:#6b6d74;border:0;height:34px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600}
 
 .zb.zn.hd b{font-weight:800}
 .zb.zn.hd b.rd{color:#dc2626}
