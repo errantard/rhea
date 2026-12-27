@@ -77,8 +77,6 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
 .tp-ref tr:last-child td{border-bottom:0}
 .tp-ref th{font-size:11.5px;color:#7b7d84}
 .tp-ref td{word-break:keep-all}
-.tp-ref td.r{text-align:right;font-weight:700;white-space:nowrap}
-.tp-ref td.r.z0{color:#9a9ca3}.tp-ref td.r.z1{color:var(--z1)}.tp-ref td.r.z2{color:var(--z2)}
 .tp-empty{padding:46px 10px;text-align:center;color:#9a9ca3}
 /* 모달 */
 .tp-ov{position:fixed;inset:0;background:rgba(10,18,31,.6);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}

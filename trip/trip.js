@@ -266,14 +266,13 @@
     function refHtml() {
         const by = zoneRegions();
         const bd = z => `<span class="zb z${z}">${ZN[z]}</span>`;
-        return `<table><tr><th style="width:62px">구분</th><th>대상 행정지역</th><th style="text-align:right">지급액</th></tr>
-        ${[0, 1, 2].map(z => `<tr data-z="${z}"><td>${bd(z)}</td><td>${esc(by[z].join(', ') || '-')}</td><td class="r z${z}">${fmt(RATE[z])}원</td></tr>`).join('')}</table>`;
+        return `<table><tr><th style="width:62px">구분</th><th>대상 행정지역</th></tr>
+        ${[0, 1, 2].map(z => `<tr data-z="${z}"><td>${bd(z)}</td><td>${esc(by[z].join(', ') || '-')}</td></tr>`).join('')}</table>`;
     }
 
     /* ───── 기준 지도: 올리면 그 권역이 쏙 올라오고 말풍선 ───── */
     // 그림: map.webp(전체) + map-z0~2.webp(권역별 조각). 지도를 바꾸면 조각·MAP_AT·MAP_HIT도 같이 다시 만들어야 함
-    // 말풍선이 가리키는 곳 [가로%, 세로%, 아래로 띄움] — 1권역은 아래(흐려진 2권역 쪽)에 띄워야 자기 땅을 안 가림
-    const MAP_AT = [[38.3, 19.9], [45, 51.5, true], [33.7, 66.5]];
+    const MAP_AT = [38.3, 45, 33.7]; // 말풍선 꼬리가 향하는 가로 위치(%) — 수도권·1권역·2권역
     const MAP_HIT = 'data:image/png;base64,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'; // 마우스 위치 → 권역 (작은 번호 그림: 80·160·240 = 수도권·1·2)
     let mapEl = null, mapSel = null, mapCur = null, mapPx = null, mapPhase = 0;
     (function () { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); mapPx = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; }; im.src = MAP_HIT; })();
@@ -304,16 +303,15 @@
         const st = mapEl.querySelector('.tp-stage'), bub = st.querySelector('.tp-bub');
         if (z == null) { delete st.dataset.f; bub.classList.remove('on'); return; }
         st.dataset.f = z;
-        bub.innerHTML = `<b><i class="tp-sw tp-k${z}"></i>${ZN[z]} · ${z ? fmt(RATE[z]) + '원' : '지급 제외'}</b><span>${esc(zoneRegions()[z].join(', '))}</span>`;
-        // 권역 한가운데 위에 띄움. 카드 밖으로 안 나가게 밀고, 위가 좁으면 아래로
+        bub.innerHTML = `<b><i class="tp-sw tp-k${z}"></i>${ZN[z]}</b><span>${esc(zoneRegions()[z].join(', '))}</span>`;
+        // 떠오르는 권역을 안 가리게 반대쪽에 띄움: 2권역이면 위(1권역 쪽), 수도권·1권역이면 아래(2권역 쪽)
         const box = st.querySelector('.tp-mapbox');
         bub.style.left = '0px';
-        const bw = bub.offsetWidth, bh = bub.offsetHeight;
-        const ax = box.offsetLeft + box.offsetWidth * MAP_AT[z][0] / 100, ay = box.offsetTop + box.offsetHeight * MAP_AT[z][1] / 100;
-        const x = Math.max(8, Math.min(ax - bw / 2, st.clientWidth - bw - 8)), below = !!MAP_AT[z][2] || ay - bh - 22 < 6;
-        bub.classList.toggle('below', below);
-        bub.style.left = x + 'px'; bub.style.top = (below ? ay + 14 : ay - bh - 22) + 'px';
-        bub.style.setProperty('--tail', (ax - x) + 'px');
+        const bw = bub.offsetWidth, bh = bub.offsetHeight, up = z === 2;
+        const x = Math.max(8, Math.min(box.offsetLeft + box.offsetWidth * .4 - bw / 2, st.clientWidth - bw - 8));
+        bub.classList.toggle('below', !up); // below = 꼬리가 위(권역이 말풍선 위쪽에 있음)
+        bub.style.left = x + 'px'; bub.style.top = (up ? 8 : st.clientHeight - bh - 8) + 'px';
+        bub.style.setProperty('--tail', Math.max(16, Math.min(box.offsetLeft + box.offsetWidth * MAP_AT[z] / 100 - x, bw - 16)) + 'px');
         bub.classList.add('on');
     }
     function mapZoneAt(e) {
