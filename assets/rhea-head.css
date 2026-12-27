@@ -75,3 +75,15 @@
     .v-head .v-brand, .v-head .v-pi svg, .v-head .v-pi svg * { transition: none !important; transform: none !important; }
     .v-head .v-brand:hover .v-sheen::after, .v-head .v-brand:hover .v-wm b, .v-head .v-np:hover svg * { animation: none !important; }
 }
+
+/* 배경 그림 (PC 화면): 로그인 그림의 윗부분을 머리줄과 탭 뒤에만 은은하게 → 아래는 바탕색으로 사라짐
+   머리줄과 바탕이 같은 자리(fixed)를 그려서 이어 보이고, 스크롤해도 머리줄 뒤로 내용이 안 비침 */
+@media screen and (min-width: 881px) {
+    html body { background: linear-gradient(180deg, rgba(14,21,32,.25) 0, rgba(14,21,32,.15) 118px, #f7f7f5 215px) no-repeat fixed, url(top-art.webp) center top / 100% auto no-repeat fixed, #f7f7f5 !important; }
+    html body .v-head { background: linear-gradient(180deg, rgba(9,15,27,.93), rgba(9,15,27,.6)), url(top-art.webp) center top / 100% auto no-repeat fixed, var(--mn-nav) !important; border-bottom-color: transparent !important; }
+    /* 그림 위에 바로 얹힌 글자·버튼만 밝게 (업체관리 · 일정 · 출장비) */
+    html body #hfStageBox::before, html body.v-pc .sc-sum em, html body.v-pc .tp-sum em { color: #eef1f7; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+    html body #hfGroupBox .v-gear { color: #d3d8e3; }
+    html body #hfGroupBox .v-gear:is(:hover, .open) { background: rgba(255,255,255,.14); color: #fff; }
+    html body #hfArchiveBox::before { background: rgba(255,255,255,.3); }
+}

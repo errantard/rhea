@@ -78,7 +78,7 @@
         seq.forEach(it => {
             if (!it.day || it.day.slice(0, 7) !== mkey) return;
             const i = infoOf(it);
-            put(it.day, { name: i.name, key: i.key, addr: i.addr, work: it.kind || '', z: i.key ? zoneOf(i.key) : null });
+            put(it.day, { name: i.name, key: i.key, addr: i.addr, time: it.time || '', work: it.kind || '', z: i.key ? zoneOf(i.key) : null });
         });
         trip.extra.forEach(e => {
             if (e.date.slice(0, 7) !== mkey) return;
@@ -95,6 +95,7 @@
             return { date, its, d, auto, z, amt, inc, unk: its.some(x => x.z == null), st: d.st || '대기', note: d.note || '' };
         });
     }
+    const dayLabel = date => { const [y, m, d] = date.split('-').map(Number); return `${m}월 ${d}일 (${WD[new Date(y, m - 1, d).getDay()]})`; };
     const dtLabel = date => { const [y, m, dd] = date.split('-').map(Number); return `${pad(m)}/${pad(dd)}<i>${WD[new Date(y, m - 1, dd).getDay()]}</i>`; };
     const zbHtml = z => z == null ? '<span class="zb zn">지역 미확인</span>' : `<span class="zb z${z}">${ZN[z]}</span>`;
     function placeOf(r) { const n = r.its[0].name; return r.its.length > 1 ? `${n} 외 ${r.its.length - 1}곳` : n; }
@@ -127,7 +128,7 @@
     }
     async function loadMonth() {
         const from = monthKey() + '-01', to = monthKey() + '-31';
-        const r = await sb.from('sch_items').select('id,day,status,kind,target,ref_id,title,note,grp,ord,created_at').eq('status', '완료').gte('day', from).lte('day', to);
+        const r = await sb.from('sch_items').select('id,day,time,status,kind,target,ref_id,title,note,grp,ord,created_at').eq('status', '완료').gte('day', from).lte('day', to);
         if (r.error) throw r.error;
         items = (r.data || []).filter(x => x.note !== SKIP);
     }
@@ -248,7 +249,7 @@
             </div>
         </div>
         <div class="tp-dcol">
-            <div class="tp-card"><div class="tp-dk"><h3>선택한 출장 상세</h3>${v.sel ? zbHtml(v.sel.z) : ''}</div>${detailHtml(v.sel)}</div>
+            <div class="tp-card"><div class="tp-dk"><h3>출장 상세${v.sel ? `<small>${dayLabel(v.sel.date)}</small>` : ''}</h3>${v.sel ? zbHtml(v.sel.z) : ''}</div>${detailHtml(v.sel)}</div>
         </div></main>`;
     }
 
@@ -273,24 +274,31 @@
             ${footHtml(v)}
         </section>
         <div class="tp-dcol"><div class="tp-card">
-            <div class="tp-hero"><h3>선택한 출장${v.sel ? zbHtml(v.sel.z) : ''}</h3><p>목록에서 날짜를 누르면 여기서 고쳐</p></div>
+            <div class="tp-hero"><h3>출장 상세${v.sel ? zbHtml(v.sel.z) : ''}</h3>${v.sel ? `<p>${dayLabel(v.sel.date)} · ${v.sel.its.length}곳</p>` : ''}</div>
             ${detailHtml(v.sel)}
         </div></div></main>`;
     }
+    // 그날 들른 곳: 업체관리 '이력'처럼 점·선 타임라인 (점 색 = 권역)
+    function stopHtml(x) {
+        const meta = (x.time ? `<b>${esc(x.time)}</b>` : '') + (x.work ? `<span>${esc(x.work)}</span>` : '') + (x.xid ? '<span>수동 추가</span>' : '');
+        const where = x.z == null ? '<em>지역을 못 찾았어 — 아래에서 권역을 골라줘</em>' : `${esc(keyLabel(x.key))} · ${ZN[x.z]}`;
+        return `<li class="${x.z == null ? 'zq' : 'z' + x.z}">${meta ? `<div class="m">${meta}</div>` : ''}<div class="n">${esc(x.name)}</div>
+            <div class="r">${where}${x.addr ? `<span>${esc(x.addr)}</span>` : ''}</div>${x.xid ? `<button data-a="xdel" data-x="${x.xid}">이 항목 삭제</button>` : ''}</li>`;
+    }
     function detailHtml(r) {
-        if (!r) return '<div class="tp-empty">왼쪽 목록에서 날짜를 골라줘.</div>';
-        const [y, m, d] = r.date.split('-').map(Number);
+        if (!r) return '<div class="tp-empty">목록에서 날짜를 골라줘.</div>';
         const sel = (v, l) => `<option value="${v}" ${(r.d.z == null ? 'a' : String(r.d.z)) === String(v) ? 'selected' : ''}>${l}</option>`;
         return `<div class="tp-dp">
-            <div><div class="d1">${y}-${pad(m)}-${pad(d)} (${WD[new Date(y, m - 1, d).getDay()]})</div><div class="d2">${esc(placeOf(r))}</div></div>
-            <div class="tp-box">${r.its.map(x => `<div class="it"><b>${esc(x.name)}</b><span class="${x.z == null ? 'q' : ''}">${x.z == null ? '⚠ 지역을 못 찾았어 (아래 권역을 직접 골라줘)' : esc(keyLabel(x.key)) + ' · ' + ZN[x.z]}${x.work ? ' · ' + esc(x.work) : ''}</span>${x.addr ? `<span>${esc(x.addr)}</span>` : ''}${x.xid ? `<button data-a="xdel" data-x="${x.xid}">수동 추가한 항목 삭제</button>` : ''}</div>`).join('')}</div>
-            <div class="tp-g2">
-                <div><label class="tp-lb">권역</label><select class="tp-sel" data-a="zset" data-d="${r.date}">${sel('a', '자동' + (r.auto == null ? '' : ' (' + ZN[r.auto] + ')'))}${sel(0, '수도권')}${sel(1, '1권역')}${sel(2, '2권역')}</select></div>
-                <div><label class="tp-lb">지급 금액 (비우면 자동)</label><input class="tp-in" type="number" step="1000" min="0" data-a="aset" data-d="${r.date}" value="${r.d.amt != null ? r.d.amt : ''}" placeholder="${r.z == null ? 0 : RATE[r.z]}"></div>
+            <ol class="tp-tl">${r.its.map(stopHtml).join('')}</ol>
+            <div class="tp-set">
+                <div class="tp-g2">
+                    <div><label class="tp-lb">권역</label><select class="tp-sel" data-a="zset" data-d="${r.date}">${sel('a', '자동' + (r.auto == null ? '' : ' (' + ZN[r.auto] + ')'))}${sel(0, '수도권')}${sel(1, '1권역')}${sel(2, '2권역')}</select></div>
+                    <div><label class="tp-lb">지급 금액 (비우면 자동)</label><input class="tp-in" type="number" step="1000" min="0" data-a="aset" data-d="${r.date}" value="${r.d.amt != null ? r.d.amt : ''}" placeholder="${r.z == null ? 0 : RATE[r.z]}"></div>
+                </div>
+                <div><label class="tp-lb">정산 상태</label><button class="tp-btn ${r.st === '보고완료' ? 'ok' : 'wt'}" style="width:100%" data-a="st" data-d="${r.date}">${r.st === '보고완료' ? '✓ 보고완료' : '● 대기 중 (눌러서 변경)'}</button></div>
+                <div><label class="tp-lb">비고 (자차 · KTX · 합산 메모)</label><textarea class="tp-ta" rows="2" data-a="nset" data-d="${r.date}" placeholder="예: 자차 왕복 당일 복귀">${esc(r.note)}</textarea></div>
+                <div class="ft"><label><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}> 이번 달 청구에 포함</label>${r.d.z != null || r.d.amt != null || r.note ? `<button class="del" data-a="dreset" data-d="${r.date}">수정 되돌리기</button>` : ''}</div>
             </div>
-            <div><label class="tp-lb">정산 상태</label><button class="tp-btn ${r.st === '보고완료' ? 'ok' : 'wt'}" style="width:100%" data-a="st" data-d="${r.date}">${r.st === '보고완료' ? '✓ 보고완료' : '● 대기 중 (눌러서 변경)'}</button></div>
-            <div><label class="tp-lb">비고 (자차 · KTX · 합산 메모)</label><textarea class="tp-ta" rows="2" data-a="nset" data-d="${r.date}" placeholder="예: 자차 왕복 당일 복귀">${esc(r.note)}</textarea></div>
-            <div class="ft"><label><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}> 이번 달 청구에 포함</label>${r.d.z != null || r.d.amt != null || r.note ? `<button class="del" data-a="dreset" data-d="${r.date}">수정 되돌리기</button>` : ''}</div>
         </div>`;
     }
     // 권역별 행정지역 이름 (요약표와 지도 말풍선이 같이 씀)
