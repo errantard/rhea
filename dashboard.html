@@ -2524,7 +2524,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .ct-no svg { width: 12px; height: 12px; }
   #detailModal.v-panel .ct-body { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px; align-items: center; }
   #detailModal.v-panel .ct-line { grid-area: 1 / 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
-  #detailModal.v-panel .ct-calls { grid-area: 1 / 2; display: flex; flex-direction: column; gap: 4px; margin: 0; }
+  #detailModal.v-panel .ct-calls { grid-area: 1 / 2; display: flex; flex-direction: row; gap: 4px; margin: 0; }
   #detailModal.v-panel .ct-ex { grid-area: 2 / 1 / 3 / 3; display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 0; border: 0; }
   #detailModal.v-panel .ct-f { display: flex; flex-direction: row; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
   #detailModal.v-panel .ct-f small { display: none; }
@@ -2538,11 +2538,11 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .ct-tel { flex: 0 0 auto; }
   #detailModal.v-panel .ct-tel input { field-sizing: content; width: auto; min-width: 112px; height: 32px; font-size: 14.5px; font-weight: 600; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
   #detailModal.v-panel .ct-ex .ct-f input { width: 100% !important; height: 24px; font-size: 13px; font-weight: 500; color: var(--p-sub); }
-  #detailModal.v-panel .ct-call { display: flex; align-items: center; justify-content: center; gap: 4px; width: 60px; height: 32px; margin: 0; padding: 0; border: 1px solid var(--p-navyln); border-radius: 8px; background: var(--p-navybg); color: var(--p-navy); font: 700 12.5px var(--p-font); text-decoration: none; }
-  #detailModal.v-panel .ct-call svg { width: 14px; height: 14px; }
+  #detailModal.v-panel .ct-call { display: flex; align-items: center; justify-content: center; gap: 1px; width: 34px; height: 34px; margin: 0; padding: 0; border: 1px solid var(--p-navyln); border-radius: 50%; background: var(--p-navybg); color: var(--p-navy); font: 700 12.5px var(--p-font); text-decoration: none; }
+  #detailModal.v-panel .ct-call svg { width: 15px; height: 15px; }
   #detailModal.v-panel .ct-call b, #detailModal.v-panel .ct-call span { display: none; }
-  #detailModal.v-panel .ct-call::after { content: '전화'; }
-  #detailModal.v-panel .ct-call + .ct-call::after { content: '전화2'; }
+  #detailModal.v-panel .ct-call::after { content: none; }
+  #detailModal.v-panel .ct-call + .ct-call::after { content: '2'; }
   #detailModal.v-panel .ct-add, #detailModal.v-panel .dvc-add, #detailModal.v-panel .dvc-plus, #detailModal.v-panel .dvc-rtadd { display: none; }
 
   /* 기기: 회색 칸 */
