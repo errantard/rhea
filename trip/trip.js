@@ -29,7 +29,7 @@
     let items = [];
     const REG = new Set(window.KREG || []); // 시도·시군 이름 (../schedule/regions.js)
 
-    function shortSi(s) { s = String(s || '').trim(); return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
+    function shortSi(s, g) { s = String(s || '').trim(); if (s.startsWith('전남광주')) return /^\S*구(\s|$)/.test(String(g || '').trim()) ? '광주' : '전남'; return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
     function toast(msg, err) { const t = $('#scToast'); t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), err ? 3200 : 1800); }
 
     /* ───── 권역 판정 ───── */
@@ -41,7 +41,7 @@
         return 1;
     }
     function mk(si, g) {
-        si = shortSi(si); if (!si) return null;
+        si = shortSi(si, g); if (!si) return null;
         if (METRO.has(si)) return si;
         g = String(g || '').trim().split(/\s+/)[0]; if (!g) return null;
         const m = g.match(/^(.+시)(.+구)$/); if (m) g = m[1];
@@ -52,7 +52,7 @@
         const w = String(addr || '').trim().split(/\s+/).filter(Boolean); if (!w.length) return null;
         let k = mk(w[0], w[1]); if (k) return k;
         for (const x of w) { const y = x.replace(/(.+시)(.+구)$/, '$1'); const f = [...REG].filter(q => q.split(' ')[1] === y); if (f.length === 1) return f[0]; }
-        for (const x of w) { const s = shortSi(x); if (METRO.has(s)) return s; }
+        for (let i = 0; i < w.length; i++) { const s = shortSi(w[i], w[i + 1]); if (METRO.has(s)) return s; }
         return null;
     }
     function infoOf(it) {
@@ -319,10 +319,13 @@
         return by;
     }
     function refHtml() {
-        const by = zoneRegions();
+        const names = z => SI_ORDER.filter(s => (Z0.has(s) ? 0 : Z2SI.has(s) ? 2 : 1) === z);
+        const whole = names(1).filter(s => !Z2CITY[s]), split = names(1).filter(s => Z2CITY[s]);
+        const text = [names(0).join('·'), whole.concat(split).join('·').replace('충북·충남', '충청'), names(2).join('·')];
         const bd = z => `<span class="zb z${z}">${ZN[z]}</span>`;
-        return `<table><tr><th style="width:62px">구분</th><th>대상 행정지역</th></tr>
-        ${[0, 1, 2].map(z => `<tr${z ? ` data-z="${z}"` : ''}><td>${bd(z)}</td><td>${esc(by[z].join(', ') || '-')}</td></tr>`).join('')}</table>`;
+        return `<table><tr><th style="width:74px">구분</th><th>대상 행정지역</th></tr>
+        ${[0, 1, 2].map(z => `<tr${z ? ` data-z="${z}"` : ''}><td>${bd(z)}</td><td>${text[z]}${z === 1 ? ' <small>(아래 빼고)</small>' : ''}</td></tr>`).join('')}
+        <tr class="tp-split" data-z="2"><td><span class="zb zs">갈리는 곳</span></td><td>${split.map(s => `<span>${s} <b>${Z2CITY[s].map(c => c.replace(/[시군]$/, '')).join('·')}</b></span>`).join(' · ')} <small>→ 2권역</small></td></tr></table>`;
     }
 
     /* ───── 기준 지도: 올리면 그 권역이 쏙 올라오고 말풍선 ───── */

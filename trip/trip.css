@@ -282,3 +282,20 @@ body.v-pc .v-top{background:none}
   body.v-pc .v-head :is(.v-sp,.sc-sync,.v-vl,.v-me){display:none}
 }
 @media (max-width:380px){body.v-pc .v-head .v-wm{display:none}}
+
+/* 권역 요약표: 색·선은 업체관리·일정관리와 같게 + 시·군이 갈리는 줄만 눈에 띄게 */
+.tp-ref small{color:#8d8f95;font-size:11px;font-weight:600}
+.tp-ref td small{white-space:nowrap}
+.tp-ref tr.tp-split td{background:#f8efec}
+.tp-ref .tp-split td span:not(.zb){white-space:nowrap}
+.tp-ref .tp-split td small{color:var(--z2);font-weight:700}
+.tp-ref .zb.zs{background:#fff;color:var(--z2);box-shadow:inset 0 0 0 1px #d9b5a9;white-space:nowrap}
+.tp-ref .tp-split b{font-weight:800}
+.pc .tp-ref{padding:0}
+.pc .tp-ref th{padding:7px 6px;background:var(--c-soft);color:var(--c-sub);border-bottom-color:var(--c-line)}
+.pc .tp-ref td{padding:6px 6px;border-bottom-color:var(--c-row)}
+.pc .tp-ref th:first-child,.pc .tp-ref td:first-child{padding-left:14px}
+.pc .tp-ref td:last-child{padding-right:14px}
+.pc .tp-ref tr[data-z]:not(.tp-split):hover td{background:var(--c-soft)}
+.tp-md .tp-btn.gold{background:#2f4a6d;border-color:#2f4a6d;color:#fff}
+

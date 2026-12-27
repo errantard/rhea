@@ -121,17 +121,17 @@
     const kiosksOf = (c) => (Array.isArray(c.devices) ? c.devices : []).filter(x => !x.kind || x.kind === 'kiosk');
     const leaseLive = (c) => kiosksOf(c).filter(x => x.lease && !x.returned);
     const SI_SHORT = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북', 강원도: '강원', 강원특별자치도: '강원', 제주도: '제주', 제주특별자치도: '제주', 세종특별자치시: '세종' };
-    function shortSi(s) { s = String(s || '').trim(); return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
+    function shortSi(s, g) { s = String(s || '').trim(); if (s.startsWith('전남광주')) return /^\S*구(\s|$)/.test(String(g || '').trim()) ? '광주' : '전남'; return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
     function infoOf(it) {
         if (it.target === 'company') {
             const c = comps.get(it.ref_id);
-            if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: leaseLive(c).length ? '임대' : '' };
+            if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si, c.region_gu) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: leaseLive(c).length ? '임대' : '' };
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id);
-            if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
+            if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0], w[1]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
         }
         const w = it.target === 'free' ? String(it.note || '').trim().split(/\s+/).filter(Boolean) : [];
-        return { name: it.title || '(이름 없음)', si: shortSi(w[0]) || '기타', gu: w.slice(1).join(' '), addr: '', loc: '', tag: '' };
+        return { name: it.title || '(이름 없음)', si: shortSi(w[0], w[1]) || '기타', gu: w.slice(1).join(' '), addr: '', loc: '', tag: '' };
     }
     const noReg = it => it.target === 'free' && it.status === '완료' && !String(it.note || '').trim();
     const RQ = '<span class="rq">지역 미확인</span>';
@@ -728,7 +728,7 @@
         comps.forEach(c => {
             if (has(c.place_name) || has(c.region_gu) || has(c.install_address)) {
                 const nameHit = has(c.place_name);
-                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg end">종료</span>' : leaseLive(c).length ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
+                out.push({ target: 'company', ref_id: String(c.id), name: c.place_name || '(이름 없음)', sub: [shortSi(c.region_si, c.region_gu), c.region_gu].filter(Boolean).join(' '), tag: c.status === '종료' ? '<span class="tg end">종료</span>' : leaseLive(c).length ? '<span class="tg fr">임대</span>' : '', score: (nameHit ? 0 : 2) + (c.status === '종료' ? 1 : 0) });
             }
         });
         parts.forEach(p => { if (has(p.name) || has(p.kind) || has(p.address)) out.push({ target: 'partner', ref_id: String(p.id), name: p.name, sub: String(p.address || '').split(/\s+/).slice(0, 2).join(' '), tag: '<span class="tg pt">거래처</span>', score: has(p.name) ? 0 : 2 }); });
@@ -862,7 +862,7 @@
         const live = new Set(items.filter(x => x.target === 'company' && x.status !== '완료').map(x => x.ref_id));
         const all = [...comps.values()];
         const rtList = all.filter(isAwaiting).sort((a, b) => String(a.region_si).localeCompare(String(b.region_si)));
-        const row = (c, kind) => { const has = live.has(String(c.id)); return `<label class="${has ? 'has' : ''}"><input type="checkbox" data-id="${c.id}" data-kind="${kind}" ${has ? 'disabled' : ''}><span class="nm">${esc(c.place_name)}</span><span class="rg">${esc([shortSi(c.region_si), c.region_gu].filter(Boolean).join(' '))}</span>${has ? '<span class="x">이미 있음</span>' : ''}</label>`; };
+        const row = (c, kind) => { const has = live.has(String(c.id)); return `<label class="${has ? 'has' : ''}"><input type="checkbox" data-id="${c.id}" data-kind="${kind}" ${has ? 'disabled' : ''}><span class="nm">${esc(c.place_name)}</span><span class="rg">${esc([shortSi(c.region_si, c.region_gu), c.region_gu].filter(Boolean).join(' '))}</span>${has ? '<span class="x">이미 있음</span>' : ''}</label>`; };
         const body = `<div class="hint">고른 업체만 <b>날짜 미정</b>에 들어가. 업체관리 쪽은 안 바뀌어.</div>
             <div class="imp-h">📦 회수대기 ${rtList.length}</div><div class="imp">${rtList.map(c => row(c, '회수')).join('') || '<div class="hint">없음</div>'}</div>`;
         openSheet('📦 회수대기 불러오기', body, '<button class="bt" data-act="close">취소</button><button class="bt pri" id="impGo">날짜 미정에 넣기</button>', (ov) => {
