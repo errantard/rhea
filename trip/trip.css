@@ -307,11 +307,8 @@ body.v-pc .v-top{background:none}
 .mp .mh p{margin:0;font-size:11.5px;color:#77818e}
 .mp .mm{flex:1;min-height:0;position:relative;margin:12px 0}
 .mp .mm svg{position:absolute;inset:0;width:100%;height:100%}
-.mp .mm text{font-size:52px;font-weight:800;dominant-baseline:central;fill:#000}
-.mp .mm text.l{text-anchor:end}
-.mp .mm path.ld{fill:none;stroke:#fff;stroke-width:9px}
-.mp .mm path.ln{fill:none;stroke:#000;stroke-width:3px}
-.mp .mm circle{fill:#000;stroke:#fff;stroke-width:4px}
+.mp .mm text{font-size:52px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#000;paint-order:stroke;stroke:#fff;stroke-width:10px;stroke-linejoin:round}
+.mp .mm text.hi{fill:#ffdc3c;stroke:#3a170c;stroke-width:12px}
 .mp .mt{width:100%;border-collapse:collapse;border-top:2px solid #172943}
 .mp .mt th{padding:8px 10px;background:#f1f2f4;border-bottom:1px solid #d9dce1;font-size:11.5px;color:#4d5766;text-align:left}
 .mp .mt td{padding:10px;border-bottom:1px solid #e5e6e9;font-size:13px;line-height:1.6;word-break:keep-all}
