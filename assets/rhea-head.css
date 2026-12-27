@@ -4,6 +4,9 @@
    색을 바꾸려면 아래 :root 값만 고치면 됨 */
 :root { --mn-idle: #bdb6a8; --mn-hover: #fff; --mn-on: #e5c88b; --mn-on-hover: #f3dfb0; --mn-nav: #0c1320; --mn-gold: #c9a96e; }
 
+/* 터치할 때 안드로이드가 덧칠하는 파란 번쩍임 끔 (손가락 커서가 걸린 칸 전체가 칠해졌음) */
+* { -webkit-tap-highlight-color: transparent; }
+
 /* 선 아이콘 */
 .v-pi svg.ic { width: 100%; height: 100%; display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .v-pi svg.ic * { transform-box: view-box; transform-origin: 12px 12px; }
@@ -16,6 +19,9 @@
     -webkit-mask: url(logo-shield.png?v=491) center / 100% 100% no-repeat; mask: url(logo-shield.png?v=491) center / 100% 100% no-repeat; }
 .v-brand .v-sheen::after { content: ''; position: absolute; inset: -30%; transform: translateX(-90%);
     background: linear-gradient(115deg, transparent 36%, rgba(255,248,224,.8) 50%, transparent 64%); }
+
+/* 일정 화면은 두루마리 로고 → 광택 틀도 그 모양 */
+#scApp .v-brand .v-sheen { -webkit-mask-image: url(../schedule/logo-schedule.png?v=492); mask-image: url(../schedule/logo-schedule.png?v=492); }
 
 @media (min-width: 881px) {
     .v-head { background: var(--mn-nav); border-bottom-color: #222a3a; }

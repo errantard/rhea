@@ -2291,7 +2291,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 #detailModal.v-panel .as-date-row .rp-stage-btn{padding:0 8px}
 }
 </style>
-<link rel="stylesheet" href="assets/rhea-head.css?v=491">
+<link rel="stylesheet" href="assets/rhea-head.css?v=492">
 <style id="v491-mobile">
 /* ===================== v491 폰 (≤880px) — 폰 화면 모양은 여기 한 곳에서 =====================
    위 = 네이비 두 톤 + 금색 / 아래 = 오프화이트 · 금색 = 선택 · 네이비 = 주 버튼 · 빨강 = AS */
@@ -2432,14 +2432,14 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 
   /* ---------- 업체 상세 ---------- */
   #detailModal.v-panel { padding: 0 !important; }
-  #detailModal.v-panel .detail-modal-content { width: 100%; max-width: none; height: 100%; max-height: 100%; margin: 0; border: 0; border-radius: 0; background: var(--p-card) !important; box-shadow: none; }
-  #detailModal.v-panel .detail-hero { position: relative; display: block; min-height: 0; padding: 66px 18px 11px; background: var(--p-card) !important; border: 0; border-bottom: 1px solid var(--p-row); box-shadow: none; cursor: default; user-select: auto; }
+  #detailModal.v-panel .detail-modal-content { width: 100%; max-width: none; height: 100%; max-height: 100%; margin: 0; padding: 0 !important; border: 0; border-radius: 0; background: var(--p-card) !important; box-shadow: none; }
+  #detailModal.v-panel .detail-hero { position: relative; display: block; min-height: 0; padding: 74px 18px 11px; background: var(--p-card) !important; border: 0; border-bottom: 1px solid var(--p-row); box-shadow: none; cursor: default; user-select: auto; }
   #detailModal.v-panel .detail-hero::before, #detailModal.v-panel .detail-hero::after, #detailModal.v-panel .detail-hero-glow, #detailModal.v-panel .detail-hero-ring,
   #detailModal.v-panel .detail-hero-glow-r, #detailModal.v-panel .detail-hero .v-rail, #detailModal.v-panel .detail-hero-topbar, #detailModal.v-panel .v-asrow, #detailModal.v-panel #detailNaverMapLink { display: none !important; }
-  #detailModal.v-panel .m-dbar { display: flex; position: absolute; left: 0; right: 0; top: 0; height: 56px; align-items: center; gap: 4px; padding: 0 8px; background: var(--p-head); border-bottom: 2px solid #b49e7a; color: #fff; font: 700 17px var(--p-font); }
+  #detailModal.v-panel .m-dbar { display: flex; position: absolute; left: 0; right: 0; top: 0; height: 64px; box-sizing: border-box; align-items: center; gap: 4px; padding: 0 8px; background: var(--p-head); border-bottom: 2px solid #b49e7a; color: #fff; font: 700 17px var(--p-font); }
   .m-dbar button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: #e5c88b; }
   .m-dbar svg { width: 24px; height: 24px; }
-  #detailModal.v-panel button.v-asbtn { position: absolute; top: 13px; right: 14px; display: flex; align-items: center; gap: 5px; height: 30px; width: auto; min-width: 0; padding: 0 13px 0 11px; border: 1px solid #a8926a; border-radius: 15px; background: none; color: var(--p-goldtx); box-shadow: none; animation: none; font: 700 12.5px var(--p-font); }
+  #detailModal.v-panel button.v-asbtn { position: static; flex: none; margin: 0; display: flex; align-items: center; gap: 5px; height: 30px; width: auto; min-width: 0; padding: 0 11px 0 9px; border: 1px solid #a8926a; border-radius: 15px; background: none; color: var(--p-goldtx); box-shadow: none; animation: none; font: 700 12.5px var(--p-font); }
   #detailModal.v-panel button.v-asbtn svg { width: 14px; height: 14px; animation: none; }
   #detailModal.v-panel button.v-asbtn.is-req { border-color: var(--p-as); background: var(--p-as); color: #fff; }
   #detailModal.v-panel .vab-t b { display: none; }
@@ -2448,9 +2448,11 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   /* 이름 · 칩 · 사진 */
   #detailModal.v-panel .v-hrow { display: block; }
   #detailModal.v-panel .detail-hero .detail-hero-titlewrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; position: static; min-width: 0; min-height: 58px; align-content: center; margin: 0 !important; padding-right: 66px; }
-  #detailModal.v-panel .v-nmrow { flex: 0 0 100%; min-width: 0; }
-  #detailModal.v-panel .detail-place-name { width: 100% !important; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--p-ink) !important; text-shadow: none !important; font: 800 21px/1.35 var(--p-font) !important; }
-  #detailModal.v-panel .detail-place-name::placeholder { color: #aab0ba; }
+  /* 업체이름 = 검은 머리줄 안 (‹ 이름 … AS) */
+  #detailModal.v-panel .v-nmrow { position: absolute; left: 48px; right: 14px; top: 0; height: 62px; z-index: 2; display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+  #detailModal.v-panel .detail-place-name { flex: 1; width: auto !important; min-width: 0; max-width: none; height: 34px; margin: 0; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: #fff !important; text-shadow: none !important; text-overflow: ellipsis; font: 800 18px/34px var(--p-font) !important; }
+  #detailModal.v-panel .detail-place-name:focus { background: #2e3b52; }
+  #detailModal.v-panel .detail-place-name::placeholder { color: #7f8aa0; }
   #detailModal.v-panel .v-meta, #detailModal.v-panel .v-chips, #detailModal.v-panel .detail-chips { display: contents !important; }
   #detailModal.v-panel .detail-hero-group { order: 1; display: inline-flex; align-items: center; gap: 4px; height: 26px; margin-top: 6px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; background: var(--p-soft) !important; box-shadow: none; }
   #detailModal.v-panel .detail-hero-group-icon { display: none; }
@@ -2470,7 +2472,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .detail-address { order: 4; display: flex; align-items: center; margin: 6px 0 0; min-width: 0; }
   #detailModal.v-panel .detail-hero .loc-input { width: 100px; field-sizing: content; min-width: 84px; max-width: 200px; height: 26px; margin: 0; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; background: var(--p-soft); color: var(--p-sub) !important; text-shadow: none !important; font: 600 12.5px var(--p-font); }
   #detailModal.v-panel .detail-hero .loc-input:focus { border-color: #c9a96e; background: #fff; }
-  #detailModal.v-panel .v-ph { position: absolute; right: 18px; top: 70px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; width: 54px; height: 54px; overflow: hidden; border: 1px dashed #cfcec8; border-radius: 10px; background: none; color: var(--p-sub); cursor: pointer; }
+  #detailModal.v-panel .v-ph { position: absolute; right: 18px; top: 78px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; width: 54px; height: 54px; overflow: hidden; border: 1px dashed #cfcec8; border-radius: 10px; background: none; color: var(--p-sub); cursor: pointer; }
   #detailModal.v-panel .v-ph > svg { width: 20px; height: 20px; }
   #detailModal.v-panel .v-ph > b { font: 600 11px var(--p-font); }
   #detailModal.v-panel .v-ph.has { border-style: solid; }
@@ -2589,6 +2591,9 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg, #detailModal.v-panel #detailPickEnd br, #detailModal.v-panel .detail-footer .v-closebtn { display: none !important; }
   #detailModal.v-panel .detail-footer .v-undo-btn { order: 2; width: 46px; height: 46px; border-radius: 10px; }
   #detailModal.v-panel .detail-footer #detailSaveBtn { order: 3; flex: 1; height: 46px; margin: 0; border: 0 !important; border-radius: 10px; background: var(--p-gold) !important; color: #17202f !important; box-shadow: none; font: 800 15px var(--p-font); }
+
+  /* 누르는 느낌 (파란 번쩍임 대신 살짝 흐려짐) */
+  button:active, a.mc-ab:active, a.ct-call:active { opacity: .7; }
 
   /* 선 아이콘(📷·📶 글자 그림 대신) */
   .emo-cam, .emo-wifi, .rt-ic { font-style: normal; font-size: 0 !important; line-height: 14px; }
@@ -2807,7 +2812,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 <div class="detail-hero-ring"></div>
                 <div class="detail-hero-glow-r"></div>
                 <i class="v-rail" aria-hidden="true"></i>
-                <div class="m-dbar"><button type="button" onclick="closeDetailModal()" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>업체상세</div>
+                <div class="m-dbar"><button type="button" onclick="closeDetailModal()" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
                 <!-- 2026-09-19: 상단 한 줄에 [아이콘+그룹명(크게)][정상/요청] ... [판매/임대][종료][닫기X] 배치.
                      정상/요청/종료 3분할이었던 상태뱃지를 "정상·요청"(좌, 그룹명 옆)과 "종료"(우, 닫기 버튼 옆)로 분리 —
                      대장님 요청 그대로. setDetailStatus()는 id 기반이라 DOM 위치가 바뀌어도 그대로 동작함. -->
@@ -6624,6 +6629,15 @@ function generateUniqueId() {
         function autoSizeDetailPlaceName() {
             const el = document.getElementById('detailPlaceName');
             if (!el) return;
+            if (matchMedia('(max-width: 880px)').matches) { // 폰: 검은 머리줄 안 — 긴 이름은 글자를 14px까지 줄임
+                el.style.width = '';
+                requestAnimationFrame(() => {
+                    let size = 18; el.style.removeProperty('font-size');
+                    while (el.scrollWidth > el.clientWidth && size > 14) el.style.setProperty('font-size', (--size) + 'px', 'important');
+                });
+                return;
+            }
+            el.style.removeProperty('font-size');
             if (!autoSizeDetailPlaceName._canvas) autoSizeDetailPlaceName._canvas = document.createElement('canvas');
             const ctx = autoSizeDetailPlaceName._canvas.getContext('2d');
             const cs = getComputedStyle(el);
