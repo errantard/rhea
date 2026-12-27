@@ -329,11 +329,12 @@
             <span class="v-me"><b>${esc(me.name || '')}</b>${me.guest ? '<small>보기 전용</small>' : ''}</span>
         </header>
         </div>
-        <div class="sc-tabrow">
-            <div class="sc-tabs">${[['w1', '주간1', !mo && pcW1, '이번 주 월~금만 길게'], ['w2', '주간2', !mo && !pcW1, '두 주 한 번에'], ['m', '월간', mo, '한 달']].map(([v, t, on, tip]) => `<button class="sc-tb${on ? ' on' : ''}" data-act="view" data-v="${v}" title="${tip}">${t}${on ? `<b>${s.all}</b>` : ''}</button>`).join('')}</div>
-            <div class="sc-sum"><em>일정 현황</em><span>완료<b>${s.done}</b></span><span>남음<b>${s.all - s.done}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
-        </div>
         <div class="sc-main">
+            <section class="sc-pool" data-drop="none">${poolHtml()}</section>
+            <div class="sc-tabrow">
+                <div class="sc-tabs">${[['w1', '주간1', !mo && pcW1, '이번 주 월~금만 길게'], ['w2', '주간2', !mo && !pcW1, '두 주 한 번에'], ['m', '월간', mo, '한 달']].map(([v, t, on, tip]) => `<button class="sc-tb${on ? ' on' : ''}" data-act="view" data-v="${v}" title="${tip}">${t}${on ? `<b>${s.all}</b>` : ''}</button>`).join('')}</div>
+                <div class="sc-sum"><em>일정 현황</em><span>완료<b>${s.done}</b></span><span>남음<b>${s.all - s.done}</b></span><span>날짜 미정<b>${s.none}</b></span></div>
+            </div>
             <div class="sc-right">
                 <div class="sc-tool">
                     <div class="sc-wk">${nav}</div>
@@ -347,7 +348,6 @@
                 ${mo ? monthHtml(today) : `<div class="sc-weeks">${pcWeeks().map(ds => `<div class="sc-board" style="--cols:${ds.length}">${ds.map(d => dayHtml(d, d === today)).join('')}</div>`).join('')}</div>`}
                 <div class="sc-memo"><h4>${ic('bell')}잊지 말 것</h4>${memoChips()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
             </div>
-            <section class="sc-pool" data-drop="none">${poolHtml()}</section>
         </div>`;
         if (mo) fitMonth();
         if (flashDay) { const f = document.querySelector(`[data-drop="${flashDay}"]`); if (f) f.classList.add('flash'); flashDay = null; }

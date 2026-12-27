@@ -8,7 +8,7 @@ body.v-pc .v-top{background:none}
 body.v-pc .ico{width:16px; height:16px; flex:none}
 
 /* ── 라벨 탭 (업체관리 그룹 탭과 같은 값) · 일정 현황 칩 (= 임대 여정) ── */
-body.v-pc .sc-tabrow{position:relative; z-index:2; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; box-sizing:border-box; height:57px; margin:0 0 -1px; padding:16px 20px 0}
+body.v-pc .sc-tabrow{position:relative; z-index:2; grid-column:2; grid-row:1; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; box-sizing:border-box; height:41px; margin:0 0 -1px}
 body.v-pc .sc-tabs{display:flex; align-items:flex-end; gap:4px; height:41px}
 body.v-pc .sc-tb{display:inline-flex; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; width:92px; height:34px; margin:0 0 1px; padding:0; border:1px solid var(--c-line); border-bottom:0; border-radius:10px 10px 0 0; background:#edece7; color:#575d67; font-size:13px; font-weight:600}
 body.v-pc .sc-tb:hover{background:#e6e5df; color:var(--c-ink)}
@@ -21,10 +21,11 @@ body.v-pc .sc-sum em{margin-right:4px; color:var(--c-sub); font-size:12px; font-
 body.v-pc .sc-sum span{display:inline-flex; align-items:center; gap:7px; box-sizing:border-box; height:32px; padding:0 12px; border:1px solid var(--c-line); border-radius:8px; background:var(--c-card); font-size:13px; font-weight:600; white-space:nowrap}
 body.v-pc .sc-sum b{color:var(--c-navy); font-weight:700; font-variant-numeric:tabular-nums}
 
-/* ── 배치: 달력 카드 | 날짜 미정 패널 ── */
-body.v-pc .sc-main{display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-rows:minmax(0,1fr); gap:20px; box-sizing:border-box; height:calc(100vh - 120px); padding:0 20px 16px}
-@media (max-width:1600px){ body.v-pc .sc-main{grid-template-columns:minmax(0,1fr) 270px; gap:14px} }
-body.v-pc .sc-right{gap:0; overflow:hidden; border:1px solid var(--c-line); border-radius:0 14px 14px 14px; background:var(--c-card)}
+/* ── 배치: 날짜 미정 패널(왼쪽, 위아래 꽉) | 라벨 탭 + 달력 카드 ── */
+body.v-pc .sc-main{display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); column-gap:20px; row-gap:0; box-sizing:border-box; height:calc(100vh - 64px); padding:16px 20px}
+@media (max-width:1600px){ body.v-pc .sc-main{grid-template-columns:270px minmax(0,1fr); column-gap:14px} }
+body.v-pc .sc-pool{grid-column:1; grid-row:1 / span 2}
+body.v-pc .sc-right{grid-column:2; grid-row:2; gap:0; overflow:hidden; border:1px solid var(--c-line); border-radius:0 14px 14px 14px; background:var(--c-card)}
 
 /* ── 도구줄: 날짜 이동 + 단추 (보기를 바꿔도 자리 고정) ── */
 body.v-pc .sc-tool{display:flex; flex:none; align-items:center; gap:8px; padding:12px 14px}
