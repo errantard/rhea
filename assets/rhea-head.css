@@ -20,9 +20,6 @@
 .v-brand .v-sheen::after { content: ''; position: absolute; inset: -30%; transform: translateX(-90%);
     background: linear-gradient(115deg, transparent 36%, rgba(255,248,224,.8) 50%, transparent 64%); }
 
-/* 일정 화면은 두루마리 로고 → 광택 틀도 그 모양 */
-#scApp .v-brand .v-sheen { -webkit-mask-image: url(../schedule/logo-schedule.png?v=492); mask-image: url(../schedule/logo-schedule.png?v=492); }
-
 @media (min-width: 881px) {
     .v-head { background: var(--mn-nav); border-bottom-color: #222a3a; }
     .v-rail { border-right-color: #222a3a; }

@@ -592,7 +592,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .ct-menu button.add { color: #B03470; } .ct-menu button.x { color: #C0392B; }
         .ct-menu hr { border: 0; border-top: 1px solid #EEE8DF; margin: 3px 0; }
         @media (max-width: 1159px){ .ct-act { display: none; } } /* 상세창이 좁아지면 ▲▼✕는 번호 동그라미 메뉴로만 (연락처 칸 자리 확보) */
-        @media (max-width: 380px){ .ct-card { gap: 7px !important; padding-right: 8px !important; } .ct-tel input { letter-spacing: -.4px !important; } .ct-line { gap: 5px !important; } .ct-nm { flex-basis: 42px !important; } .ct-tt { flex-basis: 46px !important; } .ct-f input { font-size: 12px !important; } }
         @media (max-width: 880px){
             .ct-card { padding: 8px 12px 10px 8px; }
             .ct-act { display: none; }
@@ -2518,9 +2517,9 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   /* 담당자: [번호] 이름 직책 연락처 [전화] */
   /* 담당자: 한 사람 = 한 묶음, 글자는 모두 같은 왼쪽 줄 (이름·직책 / 번호 / 이메일) */
   #detailModal.v-panel .ct-box { display: flex; flex-direction: column; gap: 0; margin: 4px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
-  #detailModal.v-panel .ct-card { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #detailModal.v-panel .ct-card { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   #detailModal.v-panel .ct-card + .ct-card { border-top: 1px solid var(--p-row, #edece8); }
-  #detailModal.v-panel .ct-no { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 1px 0 0; padding: 0; border: 0; border-radius: 50%; background: var(--p-soft); color: var(--p-sub); box-shadow: none; font: 700 11px var(--p-font); }
+  #detailModal.v-panel .ct-no { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 6px 0 0; padding: 0; border: 0; border-radius: 50%; background: var(--p-soft); color: var(--p-sub); box-shadow: none; font: 700 11px var(--p-font); }
   #detailModal.v-panel .ct-card.first .ct-no { background: var(--p-navybg); color: var(--p-navy); }
   #detailModal.v-panel .ct-no svg { width: 12px; height: 12px; }
   #detailModal.v-panel .ct-body { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px; align-items: center; }
@@ -2532,14 +2531,14 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .ct-f input { width: 100%; min-width: 0; height: 36px; padding: 0 3px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--p-ink); font-family: var(--p-font); text-align: left; }
   #detailModal.v-panel .ct-f input::placeholder { color: #b9bdc5; font-weight: 500; }
   #detailModal.v-panel .ct-f input:focus { border-color: #c9a96e; background: #fff; }
-  #detailModal.v-panel .ct-nm { flex: 0 1 auto; max-width: 62%; margin-right: 4px; }
-  #detailModal.v-panel .ct-nm input { field-sizing: content; width: auto; min-width: 40px; max-width: 100%; height: 26px; font-size: 15px; font-weight: 700; }
-  #detailModal.v-panel .ct-tt { flex: 1 1 0; }
-  #detailModal.v-panel .ct-tt input { height: 26px; font-size: 12.5px; color: var(--p-sub); }
-  #detailModal.v-panel .ct-tel { flex: 0 0 100%; }
-  #detailModal.v-panel .ct-tel input { height: 28px; font-size: 16px; font-weight: 600; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
-  #detailModal.v-panel .ct-ex .ct-f input { width: 100% !important; height: 28px; font-size: 13.5px; font-weight: 500; color: var(--p-sub); }
-  #detailModal.v-panel .ct-call { display: flex; align-items: center; justify-content: center; gap: 4px; width: 66px; height: 36px; margin: 0; padding: 0; border: 1px solid var(--p-navyln); border-radius: 8px; background: var(--p-navybg); color: var(--p-navy); font: 700 12.5px var(--p-font); text-decoration: none; }
+  #detailModal.v-panel .ct-nm { flex: 0 1 auto; max-width: 62%; }
+  #detailModal.v-panel .ct-nm input { field-sizing: content; width: auto; min-width: 30px; max-width: 100%; height: 32px; font-size: 14.5px; font-weight: 700; }
+  #detailModal.v-panel .ct-tt { flex: 0 1 auto; max-width: 40%; margin-right: 2px; }
+  #detailModal.v-panel .ct-tt input { field-sizing: content; width: auto; min-width: 26px; max-width: 100%; height: 32px; font-size: 12.5px; color: var(--p-sub); }
+  #detailModal.v-panel .ct-tel { flex: 0 0 auto; }
+  #detailModal.v-panel .ct-tel input { field-sizing: content; width: auto; min-width: 112px; height: 32px; font-size: 14.5px; font-weight: 600; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
+  #detailModal.v-panel .ct-ex .ct-f input { width: 100% !important; height: 24px; font-size: 13px; font-weight: 500; color: var(--p-sub); }
+  #detailModal.v-panel .ct-call { display: flex; align-items: center; justify-content: center; gap: 4px; width: 60px; height: 32px; margin: 0; padding: 0; border: 1px solid var(--p-navyln); border-radius: 8px; background: var(--p-navybg); color: var(--p-navy); font: 700 12.5px var(--p-font); text-decoration: none; }
   #detailModal.v-panel .ct-call svg { width: 14px; height: 14px; }
   #detailModal.v-panel .ct-call b, #detailModal.v-panel .ct-call span { display: none; }
   #detailModal.v-panel .ct-call::after { content: '전화'; }
@@ -2606,6 +2605,19 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   .emo-cam::before { -webkit-mask-image: var(--p-cam); mask-image: var(--p-cam); }
   body { --p-cam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.5h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E");
          --p-wifi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.5a3 3 0 0 1 4 0'/%3E%3Ccircle cx='12' cy='19.3' r='.8'/%3E%3C/svg%3E"); }
+  /* 상세: 항목마다 따로 흰 칸 (주소 / 담당자 / 기기 / 이력) */
+  #detailModal.v-panel .detail-body { background: #ebebe6; }
+  #detailModal.v-panel .detail-main { padding: 0 10px; background: none !important; }
+  #detailModal.v-panel .detail-main > .dtag-row { margin: 10px 0 0; padding: 9px 12px 10px; border: 1px solid #dedcd6; border-radius: 12px; background: #fff; }
+  #detailModal.v-panel .detail-main > .dtag-row > :is(.dfields, .ct-box, .dv-wrap) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--p-row); }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-addr) { padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) { margin-top: 0; padding-top: 4px; border-top: 0; border-radius: 0 0 12px 12px; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) > .dfields { margin: 0; padding: 0; border: 0; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-mgr) { padding-bottom: 4px; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-mgr) > .ct-box { padding-top: 0; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-sw) { padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
+  #detailModal.v-panel .detail-side { margin: 0 10px 12px; padding: 0 12px 12px; border: 1px solid #dedcd6; border-top: 0; border-radius: 0 0 12px 12px; background: #fff !important; }
+  #detailModal.v-panel .detail-main .v-hb button { padding: 0 8px; }
 }
 </style>
 </head>
