@@ -2615,22 +2615,104 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   .emo-cam::before { -webkit-mask-image: var(--p-cam); mask-image: var(--p-cam); }
   body { --p-cam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.5h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E");
          --p-wifi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.5a3 3 0 0 1 4 0'/%3E%3Ccircle cx='12' cy='19.3' r='.8'/%3E%3C/svg%3E"); }
-  /* 상세: 항목마다 따로 흰 칸 (주소 / 담당자 / 기기 / 이력) */
-  #detailModal.v-panel .detail-body { background: #ebebe6; }
-  #detailModal.v-panel .detail-main { padding: 0 10px; background: none !important; }
-  #detailModal.v-panel .detail-main > .dtag-row { margin: 10px 0 0; padding: 9px 12px 10px; border: 1px solid #dedcd6; border-radius: 12px; background: #fff; }
-  #detailModal.v-panel .detail-main > .dtag-row > :is(.dfields, .ct-box, .dv-wrap) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--p-row); }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-addr) { padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) { margin-top: 0; padding-top: 4px; border-top: 0; border-radius: 0 0 12px 12px; }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) > .dfields { margin: 0; padding: 0; border: 0; }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-mgr) { padding-bottom: 4px; }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-mgr) > .ct-box { padding-top: 0; }
-  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-sw) { padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
-  #detailModal.v-panel .detail-side { margin: 0 10px 12px; padding: 0 12px 12px; border: 1px solid #dedcd6; border-top: 0; border-radius: 0 0 12px 12px; background: #fff !important; }
-  #detailModal.v-panel .detail-main .v-hb button { padding: 0 8px; }
-  /* 지역(시/도·시군구) 칸은 주소를 고칠 때만 */
+  /* 상세 = 흰 한 장 · 제목 바로 아래 내용 · 왼쪽 줄 맞춤 · 항목 사이 가는 선 (시안1식) */
+  #detailModal.v-panel .detail-body { background: #fff; }
+  #detailModal.v-panel .detail-main { padding: 0 16px; background: none !important; }
+  #detailModal.v-panel .detail-hero { padding: 72px 16px 10px; border-bottom-color: #e7e6e2; }
+  #detailModal.v-panel .detail-hero .detail-hero-titlewrap { min-height: 34px; padding-right: 42px; }
+  #detailModal.v-panel .detail-hero .detail-hero-titlewrap :is(.detail-hero-group, .detail-stage, #detailDevSum, .detail-address) { margin-top: 0; margin-bottom: 0; }
+  #detailModal.v-panel .detail-hero .loc-input { width: auto; min-width: 64px; margin-top: 0; }
+  #detailModal.v-panel .v-ph { right: 16px; top: 72px; width: 34px; height: 34px; border-radius: 8px; }
+  #detailModal.v-panel .v-ph > svg { width: 18px; height: 18px; }
+  #detailModal.v-panel .v-ph > b { display: none; }
+  #detailModal.v-panel .detail-main > .dtag-row { margin: 0; padding: 12px 0 11px; row-gap: 0; border: 0; border-bottom: 1px solid #e7e6e2; border-radius: 0; background: none; }
+  #detailModal.v-panel .detail-main > .dtag-row > :is(.dfields, .ct-box, .dv-wrap) { margin: 4px 0 0; padding: 0; border: 0; }
+  #detailModal.v-panel .dtag-row .dtag { min-height: 24px; gap: 6px; }
+  #detailModal.v-panel .dtag svg { width: 16px; height: 16px; }
+  #detailModal.v-panel .rp-dtag-col { gap: 4px; height: 24px; }
+  #detailModal.v-panel .detail-main .v-hb { gap: 2px; margin-right: -6px; }
+  #detailModal.v-panel .detail-main .v-hb button { height: 24px; padding: 0 6px; border: 0; background: none; color: var(--p-navy); font-size: 12.5px; }
+  #detailModal.v-panel .detail-main .v-hb button[data-micon] { width: 36px; height: 28px; margin: -2px 0; padding: 0; justify-content: center; gap: 0; font-size: 0; }
+  #detailModal.v-panel .detail-main .v-hb button[data-micon] img { width: 22px; height: 22px; }
+  #detailModal.v-panel .detail-main .v-hb button[data-micon] img.mc-nmap { width: 26px; height: 26px; }
+  /* 주소 · 지역 칸(고칠 때만) */
+  #detailModal.v-panel .dtag-row:has(.dc-addr) .dfield input { height: 24px; font-size: 14px; font-weight: 500; }
+  #detailModal.v-panel .detail-main.adr-on > .dtag-row:has(.dc-addr) { padding-bottom: 4px; border-bottom: 0; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) { padding: 0 0 11px; }
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-region) > .dfields { margin: 0; }
   #detailModal.v-panel .detail-main:not(.adr-on) > .dtag-row:has(.dc-region) { display: none; }
-  #detailModal.v-panel .detail-main:not(.adr-on) > .dtag-row:has(.dc-addr) { padding-bottom: 8px; border-bottom: 1px solid #dedcd6; border-radius: 12px; }
+  /* 담당자: 이름 직책 번호 ‖ 전화 — 빈 이름·직책, 메뉴(⋯)는 그 줄을 고칠 때만 */
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-mgr) > .ct-box { margin-top: 2px; }
+  #detailModal.v-panel .ct-card { align-items: center; gap: 4px; padding: 2px 0; }
+  #detailModal.v-panel .ct-card + .ct-card { border-top: 0; }
+  #detailModal.v-panel .ct-card .ct-no { display: none; order: 2; width: 30px; height: 30px; margin: 0; border: 0; border-radius: 50%; background: var(--p-soft); color: var(--p-sub); font-size: 0; }
+  #detailModal.v-panel .ct-card.row-on .ct-no { display: grid; align-self: start; }
+  #detailModal.v-panel .ct-no::after { content: '⋯'; font-size: 17px; line-height: 1; }
+  #detailModal.v-panel .ct-no svg { display: none; }
+  #detailModal.v-panel .ct-card:not(.row-on):has(.ct-tel input:not(:placeholder-shown)) :is(.ct-nm, .ct-tt):has(input:placeholder-shown) { display: none; }
+  #detailModal.v-panel .ct-f input { padding: 0; }
+  #detailModal.v-panel .ct-f input:focus { padding: 0 4px; }
+  #detailModal.v-panel .ct-nm { margin-right: 6px; }
+  #detailModal.v-panel .ct-tt { margin-right: 10px; }
+  #detailModal.v-panel .ct-nm input { min-width: 26px; height: 30px; font-size: 14px; }
+  #detailModal.v-panel .ct-tt input { min-width: 22px; height: 30px; font-size: 13px; }
+  #detailModal.v-panel .ct-tel input { height: 30px; font-size: 14px; font-weight: 500; }
+  #detailModal.v-panel .ct-call { width: 30px; height: 30px; }
+  #detailModal.v-panel .ct-call svg { width: 14px; height: 14px; }
+  #detailModal.v-panel .ct-ex .ct-f input { height: 20px; font-size: 13px; }
+  /* 기기: 1줄 [판매] 모델 옵션 · 2줄 날짜 설치 — 아이콘·⇄·✕ 는 그 줄을 고칠 때만 */
+  #detailModal.v-panel .dvc { border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #detailModal.v-panel .dvc + .dvc { margin-top: 4px; }
+  #detailModal.v-panel .dvc-hd { display: none; }
+  #detailModal.v-panel .dvc .dvr { gap: 0 6px; padding: 3px 0; border: 0; border-radius: 0; background: none; }
+  #detailModal.v-panel .dvc .dvr::after { content: ''; order: 2; flex: 0 0 100%; }
+  #detailModal.v-panel .dvc .dvr > .dvr-num { display: none; }
+  #detailModal.v-panel .dvc .dvr > .dvr-f { flex: 0 1 auto; flex-direction: row; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; }
+  #detailModal.v-panel .dvc .dvr > .dvr-f > small { display: none; }
+  #detailModal.v-panel .dvc .dvr > .dvr-f > input { height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; font-family: var(--p-font); }
+  #detailModal.v-panel .dvc .dvr > .dvr-f > input:focus { padding: 0 4px; background: var(--p-soft); }
+  #detailModal.v-panel .dvc .dvr > :is(.dvr-model, .dvr-opt) { order: 0; max-width: 46%; }
+  #detailModal.v-panel .dvc .dvr > :is(.dvr-model, .dvr-opt) > input { field-sizing: content; width: auto; min-width: 30px; max-width: 100%; }
+  #detailModal.v-panel .dvc .dvr > .dvr-model > input { color: var(--p-ink); font-size: 14px; font-weight: 700; }
+  #detailModal.v-panel .dvc .dvr > .dvr-model::before { content: '판매'; flex: none; padding: 1px 5px; border-radius: 5px; background: var(--p-soft); color: var(--p-sub); font: 700 11px var(--p-font); }
+  #detailModal.v-panel .dvc.lease .dvr > .dvr-model::before { content: '임대'; background: var(--p-navybg); color: var(--p-navy); }
+  #detailModal.v-panel .dvc .dvr > .dvr-opt > input { color: var(--p-sub); font-size: 13px; font-weight: 500; }
+  #detailModal.v-panel .dvc .dvr > .dvr-date { order: 3; }
+  #detailModal.v-panel .dvc .dvr > .dvr-date > input { width: auto; height: 24px; color: var(--p-sub); font-size: 12.5px; font-weight: 500; }
+  #detailModal.v-panel .dvc .dvr > .dvr-date::before { content: '설치'; flex: none; color: var(--p-sub); font-size: 12.5px; }
+  #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-date > input::-webkit-calendar-picker-indicator { display: none; }
+  #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-date:has(input:invalid) { display: none; }
+  #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-opt:has(input:placeholder-shown) { display: none; }
+  #detailModal.v-panel .dvc .dvr > :is(.dvr-kiob, .dvr-ic, .dvr-del) { display: none; order: 1; height: 26px; }
+  #detailModal.v-panel .dvc .dvr.row-on > :is(.dvr-kiob, .dvr-ic, .dvr-del) { display: flex; }
+  #detailModal.v-panel .dvc .dvr.row-on > .dvr-kiob { margin-left: auto; }
+  #detailModal.v-panel .dvc .dvr > :is(.dvr-ic, .dvr-del) { width: 26px; height: 26px; margin-left: 0; }
+  #detailModal.v-panel .dvc .dvr > .dvr-stw { order: 4; min-width: 0; margin-left: auto; }
+  #detailModal.v-panel .dvc .dvr > .dvr-ret { order: 5; height: 26px; }
+  #detailModal.v-panel .dvc .dvr > .dvr-retw { order: 4; }
+  #detailModal.v-panel .dvc-done { padding: 4px 0; border: 0; background: none; }
+  #detailModal.v-panel .dvc-rt { border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #detailModal.v-panel .dvc-rth { gap: 4px 8px; padding: 3px 0; }
+  #detailModal.v-panel .dvc-rth .more { order: 1; }
+  #detailModal.v-panel .dvc-rth::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }
+  #detailModal.v-panel .dvc-rth > :is(span:not(.ri), .warn) { order: 3; }
+  #detailModal.v-panel .dvc-rth > strong + .sep { display: none; }
+  /* 라우터 펼친 줄: 두 칸씩 (제공일·기간 / 임대종료·임대료 / 회수·✕) */
+  #detailModal.v-panel .dvc-rtb { padding: 6px 0 0; border-top: 0; }
+  #detailModal.v-panel .dvc-rtb .dev-router { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 10px; align-items: end; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  #detailModal.v-panel .dvc-rtb .dev-router > .dev-num { display: none; }
+  #detailModal.v-panel .dvc-rtb .dev-router > .dfield { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; }
+  #detailModal.v-panel .dvc-rtb .dev-router > .dfield > label { display: block; width: auto; font: 600 11.5px var(--p-font); color: var(--p-sub); }
+  #detailModal.v-panel .dvc-rtb .dev-router > .dfield :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; height: 32px; margin: 0; padding: 0 8px; border: 1px solid var(--p-line); border-radius: 8px; background: #fff; color: var(--p-ink); font: 600 13px var(--p-font); opacity: 1; }
+  #detailModal.v-panel .dvc-rtb .dev-router .rx-termbox { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px; width: auto; border: 0; background: none; padding: 0; height: auto; }
+  #detailModal.v-panel .dvc-rtb .dev-router > .rx-retwrap { justify-self: start; margin: 0; }
+  #detailModal.v-panel .dvc-rtb .dev-router > .dev-del { position: static; justify-self: end; align-self: center; margin: 0; }
+  /* 이력: 날짜 칸은 새 이력을 쓸 때만 */
+  #detailModal.v-panel .detail-main > .dtag-row:has(.dc-sw) { padding-bottom: 0; border-bottom: 0; }
+  #detailModal.v-panel .detail-side { margin: 0; padding: 0 16px 12px; border: 0; background: #fff !important; }
+  #detailModal.v-panel .note-box { margin-top: 6px; }
+  #detailModal.v-panel .note-view { padding: 6px 10px; }
+  #detailModal.v-panel .as-input-wrap:not(.row-on) .as-date-row :is(label, input) { display: none; }
 }
 </style>
 </head>
@@ -4958,7 +5040,7 @@ function generateUniqueId() {
             return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><button type="button" class="dvr-kiob" onclick="devIconPop(this, ${i})" title="아이콘 바꾸기 (${(DEV_ICONS.find(x => x[0] === devIconKey(d)) || [])[1]})">${devIconSvg(devIconKey(d), 'dvr-kio')}</button>
                 <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}" placeholder="모델명"></label>
                 <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}" placeholder="옵션"></label>
-                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}"></label>`;
+                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}" required></label>`;
         }
         function dvSaleRow(d) {
             const i = detailDevs.indexOf(d);
@@ -5113,8 +5195,9 @@ function generateUniqueId() {
 
         // 폰 상세: 주소를 고치는 동안만 지역 칸 보이기 (칸을 옮겨 가는 순간에 사라지지 않게 잠깐 기다렸다 판단)
         function adrSync() { const m = document.querySelector('#detailModal .detail-main'), a = document.activeElement; if (m) m.classList.toggle('adr-on', !!(a && a.matches && a.matches('#detailInstallAddress, #detailRegionSi, #detailRegionGu'))); }
-        document.addEventListener('focusin', adrSync);
-        document.addEventListener('focusout', () => setTimeout(adrSync, 150));
+        // 담당·기기·새 이력 줄: 칸을 고치는 동안만 .row-on (나머지 도구는 그때 보임 · 버튼만 눌러서는 안 열림 → 누르려던 자리가 안 움직임)
+        document.addEventListener('focusin', (e) => { const r = e.target.matches('input, select, textarea') && e.target.closest('#detailModal .ct-card, #detailModal .dvr, #detailModal .as-input-wrap'); if (r) r.classList.add('row-on'); adrSync(); });
+        document.addEventListener('focusout', () => setTimeout(() => { adrSync(); document.querySelectorAll('#detailModal .row-on').forEach(r => { if (!r.contains(document.activeElement) && !(r.querySelector('textarea') || {}).value) r.classList.remove('row-on'); }); }, 150));
 
         /* ===== v316: 상세 팝업 담당 연락처 — 사람 카드 (폰 연락처처럼 이름·직책·연락처 한 줄 + 넣은 사람만 이메일·참고)
            작업본 detailCts · 칸 고치면 바로 적힘(data-c) · [저장]해야 서버에 감 · 맨 위 = 전화 1순위
@@ -6799,6 +6882,7 @@ function generateUniqueId() {
 
             document.getElementById('detailDeleteBtn').style.display = isAdminUser() ? 'inline-block' : 'none';
             document.querySelector('#detailModal .detail-footer').classList.remove('er-on');
+            if (innerWidth <= 880) document.getElementById('detailInstallLocation').placeholder = '설치위치';
             refreshUndoBtn();
 
             document.getElementById('detailModal').style.display = 'flex';
