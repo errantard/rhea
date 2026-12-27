@@ -2292,6 +2292,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 </style>
 <link rel="stylesheet" href="assets/rhea-head.css?v=492">
 <style id="v491-mobile">
+#detailModal .m-er { display: none; }
 /* ===================== v491 폰 (≤880px) — 폰 화면 모양은 여기 한 곳에서 =====================
    위 = 네이비 두 톤 + 금색 / 아래 = 오프화이트 · 금색 = 선택 · 네이비 = 주 버튼 · 빨강 = AS */
 .m-dbar, .m-gmore { display: none; }
@@ -2589,9 +2590,17 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   /* 아래 줄: [관리종료] [↶] [저장] */
   #detailModal.v-panel .detail-footer { display: flex; align-items: center; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--p-bg) !important; border-top: 1px solid var(--p-line) !important; }
   #detailModal.v-panel .detail-footer .v-fr { display: contents !important; }
-  #detailModal.v-panel .detail-footer .detail-pick-badge { order: 1; flex: none; margin: 0; }
-  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end { display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: none; animation: none; font: 700 15px var(--p-font); white-space: nowrap; cursor: pointer; }
+  /* 관리종료·삭제는 저장 옆 지우개를 눌러야 나옴 (잘못 누르지 않게) */
+  #detailModal.v-panel .detail-footer { position: relative; }
+  #detailModal.v-panel .detail-footer .m-er { order: 4; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--p-line2); border-radius: 10px; background: var(--p-card); color: var(--p-sub); }
+  #detailModal.v-panel .detail-footer .m-er svg { width: 21px; height: 21px; }
+  #detailModal.v-panel .detail-footer:is(.er-on, :has(#detailPickEnd.active)) .m-er { border-color: var(--p-as); background: #f9ece8; color: var(--p-as); }
+  #detailModal.v-panel .detail-footer .detail-pick-badge, #detailModal.v-panel #detailDeleteBtn { position: absolute; right: 14px; bottom: calc(100% + 8px); z-index: 5; margin: 0; visibility: hidden; }
+  #detailModal.v-panel #detailDeleteBtn { bottom: calc(100% + 62px); width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); font: 700 15px var(--p-font); }
+  #detailModal.v-panel .detail-footer.er-on .detail-pick-badge, #detailModal.v-panel .detail-footer.er-on #detailDeleteBtn { visibility: visible; }
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end { display: inline-flex; align-items: center; justify-content: center; width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); animation: none; font: 700 15px var(--p-font); white-space: nowrap; cursor: pointer; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active { background: #f9ece8; border-color: var(--p-as); }
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active::after { content: '해제'; margin-left: 4px; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg, #detailModal.v-panel #detailPickEnd br, #detailModal.v-panel .detail-footer .v-closebtn { display: none !important; }
   #detailModal.v-panel .detail-footer .v-undo-btn { order: 2; width: 46px; height: 46px; border-radius: 10px; }
   #detailModal.v-panel .detail-footer #detailSaveBtn { order: 3; flex: 1; height: 46px; margin: 0; border: 0 !important; border-radius: 10px; background: var(--p-gold) !important; color: #17202f !important; box-shadow: none; font: 800 15px var(--p-font); }
@@ -2992,6 +3001,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                     <button type="button" class="btn v-closebtn" style="background: var(--paper2); color: var(--ink); border:1px solid var(--border-warm);" onclick="closeDetailModal()">닫기</button>
                     <button type="button" class="v-undo-btn" id="detailUndoBtn" style="display:none" onclick="undoLastSave()" title="저장 취소 — 방금 한 저장을 저장 전 정보로 되돌려요 (이력·사진은 그대로)" aria-label="저장 취소">↶</button>
                     <button type="button" class="btn btn-primary" id="detailSaveBtn" onclick="saveDetailEdit()">저장</button>
+                    <button type="button" class="m-er" id="detailMoreBtn" onclick="this.parentNode.parentNode.classList.toggle('er-on')" title="관리종료 · 삭제" aria-label="관리종료 · 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
                 </div>
             </div>
         </div>
@@ -5097,6 +5107,9 @@ function generateUniqueId() {
         document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dvr-stw'))) document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
 
+        // 폰 상세 지우개: 다른 곳을 누르면 닫기
+        document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('#detailMoreBtn'))) { const f = document.querySelector('#detailModal .detail-footer.er-on'); if (f) f.classList.remove('er-on'); } }, true);
+
         // 폰 상세: 주소를 고치는 동안만 지역 칸 보이기 (칸을 옮겨 가는 순간에 사라지지 않게 잠깐 기다렸다 판단)
         function adrSync() { const m = document.querySelector('#detailModal .detail-main'), a = document.activeElement; if (m) m.classList.toggle('adr-on', !!(a && a.matches && a.matches('#detailInstallAddress, #detailRegionSi, #detailRegionGu'))); }
         document.addEventListener('focusin', adrSync);
@@ -6784,6 +6797,7 @@ function generateUniqueId() {
             if (window.RheaPhoto) { RheaPhoto.renderDevice(id); fillVPhoto(id); } // v290 기기 사진
 
             document.getElementById('detailDeleteBtn').style.display = isAdminUser() ? 'inline-block' : 'none';
+            document.querySelector('#detailModal .detail-footer').classList.remove('er-on');
             refreshUndoBtn();
 
             document.getElementById('detailModal').style.display = 'flex';
