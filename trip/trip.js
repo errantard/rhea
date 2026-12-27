@@ -13,7 +13,7 @@
     const METRO = new Set(['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종']);
     const Z0 = new Set(['서울', '경기', '인천']);
     const Z2SI = new Set(['경남', '부산', '울산', '전남', '광주', '제주']);
-    const Z2CITY = { 경북: ['포항시', '경주시'], 전북: ['남원시', '정읍시', '순창군', '고창군'] };
+    const Z2CITY = { 경북: ['포항시', '경주시', '울릉군'], 전북: ['남원시', '정읍시', '순창군', '고창군'] };
     const $ = s => document.querySelector(s);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = n => Number(n || 0).toLocaleString('ko-KR');
@@ -193,13 +193,15 @@
                 <button class="nb gold" data-a="rep">A4 보고서 출력</button>
             </div>
         </section>`;
+        mapKeep();
         $('#tpApp').innerHTML = frame(band) + calcHtml(rows, inc, total, unk);
+        $('#tpMapSlot').replaceWith(mapNode());
     }
 
     function calcHtml(rows, inc, total, unk) {
         const list = rows.filter(r => filt === 'all' ? true : filt === '1' ? r.z === 1 : filt === '2' ? r.z === 2 : r.z !== 0);
         if (!rows.find(r => r.date === selDay)) selDay = (rows.find(r => r.inc) || rows[0] || {}).date || null;
-        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}" class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}">
+        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}"${r.z != null ? ` data-z="${r.z}"` : ''} class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}">
             <td style="width:34px;text-align:center" data-stop="1"><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}></td>
             <td class="dt">${dtLabel(r.date)}</td>
             <td class="pl"><b>${esc(placeOf(r))}</b><small>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</small></td>
@@ -211,8 +213,8 @@
         const selR = rows.find(r => r.date === selDay);
         return `<main class="tp-main cal">
         <div style="display:grid;gap:18px">
-            ${mapCard()}
-            <div class="tp-card"><div class="tp-ch"><h3 style="font-size:14px">권역 기준 요약표</h3></div><div class="tp-ref">${refHtml()}</div></div>
+            <div id="tpMapSlot"></div>
+            <div class="tp-card tp-refc"><div class="tp-ch"><h3 style="font-size:14px">권역 기준 요약표</h3></div><div class="tp-ref">${refHtml()}</div></div>
         </div>
         <div style="display:grid;gap:18px">
             <div class="tp-card">
@@ -244,7 +246,8 @@
             <div class="ft"><label><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}> 이번 달 청구에 포함</label>${r.d.z != null || r.d.amt != null || r.note ? `<button class="del" data-a="dreset" data-d="${r.date}">수정 되돌리기</button>` : ''}</div>
         </div>`;
     }
-    function refHtml() {
+    // 권역별 행정지역 이름 (요약표와 지도 말풍선이 같이 씀)
+    function zoneRegions() {
         const by = [[], [], []];
         SI_ORDER.forEach(si => {
             const regs = [...REG].filter(k => k.split(' ')[0] === si);
@@ -258,15 +261,83 @@
             by[maj].push(si + '(' + minors.map(z => regs.filter((k, i) => zs[i] === z).map(short).join('·')).join('·') + ' 제외)');
             minors.forEach(z => by[z].push(si + ' ' + regs.filter((k, i) => zs[i] === z).map(short).join('·')));
         });
+        return by;
+    }
+    function refHtml() {
+        const by = zoneRegions();
         const bd = z => `<span class="zb z${z}">${ZN[z]}</span>`;
         return `<table><tr><th style="width:62px">구분</th><th>대상 행정지역</th><th style="text-align:right">지급액</th></tr>
-        ${[0, 1, 2].map(z => `<tr><td>${bd(z)}</td><td>${esc(by[z].join(', ') || '-')}</td><td class="r z${z}">${fmt(RATE[z])}원</td></tr>`).join('')}</table>`;
+        ${[0, 1, 2].map(z => `<tr data-z="${z}"><td>${bd(z)}</td><td>${esc(by[z].join(', ') || '-')}</td><td class="r z${z}">${fmt(RATE[z])}원</td></tr>`).join('')}</table>`;
     }
 
-    function mapCard() {
-        return `<div class="tp-card"><div class="tp-ch"><h3>📍 출장비 기준 지도</h3></div>
-            <div class="tp-map"><img src="map.webp?v=1" width="900" height="1094" alt="권역 지도: 흰색 수도권, 파랑 1권역, 붉은색 2권역"></div>
-            <div class="tp-zc"><div><b class="z0">수도권</b><strong>제외</strong><small>서울·경기·인천</small></div><div><b class="z1">1권역</b><strong>${fmt(RATE[1])}원</strong><small>일반지방 · 당일</small></div><div><b class="z2">2권역</b><strong>${fmt(RATE[2])}원</strong><small>장거리 · 1일</small></div></div></div>`;
+    /* ───── 기준 지도: 올리면 그 권역이 쏙 올라오고 말풍선 ───── */
+    // 그림: map.webp(전체) + map-z0~2.webp(권역별 조각). 지도를 바꾸면 조각·MAP_AT·MAP_HIT도 같이 다시 만들어야 함
+    // 말풍선이 가리키는 곳 [가로%, 세로%, 아래로 띄움] — 1권역은 아래(흐려진 2권역 쪽)에 띄워야 자기 땅을 안 가림
+    const MAP_AT = [[38.3, 19.9], [45, 51.5, true], [33.7, 66.5]];
+    const MAP_HIT = 'data:image/png;base64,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'; // 마우스 위치 → 권역 (작은 번호 그림: 80·160·240 = 수도권·1·2)
+    let mapEl = null, mapSel = null, mapCur = null, mapPx = null, mapPhase = 0;
+    (function () { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); mapPx = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; }; im.src = MAP_HIT; })();
+    function mapNode() {
+        if (!mapEl) {
+            const legend = [['수도권', '제외', '서울·경기·인천'], ['1권역', fmt(RATE[1]) + '원', '일반지방 · 당일'], ['2권역', fmt(RATE[2]) + '원', '장거리 · 1일']];
+            const layers = cls => [0, 1, 2].map(z => `<img class="${cls} tp-k${z}" src="map-z${z}.webp?v=1" alt="">`).join('');
+            mapEl = document.createElement('div'); mapEl.className = 'tp-card tp-mapcard';
+            mapEl.innerHTML = `<div class="tp-ch"><h3>📍 출장비 기준 지도</h3></div>
+                <div class="tp-stage"><div class="tp-mapbox tp-rise"><div class="tp-bob">
+                    <img src="map.webp?v=1" width="900" height="1034" alt="권역 지도: 흰색 수도권, 파랑 1권역, 붉은색 2권역">${layers('tp-sd')}${layers('tp-lay')}
+                </div></div><div class="tp-bub" aria-live="polite"></div></div>
+                <div class="tp-leg">${legend.map(([n, amt, sub], z) => `<button type="button" data-z="${z}"><i class="tp-sw tp-k${z}"></i><span><b class="z${z}">${n}</b><strong>${amt}</strong><small>${sub}</small></span></button>`).join('')}</div>`;
+            const box = mapEl.querySelector('.tp-mapbox');
+            box.addEventListener('animationend', e => { if (e.target === box) box.classList.remove('tp-rise'); });
+        }
+        mapEl.querySelector('.tp-stage').style.setProperty('--bobd', -mapPhase + 'ms');
+        return mapEl;
+    }
+    // 다시 그려도 둥실둥실이 튀지 않게, 화면을 갈기 전에 지금 박자를 기억
+    function mapKeep() {
+        const a = mapEl && mapEl.isConnected && mapEl.querySelector('.tp-bob').getAnimations()[0];
+        if (a) mapPhase = (a.effect.getComputedTiming().progress || 0) * 5500;
+    }
+    function mapShow(z) {
+        if (!mapEl || z === mapCur) return;
+        mapCur = z;
+        const st = mapEl.querySelector('.tp-stage'), bub = st.querySelector('.tp-bub');
+        if (z == null) { delete st.dataset.f; bub.classList.remove('on'); return; }
+        st.dataset.f = z;
+        bub.innerHTML = `<b><i class="tp-sw tp-k${z}"></i>${ZN[z]} · ${z ? fmt(RATE[z]) + '원' : '지급 제외'}</b><span>${esc(zoneRegions()[z].join(', '))}</span>`;
+        // 권역 한가운데 위에 띄움. 카드 밖으로 안 나가게 밀고, 위가 좁으면 아래로
+        const box = st.querySelector('.tp-mapbox');
+        bub.style.left = '0px';
+        const bw = bub.offsetWidth, bh = bub.offsetHeight;
+        const ax = box.offsetLeft + box.offsetWidth * MAP_AT[z][0] / 100, ay = box.offsetTop + box.offsetHeight * MAP_AT[z][1] / 100;
+        const x = Math.max(8, Math.min(ax - bw / 2, st.clientWidth - bw - 8)), below = !!MAP_AT[z][2] || ay - bh - 22 < 6;
+        bub.classList.toggle('below', below);
+        bub.style.left = x + 'px'; bub.style.top = (below ? ay + 14 : ay - bh - 22) + 'px';
+        bub.style.setProperty('--tail', (ax - x) + 'px');
+        bub.classList.add('on');
+    }
+    function mapZoneAt(e) {
+        if (!mapPx) return null;
+        const r = mapEl.querySelector('.tp-mapbox').getBoundingClientRect();
+        const x = Math.floor((e.clientX - r.left) / r.width * mapPx.w), y = Math.floor((e.clientY - r.top) / r.height * mapPx.h);
+        if (x < 0 || y < 0 || x >= mapPx.w || y >= mapPx.h) return null;
+        const v = mapPx.d[(y * mapPx.w + x) * 4];
+        return v ? Math.round(v / 80) - 1 : null;
+    }
+    // 마우스: 지도·범례·기준표·내역 줄에 올리면 그 권역 (터치는 누르기만)
+    function onMapMove(e) {
+        if (e.pointerType === 'touch' || !mapEl) return;
+        const el = e.target.closest('.tp-leg [data-z], .tp-ref tr[data-z], .tp-t tr[data-z]');
+        const z = e.target.closest('.tp-stage') ? mapZoneAt(e) : el ? Number(el.dataset.z) : null;
+        mapShow(z == null ? mapSel : z);
+    }
+    // 누르기: 지도·범례·기준표는 고정/해제, 다른 곳을 누르면 해제
+    function onMapClick(e) {
+        if (!mapEl || e.target.closest('.tp-t tr[data-z]')) return; // 내역 줄 클릭은 지도 그대로 (깜빡임 방지)
+        const el = e.target.closest('.tp-leg [data-z], .tp-ref tr[data-z]');
+        const z = e.target.closest('.tp-stage') ? mapZoneAt(e) : el ? Number(el.dataset.z) : null;
+        mapSel = z == null || z === mapSel ? null : z;
+        mapShow(mapSel);
     }
 
     /* ───── 수동 추가 / 보고서 ───── */
@@ -359,7 +430,10 @@
         render();
         document.addEventListener('click', onClick);
         document.addEventListener('change', onChange);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = $('#tpAdd'); if (o) o.remove(); $('#tpRep').classList.remove('on'); } });
+        document.addEventListener('pointermove', onMapMove);
+        document.addEventListener('click', onMapClick);
+        document.documentElement.addEventListener('pointerleave', () => mapShow(mapSel));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = $('#tpAdd'); if (o) o.remove(); $('#tpRep').classList.remove('on'); mapSel = null; mapShow(null); } });
     }
     boot();
 })();
