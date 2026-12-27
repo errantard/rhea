@@ -466,14 +466,21 @@
         if (a) a.style.zoom = Math.min(1, (window.innerWidth - 16) / 794);
     }
 
-    // 인쇄 지도 글자 자리 (map-print.webp 1400×1967 좌표) — 지도 그림을 바꾸면 여기도 맞추기
-    const MAP_NAME = { '서울': [432, 385], '인천': [268, 415], '경기': [545, 490], '강원': [905, 340], '충북': [655, 660], '충남': [340, 705], '세종': [537, 780], '대전': [590, 893], '전북': [590, 1040], '광주': [362, 1256], '전남': [450, 1385], '경북': [1055, 715], '대구': [988, 992], '경남': [890, 1185], '울산': [1222, 1130], '부산': [1168, 1285], '제주': [243, 1872] };
+    // 인쇄 지도 이름표 [점 x, 점 y, 글자 쪽(0 왼쪽·1 오른쪽), 글자 y] — map-print.webp 1400×1967 좌표, 지도 그림을 바꾸면 여기도 맞추기
+    const MAP_NAME = { '서울': [432, 385, 0, 250], '인천': [268, 425, 0, 400], '경기': [500, 535, 0, 550], '충남': [340, 705, 0, 690], '세종': [537, 780, 0, 810], '대전': [590, 890, 0, 930], '전북': [580, 1045, 0, 1050], '광주': [362, 1256, 0, 1330], '전남': [450, 1400, 0, 1460], '제주': [243, 1872, 0, 1872],
+        '강원': [905, 340, 1, 220], '충북': [700, 630, 1, 540], '경북': [1055, 715, 1, 700], '대구': [988, 992, 1, 1010], '울산': [1222, 1130, 1, 1150], '부산': [1175, 1285, 1, 1290], '경남': [890, 1190, 1, 1430] };
     function mapSvg() {
-        const t = (name, x, y, z, cls) => `<text x="${x}" y="${y}" class="z${z}${cls ? ' ' + cls : ''}">${name}</text>`;
+        // 점 → 선 → 지도 밖 이름
+        const tag = (lines, [x, y, right, ty], z) => {
+            const tx = right ? 1430 : 5, path = right ? `M1415 ${ty}H1375L${x} ${y}` : `M20 ${ty}H60L${x} ${y}`;
+            return `<path class="ld" d="${path}"/><path class="ln" d="${path}"/><circle cx="${x}" cy="${y}" r="10"/>
+            <text x="${tx}" y="${ty - (lines.length - 1) * 26}" class="z${z} ${right ? 'r' : 'l'}">${lines.map((l, i) => `<tspan x="${tx}" dy="${i ? 52 : 0}">${l}</tspan>`).join('')}</text>`;
+        };
         const cities = s => Z2CITY[s].map(c => c.replace(/[시군]$/, ''));
-        return `<svg viewBox="0 0 1400 1967" role="img" aria-label="권역 지도"><image href="map-print.webp?v=1" width="1400" height="1967"/>
-        ${Object.entries(MAP_NAME).map(([n, [x, y]]) => t(n, x, y, Z0.has(n) ? 0 : Z2SI.has(n) ? 2 : 1, n === '세종' || n === '대전' || n === '대구' || n === '광주' ? 'sm' : '')).join('')}
-        ${t(cities('전북').join('·'), 425, 1122, 2, 'sm')}${t(cities('경북').filter(c => c !== '울릉').join('·'), 1240, 955, 2, 'sm')}${t('울릉', 1362, 478, 2, 'sm ink')}
+        const jb = cities('전북'), gb = cities('경북').filter(c => c !== '울릉');
+        return `<svg viewBox="-250 0 1900 1967" role="img" aria-label="권역 지도"><image href="map-print.webp?v=1" width="1400" height="1967"/>
+        ${Object.entries(MAP_NAME).map(([n, at]) => tag([n], at, Z0.has(n) ? 0 : Z2SI.has(n) ? 2 : 1)).join('')}
+        ${tag([jb.slice(0, 2).join('·'), jb.slice(2).join('·')], [425, 1125, 0, 1185], 2)}${tag([gb.join('·')], [1240, 950, 1, 870], 2)}${tag(['울릉'], [1368, 405, 1, 380], 2)}
         </svg>`;
     }
 

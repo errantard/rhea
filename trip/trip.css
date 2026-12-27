@@ -307,12 +307,11 @@ body.v-pc .v-top{background:none}
 .mp .mh p{margin:0;font-size:11.5px;color:#77818e}
 .mp .mm{flex:1;min-height:0;position:relative;margin:12px 0}
 .mp .mm svg{position:absolute;inset:0;width:100%;height:100%}
-.mp .mm text{font-size:40px;font-weight:800;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke-width:8px;stroke-linejoin:round;fill:#fff}
-.mp .mm text.sm{font-size:30px;stroke-width:7px}
-.mp .mm text.z0{fill:#2b3444;stroke:#fff}
-.mp .mm text.z1{stroke:#24466b}
-.mp .mm text.z2{stroke:#7a3b29}
-.mp .mm text.ink{fill:#7a3b29;stroke:#fff}
+.mp .mm text{font-size:52px;font-weight:800;dominant-baseline:central;fill:#000}
+.mp .mm text.l{text-anchor:end}
+.mp .mm path.ld{fill:none;stroke:#fff;stroke-width:9px}
+.mp .mm path.ln{fill:none;stroke:#000;stroke-width:3px}
+.mp .mm circle{fill:#000;stroke:#fff;stroke-width:4px}
 .mp .mt{width:100%;border-collapse:collapse;border-top:2px solid #172943}
 .mp .mt th{padding:8px 10px;background:#f1f2f4;border-bottom:1px solid #d9dce1;font-size:11.5px;color:#4d5766;text-align:left}
 .mp .mt td{padding:10px;border-bottom:1px solid #e5e6e9;font-size:13px;line-height:1.6;word-break:keep-all}
