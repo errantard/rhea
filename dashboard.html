@@ -2592,18 +2592,19 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .detail-footer .v-fr { display: contents !important; }
   /* 관리종료·삭제는 저장 옆 지우개를 눌러야 나옴 (잘못 누르지 않게) */
   #detailModal.v-panel .detail-footer { position: relative; }
-  #detailModal.v-panel .detail-footer .m-er { order: 4; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--p-line2); border-radius: 10px; background: var(--p-card); color: var(--p-sub); }
-  #detailModal.v-panel .detail-footer .m-er svg { width: 21px; height: 21px; }
+  #detailModal.v-panel .detail-footer .m-er { order: 4; flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--p-line2); border-radius: 10px; background: var(--p-card); color: var(--p-sub); }
+  #detailModal.v-panel .detail-footer .m-er svg { width: 20px; height: 20px; }
   #detailModal.v-panel .detail-footer:is(.er-on, :has(#detailPickEnd.active)) .m-er { border-color: var(--p-as); background: #f9ece8; color: var(--p-as); }
   #detailModal.v-panel .detail-footer .detail-pick-badge, #detailModal.v-panel #detailDeleteBtn { position: absolute; right: 14px; bottom: calc(100% + 8px); z-index: 5; margin: 0; visibility: hidden; }
-  #detailModal.v-panel #detailDeleteBtn { bottom: calc(100% + 62px); width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); font: 700 15px var(--p-font); }
+  #detailModal.v-panel #detailDeleteBtn { bottom: calc(100% + 58px); width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); font: 700 15px var(--p-font); }
   #detailModal.v-panel .detail-footer.er-on .detail-pick-badge, #detailModal.v-panel .detail-footer.er-on #detailDeleteBtn { visibility: visible; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end { display: inline-flex; align-items: center; justify-content: center; width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); animation: none; font: 700 15px var(--p-font); white-space: nowrap; cursor: pointer; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active { background: #f9ece8; border-color: var(--p-as); }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active::after { content: '해제'; margin-left: 4px; }
-  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg, #detailModal.v-panel #detailPickEnd br, #detailModal.v-panel .detail-footer .v-closebtn { display: none !important; }
-  #detailModal.v-panel .detail-footer .v-undo-btn { order: 2; width: 46px; height: 46px; border-radius: 10px; }
-  #detailModal.v-panel .detail-footer #detailSaveBtn { order: 3; flex: 1; height: 46px; margin: 0; border: 0 !important; border-radius: 10px; background: var(--p-gold) !important; color: #17202f !important; box-shadow: none; font: 800 15px var(--p-font); }
+  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg, #detailModal.v-panel #detailPickEnd br { display: none !important; }
+  #detailModal.v-panel .detail-footer .v-closebtn { order: 1; flex: 1 1 0; height: 42px; margin: 0; padding: 0; border: 1px solid var(--p-line2) !important; border-radius: 10px; background: var(--p-card) !important; color: var(--p-ink) !important; box-shadow: none; font: 700 14.5px var(--p-font); }
+  #detailModal.v-panel .detail-footer .v-undo-btn { order: 2; flex: none; width: 42px; height: 42px; border-radius: 10px; }
+  #detailModal.v-panel .detail-footer #detailSaveBtn { order: 3; flex: 1 1 0; height: 42px; padding: 0; margin: 0; border: 0 !important; border-radius: 10px; background: var(--p-gold) !important; color: #17202f !important; box-shadow: none; font: 800 14.5px var(--p-font); }
 
   /* 누르는 느낌 (파란 번쩍임 대신 살짝 흐려짐) */
   button:active, a.mc-ab:active, a.ct-call:active { opacity: .7; }
