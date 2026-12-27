@@ -140,6 +140,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
   @page{size:A4 portrait;margin:8mm}
   body.v-pc{padding:0;background:#fff}
   #tpApp,.sc-toast,.tp-ov,#tpRep .bar{display:none !important}
+  html body > #tpRep{display:block !important} /* schedule.css 인쇄 규칙(#scPrint만 남김)에 가려 백지가 되지 않게 */
   #tpRep{position:static;display:block !important;background:#fff}
   #tpRep .scr{overflow:visible;padding:0}
   .a4{width:100%;min-height:auto;box-shadow:none;padding:0;margin:0}
@@ -296,3 +297,23 @@ body.v-pc .v-top{background:none}
 .pc .tp-ref tr[data-z]:hover td{background:var(--c-soft)}
 .tp-md .tp-btn.gold{background:#2f4a6d;border-color:#2f4a6d;color:#fff}
 
+/* 기준 지도 인쇄 (A4 세로 한 장) */
+.tp-pr{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-5px 0;border:1px solid #e6e1d4;border-radius:8px;background:#fff;color:#646a74;cursor:pointer}
+.tp-pr:hover{background:#faf8f2;color:#25262b}
+.tp-pr svg{width:16px;height:16px}
+.a4.mp{display:flex;flex-direction:column;box-sizing:border-box;height:297mm;min-height:0}
+.mp .mh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 2px 10px;border-bottom:2px solid #172943}
+.mp h1{margin:0;font-size:26px;font-weight:800;color:#172943;letter-spacing:-.5px}
+.mp .mh p{margin:0;font-size:11.5px;color:#77818e}
+.mp .mm{flex:1;min-height:0;position:relative;margin:12px 0}
+.mp .mm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mp .mt{width:100%;border-collapse:collapse;border-top:2px solid #172943}
+.mp .mt th{padding:8px 10px;background:#f1f2f4;border-bottom:1px solid #d9dce1;font-size:11.5px;color:#4d5766;text-align:left}
+.mp .mt td{padding:10px;border-bottom:1px solid #e5e6e9;font-size:13px;line-height:1.6;word-break:keep-all}
+.mp .mt td.am{font-weight:800;white-space:nowrap}
+.mp .mt small{color:#8d8f95;font-size:11px;font-weight:600}
+.mp .mt .tp-x b{color:var(--z2);font-weight:700}
+.mp .mt .tp-x span{white-space:nowrap}
+.mp .mn{margin:9px 2px 0;font-size:10.5px;color:#79818b}
+@media screen and (max-width:820px){#tpRep .bar{flex-wrap:wrap;gap:8px}#tpRep .bar span{display:none}#tpRep .bar b{flex:1 0 100%}#tpRep .scr{padding:8px}}
+@media print{#tpRep .a4{zoom:1 !important}.a4.mp{height:279mm}}

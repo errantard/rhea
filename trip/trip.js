@@ -318,15 +318,19 @@
         });
         return by;
     }
-    function refHtml() {
+    // 요약표 칸 내용 [수도권, 1권역, 2권역] — 화면 요약표와 인쇄물이 같이 씀
+    function refCells() {
         const names = z => SI_ORDER.filter(s => (Z0.has(s) ? 0 : Z2SI.has(s) ? 2 : 1) === z);
         const whole = names(1).filter(s => !Z2CITY[s]), split = names(1).filter(s => Z2CITY[s]);
         const text = [names(0).join('·'), whole.concat(split).join('·').replace('충북·충남', '충청'), names(2).join('·')];
-        const bd = z => `<span class="zb z${z}">${ZN[z]}</span>`;
         const part = split.map(s => `<span>${s} <b>${Z2CITY[s].map(c => c.replace(/[시군]$/, '')).join('·')}</b></span>`).join(', ');
         const tail = ['', ' <small>(아래 빼고)</small>', `<div class="tp-x">${part}</div>`];
+        return [0, 1, 2].map(z => text[z] + tail[z]);
+    }
+    const zoneBadge = z => `<span class="zb z${z}">${ZN[z]}</span>`;
+    function refHtml() {
         return `<table><tr><th style="width:74px">구분</th><th>대상 행정지역</th></tr>
-        ${[0, 1, 2].map(z => `<tr${z ? ` data-z="${z}"` : ''}><td>${bd(z)}</td><td>${text[z]}${tail[z]}</td></tr>`).join('')}</table>`;
+        ${refCells().map((t, z) => `<tr${z ? ` data-z="${z}"` : ''}><td>${zoneBadge(z)}</td><td>${t}</td></tr>`).join('')}</table>`;
     }
 
     /* ───── 기준 지도: 올리면 그 권역이 쏙 올라오고 말풍선 ───── */
@@ -357,7 +361,7 @@
             const legend = [['수도권', '제외', '서울·경기·인천'], ['1권역', fmt(RATE[1]) + '원', '일반지방 · 당일'], ['2권역', fmt(RATE[2]) + '원', '장거리 · 1일']];
             const layers = cls => [1, 2].map(z => `<img class="${cls} tp-k${z}" src="map-z${z}.webp?v=2" alt="">`).join('');
             mapEl = document.createElement('div'); mapEl.className = 'tp-card tp-mapcard';
-            mapEl.innerHTML = `<div class="tp-ch"><h3>${svg(IC.pin)}출장비 기준 지도</h3></div>
+            mapEl.innerHTML = `<div class="tp-ch"><h3>${svg(IC.pin)}출장비 기준 지도</h3><span class="sp"></span><button type="button" class="tp-pr" data-a="mprn" title="지도·요약표 인쇄" aria-label="지도·요약표 인쇄">${svg(IC.print)}</button></div>
                 <div class="tp-stage"><div class="tp-mapbox tp-rise"><div class="tp-bob">
                     <img src="map.webp?v=2" width="800" height="1124" alt="권역 지도: 흰색 수도권, 파랑 1권역, 붉은색 2권역">${layers('tp-sd')}${layers('tp-lay')}<div class="tp-bub" aria-live="polite"></div>
                 </div></div></div>
@@ -456,6 +460,27 @@
         });
         $('#aPl').focus();
     }
+    // 좁은 화면에선 A4 미리보기를 폭에 맞춰 줄임 (인쇄는 CSS 가 원래 크기로)
+    function fitSheet() {
+        const a = $('#tpRep .a4');
+        if (a) a.style.zoom = Math.min(1, (window.innerWidth - 16) / 794);
+    }
+
+    // 참고용 인쇄: 기준 지도 + 권역 요약표를 A4 한 장에
+    function openMapPrint() {
+        const d = new Date(), cells = refCells(), pay = z => z ? fmt(RATE[z]) + '원' : '제외';
+        $('#tpRep').innerHTML = `<div class="bar"><b>기준 지도 인쇄 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어. (머리글/바닥글은 끄면 깔끔해)</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
+        <div class="scr"><div class="a4 mp">
+        <div class="mh"><h1>지방 출장비 권역 기준</h1><p>(주)레아비전 · ${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} 기준</p></div>
+        <div class="mm"><img src="map-print.webp?v=1" alt="권역 지도"></div>
+        <table class="mt"><thead><tr><th style="width:80px">구분</th><th style="width:92px">출장비</th><th>대상 행정지역</th></tr></thead><tbody>
+        ${cells.map((t, z) => `<tr><td>${zoneBadge(z)}</td><td class="am">${pay(z)}</td><td>${t}</td></tr>`).join('')}
+        </tbody></table>
+        <p class="mn">※ 1일 1건, 같은 날 여러 곳이면 먼 권역 기준입니다. 지도는 이해를 돕는 그림이며, 지급 기준은 표의 행정지역을 따릅니다.</p>
+        </div></div>`;
+        $('#tpRep').classList.add('on'); fitSheet();
+    }
+
     function openReport() {
         const rows = buildDays().filter(r => r.inc).sort((a, b) => a.date.localeCompare(b.date));
         const y = ym.getFullYear(), m = ym.getMonth() + 1, last = new Date(y, m, 0).getDate();
@@ -479,7 +504,7 @@
             <div class="gr"><small>최종 출장비 합계</small><strong>${fmt(total)}원</strong></div></div>
         <div class="rf"><span>※ 1권역 10,000원 · 2권역 20,000원 (1일 1건, 같은 날 여러 곳이면 먼 권역 기준) · 수도권(서울·경기·인천) 지급 제외 · 출장보고서 필수</span><span>청구인 : <b>${esc(trip.name)}</b> &nbsp; (인)</span></div>
         </div></div>`;
-        $('#tpRep').classList.add('on');
+        $('#tpRep').classList.add('on'); fitSheet();
     }
 
     /* ───── 이벤트 ───── */
@@ -493,6 +518,7 @@
         if (a === 'mo') { ym = new Date(ym.getFullYear(), ym.getMonth() + Number(t.dataset.n), 1); selDay = null; try { await loadMonth(); } catch (er) { toast('불러오기 실패', true); } render(); }
         else if (a === 'reload') { try { await loadRefs(); await loadMonth(); render(); toast('일정을 다시 불러왔어 ✅'); } catch (er) { toast('불러오기 실패', true); } }
         else if (a === 'rep') openReport();
+        else if (a === 'mprn') openMapPrint();
         else if (a === 'repx') $('#tpRep').classList.remove('on');
         else if (a === 'prn') window.print();
         else if (a === 'flt') { filt = t.dataset.f; render(); }
