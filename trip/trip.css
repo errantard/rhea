@@ -145,7 +145,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
   .a4{width:100%;min-height:auto;box-shadow:none;padding:0;margin:0}
 }
 /* 기준 지도: 바탕 없이 바닥 그림자 · 올리면 권역이 쏙 · 둥실둥실(올려두면 멈춤) */
-.tp-stage{--sh:clamp(340px,calc(100vh - 560px),500px);position:relative;padding:12px 14px 20px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#fbfaf6 55%,#f3f0e7 100%)}
+.tp-stage{--sh:clamp(340px,calc(100vh - 560px),500px);position:relative;padding:12px 14px 20px;background:url(map-bg.webp?v=1) center bottom/cover no-repeat,#f3f0e7}
 .tp-stage::after{content:"";position:absolute;left:22%;right:18%;bottom:5px;height:18px;background:radial-gradient(ellipse at center,rgba(50,60,90,.17),transparent 70%);animation:tpSh 5.5s ease-in-out var(--bobd,0ms) infinite}
 .tp-mapbox{position:relative;z-index:1;width:min(100%,calc(var(--sh) * .7117));aspect-ratio:800/1124;margin:0 auto;cursor:pointer}
 .tp-mapbox.tp-rise{animation:tpRise .9s cubic-bezier(.2,.8,.2,1) both}
@@ -223,7 +223,7 @@ body.v-pc .v-top{background:none}
 .pc .tp-t tbody tr.sel{background:var(--c-sel);box-shadow:inset 3px 0 0 var(--c-gold)}
 .pc .tp-foot{flex:none;border-top-color:var(--c-line);background:var(--c-card);color:var(--c-sub)}
 .pc .tp-ch{border-bottom-color:var(--c-line)}
-.pc .tp-stage{--sh:clamp(340px,calc(100vh - 470px),500px);background:none}
+.pc .tp-stage{--sh:clamp(340px,calc(100vh - 470px),500px)}
 .pc .tp-leg{border-top-color:var(--c-line)}
 .pc .tp-leg>*{background:var(--c-card)}
 .pc .tp-leg button:hover{background:var(--c-soft)}
