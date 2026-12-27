@@ -145,7 +145,7 @@ table.tp-t{width:100%;border-collapse:collapse;font-size:14px}
   .a4{width:100%;min-height:auto;box-shadow:none;padding:0;margin:0}
 }
 /* 기준 지도: 바탕 없이 바닥 그림자 · 올리면 권역이 쏙 · 둥실둥실(올려두면 멈춤) */
-.tp-stage{--sh:clamp(340px,calc(100vh - 560px),500px);position:relative;padding:12px 14px 20px;background:url(map-bg.webp?v=1) center bottom/cover no-repeat,#f3f0e7}
+.tp-stage{--sh:clamp(340px,calc(100vh - 560px),500px);position:relative;padding:12px 14px 20px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)),url(map-bg.webp?v=1) center bottom/cover no-repeat,#f3f0e7}
 .tp-stage::after{content:"";position:absolute;left:22%;right:18%;bottom:5px;height:18px;background:radial-gradient(ellipse at center,rgba(50,60,90,.17),transparent 70%);animation:tpSh 5.5s ease-in-out var(--bobd,0ms) infinite}
 .tp-mapbox{position:relative;z-index:1;width:min(100%,calc(var(--sh) * .7117));aspect-ratio:800/1124;margin:0 auto;cursor:pointer}
 .tp-mapbox.tp-rise{animation:tpRise .9s cubic-bezier(.2,.8,.2,1) both}
