@@ -2618,6 +2618,9 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .detail-main > .dtag-row:has(.dc-sw) { padding-bottom: 0; border-bottom: 0; border-radius: 12px 12px 0 0; }
   #detailModal.v-panel .detail-side { margin: 0 10px 12px; padding: 0 12px 12px; border: 1px solid #dedcd6; border-top: 0; border-radius: 0 0 12px 12px; background: #fff !important; }
   #detailModal.v-panel .detail-main .v-hb button { padding: 0 8px; }
+  /* 지역(시/도·시군구) 칸은 주소를 고칠 때만 */
+  #detailModal.v-panel .detail-main:not(.adr-on) > .dtag-row:has(.dc-region) { display: none; }
+  #detailModal.v-panel .detail-main:not(.adr-on) > .dtag-row:has(.dc-addr) { padding-bottom: 8px; border-bottom: 1px solid #dedcd6; border-radius: 12px; }
 }
 </style>
 </head>
@@ -5093,6 +5096,11 @@ function generateUniqueId() {
         }
         document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dvr-stw'))) document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
+
+        // 폰 상세: 주소를 고치는 동안만 지역 칸 보이기 (칸을 옮겨 가는 순간에 사라지지 않게 잠깐 기다렸다 판단)
+        function adrSync() { const m = document.querySelector('#detailModal .detail-main'), a = document.activeElement; if (m) m.classList.toggle('adr-on', !!(a && a.matches && a.matches('#detailInstallAddress, #detailRegionSi, #detailRegionGu'))); }
+        document.addEventListener('focusin', adrSync);
+        document.addEventListener('focusout', () => setTimeout(adrSync, 150));
 
         /* ===== v316: 상세 팝업 담당 연락처 — 사람 카드 (폰 연락처처럼 이름·직책·연락처 한 줄 + 넣은 사람만 이메일·참고)
            작업본 detailCts · 칸 고치면 바로 적힘(data-c) · [저장]해야 서버에 감 · 맨 위 = 전화 1순위
