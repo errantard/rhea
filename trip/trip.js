@@ -323,7 +323,7 @@
         const whole = names(1).filter(s => !Z2CITY[s]), split = names(1).filter(s => Z2CITY[s]);
         const text = [names(0).join('·'), whole.concat(split).join('·').replace('충북·충남', '충청'), names(2).join('·')];
         const bd = z => `<span class="zb z${z}">${ZN[z]}</span>`;
-        const part = split.map(s => `<span>${s} ${Z2CITY[s].map(c => c.replace(/[시군]$/, '')).join('·')}</span>`).join(', ');
+        const part = split.map(s => `<span>${s} <b>${Z2CITY[s].map(c => c.replace(/[시군]$/, '')).join('·')}</b></span>`).join(', ');
         const tail = ['', ' <small>(아래 빼고)</small>', `<div class="tp-x">${part}</div>`];
         return `<table><tr><th style="width:74px">구분</th><th>대상 행정지역</th></tr>
         ${[0, 1, 2].map(z => `<tr${z ? ` data-z="${z}"` : ''}><td>${bd(z)}</td><td>${text[z]}${tail[z]}</td></tr>`).join('')}</table>`;

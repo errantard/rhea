@@ -286,7 +286,7 @@ body.v-pc .v-top{background:none}
 /* 권역 요약표: 색·선은 업체관리·일정관리와 같게 + 시·군이 갈리는 줄만 눈에 띄게 */
 .tp-ref small{color:#8d8f95;font-size:11px;font-weight:600}
 .tp-ref td small{white-space:nowrap}
-.tp-ref .tp-x{color:var(--z2);font-weight:700}
+.tp-ref .tp-x b{color:var(--z2);font-weight:700}
 .tp-ref .tp-x span{white-space:nowrap}
 .pc .tp-ref{padding:0}
 .pc .tp-ref th{padding:7px 6px;background:var(--c-soft);color:var(--c-sub);border-bottom-color:var(--c-line)}
