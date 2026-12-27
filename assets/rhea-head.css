@@ -13,7 +13,7 @@
 /* 로고 */
 .v-brand .v-emb { position: relative; display: block; flex: none; line-height: 0; }
 .v-brand .v-sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-    -webkit-mask: url(logo-shield.png?v=461) center / 100% 100% no-repeat; mask: url(logo-shield.png?v=461) center / 100% 100% no-repeat; }
+    -webkit-mask: url(logo-shield.png?v=491) center / 100% 100% no-repeat; mask: url(logo-shield.png?v=491) center / 100% 100% no-repeat; }
 .v-brand .v-sheen::after { content: ''; position: absolute; inset: -30%; transform: translateX(-90%);
     background: linear-gradient(115deg, transparent 36%, rgba(255,248,224,.8) 50%, transparent 64%); }
 
