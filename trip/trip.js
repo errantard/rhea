@@ -24,6 +24,7 @@
     let trip = { days: {}, extra: [], name: '김대환' };
     let ym = new Date(); ym = new Date(ym.getFullYear(), ym.getMonth(), 1);
     let filt = 'all', selDay = null;
+    const PHONE = window.matchMedia('(max-width:880px)'); // 폰은 짙은 띠 모양, PC는 업체관리·일정관리 틀
     const comps = new Map(), parts = new Map();
     let items = [];
     const REG = new Set(window.KREG || []); // 시도·시군 이름 (../schedule/regions.js)
@@ -147,7 +148,13 @@
         book: '<path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/>',
         wr: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',
         db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
-        gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
+        gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+        prev: '<path d="M15 18l-6-6 6-6"/>',
+        next: '<path d="M9 18l6-6-6-6"/>',
+        re: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
+        print: '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        pin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
     };
     function frame(inner) {
         return `<div class="v-top">
@@ -175,32 +182,28 @@
         ${inner}
         </div>`;
     }
+    const FILTERS = [['all', '전체'], ['1', '1권역'], ['2', '2권역'], ['x', '수도권 제외']];
+    const inFilter = (r, f) => f === 'all' || (f === 'x' ? r.z !== 0 : r.z === Number(f));
+    const monthName = () => `${ym.getFullYear()}년 ${ym.getMonth() + 1}월`;
+    const SCROLLS = ['.tp-scroll', '.tp-side', '.tp-dcol']; // PC는 칸마다 따로 스크롤
     function render() {
         const rows = buildDays(), inc = rows.filter(r => r.inc);
-        const n1 = inc.filter(r => r.z === 1).length, n2 = inc.filter(r => r.z === 2).length;
-        const total = inc.reduce((s, r) => s + r.amt, 0);
-        const unk = rows.filter(needChk).length;
-        const band = `<section class="v-band">
-            <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Travel Allowance</i><b>지방 출장비 정산</b></div>
-            <div class="v-bin">
-                <div class="sc-wk"><button class="nb" data-a="mo" data-n="-1">◀</button><b>${ym.getFullYear()}년 ${ym.getMonth() + 1}월</b><button class="nb" data-a="mo" data-n="1">▶</button></div>
-                <span class="tp-chip">매월 말일 보고 · 익월 15일 수령</span>
-                <div class="sc-sp"></div>
-                <div class="tp-kpi"><small>청구 출장일</small><b>${inc.length}<u>일</u></b></div>
-                <div class="tp-kpi"><small>권역별</small><b style="font-size:15px"><span class="g">1권역 ${n1}</span> / <span class="r">2권역 ${n2}</span></b></div>
-                <div class="tp-kpi gold"><small>이달 총 청구 금액</small><b>${fmt(total)}<u>원</u></b></div>
-                <button class="nb" data-a="reload" title="일정관리에서 다시 불러오기">↻ 일정 불러오기</button>
-                <button class="nb gold" data-a="rep">A4 보고서 출력</button>
-            </div>
-        </section>`;
+        if (!rows.find(r => r.date === selDay)) selDay = (rows.find(r => r.inc) || rows[0] || {}).date || null;
+        const v = {
+            rows, inc, total: inc.reduce((s, r) => s + r.amt, 0),
+            n1: inc.filter(r => r.z === 1).length, n2: inc.filter(r => r.z === 2).length,
+            unk: rows.filter(needChk).length, sel: rows.find(r => r.date === selDay)
+        };
+        const tops = SCROLLS.map(s => ($(s) || {}).scrollTop || 0); // 다시 그려도 보던 자리 그대로
         mapKeep();
-        $('#tpApp').innerHTML = frame(band) + calcHtml(rows, inc, total, unk);
+        $('#tpApp').innerHTML = PHONE.matches ? frame(bandHtml(v)) + phoneHtml(v) : frame('') + pcHtml(v);
         $('#tpMapSlot').replaceWith(mapNode());
+        SCROLLS.forEach((s, i) => { const el = $(s); if (el) el.scrollTop = tops[i]; });
     }
 
-    function calcHtml(rows, inc, total, unk) {
-        const list = rows.filter(r => filt === 'all' ? true : filt === '1' ? r.z === 1 : filt === '2' ? r.z === 2 : r.z !== 0);
-        if (!rows.find(r => r.date === selDay)) selDay = (rows.find(r => r.inc) || rows[0] || {}).date || null;
+    // 목록 표 · 아래 합계 · 요약표 (PC·폰 같이 씀)
+    function tableHtml(rows) {
+        const list = rows.filter(r => inFilter(r, filt));
         const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}"${r.z ? ` data-z="${r.z}"` : ''} class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}">
             <td style="width:34px;text-align:center" data-stop="1"><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}></td>
             <td class="dt">${dtLabel(r.date)}</td>
@@ -210,25 +213,69 @@
             <td class="amt">${fmt(r.amt)}원</td>
             <td style="text-align:center"><span class="st ${r.st === '보고완료' ? 'd' : 'w'}">${r.st}</span></td></tr>`).join('')
             : `<tr><td colspan="7" class="tp-empty">이 달에 완료한 일정이 없어. 일정관리에서 ‘완료’를 누르거나 ‘+ 수동 추가’로 넣어줘.</td></tr>`;
-        const selR = rows.find(r => r.date === selDay);
+        return `<table class="tp-t"><thead><tr><th></th><th>출장일</th><th>방문처</th><th>지역</th><th style="text-align:center">권역</th><th style="text-align:right">금액</th><th style="text-align:center">상태</th></tr></thead><tbody>${body}</tbody></table>`;
+    }
+    const footHtml = v => `<div class="tp-foot"><span>총 ${v.rows.length}일 중 ${v.inc.length}일 청구 · 합계 ${fmt(v.total)}원</span><span>* 같은 날 여러 곳을 가도 하루 1건, 가장 먼 권역 기준이야. 완료한 일정만 세.</span></div>`;
+    const refCard = () => `<div class="tp-card tp-refc"><div class="tp-ch"><h3 style="font-size:14px">권역 기준 요약표</h3></div><div class="tp-ref">${refHtml()}</div></div>`;
+
+    // 폰: 짙은 띠 + 세로로 쌓기
+    function bandHtml(v) {
+        return `<section class="v-band">
+            <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Travel Allowance</i><b>지방 출장비 정산</b></div>
+            <div class="v-bin">
+                <div class="sc-wk"><button class="nb" data-a="mo" data-n="-1">◀</button><b>${monthName()}</b><button class="nb" data-a="mo" data-n="1">▶</button></div>
+                <span class="tp-chip">매월 말일 보고 · 익월 15일 수령</span>
+                <div class="sc-sp"></div>
+                <div class="tp-kpi"><small>청구 출장일</small><b>${v.inc.length}<u>일</u></b></div>
+                <div class="tp-kpi"><small>권역별</small><b style="font-size:15px"><span class="g">1권역 ${v.n1}</span> / <span class="r">2권역 ${v.n2}</span></b></div>
+                <div class="tp-kpi gold"><small>이달 총 청구 금액</small><b>${fmt(v.total)}<u>원</u></b></div>
+                <button class="nb" data-a="reload" title="일정관리에서 다시 불러오기">↻ 일정 불러오기</button>
+                <button class="nb gold" data-a="rep">A4 보고서 출력</button>
+            </div>
+        </section>`;
+    }
+    function phoneHtml(v) {
         return `<main class="tp-main cal">
-        <div style="display:grid;gap:18px">
-            <div id="tpMapSlot"></div>
-            <div class="tp-card tp-refc"><div class="tp-ch"><h3 style="font-size:14px">권역 기준 요약표</h3></div><div class="tp-ref">${refHtml()}</div></div>
-        </div>
+        <div style="display:grid;gap:18px"><div id="tpMapSlot"></div>${refCard()}</div>
         <div style="display:grid;gap:18px">
             <div class="tp-card">
                 <div class="tp-ch"><h3>출장 내역 상세</h3>
-                    <div class="tp-flt">${[['all', '전체'], ['1', '1권역'], ['2', '2권역'], ['x', '수도권 제외']].map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" data-a="flt" data-f="${k}">${l}</button>`).join('')}</div>
-                    <span class="zb zn hd">지역 미확인&nbsp;<b${unk ? ' class="rd"' : ''}>${unk}</b></span>
+                    <div class="tp-flt">${FILTERS.map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" data-a="flt" data-f="${k}">${l}</button>`).join('')}</div>
+                    <span class="zb zn hd">지역 미확인&nbsp;<b${v.unk ? ' class="rd"' : ''}>${v.unk}</b></span>
                     <span class="sp"></span><button class="tp-btn gold" data-a="addm">+ 수동 추가</button></div>
-                <table class="tp-t"><thead><tr><th></th><th>출장일</th><th>방문처</th><th>지역</th><th style="text-align:center">권역</th><th style="text-align:right">금액</th><th style="text-align:center">상태</th></tr></thead><tbody>${body}</tbody></table>
-                <div class="tp-foot"><span>총 ${rows.length}일 중 ${inc.length}일 청구 · 합계 ${fmt(total)}원</span><span>* 같은 날 여러 곳을 가도 하루 1건, 가장 먼 권역 기준이야. 완료한 일정만 세.</span></div>
+                ${tableHtml(v.rows)}
+                ${footHtml(v)}
             </div>
         </div>
         <div class="tp-dcol">
-            <div class="tp-card"><div class="tp-dk"><h3>선택한 출장 상세</h3>${selR ? zbHtml(selR.z) : ''}</div>${detailHtml(selR)}</div>
+            <div class="tp-card"><div class="tp-dk"><h3>선택한 출장 상세</h3>${v.sel ? zbHtml(v.sel.z) : ''}</div>${detailHtml(v.sel)}</div>
         </div></main>`;
+    }
+
+    // PC: 왼쪽 지도 · 라벨 탭 + 현황 칩 + 흰 카드 · 오른쪽 상세 (누르면 나오는 정보)
+    function pcHtml(v) {
+        const tabs = FILTERS.map(([k, l]) => `<button class="tp-tb${filt === k ? ' on' : ''}" data-a="flt" data-f="${k}">${l}${filt === k ? `<b>${v.rows.filter(r => inFilter(r, k)).length}</b>` : ''}</button>`).join('');
+        const nb = (a, ic, label, cls = '', tip = '') => `<button class="nb${cls}" data-a="${a}"${tip ? ` title="${tip}"` : ''}>${svg(IC[ic])}${label}</button>`;
+        const arrow = (n, ic, tip) => `<button class="nb ar" data-a="mo" data-n="${n}" title="${tip}">${svg(IC[ic])}</button>`;
+        return `<main class="tp-main pc">
+        <aside class="tp-side"><div id="tpMapSlot"></div>${refCard()}</aside>
+        <div class="tp-tabrow">
+            <div class="tp-tabs">${tabs}</div>
+            <div class="tp-sum"><em>출장비 현황</em><span>청구<b>${v.inc.length}일</b></span><span class="pz">1권역<b>${v.n1}</b></span><span class="pz">2권역<b>${v.n2}</b></span><span>지역 미확인<b${v.unk ? ' class="warn"' : ''}>${v.unk}</b></span><span class="amt">청구 금액<b>${fmt(v.total)}원</b></span></div>
+        </div>
+        <section class="tp-card tp-board">
+            <div class="tp-tool">
+                ${arrow(-1, 'prev', '지난달')}<b class="tp-mo">${monthName()}</b>${arrow(1, 'next', '다음 달')}
+                <span class="tp-note">매월 말일 보고 · 익월 15일 수령</span><span class="sp"></span>
+                ${nb('reload', 're', '일정 불러오기', '', '일정관리에서 다시 불러오기')}${nb('rep', 'print', 'A4 보고서 출력')}${nb('addm', 'plus', '수동 추가', ' go')}
+            </div>
+            <div class="tp-scroll">${tableHtml(v.rows)}</div>
+            ${footHtml(v)}
+        </section>
+        <div class="tp-dcol"><div class="tp-card">
+            <div class="tp-hero"><h3>선택한 출장${v.sel ? zbHtml(v.sel.z) : ''}</h3><p>목록에서 날짜를 누르면 여기서 고쳐</p></div>
+            ${detailHtml(v.sel)}
+        </div></div></main>`;
     }
     function detailHtml(r) {
         if (!r) return '<div class="tp-empty">왼쪽 목록에서 날짜를 골라줘.</div>';
@@ -298,7 +345,7 @@
             const legend = [['수도권', '제외', '서울·경기·인천'], ['1권역', fmt(RATE[1]) + '원', '일반지방 · 당일'], ['2권역', fmt(RATE[2]) + '원', '장거리 · 1일']];
             const layers = cls => [1, 2].map(z => `<img class="${cls} tp-k${z}" src="map-z${z}.webp?v=1" alt="">`).join('');
             mapEl = document.createElement('div'); mapEl.className = 'tp-card tp-mapcard';
-            mapEl.innerHTML = `<div class="tp-ch"><h3>📍 출장비 기준 지도</h3></div>
+            mapEl.innerHTML = `<div class="tp-ch"><h3>${svg(IC.pin)}출장비 기준 지도</h3></div>
                 <div class="tp-stage"><div class="tp-mapbox tp-rise"><div class="tp-bob">
                     <img src="map.webp?v=1" width="900" height="1034" alt="권역 지도: 흰색 수도권, 파랑 1권역, 붉은색 2권역">${layers('tp-sd')}${layers('tp-lay')}<div class="tp-bub" aria-live="polite"></div>
                 </div></div></div>
@@ -430,6 +477,7 @@
         const t = e.target.closest('[data-a]'); if (!t) return;
         const a = t.dataset.a, d = t.dataset.d;
         if (t.tagName === 'INPUT' && t.type === 'checkbox' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'number')) return;
+        if (a === 'mo' || a === 'flt') { const sc = $('.tp-scroll'); if (sc) sc.scrollTop = 0; }
         if (a === 'mo') { ym = new Date(ym.getFullYear(), ym.getMonth() + Number(t.dataset.n), 1); selDay = null; try { await loadMonth(); } catch (er) { toast('불러오기 실패', true); } render(); }
         else if (a === 'reload') { try { await loadRefs(); await loadMonth(); render(); toast('일정을 다시 불러왔어 ✅'); } catch (er) { toast('불러오기 실패', true); } }
         else if (a === 'rep') openReport();
@@ -464,6 +512,7 @@
         try { await Promise.all([loadTrip(), loadRefs()]); await loadMonth(); }
         catch (e) { console.error(e); $('#tpApp').innerHTML = '<div style="padding:60px;text-align:center">불러오지 못했어: ' + esc(e.message || e) + '</div>'; return; }
         render();
+        PHONE.addEventListener('change', render);
         document.addEventListener('click', onClick);
         document.addEventListener('change', onChange);
         document.addEventListener('pointermove', onMapMove);
