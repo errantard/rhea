@@ -466,13 +466,24 @@
         if (a) a.style.zoom = Math.min(1, (window.innerWidth - 16) / 794);
     }
 
+    // 인쇄 지도 글자 자리 (map-print.webp 1400×1967 좌표) — 지도 그림을 바꾸면 여기도 맞추기
+    const MAP_NAME = { '서울': [432, 385], '인천': [268, 415], '경기': [545, 490], '강원': [905, 340], '충북': [655, 660], '충남': [340, 705], '세종': [537, 780], '대전': [590, 893], '전북': [590, 1040], '광주': [362, 1256], '전남': [450, 1385], '경북': [1055, 715], '대구': [988, 992], '경남': [890, 1185], '울산': [1222, 1130], '부산': [1168, 1285], '제주': [243, 1872] };
+    function mapSvg() {
+        const t = (name, x, y, z, cls) => `<text x="${x}" y="${y}" class="z${z}${cls ? ' ' + cls : ''}">${name}</text>`;
+        const cities = s => Z2CITY[s].map(c => c.replace(/[시군]$/, ''));
+        return `<svg viewBox="0 0 1400 1967" role="img" aria-label="권역 지도"><image href="map-print.webp?v=1" width="1400" height="1967"/>
+        ${Object.entries(MAP_NAME).map(([n, [x, y]]) => t(n, x, y, Z0.has(n) ? 0 : Z2SI.has(n) ? 2 : 1, n === '세종' || n === '대전' || n === '대구' || n === '광주' ? 'sm' : '')).join('')}
+        ${t(cities('전북').join('·'), 425, 1122, 2, 'sm')}${t(cities('경북').filter(c => c !== '울릉').join('·'), 1240, 955, 2, 'sm')}${t('울릉', 1362, 478, 2, 'sm ink')}
+        </svg>`;
+    }
+
     // 참고용 인쇄: 기준 지도 + 권역 요약표를 A4 한 장에
     function openMapPrint() {
         const d = new Date(), cells = refCells(), pay = z => z ? fmt(RATE[z]) + '원' : '제외';
         $('#tpRep').innerHTML = `<div class="bar"><b>기준 지도 인쇄 미리보기</b><span>인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 보관할 수 있어. (머리글/바닥글은 끄면 깔끔해)</span><button class="tp-btn gold" data-a="prn">인쇄 / PDF 저장</button><button class="tp-btn" data-a="repx">닫기</button></div>
         <div class="scr"><div class="a4 mp">
         <div class="mh"><h1>지방 출장비 권역 기준</h1><p>(주)레아비전 · ${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} 기준</p></div>
-        <div class="mm"><img src="map-print.webp?v=1" alt="권역 지도"></div>
+        <div class="mm">${mapSvg()}</div>
         <table class="mt"><thead><tr><th style="width:80px">구분</th><th style="width:92px">출장비</th><th>대상 행정지역</th></tr></thead><tbody>
         ${cells.map((t, z) => `<tr><td>${zoneBadge(z)}</td><td class="am">${pay(z)}</td><td>${t}</td></tr>`).join('')}
         </tbody></table>
