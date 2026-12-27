@@ -283,6 +283,10 @@ body.v-pc .v-top{background:none}
   body.v-pc .v-head :is(.v-sp,.sc-sync,.v-vl,.v-me){display:none}
 }
 @media (max-width:380px){body.v-pc .v-head .v-wm{display:none}}
+/* 폰: 머리는 같이 스크롤(화면 절반을 계속 차지하지 않게) · 기준 지도·요약표는 버튼으로 */
+@media (max-width:880px){body.v-pc .v-top{position:static}}
+.tp-mmap{display:grid;gap:18px}
+#tpApp:not(.mmap) .tp-mmap{display:none}
 
 /* 권역 요약표: 색·선은 업체관리·일정관리와 같게 + 시·군이 갈리는 줄만 눈에 띄게 */
 .tp-ref small{color:#8d8f95;font-size:11px;font-weight:600}

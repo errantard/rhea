@@ -232,12 +232,13 @@
                 <div class="tp-kpi gold"><small>이달 총 청구 금액</small><b>${fmt(v.total)}<u>원</u></b></div>
                 <button class="nb" data-a="reload" title="일정관리에서 다시 불러오기">↻ 일정 불러오기</button>
                 <button class="nb gold" data-a="rep">A4 보고서 출력</button>
+                <button class="nb" data-a="mmap">${$('#tpApp').classList.contains('mmap') ? '지도 닫기' : '기준 지도 보기'}</button>
             </div>
         </section>`;
     }
     function phoneHtml(v) {
         return `<main class="tp-main cal">
-        <div style="display:grid;gap:18px"><div id="tpMapSlot"></div>${refCard()}</div>
+        <div class="tp-mmap"><div id="tpMapSlot"></div>${refCard()}</div>
         <div style="display:grid;gap:18px">
             <div class="tp-card">
                 <div class="tp-ch"><h3>출장 내역 상세</h3>
@@ -544,6 +545,7 @@
         else if (a === 'reload') { try { await loadRefs(); await loadMonth(); render(); toast('일정을 다시 불러왔어 ✅'); } catch (er) { toast('불러오기 실패', true); } }
         else if (a === 'rep') openReport();
         else if (a === 'mprn') openMapPrint();
+        else if (a === 'mmap') { const on = $('#tpApp').classList.toggle('mmap'); render(); if (on) $('.tp-mmap').scrollIntoView({ behavior: 'smooth' }); }
         else if (a === 'repx') $('#tpRep').classList.remove('on');
         else if (a === 'prn') window.print();
         else if (a === 'flt') { filt = t.dataset.f; render(); }
