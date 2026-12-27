@@ -469,13 +469,12 @@
     // 인쇄 지도 글자 자리 [x, y] — map-print.webp 1400×1967 좌표, 지도 그림을 바꾸면 여기도 맞추기
     const MAP_NAME = { '서울': [432, 385], '인천': [265, 425], '경기': [545, 495], '강원': [905, 340], '충북': [655, 660], '충남': [340, 705], '세종': [537, 780], '대전': [590, 893], '전북': [590, 1040], '광주': [362, 1256], '전남': [450, 1385], '경북': [1055, 715], '대구': [988, 992], '경남': [890, 1185], '울산': [1222, 1130], '부산': [1175, 1285], '제주': [243, 1872] };
     function mapSvg() {
-        const tag = (lines, [x, y], hi) => `<text x="${x}" y="${y - (lines.length - 1) * 27}"${hi ? ' class="hi"' : ''}>${lines.map((l, i) => `<tspan x="${x}" dy="${i ? 54 : 0}">${l}</tspan>`).join('')}</text>`;
+        const tag = (lines, [x, y]) => `<text x="${x}" y="${y - (lines.length - 1) * 27}">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? 54 : 0}">${l}</tspan>`).join('')}</text>`;
         const cities = s => Z2CITY[s].map(c => c.replace(/[시군]$/, ''));
         const jb = cities('전북'), gb = cities('경북').filter(c => c !== '울릉');
-        // 도 안에서 2권역인 시·군만 노란 글자
         return `<svg viewBox="0 0 1400 1967" role="img" aria-label="권역 지도"><image href="map-print.webp?v=1" width="1400" height="1967"/>
         ${Object.entries(MAP_NAME).map(([n, at]) => tag([n], at)).join('')}
-        ${tag([jb.slice(0, 2).join('·'), jb.slice(2).join('·')], [425, 1135], true)}${tag([gb.join('·')], [1240, 950], true)}${tag(['울릉'], [1362, 490], true)}
+        ${tag([jb.slice(0, 2).join('·'), jb.slice(2).join('·')], [425, 1135])}${tag([gb.join('·')], [1240, 950])}${tag(['울릉'], [1362, 490])}
         </svg>`;
     }
 
