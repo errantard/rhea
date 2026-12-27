@@ -467,17 +467,17 @@
     }
 
     // 인쇄 지도 글자 자리 [x, y] — map-print.webp 1400×1967 좌표, 지도 그림을 바꾸면 여기도 맞추기
-    const MAP_NAME = { '서울': [432, 385], '인천': [265, 425], '경기': [500, 535], '강원': [905, 340], '충북': [700, 630], '충남': [340, 705], '세종': [537, 780], '대전': [590, 893], '전북': [580, 1045], '광주': [362, 1256], '전남': [450, 1400], '경북': [1055, 715], '대구': [988, 992], '경남': [890, 1190], '울산': [1222, 1130], '부산': [1175, 1285], '제주': [243, 1872] };
+    const MAP_NAME = { '서울': [432, 385], '인천': [265, 425], '경기': [500, 535], '강원': [905, 340], '충북': [700, 630], '충남': [340, 705], '세종': [537, 780], '대전': [590, 893], '전북': [580, 1045], '광주': [362, 1256], '전남': [450, 1400], '경북': [1055, 715], '대구': [988, 992], '경남': [890, 1190], '울산': [1222, 1130], '부산': [1175, 1285], '제주도': [243, 1872] };
     // 지도와 글자를 그림 한 장으로 — SVG 글자 테두리는 PDF 뷰어에 따라 안 그려지거나 글자를 덮음
     async function mapCanvas() {
         const cities = s => Z2CITY[s].map(c => c.replace(/[시군]$/, ''));
         const jb = cities('전북'), gb = cities('경북').filter(c => c !== '울릉');
         const tags = [...Object.entries(MAP_NAME).map(([n, at]) => [[n], at]),
-            [[jb.slice(0, 2).join('·'), jb.slice(2).join('·')], [425, 1125]], [[gb.join('·')], [1240, 950]], [['울릉'], [1362, 490]]];
+            [[jb.slice(0, 2).join('·'), jb.slice(2).join('·')], [425, 1125]], [[gb.join('·')], [1240, 950]], [['울릉도'], [1369, 490]]];
         const font = '700 52px "Pretendard Variable", Pretendard, sans-serif', img = new Image();
         img.src = 'map-print.webp?v=1';
         await Promise.all([img.decode(), document.fonts.load(font, tags.map(t => t[0].join('')).join(''))]);
-        const c = document.createElement('canvas'); c.width = 1400; c.height = 1967;
+        const c = document.createElement('canvas'); c.width = 1540; c.height = 1967; // 오른쪽 여백 = 울릉도 글자 자리
         c.setAttribute('role', 'img'); c.setAttribute('aria-label', '권역 지도');
         const g = c.getContext('2d');
         g.drawImage(img, 0, 0, 1400, 1967);
