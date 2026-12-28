@@ -1,6 +1,6 @@
 /* 일정 폰 화면(≤880px) 모양은 여기 한 곳에서. 위 = 업체관리 폰과 같은 네이비 두 톤 + 금색 / 아래 = 오프화이트. PC 는 schedule-pc.css */
 @media (max-width: 880px) {
-    body.m { --p-head: #0d1520; --p-band: #212c3d; --p-bg: #f7f7f5; --p-card: #fdfdfc; --p-soft: #f3f3f0; --p-line: #e7e6e2; --p-line2: #dcdbd6; --p-row: #edece8;
+    body.m { --p-head: #0d1520; --p-band: #212c3d; --p-bg: #eeeeeb; --p-card: #fdfdfc; --p-soft: #f3f3f0; --p-line: #e7e6e2; --p-line2: #dcdbd6; --p-row: #edece8;
         --p-ink: #23262d; --p-sub: #646a74; --p-navy: #2f4a6d; --p-navybg: #edf2fa; --p-navyln: #bfcde4; --p-gold: #c9a35f; --p-goldtx: #e8d5a8; --p-as: #b8452f;
         --A:#3f8f8a; --B:#4b6fb5; --C:#8a6bb0; --D:#c08a3e; --E:#b8596a; --F:#6f8f5a; --N:#7b8494;
         --k-in:#4b6fb5; --k-as:#b8452f; --k-rt:#3f8f8a; --k-vi:#8a6bb0; --k-et:#646a74; --ok:#4f8f5e;
@@ -91,10 +91,27 @@
     .m-btns2 { display: grid; grid-template-columns: 40px 40px 40px 42px minmax(0,1fr); gap: 5px; margin-top: 6px; }
     .m-btns .bt, .m-btns2 .bt { min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 3px; font-size: 14px; border-radius: 8px; white-space: nowrap; overflow: hidden; }
     .m-btns .bt svg, .m-btns2 .bt svg { width: 18px; height: 18px; }
-    .m-btns .bt.call svg { width: 15px; height: 15px; }
+    /* 업체관리 폰 카드와 같은 단추: 흰 바탕 + 작은 타일 아이콘, 전화만 옅은 남색 */
+    .m-btns .bt.call { background: #EDF1F8; border-color: #C3CFE3; color: #1B2942; }
+    .m-btns .bt.call svg { width: 20px; height: 20px; box-sizing: border-box; padding: 3px; border-radius: 5px; background: #1B2942; color: #fff; }
+    .m-btns .bt.navi, .m-btns .bt.kakao { background: #fff; border-color: #D5D9E0; color: #1F2430; }
+    .m-btns .bt.navi::before, .m-btns .bt.kakao::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 5px; background: url(../assets/ic-nmap.png) center / cover; }
+    .m-btns .bt.kakao::before { background-image: url(../assets/ic-knavi.png); }
+    /* 업체관리처럼: 카드는 진한 선, 단추는 선 없이 옅은 바탕 */
+    .sc-mc .bx, .m-ck { border-color: #c9ccd2; background: #fff; box-shadow: 0 1px 3px rgba(20,30,50,.08); }
+    .m-btns .bt, .m-btns2 .bt { border-color: transparent; background: #f1f2f4; }
+    .m-btns .bt.call { border-color: transparent; background: #e8eef8; }
+    .m-btns .bt.navi, .m-btns .bt.kakao { border-color: transparent; background: #f1f2f4; }
+    /* 주·월 화면과 펼친 카드의 선도 같은 회색 (갈색·금색 선 없음) */
+    body.m .mw-day, body.m .mw-day.td, body.m .m-mo, body.m .sc-mc.open .bx { border-color: #c9ccd2; }
+    body.m .mw-day, body.m .m-mo { background: #fff; }
+    body.m .mw-day.empty { background: #f6f6f4; }
+    body.m .mw-day.td .mw-h { background: #e8eef8; }
+    .sc-mc .as-blk { border-color: #c9ccd2; background: #fff; }
+    .sc-mc .ab-h { border-bottom-color: #e3e4e8; background: #f1f2f4; }
     .m-btns2 .bt.det { font-size: 13px; }
     .m-btns2 .bt.ok { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 15px; }
-    .m-btns2 .bt.ok.on { background: #fff; color: var(--ok); }
+    .m-btns2 .bt.ok.on { background: #e9f3ec; color: var(--ok); }
 
     .m-empty { text-align: center; color: var(--p-sub); font-size: 14.5px; padding: 32px 12px; line-height: 1.7; }
 

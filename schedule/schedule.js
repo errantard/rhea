@@ -458,9 +458,9 @@
         check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
         bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>',
         map: '<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
-        phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
     };
     const mi = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[k]}</svg>`;
+    const TEL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/><path d="M13.5 7a4.4 4.4 0 0 1 4 4M13.5 3a8.6 8.6 0 0 1 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
     const WNTH = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
     const weekMid = (st) => addDays(st, 3);
     function mHead(sub) {
@@ -562,7 +562,7 @@
         let ex = '';
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
-            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${mi('phone')}${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">${mi('phone')}${esc(p0.name || p0.tag)}</a>`) : `<span class="bt call off">${mi('phone')}번호 없음</span>`;
+            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${TEL}${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">${TEL}${esc(p0.name || p0.tag)}</a>`) : `<span class="bt call off">${TEL}번호 없음</span>`;
             const naviAddr = inf.naviAddr || inf.addr;
             const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : '<span class="bt navi off">네이버지도</span>';
             const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}">카카오내비</button>` : '<span class="bt kakao off">카카오내비</span>';

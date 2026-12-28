@@ -253,7 +253,7 @@ button { cursor: pointer; }
 .bt.pri { background: var(--ink); border-color: var(--ink); color: #fff; }
 .bt.gold { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 .bt.del { color: var(--hold); border-color: #EFB0B0; }
-.bt.call { background: #0F6E5C; border-color: #0F6E5C; color: #fff; }
+.bt.call { background: #1B2942; border-color: #1B2942; color: #fff; }
 .bt.ok { color: var(--ok); border-color: #86C79B; }
 .bt.on.ok { background: #15803D; border-color: #15803D; color: #fff; }   /* 완료된 상태는 꽉 찬 초록 */
 .bt:disabled { opacity: .4; cursor: default; }
