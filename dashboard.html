@@ -3126,10 +3126,6 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                     <span id="modalTitle">업체 등록</span>
                     <div style="display:flex; align-items:center; gap:16px;">
                         <select id="regGroupSelect" class="reg-group-select" title="그룹"></select>
-                        <div class="division-switch" title="이 기기를 판매 / 임대">
-                            <label><input type="radio" name="division" value="판매" checked onchange="handleDivisionChange()"><span>판매</span></label>
-                            <label><input type="radio" name="division" value="임대" onchange="handleDivisionChange()"><span>임대</span></label>
-                        </div>
                         <span class="close" onclick="closeModal()" role="button" tabindex="0" aria-label="닫기" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">&times;</span>
                     </div>
                 </div>
@@ -3139,10 +3135,10 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 <input type="hidden" id="editTargetId" value="">
 
                 <div class="form-section">
-                    <div class="section-tab section-region" data-group-label="region">지역</div>
+                    <div class="section-tab section-region"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-group-label="region">지역</span></div>
                     <div class="section-fields">
                         <div class="form-group full-width">
-                            <label>지역 시/도 선택</label>
+                            <label>시/도</label>
                             <div class="checkbox-group" id="regionSiCheckboxGroup">
                                 <label><input type="checkbox" name="regionSiCheck" value="서울" onclick="handleRegionSiCheck(this)">서울</label>
                                 <label><input type="checkbox" name="regionSiCheck" value="경기" onclick="handleRegionSiCheck(this)">경기</label>
@@ -3169,7 +3165,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 </div>
 
                 <div class="form-section">
-                    <div class="section-tab section-address" data-group-label="address">주소</div>
+                    <div class="section-tab section-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span data-group-label="address">주소</span></div>
                     <div class="section-fields">
                         <div class="form-group span-2"><label><span data-field-label="installAddress">설치주소</span></label><input type="text" id="installAddress"></div>
                         <div class="form-group"><label><span data-field-label="installLocation">설치위치</span></label><input type="text" id="installLocation"></div>
@@ -3177,7 +3173,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 </div>
 
                 <div class="form-section">
-                    <div class="section-tab section-manager" data-group-label="manager">담당</div>
+                    <div class="section-tab section-manager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.500 2.800 3.500 5.500"/></svg><span data-group-label="manager">담당</span></div>
                     <div class="section-fields"> <!-- v316: 전화 1순위 한 명 · 더 있으면 등록 후 상세창 [＋ 사람 추가] -->
                         <div class="form-group"><label><span data-field-label="ctName">담당자</span></label><input type="text" id="ctName" placeholder="이름"></div>
                         <div class="form-group"><label><span data-field-label="ctTitle">직책</span></label><input type="text" id="ctTitle"></div>
@@ -3188,7 +3184,12 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 </div>
 
                 <div class="form-section">
-                    <div class="section-tab section-device" data-group-label="device">기기정보</div>
+                    <div class="section-tab section-device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg><span data-group-label="device">기기정보</span>
+                        <div class="division-switch" title="이 기기를 판매 / 임대">
+                            <label><input type="radio" name="division" value="판매" checked onchange="handleDivisionChange()"><span>판매</span></label>
+                            <label><input type="radio" name="division" value="임대" onchange="handleDivisionChange()"><span>임대</span></label>
+                        </div>
+                    </div>
                     <div class="section-fields">
                         <div class="form-group"><label><span data-field-label="deviceModel">모델명</span></label><input type="text" id="deviceModel"></div>
                         <div class="form-group"><label><span data-field-label="deviceType">옵션</span></label><input type="text" id="deviceType"></div>
@@ -3197,7 +3198,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 </div>
 
                 <div class="form-section" id="secRentalBlock" style="display:none;"> <!-- v313: 이 기기 임대 · 시작일 = 설치날짜 -->
-                    <div class="section-tab section-rental">임대</div>
+                    <div class="section-tab section-rental"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>임대</span></div>
                     <div class="section-fields">
                         <div class="form-group">
                             <label>임대 기간</label>
@@ -3211,17 +3212,11 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                 </div>
 
                 <div class="form-section">
-                    <div class="section-tab section-sys" data-group-label="sys">메모</div>
+                    <div class="section-tab section-sys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span data-group-label="sys">메모</span><span>· 이력</span></div>
                     <div class="section-fields">
                         <div class="form-group span-2"><label><span data-field-label="note">메모</span></label><textarea id="note" data-nobullet rows="2" placeholder="비밀번호:0000 / 주차는 건물 뒤편:  ( / 나 엔터 = 칸 나누기 · 이름: 값)"></textarea></div>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-etc" data-group-label="etc">기타</div>
-                    <div class="section-fields">
                         <div class="form-group span-2">
-                            <label><span data-field-label="memo">이력</span> (첫 줄)</label>
+                            <label>첫 <span data-field-label="memo">이력</span> (한 줄)</label>
                             <input type="text" id="version" placeholder="첫 이력 한 줄 (예: 설치 완료)">
                         </div>
                         <div class="form-group">
@@ -8284,5 +8279,51 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
     },true);
 })();
 </script>
+<style id="v501-reg">
+/* 신규 업체 등록 팝업 — 남색 제목 줄 + 흰 바탕 · 색띠 대신 아이콘 제목 */
+#modal .modal-content.reg-modal-content { width:760px; max-width:96vw; max-height:94vh; background:#fff !important; border:1px solid #c9ccd2 !important; border-radius:12px !important; overflow:hidden; }
+#modal .reg-modal-top { background:#1B2942 !important; padding:13px 22px !important; }
+#modal .reg-modal-top .modal-header { border:0 !important; margin:0 !important; padding:0 !important; }
+#modal #modalTitle { color:#fff !important; font-size:18px; font-weight:800; text-shadow:none; }
+#modal .reg-modal-top .close { color:#fff !important; opacity:.8; }
+#modal .reg-modal-body { padding:2px 22px 0 !important; background:#fff !important; }
+#modal .form-section { display:block; border:0; border-bottom:1px solid #e9eaee; border-radius:0; overflow:visible; margin:0; padding:13px 0 14px; background:none; box-shadow:none; }
+#modal .section-tab { writing-mode:horizontal-tb; display:flex; align-items:center; justify-content:flex-start; gap:7px; width:auto; min-height:22px; padding:0 0 9px; background:none; color:#1B2942; font-size:14px; font-weight:800; letter-spacing:0; }
+#modal .section-tab svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+#modal .section-sys span + span { margin-left:-4px; }
+#modal .section-tab .division-switch { margin:-6px 0 -6px auto; }
+#modal .division-switch input:checked + span { background:#1B2942; color:#fff; }
+#modal .section-fields { padding:0; background:none; gap:10px 14px; }
+#modal .form-section input:not([type=radio]):not([type=checkbox]), #modal .form-section select, #modal .form-section textarea { border:1px solid #d5d9e0 !important; border-radius:8px !important; background-color:#fff !important; }
+#modal .checkbox-group { display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:6px; padding:0; border:0; background:none; }
+#modal .checkbox-group label { position:relative; justify-content:center; height:32px; border-radius:7px; background:#f1f2f4; color:#2c3038; font-size:13px; }
+#modal .checkbox-group input { position:absolute; opacity:0; width:100%; height:100%; margin:0; }
+#modal .checkbox-group label:has(input:checked) { background:#1B2942; color:#fff; font-weight:700; }
+#modal .checkbox-group label:has(input:focus-visible) { outline:2px solid #c9a35f; }
+#modal .modal-footer { position:sticky; bottom:0; z-index:2; margin:0 -22px; padding:12px 22px; border:0; border-top:1px solid #e3e4e8; background:#f7f7f5; }
+#modal .modal-footer .btn { min-width:96px; height:40px; border:1px solid #d5d9e0 !important; border-radius:8px; background:#fff !important; color:#2c3038 !important; box-shadow:none; }
+#modal .modal-footer .btn-primary { min-width:130px; border-color:#1B2942 !important; background:#1B2942 !important; color:#fff !important; }
+@media (max-width:880px){
+  #modal .modal-content.reg-modal-content { width:100%; max-width:100vw; max-height:100vh; max-height:100dvh; border:0 !important; border-radius:0 !important; }
+  #modal .reg-modal-top { padding:calc(12px + env(safe-area-inset-top)) 16px 12px !important; }
+  #modal .reg-modal-body { padding:2px 16px 0 !important; }
+  #modal .checkbox-group { grid-template-columns:repeat(6, minmax(0,1fr)); }
+  #modal .modal-footer { margin:0 -16px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  #modal .modal-footer > div { display:flex; width:100%; gap:10px; }
+  #modal .modal-footer .btn { flex:1; height:46px; margin:0 !important; }
+  #modal.modal { padding:0 !important; }
+  #modal .modal-content.reg-modal-content { margin:0 !important; height:100vh; height:100dvh; }
+  /* 전화 단추는 남색 바탕 · 흰 글자 · 흰 그림 */
+  #mobileCardList .mc-ab.call:not(.off), body .pt-sheet .mc-ab.call:not(.off) { background:#1B2942; color:#fff; border-color:transparent; }
+  #mobileCardList .mc-ab.call svg.ic-tel rect, body .pt-sheet .mc-ab.call svg.ic-tel rect { fill:transparent; }
+  /* 메모는 노란 상자를 겹치지 않고 한 겹만 */
+  #detailModal.v-panel .note-view:not(.empty) { padding:9px 12px; background:#f8f2e4; }
+  #detailModal.v-panel .note-pills { gap:6px 20px; }
+  #detailModal.v-panel .note-pill { gap:7px; align-items:baseline; background:none; border-radius:0; }
+  #detailModal.v-panel .note-pill i { background:none; padding:0; color:#8a7a55; white-space:nowrap; flex:none; }
+  #detailModal.v-panel .note-pill b { padding:0; min-width:0; overflow-wrap:anywhere; }
+  #detailModal.v-panel .note-pill.solo i { white-space:normal; color:#3b4252; }
+}
+</style>
 </body>
 </html>
