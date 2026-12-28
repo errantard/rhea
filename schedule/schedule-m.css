@@ -69,7 +69,7 @@
     .m-ck .sc-ckl input { width: 20px; height: 20px; }
 
     .sc-mc .bx { margin-bottom: 8px; border: 1px solid var(--p-line); border-radius: 12px; background: var(--p-card); overflow: hidden; }
-    .sc-mc .hd { display: flex; align-items: center; gap: 4px; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .sc-mc .hd { display: flex; align-items: center; gap: 4px; cursor: var(--cur-hand, pointer); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .sc-mc .bd { flex: 1; min-width: 0; padding: 9px 12px 10px; }
     .sc-mc .l0 { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--p-sub); white-space: nowrap; overflow: hidden; }
     .sc-mc .gl2 { padding: 0 5px; border-radius: 5px; background: var(--c); color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; }
@@ -174,7 +174,7 @@
         background: linear-gradient(180deg, #23477F 0%, #132E5C 45%, #0B1F45 100%); border: 2px solid #E2B55A; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 10px rgba(10,23,41,.3); }
     .m-fp svg { width: 24px; height: 24px; flex: none; }
     .m-fp i { width: 1.5px; height: 20px; background: rgba(255,255,255,.55); }
-    .m-fabw .m-fab { border-radius: 50%; cursor: pointer; background: linear-gradient(180deg, #e3c58a, #c9a468); box-shadow: 0 4px 12px rgba(10,18,31,.3); }
+    .m-fabw .m-fab { border-radius: 50%; cursor: var(--cur-hand, pointer); background: linear-gradient(180deg, #e3c58a, #c9a468); box-shadow: 0 4px 12px rgba(10,18,31,.3); }
 
     /* 시간은 폰에서 안 씀 */
     .ed-sheet .dcard + .dcard { display: none; }

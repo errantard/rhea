@@ -126,8 +126,8 @@
 .sw-boss.on { display: block; }
 .sw-bbar { height: 2cqw; margin-top: .8cqw; border-radius: 1cqw; background: rgba(0, 0, 0, .7); box-shadow: 0 0 0 .3cqw #6a3020; overflow: hidden; }
 .sw-bbar i { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #8a1a14, #ff5a2a); transition: transform .2s; }
-.sw-x { position: absolute; right: 4cqw; top: 4cqw; z-index: 45; width: 9cqw; height: 9cqw; padding: 0; border: 0; cursor: pointer; background: url('img/nb2_x.webp?v=206') center / 100% 100% no-repeat; image-rendering: pixelated; }
-.sw-reset { display: none; position: absolute; right: 15cqw; top: 6cqw; z-index: 45; font: 700 2.4cqw/1 inherit; font-family: inherit; color: #e9dcc0; padding: 1.4cqw 2cqw; cursor: pointer; border-radius: .6cqw;
+.sw-x { position: absolute; right: 4cqw; top: 4cqw; z-index: 45; width: 9cqw; height: 9cqw; padding: 0; border: 0; cursor: var(--cur-hand, pointer); background: url('img/nb2_x.webp?v=206') center / 100% 100% no-repeat; image-rendering: pixelated; }
+.sw-reset { display: none; position: absolute; right: 15cqw; top: 6cqw; z-index: 45; font: 700 2.4cqw/1 inherit; font-family: inherit; color: #e9dcc0; padding: 1.4cqw 2cqw; cursor: var(--cur-hand, pointer); border-radius: .6cqw;
     background: linear-gradient(180deg, #3a3632, #26221f); border: .4cqw solid #5c5a57; }
 .sw-master .sw-reset { display: block; }
 .sw-stage.playing .sw-reset { display: none; }
@@ -158,7 +158,7 @@
 .sw-tries i { width: 2.8cqw; height: 3.8cqw; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 50% 70%, #ffe08a, #ff7a1a 55%, #a0280a); box-shadow: 0 0 1.6cqw rgba(255, 140, 40, .7); }
 .sw-tries i.off { background: #3a3030; box-shadow: none; }
 .sw-btns { display: flex; gap: 2.4cqw; margin-top: 4cqw; }
-.sw-btn { font: 800 4cqw/1 inherit; font-family: inherit; color: #f4e6c6; text-shadow: 0 .3cqw 0 #000; cursor: pointer; padding: 3cqw 7cqw; border-radius: .7cqw;
+.sw-btn { font: 800 4cqw/1 inherit; font-family: inherit; color: #f4e6c6; text-shadow: 0 .3cqw 0 #000; cursor: var(--cur-hand, pointer); padding: 3cqw 7cqw; border-radius: .7cqw;
     background: linear-gradient(180deg, #7a5c45, #4f3a2b); border: .6cqw solid #6a6764; box-shadow: 0 0 0 .4cqw #15130f, inset 0 .3cqw 0 rgba(255, 255, 255, .15), 0 .8cqw 0 #15130f; }
 .sw-btn:disabled { filter: grayscale(.8) brightness(.6); cursor: default; }
 .sw-btn.ghost { background: linear-gradient(180deg, #3a3632, #26221f); color: #cfc3ac; }
@@ -171,7 +171,7 @@
 @media (prefers-reduced-motion: reduce) { .sw-stage * { animation-duration: .01s !important; } }
 
 /* HUD [🪨 바위 투척] 버튼 (파 표시 아래) · 배경 = 병사가 걸어온 만큼 차오름 */
-.sw-balbtn { position: absolute; left: 40cqw; top: 24.5cqw; z-index: 34; pointer-events: auto; display: flex; align-items: center; gap: 1.4cqw; padding: 1.3cqw 2.4cqw; border-radius: .8cqw; cursor: pointer; overflow: hidden;
+.sw-balbtn { position: absolute; left: 40cqw; top: 24.5cqw; z-index: 34; pointer-events: auto; display: flex; align-items: center; gap: 1.4cqw; padding: 1.3cqw 2.4cqw; border-radius: .8cqw; cursor: var(--cur-hand, pointer); overflow: hidden;
     font: 800 2.7cqw/1 inherit; font-family: inherit; color: #9a8c74; border: .45cqw solid #4a4440; background: #1a1612; box-shadow: 0 0 0 .3cqw #0e0c0a; }
 .sw-balbtn span, .sw-balbtn b { position: relative; z-index: 1; } .sw-balbtn b { color: #c9b48a; font-size: 2.4cqw; }
 .sw-bg2 { position: absolute; inset: 0; } .sw-bg2 i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, rgba(201, 128, 42, .55), rgba(255, 224, 138, .55)); transition: transform .25s; }
