@@ -21,7 +21,7 @@
     let items = [], memos = [];
     const comps = new Map(), parts = new Map();
     let weekStart = mondayOf(new Date());
-    let mSel = null;
+    let mSel = null, noneOpen = false;
     let openId = null;
     let ckOpen = {};
     let drag = null;
@@ -412,7 +412,7 @@
         const ok = lines.filter(l => l.ok).length, all = ok === lines.length;
         const left = lines.filter(l => !l.ok).map(l => l.t);
         return `<div class="${cls} ${all ? 'all' : ''} ${ckOpen[d] ? 'open' : ''}" data-ck="${d}">
-            <button data-act="ck-toggle" data-day="${d}">${cls === 'sc-ck' ? ic('kit') : '🧰'} 출발 전 <span class="bar"><i style="width:${Math.round(ok / lines.length * 100)}%"></i></span>${ok}/${lines.length}<span class="t">${all ? '✓ 다 챙김' : esc(left.join(' · '))}</span>${cls === 'm-ck' ? '<span>▾</span>' : ''}</button>
+            <button data-act="ck-toggle" data-day="${d}">${ic('kit')} 출발 전 <span class="bar"><i style="width:${Math.round(ok / lines.length * 100)}%"></i></span>${ok}/${lines.length}<span class="t">${all ? '✓ 다 챙김' : esc(left.join(' · '))}</span>${cls === 'm-ck' ? '<span>▾</span>' : ''}</button>
             <div class="sc-ckl">${lines.map(l => `<label class="${l.ok ? 'ok' : ''}"><input type="checkbox" ${l.ok ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="ck" data-id="${l.it.id}" data-k="${esc(l.t)}"><span>${esc(l.t)}</span><small>${esc(infoOf(l.it).name)}</small></label>`).join('')}</div></div>`;
     }
     function dayHtml(d, isToday) {
@@ -444,24 +444,56 @@
         return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
     }
 
-    const mSync = () => '<span class="sc-sync" id="scSync" style="min-width:0"></span>';
-    function mIcons() {
-        const mo = view === 'm', wk = !mo && mWeek;
-        return `<button class="ib vt" data-act="today" title="오늘로">오늘</button>
-                <span class="m-vseg"><button class="${!mo && !wk ? 'on' : ''}" data-act="mview" data-v="d" title="일간">일</button><button class="${wk ? 'on' : ''}" data-act="mview" data-v="w" title="주간">주</button><button class="${mo ? 'on' : ''}" data-act="mview" data-v="m" title="월간">월</button></span>
-                <button class="ib" data-act="menu" title="메뉴">⋯</button>`;
-    }
+    /* ---------- 폰 머리줄: 업체관리와 같은 윗줄(방패 · 일정관리) + 네이비 띠(주/달 이동 · 요일) ---------- */
+    const MI = {
+        cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+        pen: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+        up: '<path d="M6 15l6-6 6 6"/>', dn: '<path d="M6 9l6 6 6-6"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>',
+        check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+        bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>',
+        map: '<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
+        phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
+    };
+    const mi = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[k]}</svg>`;
     const WNTH = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
     const weekMid = (st) => addDays(st, 3);
-    function mTile(d) {
-        const oy = d.getFullYear() !== new Date().getFullYear();
-        return `<span class="m-mtile">${oy ? `<i>${d.getFullYear()}</i>` : ''}<b>${d.getMonth() + 1}<small>월</small></b></span>`;
+    function mHead(sub) {
+        const mo = view === 'm', wk = !mo && mWeek, today = todayISO();
+        let small, big, here;
+        if (mo) {
+            small = `${monthStart.getFullYear()}년`; big = `${monthStart.getMonth() + 1}월`;
+            here = ymKey(monthStart) === today.slice(0, 7) && (!mSel || mSel === 'none' || mSel === today) ? '이번달' : '';
+        } else {
+            const mid = weekMid(weekStart), cur = iso(weekStart) === iso(mondayOf(new Date()));
+            small = `${mid.getMonth() + 1}월 ${WNTH[Math.ceil(mid.getDate() / 7) - 1]} 주`;
+            big = `${md(weekStart)} - ${md(addDays(weekStart, 6))}`;
+            here = cur && (wk || mSel === today || !weekDays().includes(today)) ? '이번주' : '';
+        }
+        const nav = (n, k, tip) => `<button class="mh-arr" data-act="${mo ? 'mo' : 'wk'}" data-n="${n}" aria-label="${tip}">${mi(k)}</button>`;
+        return `<header class="sc-head">
+            <div class="mh-top"><a class="mh-brand" href="${DASH}" aria-label="업체관리로"><img src="../assets/logo-shield.png?v=491" alt=""><span><small>RHEAVISION</small><strong>일정관리</strong></span></a>
+                <span class="sc-sync" id="scSync"></span>
+                <span class="m-vseg"><button class="${!mo && !wk ? 'on' : ''}" data-act="mview" data-v="d">일</button><button class="${wk ? 'on' : ''}" data-act="mview" data-v="w">주</button><button class="${mo ? 'on' : ''}" data-act="mview" data-v="m">월</button></span>
+                <button class="mh-menu" data-act="menu" aria-label="메뉴">⋯</button></div>
+            <div class="mh-band"><div class="mh-nav">${nav(-1, 'l', mo ? '지난달' : '지난주')}<div class="mh-wk"><small>${small}</small><b>${big}</b>${here ? `<i>(${here})</i>` : '<button data-act="today">오늘로</button>'}</div>${nav(1, 'r', mo ? '다음 달' : '다음 주')}</div>${sub || ''}</div></header>`;
     }
     function fabHtml(day) {
         const n = memos.filter(m => !m.done).length, badge = n ? `<span class="n">${n}</span>` : '';
         const bell = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c.8 0 1.4.6 1.4 1.4v.6a6.3 6.3 0 0 1 4.9 6.2v3.9l1.7 2.4c.5.7 0 1.6-.8 1.6H4.8c-.8 0-1.3-.9-.8-1.6l1.7-2.4v-3.9a6.3 6.3 0 0 1 4.9-6.2v-.6c0-.8.6-1.4 1.4-1.4zM9.6 19.6h4.8a2.4 2.4 0 0 1-4.8 0z"/></svg>';
         const cal = '<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h16" stroke="currentColor" stroke-width="2"/><path d="M7 2.5v4M14 2.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 12h2M10 12h2M6 15.5h2M10 15.5h2" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="#E8B54A" stroke="#0D2347" stroke-width="1.2"/><path d="M18 15.6v4.8M15.6 18h4.8" stroke="#0D2347" stroke-width="1.8" stroke-linecap="round"/></svg>';
         return `<div class="m-fabw" id="mFab"><div class="m-fabm"><button class="m-fp" data-act="fab-memo" aria-label="잊지 말 것">${bell}<i></i><span>잊지말것</span>${badge}</button>${me.guest ? '' : `<button class="m-fp" data-act="fab-add" data-day="${day}" aria-label="일정 추가">${cal}<i></i><span>일정추가</span></button>`}</div><button class="m-fab" data-act="fab" aria-label="일정 추가 · 잊지 말 것"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>${badge}</button></div>`;
+    }
+    /* 일간 목록 = 왼쪽 시간 · 세로줄 · 카드 */
+    function mLine(list, grouped) {
+        if (grouped) return groupsOf(list).map(g => {
+            const rg = g.g ? grpRegions(g.list) : '';
+            return g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', g.g ? 'g-' + g.g : 'g-N', rg)).join('');
+        }).join('');
+        return sortPool(list).map(it => mCard(it, '', 'g-N', '')).join('');
+    }
+    function mNoneHtml() {
+        const list = dayList(null);
+        return `<section class="m-undated ${noneOpen ? 'open' : ''}"><button class="hh" data-act="none-toggle">${mi('cal')}날짜 미정<b>${list.length}</b>${mi(noneOpen ? 'up' : 'dn')}</button>${noneOpen ? `<div class="m-ub">${list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}<button class="m-map" data-act="map" data-day="none">${mi('map')}지도</button></div><div class="m-tl">${mLine(list, false)}</div>` : '<div class="m-empty">날짜 안 정한 곳이 없어.</div>'}</div>` : ''}</section>`;
     }
     function renderMWeek() {
         const today = todayISO(), days = weekDays();
@@ -471,53 +503,35 @@
             const rows = list.map(it => {
                 const inf = infoOf(it), lab = labelOf(it);
                 const st = it.status === '완료' ? 'st-done' : '';
-                return `<button class="mw-it ${st} ${it.grp ? 'g-' + it.grp : 'g-N'}" data-act="mw-open" data-id="${it.id}" data-day="${d}">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${it.kind ? `<span class="mw-k ${KCLS[it.kind] || 'k-et'}">${it.status === '완료' ? '✓ ' : ''}${esc(it.kind)}</span>` : (it.status === '완료' ? '<span class="mw-k k-et">✓</span>' : '')}<span class="rg">${esc(it.time || shortRegion(inf))}</span></button>`;
+                return `<button class="mw-it ${st} ${it.grp ? 'g-' + it.grp : 'g-N'}" data-act="mw-open" data-id="${it.id}" data-day="${d}">${lab ? `<span class="gl2">${lab}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${it.kind ? `<span class="mw-k ${KCLS[it.kind] || 'k-et'}">${it.status === '완료' ? '✓ ' : ''}${esc(it.kind)}</span>` : (it.status === '완료' ? '<span class="mw-k k-et">✓</span>' : '')}<span class="rg">${esc(shortRegion(inf))}</span></button>`;
             }).join('');
             return `<section class="mw-day ${d === today ? 'td' : ''} ${list.length ? '' : 'empty'}"><button class="mw-h ${dw === 0 || hol ? 'red' : dw === 6 ? 'sat' : ''}" data-act="m-day-go" data-day="${d}"><b>${dowKo(d)}</b><span>${md(dt)}</span>${hol ? `<em>${esc(hol)}</em>` : ''}${d === today ? '<span class="sc-tchip">오늘</span>' : ''}<small>${list.length ? list.length + '건' : '일정 없음'}</small><i>›</i></button>${rows}</section>`;
         }).join('');
         $('#scApp').innerHTML = `
-        <header class="sc-head"><div class="sc-hrow"><div class="m-hl">${mTile(weekMid(weekStart))}<button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button><span class="m-title mw-t m2"><b>${WNTH[Math.ceil(weekMid(weekStart).getDate() / 7) - 1]} 주</b><em>${(() => { const b = addDays(weekStart, 6); return weekStart.getMonth() === b.getMonth() ? `${md(weekStart)}~${b.getDate()}` : `${md(weekStart)}~${md(b)}`; })()}</em></span><button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button>${mSync()}</div><div class="m-hi">${mIcons()}</div></div>
-        <div class="m-wsub">이 주 <b>${all.length}</b>건 · 완료 <b>${done}</b>${all.length - done ? ` · 남은 <b>${all.length - done}</b>` : ''}</div></header>
-        <div class="m-list mw">${body}${none ? `<button class="mw-none" data-act="m-day-go" data-day="none">📌 날짜 미정 <b>${none}</b>곳<i>›</i></button>` : ''}</div>
+        ${mHead(`<div class="m-wsub">이 주 <b>${all.length}</b>건 · 완료 <b>${done}</b>${all.length - done ? ` · 남은 <b>${all.length - done}</b>` : ''}</div>`)}
+        <div class="m-list">${body}${none ? `<button class="mw-none" data-act="m-day-go" data-day="none">${mi('cal')}<span>날짜 미정 <b>${none}</b>곳</span><i>›</i></button>` : ''}</div>
         ${fabHtml('none')}`;
     }
     function renderMobile() {
         if (view === 'w' && mWeek) return renderMWeek();
         const mo = view === 'm', today = todayISO();
         const days = mo ? gridDays() : weekDays();
+        if (!mo && mSel === 'none') { noneOpen = true; mSel = null; }
         if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = mo ? (today.slice(0, 7) === ymKey(monthStart) ? today : iso(monthStart)) : days.includes(today) ? today : days[0];
         const sel = mSel === 'none' ? null : mSel;
         const list = dayList(sel);
         const done = list.filter(x => x.status === '완료').length;
-        const wkNo = WNTH[Math.ceil(weekMid(weekStart).getDate() / 7) - 1] + ' 주';
-        const title = sel ? `<b>${parseISO(sel).getDate()}일 <small>(${dowKo(sel)})</small></b><em>${wkNo} · ${done ? done + '/' : ''}${list.length}건</em>` : `<b>날짜 미정</b><em>${list.length}곳</em>`;
-        const tabs = days.map(d => {
-            const n = dayList(d).length;
-            return `<button class="m-tab ${d === mSel ? 'on' : ''} ${d === today ? 'td' : ''}" data-act="m-day" data-day="${d}"><b>${dowKo(d)} ${parseISO(d).getDate()}</b><span>${n ? n + '건' : '–'}</span></button>`;
-        }).join('') + `<button class="m-tab ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none"><b>미정</b><span>${dayList(null).length}곳</span></button>`;
-        let body;
-        if (!list.length) body = `<div class="m-empty">${sel ? '이 날은 일정이 없어.' : '날짜 안 정한 곳이 없어.'}${me.guest ? '' : '<br>오른쪽 아래 ＋ 로 넣어줘.'}</div>`;
-        else if (sel) body = groupsOf(list).map(g => {
-            const cls = g.g ? 'g-' + g.g : 'g-N';
-            return `<div class="m-gh ${cls}">${g.g ? `<span class="sc-gl">${g.g}</span>${esc(grpRegions(g.list))}` : '그룹 없음'}<span class="n">${g.list.length}곳</span></div>` +
-                g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', cls)).join('');
-        }).join('');
-        else {
-            const regs = {}; sortPool(list).forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
-            body = Object.keys(regs).map(k =>
-                `<div class="m-gh g-N">${esc(k)}<span class="n">${regs[k].length}곳</span></div>` + regs[k].map(it => mCard(it, '', 'g-N')).join('')).join('');
-        }
-        const icons = mIcons();
-        const head = mo
-            ? `<div class="sc-hrow"><div class="m-hl">${mTile(monthStart)}<button class="m-arr" data-act="mo" data-n="-1" aria-label="지난달">◀</button><span class="m-title mw-t mo-t"><button data-act="mo" data-n="-1">${(monthStart.getMonth() + 11) % 12 + 1}</button><button data-act="mo" data-n="1">${(monthStart.getMonth() + 1) % 12 + 1}</button></span><button class="m-arr" data-act="mo" data-n="1" aria-label="다음 달">▶</button>${mSync()}</div><div class="m-hi">${icons}</div></div><div style="height:8px"></div>`
-            : `<div class="sc-hrow"><div class="m-hl">${mTile(sel ? parseISO(sel) : weekMid(weekStart))}<span class="m-title m2">${title}</span>${mSync()}</div><div class="m-hi">${icons}</div></div>
-            <div class="m-tabs"><button class="m-arr" data-act="wk" data-n="-1" aria-label="지난주">◀</button>${tabs}<button class="m-arr" data-act="wk" data-n="1" aria-label="다음 주">▶</button></div>`;
-        const dayTitle = mo ? `<div class="m-dt">${sel ? `${md(parseISO(sel))} (${dowKo(sel)})${HOLI[sel] ? ` <em>${esc(HOLI[sel])}</em>` : ''}` : '📌 날짜 미정'}<small>${list.length}건${sel && list.length ? ` · 완료 ${done}` : ''}</small></div>` : '';
+        const tabs = mo ? '' : `<div class="m-tabs">${days.map(d => {
+            const n = dayList(d).length, dt = parseISO(d), red = dt.getDay() === 0 || HOLI[d];
+            return `<button class="m-tab ${d === mSel ? 'on' : ''} ${d === today ? 'td' : ''} ${red ? 'red' : ''}" data-act="m-day" data-day="${d}"><b>${dowKo(d)}</b><span>${md(dt)}</span><em class="${n ? '' : 'z'}">${n}</em></button>`;
+        }).join('')}</div>`;
+        const empty = `<div class="m-empty">${sel ? '이 날은 일정이 없어.' : '날짜 안 정한 곳이 없어.'}${me.guest ? '' : '<br>아래 [일정 추가]로 넣어줘.'}</div>`;
+        const body = !list.length ? empty : `<div class="m-tl">${mLine(list, !!sel)}</div>`;
+        const dayTitle = `<div class="m-dt"><b>${sel ? `${dowKo(sel)} ${md(parseISO(sel))}` : '날짜 미정'}</b>${sel && HOLI[sel] ? `<em>${esc(HOLI[sel])}</em>` : ''}${sel === today ? '<span>오늘</span>' : ''}<small>${list.length}건${done ? ` · 완료 ${done}` : ''}</small>${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">${mi('map')}동선 지도</button>` : ''}</div>`;
         $('#scApp').innerHTML = `
-        <header class="sc-head">${head}</header>
+        ${mHead(tabs)}
         ${mo ? mMonthHtml(today) : ''}
-        ${sel ? ckHtml(sel, 'm-ck') : ''}
-        <div class="m-list">${dayTitle}${!sel && list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}</div>` : ''}${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">🗺 ${sel ? '이 날 동선 지도' : '날짜 미정 지도'}</button>` : ''}${body}</div>
+        <div class="m-list">${mo ? '' : mNoneHtml()}${dayTitle}${!sel && list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}</div>` : ''}${sel ? ckHtml(sel, 'm-ck') : ''}${body}</div>
         ${fabHtml(sel || 'none')}`;
     }
     function mMonthHtml(today) {
@@ -530,18 +544,20 @@
         }).join('');
         const none = dayList(null).length;
         return `<div class="m-mo"><div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div><div class="m-mg">${cells}</div>
-            <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">📌 날짜 미정 ${none}곳</button></div></div>`;
+            <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">날짜 미정 ${none}곳</button></div></div>`;
     }
-    function mCard(it, lab, cls) {
-        const inf = infoOf(it), open = openId === it.id;
-        const st = it.status === '완료' ? 'st-done' : '';
-        const badge = it.status === '완료' ? '<span class="tg ty dn">✓ 완료</span>'
-            : it.kind ? `<span class="tg ty">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        const l2 = `<span class="rg">${esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}`;
+    function mCard(it, lab, cls, rg) {
+        const inf = infoOf(it), open = openId === it.id, done = it.status === '완료';
+        const st = done ? 'st-done' : '';
+        const kname = it.kind || (inf.tag === '거래처' ? '거래처' : '');
+        const kind = kname || done ? `<span class="kd ${KCLS[it.kind] || ''}">${done ? '✓ ' : ''}${esc(kname || '완료')}</span>` : '';
+        const l2 = [kind, `<span class="rg">${esc(regionText(inf) || '')}</span>`].filter(Boolean).join('<i></i>');
+        const tag = lab || it.grp;
+        const l0 = tag || rg ? `<div class="l0">${tag ? `<span class="gl2">${esc(tag)}</span>` : ''}<span>${esc(rg || '')}</span></div>` : '';
         let ex = '';
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
-            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">📞 ${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">📞 ${esc(p0.name || p0.tag)}</a>`) : '<span class="bt call off">📞 번호 없음</span>';
+            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${mi('phone')}${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">${mi('phone')}${esc(p0.name || p0.tag)}</a>`) : `<span class="bt call off">${mi('phone')}번호 없음</span>`;
             const naviAddr = inf.naviAddr || inf.addr;
             const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : '<span class="bt navi off">네이버지도</span>';
             const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}">카카오내비</button>` : '<span class="bt kakao off">카카오내비</span>';
@@ -552,15 +568,15 @@
                 ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
                 ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
                 ${noteOf(it) ? `<div class="r note"><span class="k">메모</span><span>${esc(noteOf(it))}</span></div>` : ''}
-                <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">✏️</button></div>
-                <div class="m-btns2 w-only"><button class="bt ok ${it.status === '완료' ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${it.status === '완료' ? '✓ 완료됨' : '✓ 완료'}</button>
-                    <button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">▲</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">▼</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">📅</button>${det}</div>
+                <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">${mi('pen')}</button></div>
+                <div class="m-btns2 w-only"><button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">${mi('up')}</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">${mi('dn')}</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">${mi('cal')}</button>${det}
+                    <button class="bt ok ${done ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${done ? '✓ 완료됨' : '✓ 완료'}</button></div>
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
         }
         return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
-            <div class="hd" data-act="m-open" data-id="${it.id}">
-            <div class="bd"><div class="l1">${lab || it.grp ? `<span class="gl2">${esc(lab || it.grp)}</span>` : ''}<span class="nm">${esc(inf.name)}</span>${badge}<span class="ar">${open ? '▴' : '▾'}</span></div><div class="l2">${l2}</div></div></div>${ex}</div>`;
+            <div class="bx"><div class="hd" data-act="m-open" data-id="${it.id}">
+                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div></div>${ex}</div></div>`;
     }
 
     function openSheet(title, bodyHtml, footHtml, onMount) {
@@ -1762,6 +1778,7 @@
             case 'fab': e.stopPropagation(); el.closest('#mFab').classList.toggle('open'); break;
             case 'fab-add': el.closest('#mFab').classList.remove('open'); openEdit(null, el.dataset.day || null); break;
             case 'fab-memo': el.closest('#mFab').classList.remove('open'); openMemoSheet(); break;
+            case 'none-toggle': noneOpen = !noneOpen; openId = null; render(); break;
             case 'map': openMap(el.dataset.day); break;
             case 'map-pick': e.stopPropagation(); if (el.checked) mapPick.add(id); else mapPick.delete(id); render(); break;
             case 'map-clear': mapPick.clear(); render(); break;
