@@ -325,8 +325,7 @@
             <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><span class="v-pi"><svg class="ic ic-wrench" viewBox="0 0 24 24" aria-hidden="true"><g class="body"><path class="ic-f" d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/></g></svg></span><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
             <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
-            <span class="v-vl"></span>
-            <span class="v-me"><b>${esc(me.name || '')}</b>${me.guest ? '<small>보기 전용</small>' : ''}</span>
+            ${RheaTools.html(DASH)}
         </header>
         </div>
         <div class="sc-main">
@@ -346,7 +345,7 @@
                     <button class="nb gold w-only" data-act="add" data-day="">${ic('plus')}새 일정</button>
                 </div>
                 ${mo ? monthHtml(today) : `<div class="sc-weeks">${pcWeeks().map(ds => `<div class="sc-board" style="--cols:${ds.length}">${ds.map(d => dayHtml(d, d === today)).join('')}</div>`).join('')}</div>`}
-                <div class="sc-memo"><h4>${ic('bell')}잊지 말 것</h4>${memoChips()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
+                <div class="sc-memo"><h4>${ic('bell')}잊지 말 것</h4>${memoBar()}<button class="mi-add w-only" data-act="memo-add">＋ 추가</button></div>
             </div>
         </div>`;
         if (mo) fitMonth();
@@ -440,8 +439,15 @@
             <div class="l1">${mark}<span class="nm">${esc(inf.name)}</span>${badge}</div>
             <div class="l2"><span class="rg">${noReg(it) ? RQ : esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
     }
-    function memoChips() {
-        return memos.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
+    let memoOpen = false; // PC 띠: 끝낸 메모 펼침
+    function memoBar() {
+        const done = memos.filter(m => m.done).length;
+        return memoChips(memos.filter(m => !m.done))
+            + (done ? `<button class="mi-more" data-act="memo-more" aria-expanded="${memoOpen}">완료 ${done} ${memoOpen ? '▴' : '▾'}</button>` : '')
+            + (memoOpen ? memoChips(memos.filter(m => m.done)) : '');
+    }
+    function memoChips(list = memos) {
+        return list.map(m => `<span class="mi ${m.done ? 'ok' : ''}" data-mid="${m.id}"><input type="checkbox" ${m.done ? 'checked' : ''} ${me.guest ? 'disabled' : ''} data-act="memo-done" data-id="${m.id}"><span data-act="memo-edit" data-id="${m.id}" title="눌러서 고치기">${esc(m.text)}</span><button class="x w-only" data-act="memo-del" data-id="${m.id}" title="지우기">✕</button></span>`).join('');
     }
 
     /* ---------- 폰 머리줄: 업체관리와 같은 윗줄(방패 · 일정관리) + 네이비 띠(주/달 이동 · 요일) ---------- */
@@ -1797,6 +1803,7 @@
             case 'ck-toggle': { const d = el.dataset.day; ckOpen[d] = !ckOpen[d]; el.parentElement.classList.toggle('open', ckOpen[d]); break; }
             case 'ck': toggleChk(id, el.dataset.k, el.checked); break;
             case 'memo-done': { const m = memos.find(x => x.id === id); if (!m) break; m.done = el.checked; renderAfterMemo(); save('sch_memos', { id, done: m.done }); break; }
+            case 'memo-more': memoOpen = !memoOpen; render(); break;
             case 'memo-add': if (!me.guest) memoInput(el, null); break;
             case 'memo-edit': if (!me.guest) memoInput(el, memos.find(x => x.id === id)); break;
             case 'memo-del': { const m = memos.find(x => x.id === id); if (!m) break; remove('sch_memos', id).then(ok => { if (ok) { memos = memos.filter(x => x !== m); renderAfterMemo(); } }); break; }
@@ -1836,6 +1843,7 @@
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         me.guest = GUEST_EMAILS.includes(me.email);
         me.admin = ADMIN_EMAILS.includes(me.email);
+        RheaTools.init(sb, u);
         me.bases = (u.user_metadata && u.user_metadata.sch_bases) || {};
         document.body.classList.toggle('guest', me.guest);
         document.documentElement.classList.remove('authWait');

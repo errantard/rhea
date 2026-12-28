@@ -134,7 +134,7 @@
     }
     async function loadRefs() {
         const [a, b] = await Promise.all([
-            sb.from('companies').select('id,place_name,region_si,region_gu,install_address'),
+            sb.from('companies').select('id,place_name,region_si,region_gu,install_address,status'),
             sb.from('partners').select('id,name,address')
         ]);
         (a.data || []).forEach(c => comps.set(String(c.id), c)); (b.data || []).forEach(p => parts.set(String(p.id), p));
@@ -158,6 +158,7 @@
         pin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
     };
     function frame(inner) {
+        const asN = [...comps.values()].filter(c => c.status === '요청').length;
         return `<div class="v-top">
         <nav class="v-rail" aria-label="바로가기">
             <a class="v-ri" href="${DASH}" title="처음 화면">${svg(IC.grid)}</a>
@@ -174,11 +175,10 @@
             <a class="v-np" href="${DASH}"><span class="v-pi"><svg class="ic ic-building" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-f" d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14H4zm11-9h3a2 2 0 0 1 2 2v7h-5v-9z"/><path d="M3 20h18M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14M15 11h3a2 2 0 0 1 2 2v7"/><path d="M8 8h2M8 12h2M8 16h2M17 15h1"/></svg></span><img class="v-pim" src="../assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
             <a class="v-np" href="../schedule/"><span class="v-pi"><svg class="ic ic-calendar" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="3" y="5" width="18" height="16" rx="2.5"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18"/><path class="rings" d="M8 3v4M16 3v4"/><circle cx="15" cy="15" r="1.4"/></svg></span><img class="v-pim" src="../schedule/hd.png?v=390" alt="" width="28" height="28"><span class="v-lb">일정관리</span></a>
             <a class="v-np" href="${DASH}#partners"><span class="v-pi"><svg class="ic ic-directory" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="4" y="3" width="14" height="18" rx="2"/><rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="9.5" r="2.2"/><path d="M7.5 16.5c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M18 7h2M18 12h2M18 17h2"/></svg></span><img class="v-pim" src="../assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></a>
-            <a class="v-np as is-empty" href="${DASH}"><span class="v-pi"><svg class="ic ic-wrench" viewBox="0 0 24 24" aria-hidden="true"><g class="body"><path class="ic-f" d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/></g></svg></span><img class="v-pim" src="../assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span></a>
+            <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><span class="v-pi"><svg class="ic ic-wrench" viewBox="0 0 24 24" aria-hidden="true"><g class="body"><path class="ic-f" d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/></g></svg></span><img class="v-pim" src="../assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
             <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
-            <span class="v-vl"></span>
-            <span class="v-me"><b>${esc(me.name)}</b></span>
+            ${RheaTools.html(DASH)}
         </header>
         ${inner}
         </div>`;
@@ -205,14 +205,14 @@
     // 목록 표 · 아래 합계 · 요약표 (PC·폰 같이 씀)
     function tableHtml(rows) {
         const list = rows.filter(r => inFilter(r, filt));
-        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}"${r.z ? ` data-z="${r.z}"` : ''} class="${r.date === selDay ? 'sel' : ''}${r.inc ? '' : ' off'}">
+        const body = list.length ? list.map(r => `<tr data-a="sel" data-d="${r.date}"${r.z ? ` data-z="${r.z}"` : ''} class="${r.date === selDay ? 'sel' : ''}${r.inc && r.amt ? '' : ' off'}">
             <td style="width:34px;text-align:center" data-stop="1"><input type="checkbox" data-a="inc" data-d="${r.date}" ${r.inc ? 'checked' : ''}></td>
             <td class="dt">${dtLabel(r.date)}</td>
             <td class="pl"><b>${esc(placeOf(r))}</b><small>${esc([...new Set(r.its.map(x => x.work).filter(Boolean))].join(', ') || '-')}</small></td>
             <td class="rg">${regionsHtml(r)}</td>
             <td style="text-align:center"><span class="zw">${zbHtml(r.z)}${r.z != null && needChk(r) ? '<i class="zdot" title="지역을 못 읽은 곳이 있어"></i>' : ''}</span></td>
             <td class="amt">${fmt(r.amt)}원</td>
-            <td style="text-align:center"><span class="st ${r.st === '보고완료' ? 'd' : 'w'}">${r.st}</span></td></tr>`).join('')
+            <td style="text-align:center">${r.amt || r.st === '보고완료' ? `<span class="st ${r.st === '보고완료' ? 'd' : 'w'}">${r.st}</span>` : '–'}</td></tr>`).join('')
             : `<tr><td colspan="7" class="tp-empty">이 달에 완료한 일정이 없어. 일정관리에서 ‘완료’를 누르거나 ‘+ 수동 추가’로 넣어줘.</td></tr>`;
         return `<table class="tp-t"><thead><tr><th></th><th>출장일</th><th>방문처</th><th>지역</th><th style="text-align:center">권역</th><th style="text-align:right">금액</th><th style="text-align:center">상태</th></tr></thead><tbody>${body}</tbody></table>`;
     }
@@ -572,6 +572,7 @@
         me.email = (u.email || '').toLowerCase();
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         if (!ADMIN.includes(me.email)) { location.replace(DASH); return; }
+        RheaTools.init(sb, u);
         document.documentElement.classList.remove('authWait');
         $('#tpApp').innerHTML = '<div class="sc-load" style="padding:80px;text-align:center">💰 출장비 불러오는 중…</div>';
         try { await Promise.all([loadTrip(), loadRefs()]); await loadMonth(); }

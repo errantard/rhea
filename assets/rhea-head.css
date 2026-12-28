@@ -20,6 +20,24 @@
 .v-brand .v-sheen::after { content: ''; position: absolute; inset: -30%; transform: translateX(-90%);
     background: linear-gradient(115deg, transparent 36%, rgba(255,248,224,.8) 50%, transparent 64%); }
 
+/* 머리줄 오른쪽: 데이터 · 로그아웃 · 이름표 (세 화면 같은 모양) */
+.v-tools { display: flex; align-items: center; gap: 10px; }
+.v-head .user-profile { height: 44px; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-content: center; align-items: center; text-align: left; padding: 0 8px; border-radius: 12px; background: none; color: #e9edf5; border: 0; font-size: 14px; font-weight: 600; }
+.v-head .user-profile > :not(.up-nm):not(.up-role) { grid-column: 1; grid-row: 1 / 3; }
+.v-head .user-profile .up-nm { grid-column: 2; grid-row: 1; line-height: 1.2; }
+.v-head .user-profile .up-role { grid-column: 2; grid-row: 2; color: #8e95a4; font-size: 11.5px; font-weight: 400; line-height: 1.2; }
+.v-head a.user-profile { text-decoration: none; }
+.v-head .v-np.sq { width: 50px; padding: 0; justify-content: center; }
+
+/* 좁은 PC 창: 일정·출장비는 오른쪽을 아이콘만 (업체관리는 자체 규칙) */
+@media (min-width: 881px) and (max-width: 1180px) {
+    body.v-pc .v-head .v-tools { gap: 0; }
+    body.v-pc .v-head .v-tools .v-lb, body.v-pc .v-head .user-profile .up-nm, body.v-pc .v-head .user-profile .up-role { display: none; }
+    body.v-pc .v-head .v-tools .v-np { width: 44px; padding: 0; justify-content: center; }
+    body.v-pc .v-head .user-profile { margin-left: 8px; grid-template-columns: auto; }
+    body.v-pc .v-head .user-profile::after { display: none; }
+}
+
 @media (min-width: 881px) {
     .v-head { background: var(--mn-nav); border-bottom-color: #222a3a; }
     .v-rail { border-right-color: #222a3a; }

@@ -1630,22 +1630,16 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
     .v-wm i { font: 600 9.5px/1 Cinzel, serif; letter-spacing: .42em; font-style: normal; color: #b99a62; white-space: nowrap; }
     .v-sp { flex: 1; }
     .v-mod { display: contents; }
-    .v-tools { display: flex; align-items: center; gap: 10px; }
     .v-vl { width: 1px; height: 26px; background: rgba(255,255,255,.13); margin: 0 5px; }
     .v-np { position: relative; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 17px; border-radius: 11px; background: transparent; border: 1px solid transparent; color: #f2ece0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; box-shadow: none; }
     .v-np:hover { background: rgba(255,255,255,.05); }
     .v-np.on { background: rgba(255,255,255,.08); }
-    .v-np.sq { width: 50px; padding: 0; justify-content: center; }
     .v-np.as { background: transparent; }
     .v-np.as.is-empty { opacity: .6; }
     .v-np.as.active { box-shadow: 0 0 0 2px rgba(232,144,106,.85); }
     .v-pi { display: block; width: 28px; height: 28px; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
     .v-pi svg { width: 100%; height: 100%; }
     .v-bdg { min-width: 25px; height: 25px; border-radius: 7px; background: #e4623f; color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; margin-left: 2px; }
-    .v-head .user-profile { height: 44px; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-content: center; align-items: center; text-align: left; padding: 0 8px; border-radius: 12px; background: none; color: #e9edf5; border: 0; font-size: 14px; font-weight: 600; }
-    .v-head .user-profile > :not(.up-nm):not(.up-role) { grid-column: 1; grid-row: 1 / 3; }
-    .v-head .user-profile .up-nm { grid-column: 2; grid-row: 1; line-height: 1.2; }
-    .v-head .user-profile .up-role { grid-column: 2; grid-row: 2; color: #8e95a4; font-size: 11.5px; font-weight: 400; line-height: 1.2; }
     .v-head .dl-menu { left: auto; right: 0; }
 
     /* --- 왼쪽 아이콘 레일 --- */
@@ -1707,7 +1701,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 /* v326 4단계: 업체 현황 카드(윗줄 + 표 + 아래줄) — 시안 색: 아이보리 #ffffff · 선 #e6e1d4 · 금 #b58a3e */
 .filter-box{display:flex !important;align-items:center;flex-wrap:nowrap;gap:10px;margin:14px 22px 0 20px !important;padding:14px 18px !important;background:#fbf9f3 !important;border:1px solid #e6e1d4 !important;border-bottom:1px solid #e6e1d4 !important;border-radius:14px 14px 0 0 !important;box-shadow:0 2px 10px rgba(60,50,20,.06) !important}
 .filter-box .filter-controls{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
-.filter-box .v-search{display:flex;align-items:center;gap:8px;flex:1 1 90px;min-width:90px;max-width:340px;height:38px;padding:0 12px;border:1px solid #ddd8c9;border-radius:9px;background:#fff;color:#9a9ca3}
+.filter-box .v-search{display:flex;align-items:center;gap:8px;flex:1 1 90px;min-width:90px;max-width:340px;height:38px;padding:0 12px;border:1px solid #ddd8c9;border-radius:9px;background:#fff;color:#6f747e}
 .filter-box .v-search input{border:0 !important;outline:0;background:transparent !important;flex:1;min-width:0;font-size:13.5px;color:#26272c !important;padding:0 !important;height:100%;box-shadow:none !important}
 .filter-box select,.filter-box .v-sel{height:38px !important;padding:0 10px !important;font-size:13px !important;border:1px solid #ddd8c9 !important;border-radius:9px !important;background:#fff !important;color:#33343a !important;width:auto !important;min-width:0}
 .filter-box .v-qbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;white-space:nowrap}
@@ -1715,7 +1709,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-qdd{position:relative;display:inline-flex !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important}
 .v-qpop{display:none;position:absolute;top:44px;left:0;width:190px;background:#fff;border:1px solid #ddd8c9;border-radius:12px;box-shadow:0 10px 28px rgba(40,40,60,.22);padding:8px;z-index:60}
 .v-qpop.open{display:block}
-.v-qph{font:700 11.5px/1;color:#9a9ca3;padding:4px 8px 8px}
+.v-qph{font:700 11.5px/1;color:#6f747e;padding:4px 8px 8px}
 .v-qpi{display:flex !important;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:8px;font:600 13.5px;color:#33343a !important;cursor:pointer;margin:0 !important}
 .v-qpi:hover{background:#f8f4e8}
 .v-qpi input[type=checkbox]{appearance:none !important;-webkit-appearance:none !important;position:static !important;opacity:1 !important;width:18px !important;height:18px !important;min-width:18px;margin:0 !important;padding:0 !important;border-radius:5px !important;border:1.5px solid #cfc7ae !important;background:#fff !important;display:inline-grid !important;place-items:center;cursor:pointer;flex:0 0 18px}
@@ -1740,7 +1734,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 #customerTable tbody tr:hover td{background:#f8f4e8 !important}
 #customerTable tbody tr.checked-row td{background:#f1e3b8 !important}
 #customerTable tbody tr.detail-open-row td,#customerTable tbody tr.open-row td{background:#f1e3b8 !important}
-#customerTable th.v-no,#customerTable td.v-no{width:30px;padding:0 6px !important;text-align:center;color:#9a9ca3;font-size:12px}
+#customerTable th.v-no,#customerTable td.v-no{width:30px;padding:0 6px !important;text-align:center;color:#6f747e;font-size:12px}
 #customerTable th.v-ck,#customerTable td.v-ck{width:30px;padding:0 6px !important;text-align:center}
 #customerTable td.v-ck input,#customerTable th.v-ck input{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;border-radius:5px;border:1.5px solid #cfc7ae;background:#fff;cursor:pointer;vertical-align:middle;display:inline-grid;place-items:center}
 #customerTable td.v-ck input:checked,#customerTable th.v-ck input:checked,#customerTable th.v-ck input:indeterminate{background:#b58a3e;border-color:#b58a3e}
@@ -1753,11 +1747,11 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-nm:hover .place-name-link{color:#8a5f1a;text-decoration:underline}
 .v-nm .rt-ic{opacity:.9;margin:0 0 0 6px;font-size:13px;vertical-align:0}
 .v-wn{color:#33343a;font-weight:600}
-.v-wn em{font-style:normal;color:#8a8c93;font-weight:500;margin-left:3px;font-size:12.5px}
+.v-wn em{font-style:normal;color:#5a606b;font-weight:500;margin-left:3px;font-size:12.5px}
 .v-wt{color:#55575e;font-size:12.5px}
 .v-d3{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .v-dm{color:#33343a;font-weight:600}
-.v-do{color:#8a8c93;margin-left:6px;font-size:12px}
+.v-do{color:#5a606b;margin-left:6px;font-size:12px}
 body.v-detail-open .v-wide{display:none}
 @media (min-width:881px){.container .table-container{display:block !important}}
 @media (max-width:880px){.v-ft{display:none}}
@@ -1892,7 +1886,7 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 @media (min-width:881px){
 :root{
   --c-pg:#f7f7f5; --c-card:#fdfdfc; --c-soft:#f3f3f0; --c-line:#e7e6e2; --c-line2:#dcdbd6;
-  --c-ink:#23262d; --c-sub:#646a74; --c-navy:#2f4a6d; --c-navy-bg:#edf2fa; --c-navy-line:#bfcde4;
+  --c-ink:#23262d; --c-sub:#474d58; --c-navy:#2f4a6d; --c-navy-bg:#edf2fa; --c-navy-line:#bfcde4;
   --c-as:#b8452f; --c-gold:#c9a96e; --c-goldb:#e5c88b; --c-sel:#f8f2e4; --c-row:#edece8;
   --ic-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646a74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   --ic-mon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E");
@@ -1920,13 +1914,13 @@ body.v-detail-open #hfGroupBox{max-width:var(--v-pw)}
 .v-jt{display:flex; align-items:center; gap:7px}
 .v-jt small{font-size:13px; font-weight:600; line-height:1}
 .v-jt b{font-size:13px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
-#hfGroupBox .v-gp{position:relative; height:34px; margin:0 0 1px; padding:0 13px; border-bottom:0; border-radius:10px 10px 0 0; background:#edece7; color:#575d67}
+#hfGroupBox .v-gp{position:relative; height:34px; margin:0 0 1px; padding:0 13px; border-bottom:0; border-radius:10px 10px 0 0; background:#edece7; color:#3f454f}
 #hfGroupBox .v-gp:hover{background:#e6e5df; color:var(--c-ink)}
 #hfGroupBox .v-gp .v-jt b{color:var(--c-ink)}
 #hfGroupBox .v-gp.on{height:41px; margin-bottom:0; padding:0 16px; background:var(--c-card); color:var(--c-ink)}
 #hfGroupBox .v-gp.on::before{content:''; position:absolute; left:10px; right:10px; top:-1px; height:3px; border-radius:0 0 3px 3px; background:var(--c-gold)}
 #hfGroupBox .v-gp.on .v-jt b{color:var(--c-navy)}
-#hfGroupBox .v-gp.is-zero .v-jt b{font-weight:400; color:#575d67}
+#hfGroupBox .v-gp.is-zero .v-jt b{font-weight:400; color:#3f454f}
 #hfGroupBox .v-gp.is-hid{border-style:dashed; opacity:.6}
 #hfGroupBox .v-gear{display:grid; place-items:center; flex:none; width:36px; height:34px; margin:0 0 1px; padding:0; border:0; border-radius:8px; background:none; color:var(--c-sub); cursor:var(--cur-hand)}
 #hfGroupBox .v-gear:hover, #hfGroupBox .v-gear.open{background:#e6e5df; color:var(--c-ink)}
@@ -2005,7 +1999,7 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 .v-as{width:20px; height:20px; border-radius:50%; background:var(--c-as); font-size:12px}
 .v-grp{display:inline-flex; align-items:center; gap:6px; color:#444a54; font-size:13px; font-weight:600; white-space:nowrap}
 .v-grp::before{content:''; flex:none; width:7px; height:7px; border-radius:50%; background:var(--gc, #9aa0a8)}
-.division-badge{display:inline-block; box-sizing:border-box; min-width:34px; padding:1px 7px; border:1px solid var(--c-line2); border-radius:6px; color:#575d67; font-size:12px; font-weight:600; line-height:18px; text-align:center; white-space:nowrap}
+.division-badge{display:inline-block; box-sizing:border-box; min-width:34px; padding:1px 7px; border:1px solid var(--c-line2); border-radius:6px; color:#3f454f; font-size:12px; font-weight:600; line-height:18px; text-align:center; white-space:nowrap}
 .division-badge.division-rental{border-color:var(--c-navy-line); background:var(--c-navy-bg); color:var(--c-navy)}
 .division-badge + .division-badge{margin-left:4px}
 
@@ -2142,7 +2136,7 @@ body.v-detail-open .v-ft{margin-right:calc(var(--v-pw) + 40px)}
 #detailModal.v-panel .ct-tt{flex:0 0 auto} #detailModal.v-panel .ct-tt input{width:72px; color:var(--c-sub); font-size:13px; font-weight:400}
 #detailModal.v-panel .ct-tt input::placeholder{color:transparent}
 #detailModal.v-panel .ct-card:hover .ct-tt input::placeholder, #detailModal.v-panel .ct-card:focus-within .ct-tt input::placeholder{color:#b9bdc5}
-#detailModal.v-panel .ct-tel{flex:0 1 auto} #detailModal.v-panel .ct-tel::before{content:'·'; margin:0 2px; color:#9aa0a8}
+#detailModal.v-panel .ct-tel{flex:0 1 auto} #detailModal.v-panel .ct-tel::before{content:'·'; margin:0 2px; color:#6b717b}
 #detailModal.v-panel .ct-tel input{width:150px; text-align:left; font-variant-numeric:tabular-nums}
 @supports (field-sizing:content){ #detailModal.v-panel .ct-line .ct-f input{width:auto; min-width:40px; max-width:190px; field-sizing:content} }
 #detailModal.v-panel .ct-ex{display:flex; flex-wrap:wrap; gap:0 14px; margin:0; padding:0 0 2px; border:0}
@@ -2188,6 +2182,9 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 #detailModal.v-panel .dvr input:focus, #detailModal.v-panel .dvr select:focus, #detailModal.v-panel .dvc-rtb input:focus, #detailModal.v-panel .dvc-rtb select:focus{background:var(--c-navy-bg); outline:0}
 #detailModal.v-panel .dvr-model input{font-size:14px}
 #detailModal.v-panel .dvr-opt input, #detailModal.v-panel .dvr-date input{color:var(--c-sub); font-size:13px; font-weight:500}
+#detailModal.v-panel .dvr-date:has(input:invalid:not(:focus)){position:relative}
+#detailModal.v-panel .dvr-date input:invalid:not(:focus)::-webkit-datetime-edit{opacity:0}
+#detailModal.v-panel .dvr-date:has(input:invalid:not(:focus))::after{content:'날짜 없음'; position:absolute; left:0; bottom:0; top:0; display:flex; align-items:center; color:#6f747e; font-size:13px; pointer-events:none}
 #detailModal.v-panel .dvr input::placeholder{color:#b9bdc5; font-weight:500}
 #detailModal.v-panel .dvr input[type=date]::-webkit-calendar-picker-indicator{opacity:0}
 #detailModal.v-panel .dvr:hover input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
@@ -2199,7 +2196,7 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 #detailModal.v-panel .dvr-st{box-shadow:none; font-weight:700}
 #detailModal.v-panel .dvr-st.ok > span:first-child, #detailModal.v-panel .dvr-st.ok > span + span{background:#e9f2ec; color:#2d6a4a}
 #detailModal.v-panel .dvr-st.up > span:first-child, #detailModal.v-panel .dvr-st.up > span + span{background:var(--c-navy-bg); color:var(--c-navy)}
-#detailModal.v-panel .dvr-st.open > span:first-child, #detailModal.v-panel .dvr-st.open > span + span{background:#ececea; color:#575d67}
+#detailModal.v-panel .dvr-st.open > span:first-child, #detailModal.v-panel .dvr-st.open > span + span{background:#ececea; color:#3f454f}
 #detailModal.v-panel .dvr-st.due > span:first-child{background:#f4d9d2; color:#8f331f}
 #detailModal.v-panel .dvr-st.due > span + span{background:#fbeae6; color:#8f331f}
 #detailModal.v-panel .dvr-st.late > span:first-child{background:var(--c-as); color:#fff}
@@ -2213,7 +2210,7 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 /* 메모 */
 #detailModal.v-panel .note-box{display:block; box-sizing:border-box; min-height:64px; margin-top:8px; padding:9px 14px; border:1px solid var(--c-line); border-radius:8px; background:var(--c-card); box-shadow:none}
 #detailModal.v-panel .note-view{color:var(--c-ink); font-size:15px; line-height:22px}
-#detailModal.v-panel .note-view.empty{padding:11px 0; color:#9aa0a8; font-size:14px}
+#detailModal.v-panel .note-view.empty{padding:11px 0; color:#6b717b; font-size:14px}
 #detailModal.v-panel .note-pill{background:var(--c-soft)}
 #detailModal.v-panel .note-pill i{background:#e6e5df; color:#4b515b}
 #detailModal.v-panel .note-pill.solo i{background:var(--c-soft); color:#3b4252}
@@ -2234,15 +2231,14 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 #detailModal.v-panel .as-entry::after{content:''; position:absolute; left:4px; top:20px; bottom:-3px; width:1px; background:var(--c-line2)}
 #detailModal.v-panel .as-entry:last-child::after{display:none}
 #detailModal.v-panel .as-entry .meta{gap:8px; margin-bottom:4px; padding-right:48px}
-#detailModal.v-panel .as-entry .date-edit{color:var(--c-sub); font-size:12px; font-weight:700}
+#detailModal.v-panel .as-entry .date-edit{position:relative; width:92px; color:var(--c-sub); font-size:12px; font-weight:700}
 #detailModal.v-panel .as-entry .author{color:var(--c-sub); font-size:12px}
-#detailModal.v-panel .as-entry .date-edit::-webkit-calendar-picker-indicator{opacity:0}
-#detailModal.v-panel .as-entry:hover .date-edit::-webkit-calendar-picker-indicator{opacity:.45}
+#detailModal.v-panel .as-entry .date-edit::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:auto; height:auto; margin:0; opacity:0}   /* 날짜를 누르면 달력 · 빈 자리 안 남김 */
 #detailModal.v-panel .as-entry .txt-view{color:var(--c-ink); font-size:14px; line-height:21px}
 #detailModal.v-panel .as-entry .txt{border:1px solid var(--c-line2); border-radius:6px; background:var(--c-card); font-size:14px; line-height:21px}
 #detailModal.v-panel .as-entry .del{top:0; right:0}
 #detailModal.v-panel .as-entry .rp-add{top:0; right:20px; color:var(--c-sub)}
-#detailModal.v-panel .as-empty{color:#9aa0a8; font-size:13px}
+#detailModal.v-panel .as-empty{color:#6b717b; font-size:13px}
 #detailModal.v-panel .as-input-wrap{flex-shrink:0; padding:12px 18px; border-top:1px solid var(--c-line); background:var(--c-soft)}
 #detailModal.v-panel .as-date-row{gap:8px; margin-bottom:8px}
 #detailModal.v-panel .as-date-row label{color:var(--c-sub); font-size:12px; font-weight:600; white-space:nowrap}
@@ -2290,7 +2286,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 #detailModal.v-panel .as-date-row .rp-stage-btn{padding:0 8px}
 }
 </style>
-<link rel="stylesheet" href="assets/rhea-head.css?v=492">
+<link rel="stylesheet" href="assets/rhea-head.css?v=497">
 <style id="v491-mobile">
 #detailModal .m-er { display: none; }
 /* ===================== v491 폰 (≤880px) — 폰 화면 모양은 여기 한 곳에서 =====================
@@ -2945,7 +2941,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                     <button type="button" id="vAsBtn" class="v-asbtn" onclick="toggleDetailAs()" title="AS 요청이 들어왔으면 눌러주세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg><span class="vab-t"><b class="t-off">AS 요청</b><b class="t-on">AS 진행중</b><b class="t-done">AS 완료</b></span></button>
                     </div>
                     <div class="detail-address">
-                        <input type="text" class="loc-input" id="detailInstallLocation" placeholder="설치위치 (예: 1층 로비)" title="클릭해서 설치위치 수정">
+                        <input type="text" class="loc-input" id="detailInstallLocation" placeholder="+ 설치위치" title="클릭해서 설치위치 수정">
                         <a href="#" target="_blank" rel="noopener" class="navermap-link" id="detailNaverMapLink" style="display:none;">길찾기 →</a>
                         <!-- 2026-09-19: 지역 요약은 본문 "지역" 섹션에 이미 표시되므로 헤더에서는 숨김
                              (syncDetailRegionSummary()가 참조하는 엘리먼트라 DOM에서 완전히 제거하지 않고 화면에서만 숨김) -->
@@ -3856,6 +3852,11 @@ function showSyncStatus(msg, isError) {
             document.documentElement.classList.remove('authWait');   // v237: 로그인 확인 끝 → 로딩 화면부터 보이게
             await initApp();
             if (location.hash === '#partners') { history.replaceState(null, '', location.pathname + location.search); openPartners(); }   // v408: 일정관리 머리줄의 거래처 → 여기로
+            // v497: 일정·출장비 머리줄의 [데이터] · 이름표 → 여기로
+            if (location.hash === '#data' || location.hash === '#armory') {
+                const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
+                if (!isGuestUser()) { if (h === '#data') toggleDownloadMenu(); else if (window.RheaRPG) RheaRPG.openArmory(); }
+            }
             if (window.RheaRPG) RheaRPG.checkIn(); // 17차-4/5: 하루 첫 접속이면 출석 +1 (기다리지 않음)
         }
         bootDashboard();
