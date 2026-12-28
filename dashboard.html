@@ -8316,6 +8316,7 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
   /* 전화 단추는 남색 바탕 · 흰 글자 · 흰 그림 */
   #mobileCardList .mc-ab.call:not(.off), body .pt-sheet .mc-ab.call:not(.off) { background:#1B2942; color:#fff; border-color:transparent; }
   #mobileCardList .mc-ab.call svg.ic-tel rect, body .pt-sheet .mc-ab.call svg.ic-tel rect { fill:transparent; }
+  #mobileCardList .mc-ab.call svg.ic-tel g { transform:translate(1px,1px) scale(.93); }  /* 그림 크기를 옆 지도 아이콘(20px)과 같게 */
   /* 메모는 노란 상자를 겹치지 않고 한 겹만 */
   #detailModal.v-panel .note-view:not(.empty) { padding:9px 12px; background:#f8f2e4; }
   #detailModal.v-panel .note-pills { gap:6px 20px; }
