@@ -572,7 +572,7 @@
         me.email = (u.email || '').toLowerCase();
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         if (!ADMIN.includes(me.email)) { location.replace(DASH); return; }
-        RheaTools.init(sb, u);
+        RheaTools.init(sb, u, DASH);
         document.documentElement.classList.remove('authWait');
         $('#tpApp').innerHTML = '<div class="sc-load" style="padding:80px;text-align:center">💰 출장비 불러오는 중…</div>';
         try { await Promise.all([loadTrip(), loadRefs()]); await loadMonth(); }

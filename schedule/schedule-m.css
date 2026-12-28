@@ -35,7 +35,7 @@
     .m-wsub { padding: 0 12px 9px; text-align: center; font-size: 12.5px; font-weight: 600; color: #9aa4b8; }
     .m-wsub b { color: #fff; }
 
-    .m-tabs { display: flex; gap: 6px; padding: 0 10px 10px; border-top: 1px solid #323e54; padding-top: 8px; }
+    .m-tabs { display: flex; gap: 4px; padding: 0 10px 10px; border-top: 1px solid #323e54; padding-top: 8px; }
     .m-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 7px; border: 1px solid transparent; border-radius: 10px; background: none; color: #c9c3b4; }
     .m-tab b { font-size: 14px; font-weight: 800; }
     .m-tab span { font-size: 12px; font-weight: 600; color: #9aa4b8; white-space: nowrap; }
@@ -48,11 +48,6 @@
 
     /* ---------- 일간: 날짜 미정 · 날짜 제목 · 출발 전 · 카드 ---------- */
     .m-list { padding: 10px 12px 96px; }
-    .m-undated { margin-bottom: 4px; border: 1px solid var(--p-line2); border-radius: 12px; background: var(--p-card); }
-    .m-undated .hh { width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; font-size: 14.5px; font-weight: 800; color: var(--p-ink); }
-    .m-undated .hh svg { width: 17px; height: 17px; color: var(--p-navy); }
-    .m-undated .hh b { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--p-gold); color: #17202f; font-size: 12px; line-height: 20px; }
-    .m-undated .hh svg:last-child { margin-left: auto; color: var(--p-sub); }
     .m-ub { padding: 8px 8px 2px; border-top: 1px solid var(--p-row); }
     .m-sortrow { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
     .m-sort, .m-map { height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border: 1px solid var(--p-line2); border-radius: 8px; background: var(--p-card); color: var(--p-navy); font-size: 12.5px; font-weight: 700; }

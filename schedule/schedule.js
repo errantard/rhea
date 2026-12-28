@@ -21,7 +21,7 @@
     let items = [], memos = [];
     const comps = new Map(), parts = new Map();
     let weekStart = mondayOf(new Date());
-    let mSel = null, noneOpen = false;
+    let mSel = null;
     let openId = null;
     let ckOpen = {};
     let drag = null;
@@ -477,7 +477,7 @@
         }
         const nav = (n, k, tip) => `<button class="mh-arr" data-act="${mo ? 'mo' : 'wk'}" data-n="${n}" aria-label="${tip}">${mi(k)}</button>`;
         return `<header class="sc-head">
-            <div class="mh-top"><a class="mh-brand" href="${DASH}" aria-label="업체관리로"><img src="../assets/logo-shield.png?v=491" alt=""><span><small>RHEAVISION</small><strong>일정관리</strong></span></a>
+            <div class="mh-top"><a class="mh-brand" href="${DASH}" aria-label="메뉴"><img src="../assets/logo-shield.png?v=491" alt=""><span><small>RHEAVISION</small><strong>일정관리</strong></span></a>
                 <span class="sc-sync" id="scSync"></span>
                 <span class="m-vseg"><button class="${!mo && !wk ? 'on' : ''}" data-act="mview" data-v="d">일</button><button class="${wk ? 'on' : ''}" data-act="mview" data-v="w">주</button><button class="${mo ? 'on' : ''}" data-act="mview" data-v="m">월</button></span>
                 <button class="mh-menu" data-act="menu" aria-label="메뉴">⋯</button></div>
@@ -496,10 +496,6 @@
             return g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', g.g ? 'g-' + g.g : 'g-N', rg)).join('');
         }).join('');
         return sortPool(list).map(it => mCard(it, '', 'g-N', '')).join('');
-    }
-    function mNoneHtml() {
-        const list = dayList(null);
-        return `<section class="m-undated ${noneOpen ? 'open' : ''}"><button class="hh" data-act="none-toggle">${mi('cal')}날짜 미정<b>${list.length}</b>${mi(noneOpen ? 'up' : 'dn')}</button>${noneOpen ? `<div class="m-ub">${list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}<button class="m-map" data-act="map" data-day="none">${mi('map')}지도</button></div><div class="m-tl">${mLine(list, false)}</div>` : '<div class="m-empty">날짜 안 정한 곳이 없어.</div>'}</div>` : ''}</section>`;
     }
     function renderMWeek() {
         const today = todayISO(), days = weekDays();
@@ -522,22 +518,25 @@
         if (view === 'w' && mWeek) return renderMWeek();
         const mo = view === 'm', today = todayISO();
         const days = mo ? gridDays() : weekDays();
-        if (!mo && mSel === 'none') { noneOpen = true; mSel = null; }
         if (!mSel || (mSel !== 'none' && !days.includes(mSel))) mSel = mo ? (today.slice(0, 7) === ymKey(monthStart) ? today : iso(monthStart)) : days.includes(today) ? today : days[0];
         const sel = mSel === 'none' ? null : mSel;
         const list = dayList(sel);
         const done = list.filter(x => x.status === '완료').length;
-        const tabs = mo ? '' : `<div class="m-tabs">${days.map(d => {
+        const undated = dayList(null).length;
+        // 월 보기 머리도 주 보기와 같은 높이 (요약 한 줄)
+        const inMonth = mo ? gridDays().filter(d => d.slice(0, 7) === ymKey(monthStart)).flatMap(d => dayList(d)) : [];
+        const mDone = inMonth.filter(x => x.status === '완료').length;
+        const tabs = mo ? `<div class="m-wsub">이 달 <b>${inMonth.length}</b>건 · 완료 <b>${mDone}</b>${inMonth.length - mDone ? ` · 남은 <b>${inMonth.length - mDone}</b>` : ''}</div>` : `<div class="m-tabs">${days.map(d => {
             const n = dayList(d).length, dt = parseISO(d), red = dt.getDay() === 0 || HOLI[d];
             return `<button class="m-tab ${d === mSel ? 'on' : ''} ${d === today ? 'td' : ''} ${red ? 'red' : ''}" data-act="m-day" data-day="${d}"><b>${dowKo(d)}</b><span>${md(dt)}</span><em class="${n ? '' : 'z'}">${n}</em></button>`;
-        }).join('')}</div>`;
+        }).join('')}<button class="m-tab ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none"><b>미정</b><span>날짜</span><em class="${undated ? '' : 'z'}">${undated}</em></button></div>`;
         const empty = `<div class="m-empty">${sel ? '이 날은 일정이 없어.' : '날짜 안 정한 곳이 없어.'}${me.guest ? '' : '<br>아래 [일정 추가]로 넣어줘.'}</div>`;
         const body = !list.length ? empty : `<div class="m-tl">${mLine(list, !!sel)}</div>`;
         const dayTitle = `<div class="m-dt"><b>${sel ? `${dowKo(sel)} ${md(parseISO(sel))}` : '날짜 미정'}</b>${sel && HOLI[sel] ? `<em>${esc(HOLI[sel])}</em>` : ''}${sel === today ? '<span>오늘</span>' : ''}<small>${list.length}건${done ? ` · 완료 ${done}` : ''}</small>${list.length ? `<button class="m-map" data-act="map" data-day="${sel || 'none'}">${mi('map')}동선 지도</button>` : ''}</div>`;
         $('#scApp').innerHTML = `
         ${mHead(tabs)}
         ${mo ? mMonthHtml(today) : ''}
-        <div class="m-list">${mo ? '' : mNoneHtml()}${dayTitle}${!sel && list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}</div>` : ''}${sel ? ckHtml(sel, 'm-ck') : ''}${body}</div>
+        <div class="m-list">${dayTitle}${!sel && list.length ? `<div class="m-sortrow">${sortBtn('m-sort')}</div>` : ''}${sel ? ckHtml(sel, 'm-ck') : ''}${body}</div>
         ${fabHtml(sel || 'none')}`;
     }
     function mMonthHtml(today) {
@@ -1784,7 +1783,6 @@
             case 'fab': e.stopPropagation(); el.closest('#mFab').classList.toggle('open'); break;
             case 'fab-add': el.closest('#mFab').classList.remove('open'); openEdit(null, el.dataset.day || null); break;
             case 'fab-memo': el.closest('#mFab').classList.remove('open'); openMemoSheet(); break;
-            case 'none-toggle': noneOpen = !noneOpen; openId = null; render(); break;
             case 'map': openMap(el.dataset.day); break;
             case 'map-pick': e.stopPropagation(); if (el.checked) mapPick.add(id); else mapPick.delete(id); render(); break;
             case 'map-clear': mapPick.clear(); render(); break;
@@ -1843,7 +1841,7 @@
         me.name = (u.user_metadata && u.user_metadata.nickname) || me.email.split('@')[0] || '사용자';
         me.guest = GUEST_EMAILS.includes(me.email);
         me.admin = ADMIN_EMAILS.includes(me.email);
-        RheaTools.init(sb, u);
+        RheaTools.init(sb, u, DASH);
         me.bases = (u.user_metadata && u.user_metadata.sch_bases) || {};
         document.body.classList.toggle('guest', me.guest);
         document.documentElement.classList.remove('authWait');

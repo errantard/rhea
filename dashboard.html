@@ -6,7 +6,7 @@
     <title>RheaOps</title>
 <meta name="robots" content="noindex, nofollow">
     <!-- 📱 14차-3: 홈 화면 앱 설치(주소창·버튼줄 없는 전체화면) — manifest.webmanifest + assets/app-icon-*.png -->
-    <link rel="manifest" href="manifest.webmanifest?v=491">
+    <link rel="manifest" href="manifest.webmanifest?v=499">
     <meta name="theme-color" content="#0A1626">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1866,18 +1866,6 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 .header-fixed > .v-head, .header-fixed > .v-band, .header-fixed .filter-box *{pointer-events:auto}   /* 검색줄 안의 검색·지역·표시항목·신규는 계속 클릭 */
 .v-ri[hidden]{display:none}
 </style>
-<style id="v459-menu">
-.m-scrim{display:none}
-@media (max-width:880px){
-  .m-scrim.on{display:block;position:fixed;inset:0;background:rgba(10,18,31,.55);z-index:199}
-  #vRail.m-open{display:flex !important;position:fixed;left:0;top:0;bottom:0;width:252px;z-index:200;align-items:stretch;padding:max(20px,env(safe-area-inset-top)) 12px 20px;gap:4px;overflow-y:auto;animation:mSlide .22s ease-out}
-  #vRail.m-open .v-ri{width:auto;height:50px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:0 14px;border-radius:12px;color:#c8ceda}
-  #vRail.m-open .v-ri::after{content:attr(title);font:600 15px/1 'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;white-space:nowrap}
-  #vRail.m-open .v-ri.on{color:var(--v-gold)}
-  #vRail.m-open .v-ri.on::before{left:-12px}
-  @keyframes mSlide{from{transform:translateX(-100%)}to{transform:none}}
-}
-</style>
 <style id="v463">
 /* ===================== v463 새 PC 디자인 — PC 화면 모양은 여기 한 곳에서 =====================
    색 규칙: 금색 = 선택 · 네이비 = 주 버튼 · 빨강 = AS (나머지는 오프화이트/회색)
@@ -2286,7 +2274,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 #detailModal.v-panel .as-date-row .rp-stage-btn{padding:0 8px}
 }
 </style>
-<link rel="stylesheet" href="assets/rhea-head.css?v=497">
+<link rel="stylesheet" href="assets/rhea-head.css?v=499">
 <style id="v491-mobile">
 #detailModal .m-er { display: none; }
 /* ===================== v491 폰 (≤880px) — 폰 화면 모양은 여기 한 곳에서 =====================
@@ -3851,6 +3839,13 @@ function showSyncStatus(msg, isError) {
             showDataLoadingOverlay();
             document.documentElement.classList.remove('authWait');   // v237: 로그인 확인 끝 → 로딩 화면부터 보이게
             await initApp();
+            // 아래 바로가기들은 뒤쪽 스크립트의 함수를 쓰므로 페이지를 다 읽은 뒤에
+            if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+            // 일정·출장비 화면의 왼쪽 메뉴에서 넘어온 AS 모아보기 · 그룹 설정
+            if (location.hash === '#as' || location.hash === '#groups') {
+                const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
+                if (h === '#as') toggleAsFilter(); else document.getElementById('grpBtn').click();
+            }
             if (location.hash === '#partners') { history.replaceState(null, '', location.pathname + location.search); openPartners(); }   // v408: 일정관리 머리줄의 거래처 → 여기로
             // v497: 일정·출장비 머리줄의 [데이터] · 이름표 → 여기로
             if (location.hash === '#data' || location.hash === '#armory') {

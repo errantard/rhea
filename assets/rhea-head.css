@@ -96,3 +96,16 @@
     .v-head .v-brand, .v-head .v-pi svg, .v-head .v-pi svg * { transition: none !important; transform: none !important; }
     .v-head .v-brand:hover .v-sheen::after, .v-head .v-brand:hover .v-wm b, .v-head .v-np:hover svg * { animation: none !important; }
 }
+
+/* 폰: 방패 로고를 누르면 나오는 왼쪽 메뉴 (세 화면 공용) */
+  #mRail:not(.m-open) { display: none !important; }
+.m-scrim{display:none}
+@media (max-width:880px){
+  .m-scrim.on{display:block;position:fixed;inset:0;background:rgba(10,18,31,.55);z-index:199}
+  .v-rail.m-open{display:flex !important;position:fixed;left:0;top:0;bottom:0;width:252px;z-index:200;align-items:stretch;padding:max(20px,env(safe-area-inset-top)) 12px 20px;gap:4px;overflow-y:auto;animation:mSlide .22s ease-out}
+  .v-rail.m-open .v-ri{width:auto;height:50px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:0 14px;border-radius:12px;color:#c8ceda}
+  .v-rail.m-open .v-ri::after{content:attr(title);font:600 15px/1 'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;white-space:nowrap}
+  .v-rail.m-open .v-ri.on{color:var(--v-gold)}
+  .v-rail.m-open .v-ri.on::before{left:-12px}
+  @keyframes mSlide{from{transform:translateX(-100%)}to{transform:none}}
+}

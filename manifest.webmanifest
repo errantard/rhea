@@ -5,7 +5,7 @@
   "lang": "ko",
   "id": "./dashboard.html",
   "start_url": "./dashboard.html",
-  "scope": "./dashboard.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#131F34",
