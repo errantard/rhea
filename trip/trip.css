@@ -286,6 +286,38 @@ body.v-pc .v-top{background:none}
 @media (max-width:380px){body.v-pc .v-head .v-wm{display:none}}
 /* 폰: 머리는 같이 스크롤(화면 절반을 계속 차지하지 않게) · 기준 지도·요약표는 버튼으로 */
 @media (max-width:880px){body.v-pc .v-top{position:static}}
+/* v498 폰: 띠·카드를 화면 끝까지(둥근 모서리·좌우 여백 없음) */
+@media (max-width:880px){
+  body.v-pc .v-band{margin:0;padding-top:12px;border-radius:0;border-width:0 0 1px;box-shadow:none}
+  body.v-pc .v-band>.v-tab{position:static;width:fit-content;margin:0 14px}
+  body.v-pc .v-bin{gap:8px;padding:10px 14px 14px}
+  body.v-pc .v-bin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v-bin>.sc-wk,.v-bin>.tp-chip{grid-column:1/-1;justify-self:start}
+  .v-bin>.sc-sp{display:none}
+  .v-bin>.tp-kpi{min-width:0;padding:0 8px}
+  .v-bin>.tp-kpi b{font-size:17px;white-space:nowrap}
+  .v-bin>.tp-kpi:has(b[style]){padding:0 5px}
+  .v-bin>.tp-kpi b[style]{font-size:12.5px!important;letter-spacing:-.02em}
+  .v-bin>.nb{display:flex;align-items:center;justify-content:center;min-width:0;padding:0;font-size:12.5px;white-space:nowrap}
+  .tp-main{padding:0 0 32px;gap:10px}
+  .tp-main>div{min-width:0}
+  .tp-main .tp-card{border-radius:0;border-width:1px 0;box-shadow:none}
+  .tp-ch,.tp-foot{padding-left:14px;padding-right:14px}
+  /* 목록: 가로 표 대신 한 날짜 = 두세 줄 (옆으로 잘리지 않게) */
+  .tp-t,.tp-t tbody{display:block}
+  .tp-t thead{display:none}
+  .tp-t tbody tr{display:grid;grid-template-columns:30px auto 1fr auto;grid-template-areas:"ck dt zn amt" "ck pl pl st" "ck rg rg rg";align-items:center;column-gap:8px;row-gap:5px;padding:12px 14px;border-bottom:1px solid #f0ece0}
+  .tp-t tbody td{padding:0;border:0;min-width:0}
+  .tp-t td:nth-child(1){grid-area:ck;align-self:start;width:auto!important;text-align:left!important}
+  .tp-t td.dt{grid-area:dt}
+  .tp-t td:nth-child(5){grid-area:zn;justify-self:start}
+  .tp-t td.amt{grid-area:amt;font-size:15px}
+  .tp-t td.pl{grid-area:pl}
+  .tp-t td:nth-child(7){grid-area:st;justify-self:end;align-self:start}
+  .tp-t td.rg{grid-area:rg;font-size:12.5px}
+  .tp-t .pl small{max-width:none}
+  .tp-t td.tp-empty{grid-column:1/-1;padding:40px 0}
+}
 .tp-mmap{display:grid;gap:18px}
 #tpApp:not(.mmap) .tp-mmap{display:none}
 
