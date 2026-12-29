@@ -492,12 +492,11 @@
         return `<div class="m-fabw" id="mFab"><div class="m-fabm"><button class="m-fp" data-act="fab-memo" aria-label="잊지 말 것">${bell}<i></i><span>잊지말것</span>${badge}</button>${me.guest ? '' : `<button class="m-fp" data-act="fab-add" data-day="${day}" aria-label="일정 추가">${cal}<i></i><span>일정추가</span></button>`}</div><button class="m-fab" data-act="fab" aria-label="일정 추가 · 잊지 말 것"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>${badge}</button></div>`;
     }
     /* 일간 목록 = 왼쪽 시간 · 세로줄 · 카드 */
-    function mLine(list, grouped) {
-        if (grouped) return groupsOf(list).map(g => {
-            const rg = g.g ? grpRegions(g.list) : '';
-            return g.list.map((it, i) => mCard(it, g.g ? g.g + (i + 1) : '', g.g ? 'g-' + g.g : 'g-N', rg)).join('');
-        }).join('');
-        return sortPool(list).map(it => mCard(it, '', 'g-N', '')).join('');
+    function mLine(list, dated) {
+        // 날짜 있는 날 = 넣은 순서 그대로 · 날짜 미정 = PC처럼 정렬 뒤 시·도별 묶음
+        if (dated) return list.map((it, i) => mCard(it, i + 1)).join('');
+        const regs = {}; sortPool(list).forEach(it => { const r = infoOf(it).si; (regs[r] = regs[r] || []).push(it); });
+        return Object.keys(regs).map(k => `<div class="m-reg"><span>${esc(k)}</span><span>${regs[k].length}</span></div>` + regs[k].map(it => mCard(it, 0)).join('')).join('');
     }
     function renderMWeek() {
         const today = todayISO(), days = weekDays();
@@ -556,14 +555,12 @@
     /* 카드 오른쪽 화살표: 접힌 카드 ⌄(테두리 없이) · 펼친 카드 ⌃(연한 동그라미). 누르는 곳은 머리줄 전체 */
     const FOLD = '<span class="fold" role="img" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5L12 8.5l7 7"/></svg></span>';
     const UNFOLD = '<span class="unfold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5L12 15.5l7-7"/></svg></span>';
-    function mCard(it, lab, cls, rg) {
+    function mCard(it, n) {
         const inf = infoOf(it), open = openId === it.id, done = it.status === '완료';
         const st = done ? 'st-done' : '';
-        const kname = it.kind || (inf.tag === '거래처' ? '거래처' : '');
-        const kind = kname || done ? `<span class="kd ${KCLS[it.kind] || ''}">${done ? '✓ ' : ''}${esc(kname || '완료')}</span>` : '';
-        const l2 = [kind, `<span class="rg">${esc(regionText(inf) || '')}</span>`].filter(Boolean).join('<i></i>');
-        const tag = lab || it.grp;
-        const l0 = tag || rg ? `<div class="l0">${tag ? `<span class="gl2">${esc(tag)}</span>` : ''}<span>${esc(rg || '')}</span></div>` : '';
+        const kname = it.kind || (inf.tag === '거래처' ? '거래처' : ''), kc = KCLS[it.kind] || '';
+        const dot = done ? '<b class="ok">✓</b>' : `<b class="${kc}">${n || ''}</b>`;
+        const rg = regionText(inf) || '', memo = String(it.memo || noteOf(it) || '').trim().split('\n')[0];
         let ex = '';
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
@@ -584,9 +581,10 @@
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
         }
-        return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
+        return `<div class="sc-mc ${n ? '' : 'undated'} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
+            <div class="tl">${dot}${kname ? `<em class="${kc}">${esc(kname)}</em>` : ''}</div>
             <div class="bx"><div class="hd" data-act="m-open" data-id="${it.id}">
-                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div>${open ? FOLD : UNFOLD}</div>${ex}</div></div>`;
+                <div class="bd">${rg ? `<div class="rg">${esc(rg)}</div>` : ''}<div class="nm">${esc(inf.name)}</div>${memo ? `<div class="mm">${esc(memo)}</div>` : ''}</div>${open ? FOLD : UNFOLD}</div>${ex}</div></div>`;
     }
 
     function openSheet(title, bodyHtml, footHtml, onMount) {
@@ -1284,10 +1282,10 @@
     }
     async function moveStep(id, n) {
         const it = items.find(x => x.id === id); if (!it || !it.day) return;
-        const list = displayOrder(it.day); const i = list.indexOf(it), j = i + n;
+        const m = isMobile(), list = m ? dayList(it.day) : displayOrder(it.day); const i = list.indexOf(it), j = i + n;
         if (j < 0 || j >= list.length) return;
         const other = list[j];
-        if (other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }
+        if (!m && other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }
         list.splice(i, 1); list.splice(j, 0, it);
         const rows = await renumber(it.day, list); render(); await save('sch_items', rows);
     }
@@ -1519,6 +1517,7 @@
             const pick = list.filter(it => mapPick.has(it.id));
             return (pick.length ? pick : list).map((it, i) => ({ it, lab: (it.grp || '') + (i + 1), g: it.grp || '' }));
         }
+        if (isMobile()) return dayList(day).map((it, i) => ({ it, lab: String(i + 1), g: '' }));
         return displayOrder(day).map(it => ({ it, lab: labelOf(it) || '•', g: it.grp || '' }));
     }
     const GCOL = { A: '#2563EB', B: '#15803D', C: '#B45309', D: '#7E22CE', E: '#BE123C', F: '#0F766E', '': '#475569' };
