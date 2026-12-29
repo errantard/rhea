@@ -131,7 +131,9 @@
             if (p) { const a = String(p.address || ''); const w = a.split(/\s+/); return { name: p.name, si: shortSi(w[0], w[1]) || '기타', gu: w[1] || '', addr: [a, p.address_detail].filter(Boolean).join(' '), naviAddr: a, loc: '', tag: '거래처' }; }
         }
         const w = it.target === 'free' ? String(it.note || '').trim().split(/\s+/).filter(Boolean) : [];
-        return { name: it.title || '(이름 없음)', si: shortSi(w[0], w[1]) || '기타', gu: w.slice(1).join(' '), addr: '', loc: '', tag: '' };
+        const full = /(로|길|동|리|가)\s+(지하\s+|산\s+)?\d/.test(w.join(' '));
+        const gu = full ? (/(시|군|구)$/.test(w[1] || '') ? w[1] : '') : w.slice(1).join(' ');
+        return { name: it.title || '(이름 없음)', si: shortSi(w[0], w[1]) || '기타', gu, addr: full ? w.join(' ') : '', loc: '', tag: '' };
     }
     const noReg = it => it.target === 'free' && it.status === '완료' && !String(it.note || '').trim();
     const RQ = '<span class="rq">지역 미확인</span>';
@@ -595,7 +597,7 @@
         if (onMount) onMount(ov);
         return ov;
     }
-    function closeSheet() { const o = $('#scOv'); if (o) o.remove(); sheet = null; }
+    function closeSheet() { closePost(); const o = $('#scOv'); if (o) o.remove(); sheet = null; }
     function floatOf() {
         const o = $('#scOv'), s = o && o.classList.contains('float') && $('.sc-sheet', o);
         if (!s) return null;
@@ -635,7 +637,7 @@
         const ro = me.guest;
         const body = `
             <div class="fl"><label>어디</label><div id="edTgt"></div></div>
-            <div class="fl" id="edRegRow" hidden><label>지역</label><div class="regbox"><i class="ed-pin" aria-hidden="true"></i><input class="in" id="edReg" placeholder="가는 지역 (예: 부산, 경북 구미)" autocomplete="off" value="${esc(f.target === 'free' ? f.note || '' : '')}" ${ro ? 'disabled' : ''}><div class="res" id="edRegRes" hidden></div></div></div>
+            <div class="fl" id="edRegRow" hidden><label>지역</label><div class="regline"><div class="regbox"><i class="ed-pin" aria-hidden="true"></i><input class="in" id="edReg" placeholder="가는 지역 (예: 부산, 경북 구미)" autocomplete="off" value="${esc(f.target === 'free' ? f.note || '' : '')}" ${ro ? 'disabled' : ''}><div class="res" id="edRegRes" hidden></div></div>${ro ? '' : '<button type="button" class="bt" id="edRegFind">주소 찾기</button>'}</div></div>
             <div class="fl dt"><div class="dcard"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div class="dv"><small>날짜</small><input type="date" id="edDay" value="${f.day || ''}" ${ro ? 'disabled' : ''}></div><button class="bt" id="edNone" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '📌 날짜 미정'}</button></div><div class="dcard"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div class="dv"><small>시간</small><input id="edTime" placeholder="예: 09:30 · 오전" value="${esc(f.time)}" ${ro ? 'disabled' : ''}></div></div></div>
             <div class="fl top"><label>그룹</label><div><div class="row ed-gk"><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div><span class="ed-k">종류</span><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div><div class="hint sync" id="edSync"></div></div></div>
             ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>` : ''}
@@ -660,6 +662,7 @@
             noneBtn.onclick = () => { f.day = null; dayIn.value = ''; syncNone(); };
             syncNone();
             bindRegion(ov);
+            bindPost(ov, f);
             drawTarget(ov, f, !f.target && !ro);
             if ($('#edSave', ov)) $('#edSave', ov).onclick = () => submitEdit(ov);
             if ($('#edDel', ov)) $('#edDel', ov).onclick = async () => {
@@ -693,6 +696,45 @@
         });
         res.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); pick(b.dataset.k); } });
         inp.addEventListener('blur', () => setTimeout(close, 120));
+    }
+    /* 주소 찾기: 카카오 우편번호 서비스(키 없음 · 무료). 고른 주소를 지역칸에 넣는다. 아래 로고는 가리지 않는다 */
+    let postP = null;
+    function loadPost() {
+        if (window.kakao && window.kakao.Postcode) return Promise.resolve();
+        if (postP) return postP;
+        postP = new Promise((res, rej) => {
+            const sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+            sc.onload = res;
+            sc.onerror = () => { sc.remove(); rej(new Error('net')); };
+            document.head.appendChild(sc);
+        });
+        postP.catch(() => { postP = null; });
+        return postP;
+    }
+    function closePost() { const o = $('#pcOv'); if (o) o.remove(); }
+    async function openPost(q, done) {
+        try { await loadPost(); } catch (e) { toast('주소 검색을 못 불러왔어. 직접 써줘', true); return; }
+        if (!$('#edReg')) return;
+        closePost();
+        const ov = document.createElement('div'); ov.id = 'pcOv'; ov.className = 'pc-ov';
+        ov.innerHTML = '<div class="pc-box" role="dialog" aria-label="주소 찾기"><div class="pc-hd"><b>주소 찾기</b><button type="button" class="pc-x" aria-label="닫기">✕</button></div><div class="pc-bd"></div></div>';
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.pc-x')) closePost(); });
+        document.body.appendChild(ov);
+        new window.kakao.Postcode({
+            width: '100%', height: '100%',
+            theme: { searchBgColor: '#1B2942', queryTextColor: '#FFFFFF' },
+            oncomplete: (d) => { closePost(); done((d.userSelectedType === 'J' ? d.jibunAddress : d.roadAddress) || d.address); }
+        }).embed($('.pc-bd', ov), { q, autoClose: false });
+    }
+    function bindPost(ov, f) {
+        const btn = $('#edRegFind', ov), inp = $('#edReg', ov); if (!btn) return;
+        btn.onclick = () => {
+            const name = f.target === 'free' ? f.title : ($('#edSearch', ov) || {}).value;
+            openPost(String(name || inp.value || '').trim(), (addr) => {
+                inp.value = addr; inp.focus();
+                if (f.target === 'free') $('#edInfo', ov).innerHTML = infoBlock(Object.assign({}, f, { note: addr }));
+            });
+        };
     }
     function drawTarget(ov, f, searching) {
         const box = $('#edTgt', ov), info = $('#edInfo', ov);
@@ -763,8 +805,9 @@
         el.hidden = !t;
     }
     function infoBlock(f) {
-        if (f.target === 'free') return '';
-        const inf = infoOf(f), ph = phonesOf(f);
+        const inf = infoOf(f);
+        if (f.target === 'free') return inf.addr ? `<div class="info"><div class="acts"><a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(inf.addr)}" target="_blank" rel="noopener">네이버지도</a></div></div>` : '';
+        const ph = phonesOf(f);
         const asr = f.target === 'company' && comps.has(f.ref_id) ? asRow(f.ref_id) : '';
         if (!inf.addr && !ph.length && !asr) return '';
         const naviAddr = inf.naviAddr || inf.addr;
@@ -1867,10 +1910,11 @@
         let lastW = isMobile();
         let fitT = null;
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } else if (view === 'm' && !isMobile()) { clearTimeout(fitT); fitT = setTimeout(fitMonth, 80); } });
-        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#scAsOv')) asClose(); else if ($('#scOv')) closeSheet(); });
+        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#pcOv')) closePost(); else if ($('#scAsOv')) asClose(); else if ($('#scOv')) closeSheet(); });
         if (window.RheaBack) RheaBack.init({ layers: [
             { open: () => !!document.querySelector('#mFab.open'), close: () => { const f = $('#mFab'); if (f) f.classList.remove('open'); } },
             { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
+            { open: () => !!$('#pcOv'), close: closePost },
             { open: () => !!$('#scOv'), close: closeSheet },
             { open: () => !!$('#scAsOv'), close: asClose },
             { open: () => !!$('#scMenu'), close: closeMenu }
