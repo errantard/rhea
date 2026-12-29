@@ -177,5 +177,5 @@
     .m-fabw .m-fab { border-radius: 50%; cursor: var(--cur-hand, pointer); background: linear-gradient(180deg, #e3c58a, #c9a468); box-shadow: 0 4px 12px rgba(10,18,31,.3); }
 
     /* 시간은 폰에서 안 씀 */
-    .ed-sheet .dcard + .dcard { display: none; }
+    .ed-sheet .dcard.tm, .ed-sheet .ed-tk { display: none; }
 }
