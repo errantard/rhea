@@ -553,6 +553,8 @@
         return `<div class="m-mo"><div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div><div class="m-mg">${cells}</div>
             <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">날짜 미정 ${none}곳</button></div></div>`;
     }
+    /* 펼친 카드의 접기 표시: ⌃ 세 개가 아래부터 차례로 켜짐 (누르면 접힘 = 머리줄 전체) */
+    const FOLD = '<svg class="fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="접기"><path d="M5 21l7-5 7 5"/><path d="M5 14l7-5 7 5"/><path d="M5 7l7-5 7 5"/></svg>';
     function mCard(it, lab, cls, rg) {
         const inf = infoOf(it), open = openId === it.id, done = it.status === '완료';
         const st = done ? 'st-done' : '';
@@ -583,7 +585,7 @@
         }
         return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
             <div class="bx"><div class="hd" data-act="m-open" data-id="${it.id}">
-                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div></div>${ex}</div></div>`;
+                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div>${open ? FOLD : ''}</div>${ex}</div></div>`;
     }
 
     function openSheet(title, bodyHtml, footHtml, onMount) {
