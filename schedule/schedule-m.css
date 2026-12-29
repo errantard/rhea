@@ -127,11 +127,12 @@
     .sc-mc .as-blk { border-top-color: #e3e4e8; }
     /* 운전 중에 누르는 전화·지도 단추: 한 줄, 아이콘 옆 글자 (직책은 이름 밑, 둘이 아이콘 높이) */
     .sc-mc .ex { padding-left: 8px; padding-right: 8px; }
-    .m-btns .bt { height: 44px; gap: 5px; padding: 0; font-size: 18px; font-weight: 800; letter-spacing: -.5px; }
-    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 26px; height: 26px; }
+    .m-btns .bt { height: 46px; gap: 5px; padding: 0; font-size: 17px; font-weight: 800; letter-spacing: -.5px; }
+    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 30px; height: 30px; border-radius: 7px; }
     .m-btns .who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-    .m-btns .who b { max-width: 100%; font-size: 16px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; }
-    .m-btns .who small { font-size: 9px; font-weight: 600; line-height: 9px; color: #6b7690; letter-spacing: -.2px; }
+    .m-btns .who b { max-width: 100%; font-size: 17px; line-height: 19px; overflow: hidden; text-overflow: ellipsis; }
+    .m-btns .who small { order: -1; font-size: 10px; font-weight: 700; line-height: 11px; color: #6b7690; letter-spacing: -.2px; }
+    .m-btns .who.long b { font-size: 15px; }
     .m-btns2 .bt { height: 36px; }
     .m-btns2 .bt.det { font-size: 13px; }
     .m-btns2 .bt.ok { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 14px; }

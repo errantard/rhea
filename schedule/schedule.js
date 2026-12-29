@@ -565,11 +565,11 @@
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
             const sub = p0 ? [p0.name ? p0.tag : '', ph.length > 1 ? '▾' : ''].filter(Boolean).join(' ') : '';
-            const who = p0 ? `<span class="who"><b>${esc(p0.name || p0.tag)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>` : '';
+            const who = p0 ? `<span class="who${(p0.name || p0.tag).length > 3 ? ' long' : ''}"><b>${esc(p0.name || p0.tag)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>` : '';
             const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${TEL}${who}</button>` : `<a class="bt call" href="tel:${p0.tel}">${TEL}${who}</a>`) : `<span class="bt call off">${TEL}번호 없음</span>`;
             const naviAddr = inf.naviAddr || inf.addr;
-            const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener" aria-label="네이버지도">지도</a>` : '<span class="bt navi off" aria-label="네이버지도">지도</span>';
-            const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}" aria-label="카카오내비">내비</button>` : '<span class="bt kakao off" aria-label="카카오내비">내비</span>';
+            const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener" aria-label="네이버지도"><span class="who"><b>지도</b><small>네이버</small></span></a>` : '<span class="bt navi off" aria-label="네이버지도"><span class="who"><b>지도</b><small>네이버</small></span></span>';
+            const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}" aria-label="카카오내비"><span class="who"><b>내비</b><small>카카오</small></span></button>` : '<span class="bt kakao off" aria-label="카카오내비"><span class="who"><b>내비</b><small>카카오</small></span></span>';
             const det = it.target === 'company' && comps.has(it.ref_id) ? `<a class="bt det" href="${DASH}?open=${encodeURIComponent(it.ref_id)}">상세</a>` : '<span class="bt det off">상세</span>';
             ex = `<div class="ex">
                 ${it.memo ? `<div class="sc-job">${esc(it.memo).replace(/\[([^\]]*)\]/g, '<b>[$1]</b>')}</div>` : ''}
