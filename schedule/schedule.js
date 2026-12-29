@@ -553,8 +553,9 @@
         return `<div class="m-mo"><div class="mo-wk">${['일', '월', '화', '수', '목', '금', '토'].map(x => `<span>${x}</span>`).join('')}</div><div class="m-mg">${cells}</div>
             <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">날짜 미정 ${none}곳</button></div></div>`;
     }
-    /* 펼친 카드의 접기 표시: 연한 동그라미 안 ⌃ 하나 (누르면 접힘 = 머리줄 전체) */
+    /* 카드 오른쪽 화살표: 접힌 카드 ⌄(테두리 없이) · 펼친 카드 ⌃(연한 동그라미). 누르는 곳은 머리줄 전체 */
     const FOLD = '<span class="fold" role="img" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></span>';
+    const UNFOLD = '<span class="unfold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span>';
     function mCard(it, lab, cls, rg) {
         const inf = infoOf(it), open = openId === it.id, done = it.status === '완료';
         const st = done ? 'st-done' : '';
@@ -585,7 +586,7 @@
         }
         return `<div class="sc-mc ${cls} ${st} ${open ? 'open' : ''}" data-id="${it.id}">
             <div class="bx"><div class="hd" data-act="m-open" data-id="${it.id}">
-                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div>${open ? FOLD : ''}</div>${ex}</div></div>`;
+                <div class="bd">${l0}<div class="nm">${esc(inf.name)}</div><div class="l2">${l2}</div></div>${open ? FOLD : UNFOLD}</div>${ex}</div></div>`;
     }
 
     function openSheet(title, bodyHtml, footHtml, onMount) {
