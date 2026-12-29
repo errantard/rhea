@@ -104,7 +104,7 @@
     .sc-mc .ex .r .k { min-width: 40px; white-space: nowrap; color: var(--p-sub); font-weight: 700; flex-shrink: 0; font-size: 13.5px; padding-top: 1px; }
     .sc-mc .ex .r.note { color: #7c4a03; }
     .sc-mc .ex .by { font-size: 12px; color: #9a9ca3; margin-top: 5px; text-align: right; }
-    .m-btns { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.03fr) minmax(0,1.03fr); gap: 5px; margin-top: 9px; }
+    .m-btns { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; margin-top: 9px; }
     .m-btns2 { display: grid; grid-template-columns: 52px 44px 44px minmax(0,1fr); gap: 5px; margin-top: 8px; }
     .m-btns .bt, .m-btns2 .bt { min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 3px; font-size: 14px; border-radius: 8px; white-space: nowrap; overflow: hidden; }
     .m-btns .bt svg, .m-btns2 .bt svg { width: 18px; height: 18px; }
@@ -127,10 +127,10 @@
     .sc-mc .as-blk { border-top-color: #e3e4e8; }
     /* 운전 중에 누르는 전화·지도 단추: 한 줄, 아이콘 옆 글자 (직책은 이름 밑, 둘이 아이콘 높이) */
     .sc-mc .ex { padding-left: 8px; padding-right: 8px; }
-    .m-btns .bt { height: 40px; gap: 3px; padding: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.5px; }
-    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 22px; height: 22px; }
+    .m-btns .bt { height: 44px; gap: 5px; padding: 0; font-size: 18px; font-weight: 800; letter-spacing: -.5px; }
+    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 26px; height: 26px; }
     .m-btns .who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-    .m-btns .who b { max-width: 100%; font-size: 12.5px; line-height: 13px; overflow: hidden; text-overflow: ellipsis; }
+    .m-btns .who b { max-width: 100%; font-size: 16px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; }
     .m-btns .who small { font-size: 9px; font-weight: 600; line-height: 9px; color: #6b7690; letter-spacing: -.2px; }
     .m-btns2 .bt { height: 36px; }
     .m-btns2 .bt.det { font-size: 13px; }
