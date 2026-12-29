@@ -175,7 +175,7 @@
     .m-fp i { width: 1.5px; height: 20px; background: rgba(255,255,255,.55); }
     .m-fabw .m-fab { border-radius: 50%; cursor: var(--cur-hand, pointer); background: linear-gradient(180deg, #e3c58a, #c9a468); box-shadow: 0 4px 12px rgba(10,18,31,.3); }
 
-    .sc-mc .fold { flex: none; align-self: flex-start; margin: 9px 9px 0 auto; width: 30px; height: 30px; color: #a9bcd9; }
+    .sc-mc .fold { flex: none; align-self: flex-start; margin: 9px 9px 0 auto; width: 30px; height: 30px; color: #b89a5e; }
     .sc-mc .fold path { animation: fold-up 1.5s linear infinite; }
     .sc-mc .fold path:nth-child(2) { animation-delay: .25s; }
     .sc-mc .fold path:nth-child(3) { animation-delay: .5s; }
