@@ -554,8 +554,8 @@
             <div class="m-mo-ft"><button class="m-none ${mSel === 'none' ? 'on' : ''}" data-act="m-day" data-day="none">날짜 미정 ${none}곳</button></div></div>`;
     }
     /* 카드 오른쪽 화살표: 접힌 카드 ⌄(테두리 없이) · 펼친 카드 ⌃(연한 동그라미). 누르는 곳은 머리줄 전체 */
-    const FOLD = '<span class="fold" role="img" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 15.8L12 8.2l5.5 7.6"/></svg></span>';
-    const UNFOLD = '<span class="unfold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.2L12 15.8l5.5-7.6"/></svg></span>';
+    const FOLD = '<span class="fold" role="img" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 14.5L12 9.2l7.5 5.3"/></svg></span>';
+    const UNFOLD = '<span class="unfold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5L12 14.8l7.5-5.3"/></svg></span>';
     function mCard(it, lab, cls, rg) {
         const inf = infoOf(it), open = openId === it.id, done = it.status === '완료';
         const st = done ? 'st-done' : '';
