@@ -69,30 +69,34 @@
     .m-ck .sc-ckl input { width: 20px; height: 20px; }
 
     /* 폰 일정 = 왼쪽 동그라미 번호·종류 + 세로줄, 오른쪽 카드 3줄(지역·이름·메모) */
-    .sc-mc { position: relative; display: flex; gap: 6px; margin-bottom: 10px; }
+    .sc-mc { position: relative; display: flex; gap: 6px; margin-bottom: 8px; }
     .sc-mc .tl { position: relative; flex: none; width: 28px; }
     .sc-mc .tl b { position: absolute; left: 4px; top: 11px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--kc, #9aa0aa); color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
     .sc-mc .tl b.ok { background: #dfe1e0; color: #4f8f5e; }
     .sc-mc .tl em { position: absolute; left: -2px; right: -2px; top: 35px; text-align: center; font-style: normal; font-size: 11px; font-weight: 800; line-height: 14px; letter-spacing: -.4px; white-space: nowrap; color: var(--kc, var(--p-sub)); }
-    .sc-mc .tl::after { content: ''; position: absolute; left: 13px; top: 55px; bottom: -15px; width: 2px; border-radius: 2px; background: #d3d5d6; }
+    .sc-mc .tl::after { content: ''; position: absolute; left: 13px; top: 55px; bottom: -13px; width: 2px; border-radius: 2px; background: #d3d5d6; }
     .sc-mc:last-child .tl::after, .sc-mc.undated .tl::after { display: none; }
     .sc-mc .tl .k-in { --kc: #5a7fb8; } .sc-mc .tl .k-vi { --kc: #9479b4; } .sc-mc .tl .k-rt { --kc: #4e948e; }
     .sc-mc .tl .k-as { --kc: #c0604a; } .sc-mc .tl .k-mv { --kc: #7f8bb8; } .sc-mc .tl .k-et { --kc: #878d98; }
     .sc-mc.st-done .tl em { opacity: .55; }
-    .sc-mc .hd .bd { padding: 10px 14px; min-height: 76px; display: flex; flex-direction: column; justify-content: center; }
-    .sc-mc .bd .rg { font-size: 12px; line-height: 17px; color: var(--p-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sc-mc .bd .mm { margin-top: 2px; font-size: 12.5px; color: #7a7e87; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-mc .hd .bd { padding: 8px 14px; min-height: 58px; display: flex; flex-direction: column; justify-content: center; }
+    .sc-mc .bd .rg { font-size: 12.5px; line-height: 16px; color: var(--p-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-mc .bd .mm { margin-top: 1px; font-size: 13px; line-height: 17px; color: #7a7e87; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sc-mc.open .bd .mm { display: none; }
     .sc-mc.st-done .bx { background: #f7f7f5; }
     .sc-mc.st-done .bd .rg, .sc-mc.st-done .bd .mm { color: #a3a6ad; }
+    .m-tl.sorting .sc-mc { transition: transform .16s; }
+    .m-tl.sorting .sc-mc.drag { z-index: 5; transition: none; }
+    .m-tl.sorting .sc-mc.drag .bx { border-color: var(--p-gold); box-shadow: 0 10px 22px rgba(20,30,50,.22); }
+    .m-tl.sorting .tl::after { display: none; }
     .m-reg { display: flex; align-items: center; gap: 7px; margin: 14px 2px 8px; font-size: 13.5px; font-weight: 800; color: var(--p-ink); }
     .m-reg:first-child { margin-top: 2px; }
     .m-reg span:last-child { font-weight: 700; color: var(--p-sub); }
     .sc-mc .bx { flex: 1; min-width: 0; border: 1px solid var(--p-line); border-radius: 12px; background: var(--p-card); overflow: hidden; }
     .sc-mc .hd { display: flex; align-items: center; gap: 4px; cursor: var(--cur-hand, pointer); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .sc-mc .bd { flex: 1; min-width: 0; padding: 9px 12px 10px; }
-    .sc-mc .nm { font-size: 16px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sc-mc.st-done .nm { color: #9a9ca3; text-decoration: line-through; text-decoration-color: #c5c6c9; }
+    .sc-mc .nm { font-size: 18px; line-height: 23px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-mc.st-done .nm { color: #9a9ca3; text-decoration: line-through; text-decoration-color: #c5c6c9; text-decoration-thickness: 1px; }
     .sc-mc.open .bx { border-color: var(--p-gold); box-shadow: 0 3px 10px rgba(12,19,32,.08); }
     .sc-mc .ex { border-top: 1px solid var(--p-row); padding: 9px 11px 11px; }
     .sc-job { font-size: 15px; line-height: 1.5; font-weight: 600; white-space: pre-wrap; word-break: keep-all; }
@@ -100,8 +104,8 @@
     .sc-mc .ex .r .k { min-width: 40px; white-space: nowrap; color: var(--p-sub); font-weight: 700; flex-shrink: 0; font-size: 13.5px; padding-top: 1px; }
     .sc-mc .ex .r.note { color: #7c4a03; }
     .sc-mc .ex .by { font-size: 12px; color: #9a9ca3; margin-top: 5px; text-align: right; }
-    .m-btns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr) 34px; gap: 4px; margin-top: 9px; }
-    .m-btns2 { display: grid; grid-template-columns: 40px 40px 40px 42px minmax(0,1fr); gap: 5px; margin-top: 6px; }
+    .m-btns { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.03fr) minmax(0,1.03fr); gap: 5px; margin-top: 9px; }
+    .m-btns2 { display: grid; grid-template-columns: 52px 44px 44px minmax(0,1fr); gap: 5px; margin-top: 8px; }
     .m-btns .bt, .m-btns2 .bt { min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 3px; font-size: 14px; border-radius: 8px; white-space: nowrap; overflow: hidden; }
     .m-btns .bt svg, .m-btns2 .bt svg { width: 18px; height: 18px; }
     /* 업체관리 폰 카드와 같은 단추: 흰 바탕 + 작은 타일 아이콘, 전화만 옅은 남색 */
@@ -121,13 +125,17 @@
     body.m .mw-day.empty { background: #f6f6f4; }
     body.m .mw-day.td .mw-h { background: #e8eef8; }
     .sc-mc .as-blk { border-top-color: #e3e4e8; }
-    /* 왼쪽 동그라미 칸만큼 카드가 좁아져서 전화·지도 단추는 촘촘하게 */
-    .sc-mc .ex { padding-left: 9px; padding-right: 9px; }
-    .m-btns .bt { gap: 3px; padding: 0 1px; font-size: 13px; letter-spacing: -.4px; }
-    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 17px; height: 17px; }
+    /* 운전 중에 누르는 전화·지도 단추: 한 줄, 아이콘 옆 글자 (직책은 이름 밑, 둘이 아이콘 높이) */
+    .sc-mc .ex { padding-left: 8px; padding-right: 8px; }
+    .m-btns .bt { height: 40px; gap: 3px; padding: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.5px; }
+    .m-btns .bt svg, .m-btns .bt.call svg, .m-btns .bt.navi::before, .m-btns .bt.kakao::before { width: 22px; height: 22px; }
+    .m-btns .who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    .m-btns .who b { max-width: 100%; font-size: 12.5px; line-height: 13px; overflow: hidden; text-overflow: ellipsis; }
+    .m-btns .who small { font-size: 9px; font-weight: 600; line-height: 9px; color: #6b7690; letter-spacing: -.2px; }
+    .m-btns2 .bt { height: 36px; }
     .m-btns2 .bt.det { font-size: 13px; }
-    .m-btns2 .bt.ok { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 15px; }
-    .m-btns2 .bt.ok.on { background: #e9f3ec; color: var(--ok); }
+    .m-btns2 .bt.ok { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 14px; }
+    .m-btns2 .bt.ok.on { background: #fff; border: 1px dashed #b9bdc5; color: #7a7f88; }
 
     .m-empty { text-align: center; color: var(--p-sub); font-size: 14.5px; padding: 32px 12px; line-height: 1.7; }
 
@@ -192,8 +200,8 @@
     .m-fp i { width: 1.5px; height: 20px; background: rgba(255,255,255,.55); }
     .m-fabw .m-fab { border-radius: 50%; cursor: var(--cur-hand, pointer); background: linear-gradient(180deg, #e3c58a, #c9a468); box-shadow: 0 4px 12px rgba(10,18,31,.3); }
 
-    .sc-mc .fold { flex: none; display: grid; place-items: center; margin: 0 12px 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--ok); color: #fff; }
-    .sc-mc .unfold { flex: none; display: grid; place-items: center; margin: 0 12px 0 auto; width: 34px; height: 34px; color: #c9ccd2; }
+    .sc-mc .fold { flex: none; display: grid; place-items: center; margin: 0 12px 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--ok); color: #fff; }
+    .sc-mc .unfold { flex: none; display: grid; place-items: center; margin: 0 12px 0 auto; width: 32px; height: 32px; color: #c9ccd2; }
     .sc-mc .unfold svg { width: 26px; height: 26px; }
     .sc-mc .fold svg { width: 24px; height: 24px; animation: fold-up 1.8s ease-in-out infinite; }
     @keyframes fold-up { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-2px); } }

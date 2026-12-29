@@ -456,7 +456,7 @@
     const MI = {
         cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
         pen: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
-        up: '<path d="M6 15l6-6 6 6"/>', dn: '<path d="M6 9l6 6 6-6"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>',
+        l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>',
         check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
         bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>',
         map: '<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
@@ -564,7 +564,9 @@
         let ex = '';
         if (open) {
             const ph = phonesOf(it), p0 = ph[0];
-            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${TEL}${esc(p0.name || p0.tag)} ▾</button>` : `<a class="bt call" href="tel:${p0.tel}">${TEL}${esc(p0.name || p0.tag)}</a>`) : `<span class="bt call off">${TEL}번호 없음</span>`;
+            const sub = p0 ? [p0.name ? p0.tag : '', ph.length > 1 ? '▾' : ''].filter(Boolean).join(' ') : '';
+            const who = p0 ? `<span class="who"><b>${esc(p0.name || p0.tag)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>` : '';
+            const callBtn = p0 ? (ph.length > 1 ? `<button class="bt call" data-act="call" data-id="${it.id}">${TEL}${who}</button>` : `<a class="bt call" href="tel:${p0.tel}">${TEL}${who}</a>`) : `<span class="bt call off">${TEL}번호 없음</span>`;
             const naviAddr = inf.naviAddr || inf.addr;
             const navi = naviAddr ? `<a class="bt navi" href="https://map.naver.com/p/search/${encodeURIComponent(naviAddr)}" target="_blank" rel="noopener">네이버지도</a>` : '<span class="bt navi off">네이버지도</span>';
             const kakao = naviAddr ? `<button class="bt kakao" data-act="kakao1" data-id="${it.id}">카카오내비</button>` : '<span class="bt kakao off">카카오내비</span>';
@@ -575,9 +577,9 @@
                 ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
                 ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
                 ${noteOf(it) ? `<div class="r note"><span class="k">메모</span><span>${esc(noteOf(it))}</span></div>` : ''}
-                <div class="m-btns">${callBtn}${navi}${kakao}<button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">${mi('pen')}</button></div>
-                <div class="m-btns2 w-only"><button class="bt" data-act="mv" data-n="-1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="위로">${mi('up')}</button><button class="bt" data-act="mv" data-n="1" data-id="${it.id}" ${it.day ? '' : 'disabled'} aria-label="아래로">${mi('dn')}</button><button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">${mi('cal')}</button>${det}
-                    <button class="bt ok ${done ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${done ? '✓ 완료됨' : '✓ 완료'}</button></div>
+                <div class="m-btns">${callBtn}${navi}${kakao}</div>
+                <div class="m-btns2 w-only">${det}<button class="bt" data-act="move" data-id="${it.id}" aria-label="날짜 옮기기">${mi('cal')}</button><button class="bt" data-act="edit" data-id="${it.id}" aria-label="고치기">${mi('pen')}</button>
+                    <button class="bt ok ${done ? 'on' : ''}" data-act="st" data-st="완료" data-id="${it.id}">${done ? '↺ 완료 취소' : '✓ 완료'}</button></div>
                 ${it.created_by ? `<div class="by">넣은 사람 ${esc(it.created_by)}</div>` : ''}
             </div>`;
         }
@@ -1280,13 +1282,9 @@
         list.forEach((it, i) => { if (it.ord !== i || it._dirty) { it.ord = i; changed.push(pick(it, ['day', 'grp', 'ord'])); } delete it._dirty; });
         return changed;
     }
-    async function moveStep(id, n) {
+    async function reorder(id, to) {
         const it = items.find(x => x.id === id); if (!it || !it.day) return;
-        const m = isMobile(), list = m ? dayList(it.day) : displayOrder(it.day); const i = list.indexOf(it), j = i + n;
-        if (j < 0 || j >= list.length) return;
-        const other = list[j];
-        if (!m && other.grp !== it.grp) { it.grp = other.grp; it._dirty = true; }
-        list.splice(i, 1); list.splice(j, 0, it);
+        const list = dayList(it.day); list.splice(list.indexOf(it), 1); list.splice(to, 0, it);
         const rows = await renumber(it.day, list); render(); await save('sch_items', rows);
     }
 
@@ -1763,17 +1761,59 @@
             $('#mvDate', ov).onchange = (e) => { if (e.target.value) go(e.target.value); };
         });
     }
+    /* 폰: 카드를 꾹 누르면 떠오르고, 끌어서 순서 바꾸기 (날짜 있는 날만) */
     function bindHold(root) {
-        let t = null, sx = 0, sy = 0;
+        let t = null, d = null, sx = 0, sy = 0, y = 0, raf = 0;
         const stop = () => { clearTimeout(t); t = null; };
+        const place = () => {
+            const dy = y - sy + window.scrollY - d.scroll, step = d.box[d.i].h + d.gap, me0 = d.box[d.i];
+            d.to = d.i;
+            d.box.forEach((b, k) => {
+                if (k === d.i) return;
+                const mid = b.top + b.h / 2;
+                let shift = 0;
+                if (k > d.i && me0.top + me0.h + dy > mid) { shift = -step; d.to++; }
+                if (k < d.i && me0.top + dy < mid) { shift = step; d.to--; }
+                b.el.style.transform = shift ? `translateY(${shift}px)` : '';
+            });
+            d.card.style.transform = `translateY(${dy}px)`;
+        };
+        const roll = () => {
+            if (!d) return;
+            const v = y < 230 ? -7 : y > window.innerHeight - 90 ? 7 : 0;
+            if (v) { window.scrollBy(0, v); place(); }
+            raf = requestAnimationFrame(roll);
+        };
+        const lift = (card) => {
+            t = null;
+            if (card.classList.contains('undated') || !card.isConnected) return;
+            const els = [...card.parentElement.querySelectorAll(':scope > .sc-mc')];
+            const box = els.map(el => { const r = el.getBoundingClientRect(); return { el, top: r.top, h: r.height }; });
+            const i = els.indexOf(card);
+            d = { card, box, i, to: i, scroll: window.scrollY, gap: parseFloat(getComputedStyle(card).marginBottom) || 0 };
+            holdFired = true;
+            card.parentElement.classList.add('sorting'); card.classList.add('drag');
+            if (navigator.vibrate) navigator.vibrate(15);
+            raf = requestAnimationFrame(roll);
+        };
+        const drop = (keep) => {
+            stop(); if (!d) return;
+            cancelAnimationFrame(raf);
+            const { card, i, to } = d; d = null;
+            if (keep && to !== i && card.isConnected) reorder(card.dataset.id, to); else render();
+        };
         root.addEventListener('touchstart', e => {
             const hd = e.target.closest('.sc-mc .hd'); if (!hd || me.guest || e.touches.length > 1) return;
-            const id = hd.dataset.id; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-            stop(); t = setTimeout(() => { t = null; holdFired = true; if (navigator.vibrate) navigator.vibrate(15); openMove(id); }, 480);
+            sx = e.touches[0].clientX; sy = y = e.touches[0].clientY; holdFired = false;
+            stop(); t = setTimeout(() => lift(hd.closest('.sc-mc')), 400);
         }, { passive: true });
-        root.addEventListener('touchmove', e => { if (t && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10)) stop(); }, { passive: true });
-        root.addEventListener('touchend', e => { if (holdFired) { e.preventDefault(); holdFired = false; } stop(); }, { passive: false });
-        root.addEventListener('touchcancel', stop);
+        root.addEventListener('touchmove', e => {
+            y = e.touches[0].clientY;
+            if (d) { e.preventDefault(); place(); return; }
+            if (t && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(y - sy) > 10)) stop();
+        }, { passive: false });
+        root.addEventListener('touchend', e => { if (holdFired) { e.preventDefault(); holdFired = false; } drop(true); }, { passive: false });
+        root.addEventListener('touchcancel', () => { holdFired = false; drop(false); });
         root.addEventListener('contextmenu', e => { if (e.target.closest('.sc-mc .hd')) e.preventDefault(); });
     }
     let holdFired = false;
@@ -1838,7 +1878,6 @@
             case 'move': openMove(id); break;
             case 'm-open': openId = openId === id ? null : id; render(); if (openId) { const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) { const r = c.getBoundingClientRect(); if (r.bottom > window.innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } break;
             case 'st': setStatus(id, el.dataset.st); break;
-            case 'mv': moveStep(id, +el.dataset.n); break;
             case 'call': openCall(id); break;
             case 'kakao1': openKakaoOne(id, el); break;
             case 'as': openAs(id); break;
