@@ -2579,16 +2579,16 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .as-header, #detailModal.v-panel .as-date-row label .ph-emo { display: none; }
   #detailModal.v-panel .as-thread { display: flex; flex-direction: column; gap: 0; min-height: 0; max-height: none; overflow: visible; padding: 4px 0; background: none; }
   #detailModal.v-panel .as-empty { padding: 8px 0; font-size: 13px; color: var(--p-sub); }
-  #detailModal.v-panel .as-entry { display: grid; grid-template-columns: 6px auto minmax(0,1fr) auto auto; align-items: start; column-gap: 7px; margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #detailModal.v-panel .as-entry { display: grid; grid-template-columns: 6px minmax(0,1fr) auto auto; align-items: start; column-gap: 7px; margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   #detailModal.v-panel .as-entry::before { content: ''; grid-column: 1; grid-row: 1; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #c3c2bd; }
   #detailModal.v-panel:has(.detail-hero.is-as) .as-entry:last-child::before { background: var(--p-as); }
   #detailModal.v-panel .as-entry .meta { display: contents; }
   #detailModal.v-panel .as-entry .author { display: none; }
   #detailModal.v-panel .as-entry .date-edit { grid-column: 2; grid-row: 1; width: 90px; height: 24px; margin: 0; padding: 0; border: 0; background: none; color: var(--p-sub); font: 600 12.5px var(--p-font); font-variant-numeric: tabular-nums; }
   #detailModal.v-panel .as-entry .date-edit::-webkit-calendar-picker-indicator { display: none; }
-  #detailModal.v-panel .as-entry :is(.txt-view, .txt) { grid-column: 3; grid-row: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--p-ink); }
-  #detailModal.v-panel .as-entry .rp-add { grid-column: 4; grid-row: 1; position: static; align-self: start; height: 24px; }
-  #detailModal.v-panel .as-entry .del { grid-column: 5; grid-row: 1; position: static; display: grid; place-items: center; width: 22px; height: 24px; opacity: 1; color: #c3c2bd; }
+  #detailModal.v-panel .as-entry :is(.txt-view, .txt) { grid-column: 2 / -1; grid-row: 2; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--p-ink); }
+  #detailModal.v-panel .as-entry .rp-add { grid-column: 3; grid-row: 1; position: static; align-self: start; height: 24px; }
+  #detailModal.v-panel .as-entry .del { grid-column: 4; grid-row: 1; position: static; display: grid; place-items: center; width: 22px; height: 24px; opacity: 1; color: #c3c2bd; }
   #detailModal.v-panel .as-entry .rp-strip { grid-column: 2 / -1; }
   #detailModal.v-panel .as-input-wrap { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: end; gap: 6px; margin: 4px 0 0; padding: 0; border: 0; background: none; }
   #detailModal.v-panel .as-date-row, #detailModal.v-panel .as-input-row { display: contents; }

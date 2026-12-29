@@ -107,8 +107,7 @@
     body.m .mw-day, body.m .m-mo { background: #fff; }
     body.m .mw-day.empty { background: #f6f6f4; }
     body.m .mw-day.td .mw-h { background: #e8eef8; }
-    .sc-mc .as-blk { border-color: #c9ccd2; background: #fff; }
-    .sc-mc .ab-h { border-bottom-color: #e3e4e8; background: #f1f2f4; }
+    .sc-mc .as-blk { border-top-color: #e3e4e8; }
     .m-btns2 .bt.det { font-size: 13px; }
     .m-btns2 .bt.ok { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 15px; }
     .m-btns2 .bt.ok.on { background: #e9f3ec; color: var(--ok); }

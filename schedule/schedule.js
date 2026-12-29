@@ -732,7 +732,6 @@
             const name = f.target === 'free' ? f.title : ($('#edSearch', ov) || {}).value;
             openPost(String(name || inp.value || '').trim(), (addr) => {
                 inp.value = addr; inp.focus();
-                if (f.target === 'free') $('#edInfo', ov).innerHTML = infoBlock(Object.assign({}, f, { note: addr }));
             });
         };
     }
@@ -806,7 +805,7 @@
     }
     function infoBlock(f) {
         const inf = infoOf(f);
-        if (f.target === 'free') return inf.addr ? `<div class="info"><div class="acts"><a class="bt" href="https://map.naver.com/p/search/${encodeURIComponent(inf.addr)}" target="_blank" rel="noopener">네이버지도</a></div></div>` : '';
+        if (f.target === 'free') return '';
         const ph = phonesOf(f);
         const asr = f.target === 'company' && comps.has(f.ref_id) ? asRow(f.ref_id) : '';
         if (!inf.addr && !ph.length && !asr) return '';
@@ -1137,7 +1136,7 @@
         const l = asOf(ref);
         const md2 = (d) => /^\d{4}-/.test(d) ? d.slice(5).replace('-', '/') : d;
         const body = l.length ? l.slice(-5).reverse().map(m => `<div class="ab-it"><b>${esc(md2(ymd(m.date)))}</b><div class="tx">${asView(m.text)}</div></div>`).join('') : '<div class="ab-none">아직 이력이 없어</div>';
-        return `<div class="as-blk" data-act="as" data-id="${esc(ref)}" data-as-row="${esc(ref)}"><div class="ab-h"><span class="k">📝 이력 · 메모</span>${l.length ? `<span class="n">${l.length}건</span>` : ''}<span class="go">${me.guest ? '전체 보기' : '전체 · 쓰기'} ›</span></div><div class="ab-b">${body}</div></div>`;
+        return `<div class="as-blk" data-act="as" data-id="${esc(ref)}" data-as-row="${esc(ref)}"><div class="ab-h"><span class="k">이력 · 메모</span>${l.length ? `<span class="n">${l.length}건</span>` : ''}<span class="go">${me.guest ? '전체 보기' : '전체 · 쓰기'} ›</span></div><div class="ab-b">${body}</div></div>`;
     }
     function asSync(ref) {
         render();
