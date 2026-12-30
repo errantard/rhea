@@ -293,14 +293,10 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         td.device-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* v253: 긴 모델명이 옆 칸으로 넘치지 않게 (…) — 전체는 마우스 올리면 */
 
         /* v320: 종료 보기 중 — 표 위 줄무늬 띠 · 그룹 숫자 앞 "종료" · 폰 목록 위 띠 */
-        .ended-strip:empty { display: none; }
-        .ended-strip { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 9px 14px; border-radius: 10px; font-size: 13.5px; color: #4A3B1C;
-            background: repeating-linear-gradient(135deg, #FBE9B7 0 14px, #F6DE9C 14px 28px); border: 1px solid #E2C06A; box-shadow: 0 2px 8px rgba(120,90,20,.15); }
-        .ended-strip .es-ic { font-size: 16px; } .ended-strip > b { font-weight: 800; color: #7A4E00; }
-        .ended-strip .es-t { color: #6B5A35; } .ended-strip .es-t b { color: #3A2E14; }
-        .ended-strip button { margin-left: auto; border: 1px solid #C9A24A; background: #fff; color: #7A4E00; font-weight: 800; font-size: 12.5px; padding: 5px 12px; border-radius: 8px; cursor: var(--cur-hand); }
-        .ended-strip button:hover { background: #FFF6DC; }
-        @media (max-width: 880px){ .ended-strip { display: none !important; } }
+        /* v517: 종료 보기 중 알림 — 그룹 탭 오른쪽 */
+        .ended-note { display: flex; align-items: center; gap: 10px; flex: none; align-self: center; margin-left: 14px; padding: 4px 5px 4px 12px; border: 1px solid #C9A24A; border-radius: 9px; background: #FFF6DC; color: #7A4E00; font-size: 13px; font-weight: 700; white-space: nowrap; }
+        .ended-note button { border: 1px solid #C9A24A; background: #fff; color: #7A4E00; font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 7px; cursor: var(--cur-hand); }
+        @media (max-width: 880px){ .ended-note { display: none !important; } }
         .mc-ended { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: #4A3B1C; background: repeating-linear-gradient(135deg, #FBE9B7 0 12px, #F6DE9C 12px 24px); border: 1px solid #E2C06A; }
         .mc-ended b { color: #7A4E00; }
         .mc-ended button { margin-left: auto; border: 1px solid #C9A24A; background: #fff; color: #7A4E00; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 8px; }
@@ -1891,7 +1887,6 @@ body.v-detail-open .filter-box{margin-right:calc(var(--v-pw) + 40px) !important}
 body.v-detail-open .container{padding-right:calc(var(--v-pw) + 40px) !important}
 .container .v-split{display:flex; flex-direction:column; flex:1 0 auto}
 .container .table-container{flex:1 0 auto; background:var(--c-card) !important; border-color:var(--c-line); border-bottom:0}
-.container .ended-strip{flex:none; margin:0; border-width:0 1px 0; border-color:var(--c-line); border-radius:0; background:var(--c-sel); box-shadow:none}
 #customerTable thead th{height:36px; background:var(--c-soft) !important; color:var(--c-sub) !important; font-size:12px; font-weight:600; border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line)}
 #customerTable th.sortable-th:hover{color:var(--c-ink) !important}
 #customerTable tbody td{height:44px; background:var(--c-card) !important; border-bottom:1px solid var(--c-row); color:var(--c-ink); font-size:13px}
@@ -2832,7 +2827,6 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 
     <div class="main-content">
         <div class="container">
-            <div class="ended-strip" id="endedStrip"></div> <!-- v320: 종료 보기 중 알림 띠 -->
             <div class="v-split">
             <div class="table-container">
                 <table id="customerTable">
@@ -3993,8 +3987,10 @@ function showSyncStatus(msg, isError) {
             }).join('');
             const grpAll = count(Object.assign({}, base, { division: 'all', group: ALL_GROUP_KEY, ended: endedOnly }));
             groupBox.innerHTML = `<div class="v-bd"><div class="v-row">`
-                + vbItem(`v-gp ${isWideView() ? 'on' : ''}`, `onclick="setDivision('all')" title="모든 조건 풀고 전체 업체 보기"`, '전체', grpAll)
-                + groupChips + groupEyeBtnHtml() + `</div></div>`;
+                + vbItem(`v-gp ${isWideView() || (endedOnly && currentGroup === ALL_GROUP_KEY) ? 'on' : ''}`, endedOnly ? `onclick="switchGroup('${ALL_GROUP_KEY}')" title="종료된 업체 전부"` : `onclick="setDivision('all')" title="모든 조건 풀고 전체 업체 보기"`, '전체', grpAll)
+                + groupChips + groupEyeBtnHtml()
+                + (endedOnly ? '<span class="ended-note">📦 현재 종료된 업체를 표시하는 중입니다<button type="button" onclick="event.stopPropagation(); toggleEndedFilter()">✕ 끄기</button></span>' : '')
+                + `</div></div>`;
             mGroupArrows();
 
             // 임대 여정 — 예정 → 임대중 → 종료임박 → 회수대기 (띠 제목·빈 곳을 누르면 임대 전체)
@@ -4026,8 +4022,6 @@ function showSyncStatus(msg, isError) {
             }
             // v320: 종료 보기 켜져 있으면 표 위 줄무늬 띠 + 그룹 숫자 회색 "종료 N" (깜빡하고 켜둔 거 바로 보이게)
             document.body.classList.toggle('ended-view', endedOnly);
-            const strip = document.getElementById('endedStrip');
-            if (strip) strip.innerHTML = endedOnly ? `<span class="es-ic">📦</span><b>종료 보기 중</b><span class="es-t">종료된 업체만 보여요${currentGroup !== ALL_GROUP_KEY ? ` · 그룹 <b>${escapeHtml(groupNames[currentGroup] || '')}</b>` : ''}</span><button type="button" onclick="toggleEndedFilter()">✕ 종료 보기 끄기</button>` : '';
         }
 
 
