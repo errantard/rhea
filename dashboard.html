@@ -3390,7 +3390,6 @@ function showSyncStatus(msg, isError) {
         let asOnly = false;
         let routerOnly = false; // v252: 라우터 제공중만 보기
         let lastRenderedItems = []; // 지금 표에 보이는 업체 (다운로드 "지금 보이는 업체"용)
-        let exportVisibleMode = false;
         const NEW_BADGE_MONTHS = 2; // 판매 업체 설치일(설치날짜 항목)로부터 이 개월 수 이내면 NEW 표시
         const DIVISION_ICONS = {"all": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 21.5h19\"/><path d=\"M8 21.5V11l4-5.5 4 5.5v10.5\"/><path d=\"M12 2v3.5M10.9 3.2h2.2\"/><path d=\"M10.4 21.5v-3.6a1.6 1.6 0 0 1 3.2 0v3.6\"/><path d=\"M12 11.3l.9 1.3-.9 1.3-.9-1.3z\"/><path d=\"M4 21.5v-9L5.75 9 7.5 12.5v9\"/><path d=\"M5.75 9V7.3\"/><path d=\"M16.5 21.5v-9L18.25 9 20 12.5v9\"/><path d=\"M18.25 9V7.3\"/><path d=\"M5.75 15v2M18.25 15v2\"/></svg>", "lease": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.2 16.5L2.8 8.3l4.9 3.6L12 4.5l4.3 7.4 4.9-3.6-1.4 8.2z\"/><rect x=\"4\" y=\"18.5\" width=\"16\" height=\"2.5\" rx=\"1.1\"/><path d=\"M12 11l1.1 1.6L12 14.2l-1.1-1.6z\"/></svg>"};
         let columnSort = { key: null, dir: 'asc' }; // 테이블 헤더 클릭 정렬 상태
@@ -4312,13 +4311,8 @@ function showSyncStatus(msg, isError) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             closeDownloadMenu();
             if (!lastRenderedItems.length) { alert('지금 보이는 업체가 없습니다.'); return; }
-            exportVisibleMode = true;
-            try {
-                if (kind === 'pdf') exportSelectedToPDF(null);
-                else exportSelectedToExcel();
-            } finally {
-                exportVisibleMode = false; // 두 함수 모두 첫 await 전에 대상 목록을 다 읽어가므로 바로 해제해도 안전
-            }
+            if (kind === 'pdf') exportSelectedToPDF(null, true);
+            else exportSelectedToExcel(true); // 대상은 인자로 넘김 (도구를 불러오느라 늦게 시작해도 안 풀리게)
         }
 
 function generateUniqueId() {
@@ -7359,8 +7353,8 @@ function generateUniqueId() {
             });
         }
 
-        function getSelectedItemsForExport() {
-            if (exportVisibleMode) return mapItemsForExport(lastRenderedItems); // 12차: "지금 보이는 업체" 다운로드
+        function getSelectedItemsForExport(visible) {
+            if (visible) return mapItemsForExport(lastRenderedItems); // 12차: "지금 보이는 업체" 다운로드
             const currentData = getCurrentViewData();
             if (!currentData || currentData.length === 0) {
                 alert('내보낼 데이터가 없습니다.');
@@ -7379,11 +7373,11 @@ function generateUniqueId() {
         }
 
         /* ===================== ⑱ PDF 내보내기 (html2canvas + jsPDF로 화면 디자인 그대로 저장) ===================== */
-        async function exportSelectedToPDF(evt) {
+        async function exportSelectedToPDF(evt, visible) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const rows = getSelectedItemsForExport();
+            const rows = getSelectedItemsForExport(visible);
             if (!rows) return;
-            const pickText = exportVisibleMode ? '지금 보이는 업체' : '선택 업체'; // 첫 await 전에 읽어둠
+            const pickText = visible ? '지금 보이는 업체' : '선택 업체';
 
             // 16차: PDF는 가로 한 장이라 칸이 많으면 글자가 세로로 쪼개짐 → 내보낼 업체 모두 비어있는("-") 칸은 PDF에서만 뺌 (엑셀은 그대로)
             const columns = getVisibleExportColumns().filter(c => ['no', 'placeName', 'status'].includes(c.key) || rows.some(r => r[c.key] && r[c.key] !== '-'));
@@ -7526,7 +7520,7 @@ function generateUniqueId() {
                     const imgHeightMM = (canvas.height * pageWidthMM) / canvas.width;
 
                     if (p > 0) pdf.addPage();
-                    pdf.addImage(imgData, 'PNG', margin, margin, pageWidthMM, imgHeightMM);
+                    pdf.addImage(imgData, 'PNG', margin, margin, pageWidthMM, imgHeightMM, undefined, 'FAST'); // FAST = 무손실 압축 (안 하면 한 장에 20MB 넘음)
                 }
 
                 const pageCount = pageChunks.length;
@@ -7580,12 +7574,12 @@ function generateUniqueId() {
             });
             sh.views = [{ state: 'frozen', ySplit: 1 }];
         }
-        async function exportSelectedToExcel() {
+        async function exportSelectedToExcel(visible) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const rows = getSelectedItemsForExport();
+            const rows = getSelectedItemsForExport(visible);
             if (!rows) return;
 
-            const pickText = exportVisibleMode ? '보이는업체' : '선택업체';
+            const pickText = visible ? '보이는업체' : '선택업체';
             const columns = getVisibleExportColumns();
             const groupLabel = exportViewLabel();
 
