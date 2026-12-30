@@ -1555,6 +1555,9 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-none { color: #a9adb5; }
         .pt-sheet .pt-memo > span { display: block; }
         #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
+        #ptToast i { display: grid; place-items: center; width: 20px; height: 20px; margin-right: -6px; border-radius: 50%; background: #3E8E6A; font: 700 12px sans-serif; font-style: normal; }
+        #ptToast button { display: flex; align-items: center; gap: 5px; }
+        #ptToast button svg { width: 14px; height: 14px; }
         #ptToast.on { visibility: visible; }
         #ptToast button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #fff; color: #1B2942; font: inherit; cursor: var(--cur-hand, pointer); }
         @media (max-width: 880px) { .pt-sheet .pt-in { font-size: 16px; } }
@@ -5902,7 +5905,7 @@ function generateUniqueId() {
         function ptToast(msg, undo) {
             let t = document.getElementById('ptToast');
             if (!t) { t = document.createElement('div'); t.id = 'ptToast'; document.body.appendChild(t); }
-            t.innerHTML = `<span>${msg}</span><button type="button">되돌리기</button>`;
+            t.innerHTML = `<i aria-hidden="true">✓</i><span>${msg}</span><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg>되돌리기</button>`;
             t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); renderPartners(); };
             t.classList.add('on');
             clearTimeout(ptToast.timer); ptToast.timer = setTimeout(() => t.classList.remove('on'), 5000);
