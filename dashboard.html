@@ -861,135 +861,51 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
         .modal-footer { margin-top: 20px; text-align: right; display: flex; justify-content: space-between; grid-column: span 2; }
 
-        #printArea {
-            position: fixed;
-            top: 0;
-            left: -99999px;
-            width: 1500px;
-            background: #ffffff;
-            font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
-        }
-        #printArea .deck-body { padding: 0 26px 26px; }
+        #printArea { position: fixed; top: 0; left: -99999px; width: 1500px; background: #fff; }
+        /* v515 PDF 한 장 = 1500×1061 (A4 가로) · 글자 크기는 --fs 하나로 (켠 항목이 많을수록 작아짐) */
+        .pf-page { position: relative; width: 1500px; height: 1061px; padding: 22px 26px 0; background: #fff; color: #222b3a; overflow: hidden; font-size: var(--fs); word-break: keep-all; overflow-wrap: anywhere; }
+        .pf-hd { position: relative; display: flex; justify-content: space-between; align-items: center; height: 50px; }
+        .pf-hd::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #1B2942 86%, #C3A267 86%); }
+        .pf-tl { display: flex; align-items: baseline; gap: 16px; white-space: nowrap; }
+        .pf-tl h1 { font-size: 30px; font-weight: 800; color: #1B2942; line-height: 36px; }
+        .pf-tl span { font-size: 16px; color: #6b7385; }
+        .pf-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: 2px; color: #1B2942; padding-bottom: 6px; }
+        .pf-brand img { height: 38px; }
+        .pf-table { table-layout: fixed; width: 1448px; margin-top: 8px; border-collapse: separate; border-spacing: 0; }
+        .pf-table th { background: #1B2942; color: #fff; font-size: .9em; font-weight: 700; text-align: left; padding: .75em .55em; white-space: nowrap; }
+        .pf-table th:first-child { border-radius: 8px 0 0 8px; } .pf-table th:last-child { border-radius: 0 8px 8px 0; }
+        .pf-table th.c, .pf-table td.c { text-align: center; }
+        .pf-table td { padding: .42em .55em; border-bottom: 1px solid #dde0e7; vertical-align: middle; height: 3.4em; line-height: 1.38; white-space: normal; }
+        .pf-table tr.odd td { background: #f5f6f9; }
+        .pf-table td.ct { padding: .3em 0; }
+        .pf-no { color: #8a92a3; }
+        .pf-name { font-size: 1.07em; font-weight: 700; color: #1B2942; }
+        .pf-main { color: #222b3a; }
+        .pf-small { font-size: .9em; color: #596275; }
+        .pf-sub { display: block; font-size: .82em; color: #7b8394; }
+        .pf-badge { display: inline-block; margin-top: 2px; font-size: .74em; font-weight: 700; color: #a8432f; background: #fbe9e5; border-radius: 20px; padding: 0 .7em; line-height: 1.7; white-space: nowrap; }
+        .pf-badge.end { color: #5b6270; background: #e6e8ec; }
+        .pf-line { display: block; white-space: nowrap; overflow: hidden; }
+        .pf-clamp { display: block; overflow: hidden; }
+        .pf-pp { display: flex; align-items: center; }
+        .pf-pp > div { padding: 1px .55em; }
+        .pf-pp + .pf-pp { border-top: 1px dashed #dde0e7; margin-top: 3px; padding-top: 3px; }
+        .pf-tel { white-space: nowrap; }
+        .pf-kv { display: flex; gap: .4em; } .pf-kv b { flex: none; color: #1B2942; } .pf-kv span { flex: 1; min-width: 0; }
+        .pf-mt { font-weight: 700; color: #1B2942; }
+        .pf-ft { position: absolute; left: 26px; right: 26px; bottom: 14px; display: flex; justify-content: space-between; font-size: 13px; color: #8a92a3; border-top: 2px solid #1B2942; padding-top: 8px; }
 
-        .deck-header {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(120deg, #1c212b 0%, #2f3640 55%, #232833 100%);
-            padding: 30px 34px 26px;
-            margin-bottom: 22px;
-        }
-        .deck-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 5px;
-            background: linear-gradient(90deg, #74b9ff 0%, #0984e3 45%, #3867d6 100%);
-        }
-        .deck-header::after {
-            content: '';
-            position: absolute;
-            right: -70px; top: -90px;
-            width: 260px; height: 260px;
-            border-radius: 50%;
-            border: 22px solid rgba(116, 185, 255, 0.08);
-        }
-        .deck-header-deco2 {
-            position: absolute;
-            right: 60px; bottom: -60px;
-            width: 140px; height: 140px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(116,185,255,0.10) 0%, rgba(116,185,255,0) 70%);
-        }
-        .deck-eyebrow {
-            position: relative;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            color: #74b9ff;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .deck-title-row { position: relative; display: flex; align-items: center; gap: var(--sp-5); }
-        .deck-title { font-size: 26px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px; }
-        .deck-group-pill {
-            display: inline-block;
-            background: rgba(255,255,255,0.10);
-            border: 1px solid rgba(116,185,255,0.55);
-            color: #a9d6ff;
-            font-size: 13px;
-            font-weight: 700;
-            padding: 5px 16px;
-            border-radius: var(--r-pill);
-            letter-spacing: 0.3px;
-        }
-        .deck-sub {
-            position: relative;
-            margin-top: 10px;
-            font-size: 12.5px;
-            color: #9aa4b2;
-            letter-spacing: 0.2px;
-        }
-        .deck-sub b { color: #d7e4f5; }
-
-        .deck-header-compact {
-            padding: 14px 30px;
-        }
-        .deck-header-compact .deck-title-sm { font-size: 16px; }
-        .deck-header-compact .deck-group-pill { font-size: 11.5px; padding: 3px 12px; }
-
-        .print-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-        .print-table th, .print-table td {
-            border: 1px solid #e7e9ee;
-            padding: 9px 11px;
-            text-align: left;
-            white-space: normal;
-            word-break: keep-all;
-            overflow-wrap: break-word;
-            vertical-align: middle;
-        }
-        .print-table thead th {
-            background: linear-gradient(180deg, #333a46 0%, #262c36 100%);
-            color: #ffffff;
-            font-weight: 700;
-            text-align: center;
-            font-size: 12.5px;
-            letter-spacing: 0.3px;
-            padding: 11px 10px;
-            border-bottom: 3px solid #74b9ff;
-            border-color: #3a4150;
-        }
-        .print-table tbody tr:nth-child(even) td { background-color: #f7f9fc; }
-        .print-table tbody tr:hover td { background-color: #f7f9fc; }
-
-        .print-place-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #2563eb;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 12.5px;
-            letter-spacing: 0.2px;
-            line-height: 1.25;
-            padding: 6px 12px;
-            border-radius: var(--r-sm);
-            white-space: normal;
-            word-break: keep-all;
-            overflow-wrap: break-word;
-            max-width: 100%;
-        }
-
-        .print-td-compact {
-            font-size: 9.5px !important;
-            line-height: 1.35 !important;
-            word-break: break-all !important;
-            color: #555b66;
-        }
-
-        .print-badge { display: inline-block; padding: 4px 11px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: 0.2px; }
-        .print-badge-success { background: #d4efdf; color: #1e8449; }
-        .print-badge-danger { background: #fadbd8; color: #c0392b; }
-        .print-badge-dark { background: #e5e8e8; color: #2c3e50; }
+        /* v515 내보내기 제목 창 */
+        .xt-back { position: fixed; inset: 0; z-index: 6000; display: flex; align-items: center; justify-content: center; background: rgba(12,18,30,.45); }
+        .xt-box { width: 400px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(10,20,40,.35); }
+        .xt-head { background: #1B2942; color: #fff; font-size: 15px; font-weight: 700; padding: 14px 20px; }
+        .xt-body { padding: 18px 20px 20px; }
+        .xt-body input { width: 100%; font-size: 16px; padding: 11px 13px; border: 1px solid #d3d7e0; border-radius: 9px; color: #222b3a; }
+        .xt-body input:focus { outline: none; border-color: #1B2942; }
+        .xt-note { font-size: 12.5px; color: #7b8394; margin-top: 8px; }
+        .xt-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .xt-btns button { font-size: 14px; font-weight: 700; padding: 9px 22px; border-radius: 9px; border: 1px solid #d3d7e0; background: #fff; color: #444d60; cursor: var(--cur-hand, pointer); }
+        .xt-btns button.ok { background: #1B2942; border-color: #1B2942; color: #fff; }
 
         #syncStatus {
             position: fixed; bottom: 14px; right: 18px; z-index: 500;
@@ -5823,17 +5739,17 @@ function generateUniqueId() {
             if (guestBlocked()) return;
             try {
                 const rows = (await ptFetchAll(), ptSorted());
+                const title = await askExportTitle('거래처 리스트');
+                if (title === null) return;
                 const wb = new ExcelJS.Workbook();
-                const ws = wb.addWorksheet('거래처');
-                ws.columns = PT_COLS.map(([key, header, width]) => ({ key, header, width }));
-                rows.forEach(r => ws.addRow(Object.fromEntries(PT_COLS.map(([k]) => [k, r[k] || '']))));
-                const head = ws.getRow(1);
-                head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-                head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } };
-                head.alignment = { vertical: 'middle', horizontal: 'center' };
-                ws.views = [{ state: 'frozen', ySplit: 1 }];
-                const buf = await wb.xlsx.writeBuffer();
-                saveAs(new Blob([buf], { type: 'application/octet-stream' }), `RheaOps_거래처_${formatDateYMD(new Date())}.xlsx`);
+                const ws = wb.addWorksheet(xlSheetName(title, new Set()));
+                xlStart(ws, PT_COLS.map(([key, header, width]) => ({ key, header, width })), title, `${rows.length}곳 · ${xlToday()}`);
+                rows.forEach((r, idx) => {
+                    const row = ws.addRow(Object.fromEntries(PT_COLS.map(([k]) => [k, r[k] || ''])));
+                    xlBodyRow(row, idx);
+                    row.getCell(1).font = { bold: true, size: 11, color: { argb: XL_NAVY } };
+                });
+                await xlSave(wb, exportFileName(title, 'xlsx'));
             } catch (e) { console.error(e); alert('거래처 다운로드 실패: ' + (e.message || e)); }
         }
         function ptImportExcel(input) {
@@ -5841,12 +5757,12 @@ function generateUniqueId() {
             readExcelFile(input, async (wb) => {
                 const ws = wb.Sheets[wb.SheetNames[0]];
                 const byHeader = Object.fromEntries(PT_COLS.map(([k, h]) => [h, k]));
-                const items = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false }).map(row => {
+                const items = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false, range: xlHeaderRow(ws, ['이름']) }).map(row => {
                     const o = {};
                     Object.keys(row).forEach(h => { const k = byHeader[String(h).trim()]; if (k) o[k] = String(row[h] == null ? '' : row[h]).trim(); });
                     return o;
                 }).filter(o => o.name);
-                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n첫 행 제목이 "이름 · 구분 · 주소 · 상세주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
+                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n칸 이름 줄이 "이름 · 구분 · 주소 · 상세주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
                 let cur;
                 try { cur = await ptFetchAll(); } catch (e) { alert('거래처를 못 불러왔어요: ' + (e.message || e)); return; }
                 const byName = new Map(cur.map(r => [String(r.name || '').trim(), r]));
@@ -7236,38 +7152,27 @@ function generateUniqueId() {
 
         /* ===================== ⑰ 내보내기(PDF/엑셀) 공통 준비 — 컬럼 정의, 표시컬럼 필터링, 내보낼 데이터 가공 ===================== */
         const EXPORT_COLUMN_DEFS = [
-            { key: 'no',              label: 'No',       group: null,            width: 5,  align: 'center', pdfWeight: 4,  pdfFixedPercent: 4  },
-            { key: 'groupName',       label: '그룹',      group: null,            width: 9,  align: 'center', pdfWeight: 8 }, // v313: 판매·임대 모두 그룹명
-            { key: 'region',          label: '지역',      group: 'region-group',  width: 14, pdfWeight: 10 },
-            { key: 'placeName',       label: '장소명',     group: 'region-group',  width: 20, pdfWeight: 12, pdfFixedPercent: 13, compact: false },
-            { key: 'installAddress',  label: '설치주소',   group: 'address-group', width: 28, pdfWeight: 14 },
-            { key: 'installLocation', label: '설치위치',   group: 'address-group', width: 20, pdfWeight: 11 },
-            { key: 'ctName',          label: '담당자',     group: 'manager-group', width: 12, pdfWeight: 8  }, // v316: 1순위 한 명 (여러 명은 "담당연락처" 시트)
-            { key: 'ctTitle',         label: '직책',       group: 'manager-group', width: 10, pdfWeight: 6  },
-            { key: 'ctTel',           label: '연락처',     group: 'manager-group', width: 15, pdfWeight: 10 },
-            { key: 'ctEmail',         label: '이메일',     group: 'manager-group', width: 22, pdfWeight: 9,  compact: true },
-            { key: 'ctMemo',          label: '참고',       group: 'manager-group', width: 20, pdfWeight: 8,  compact: true },
-            { key: 'deviceModel',     label: '모델명',     group: 'device-group',  width: 14, pdfWeight: 8  },
-            { key: 'deviceType',      label: '옵션',       group: 'device-group',  width: 10, pdfWeight: 8  },
-            { key: 'deviceOption',    label: '설치날짜',   group: 'device-group',  width: 12, pdfWeight: 11 },
-            { key: 'note',            label: '메모',       group: 'sys-group',     width: 30, pdfWeight: 14, compact: true }, // v324
-            { key: 'division',        label: '구분',       group: 'rental-group',  width: 12, pdfWeight: 7,  align: 'center' }, // v313: 기기마다 "판매 / 임대"
-            { key: 'rentalPeriod',    label: '임대기간',   group: 'rental-group',  width: 12, pdfWeight: 8 },
-            { key: 'rentalEndDate',   label: '임대종료일', group: 'rental-group',  width: 16, pdfWeight: 11 },
-            { key: 'memo',            label: '이력',       group: null,           width: 24, pdfWeight: 13 },
-            { key: 'status',          label: '상태',       group: null,           width: 10, align: 'center', pdfWeight: 8 }
+            { key: 'no',              label: 'No',       group: null,            width: 5,  align: 'center'  },
+            { key: 'groupName',       label: '그룹',      group: null,            width: 9,  align: 'center' }, // v313: 판매·임대 모두 그룹명
+            { key: 'region',          label: '지역',      group: 'region-group',  width: 14 },
+            { key: 'placeName',       label: '장소명',     group: 'region-group',  width: 20 },
+            { key: 'installAddress',  label: '설치주소',   group: 'address-group', width: 28 },
+            { key: 'installLocation', label: '설치위치',   group: 'address-group', width: 20 },
+            { key: 'ctName',          label: '담당자',     group: 'manager-group', width: 12  }, // v316: 1순위 한 명 (여러 명은 "담당연락처" 시트)
+            { key: 'ctTitle',         label: '직책',       group: 'manager-group', width: 10  },
+            { key: 'ctTel',           label: '연락처',     group: 'manager-group', width: 15 },
+            { key: 'ctEmail',         label: '이메일',     group: 'manager-group', width: 22,  compact: true },
+            { key: 'ctMemo',          label: '참고',       group: 'manager-group', width: 20,  compact: true },
+            { key: 'deviceModel',     label: '모델명',     group: 'device-group',  width: 14  },
+            { key: 'deviceType',      label: '옵션',       group: 'device-group',  width: 10  },
+            { key: 'deviceOption',    label: '설치날짜',   group: 'device-group',  width: 12 },
+            { key: 'note',            label: '메모',       group: 'sys-group',     width: 30 }, // v324
+            { key: 'division',        label: '구분',       group: 'rental-group',  width: 12,  align: 'center' }, // v313: 기기마다 "판매 / 임대"
+            { key: 'rentalPeriod',    label: '임대기간',   group: 'rental-group',  width: 12 },
+            { key: 'rentalEndDate',   label: '임대종료일', group: 'rental-group',  width: 16 },
+            { key: 'memo',            label: '이력',       group: null,           width: 24 },
+            { key: 'status',          label: '상태',       group: null,           width: 10, align: 'center' }
         ];
-
-        function computePdfColumnWidths(columns) {
-            const fixedTotal = columns.reduce((sum, c) => sum + (c.pdfFixedPercent || 0), 0);
-            const remaining = Math.max(100 - fixedTotal, 0);
-            const weightedCols = columns.filter(c => c.pdfFixedPercent == null);
-            const weightTotal = weightedCols.reduce((sum, c) => sum + (c.pdfWeight || 10), 0) || 1;
-            return columns.map(c => {
-                if (c.pdfFixedPercent != null) return c.pdfFixedPercent;
-                return ((c.pdfWeight || 10) / weightTotal) * remaining;
-            });
-        }
 
         const GROUP_TOGGLE_ID = {
             'address-group': 'toggleAddress',
@@ -7372,176 +7277,172 @@ function generateUniqueId() {
             return String(name || '업체').replace(/[\\/:*?"<>|]/g, '').trim() || '업체';
         }
 
+        /* v515: 내보내기 직전 제목 창 — 취소하면 null · 매번 기본 제목으로 시작 */
+        function askExportTitle(def) {
+            return new Promise(done => {
+                const back = document.createElement('div');
+                back.className = 'xt-back';
+                back.innerHTML = `<form class="xt-box" role="dialog" aria-label="리스트 제목">
+                    <div class="xt-head">리스트 제목</div>
+                    <div class="xt-body">
+                        <input type="text" maxlength="30" autocomplete="off">
+                        <div class="xt-note">문서 제목과 파일 이름에 들어가요</div>
+                        <div class="xt-btns"><button type="button" class="no">취소</button><button type="submit" class="ok">저장</button></div>
+                    </div></form>`;
+                const input = back.querySelector('input');
+                input.value = def;
+                const close = (v) => { document.removeEventListener('keydown', onKey, true); back.remove(); done(v); };
+                const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } else if (back.contains(e.target)) e.stopPropagation(); };
+                document.addEventListener('keydown', onKey, true);
+                back.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); close(input.value.trim() || def); });
+                back.querySelector('.no').addEventListener('click', () => close(null));
+                back.addEventListener('mousedown', (e) => { if (e.target === back) close(null); });
+                document.body.appendChild(back);
+                input.focus(); input.select();
+            });
+        }
+        const exportFileName = (title, ext) => `${sanitizeFileName(title)}_${formatDateYMD(new Date())}.${ext}`;
+
         /* ===================== ⑱ PDF 내보내기 (html2canvas + jsPDF로 화면 디자인 그대로 저장) ===================== */
+        // v515: 칸 = 화면 "표시 항목"에서 켠 것만 · 폭 고정(w = 글자 13.5px 기준) · 줄 수 제한 · 남는 폭은 grow 칸이 가져감
+        function pdfColumns(rows) {
+            const on = (id) => { const el = document.getElementById(id); return el ? el.checked : true; };
+            const has = (v) => !!v && v !== '-';
+            const some = (k) => rows.some(r => has(r[k]));
+            const people = rows.some(r => (r._contacts || []).length);
+            const extra = rows.some(r => (r._contacts || []).slice(0, 2).some(c => c.email || c.memo));
+            const split = (v) => String(v || '').split(' / ').map(x => x === '-' ? '' : x);
+            const clamp = (t, n, cls) => has(t) ? `<span class="pf-clamp ${cls || ''}" data-lines="${n}">${escapeHtml(t)}</span>` : '';
+            const line = (t, cls) => `<span class="pf-line ${cls || ''}" data-lines="1">${escapeHtml(t)}</span>`;
+            const cols = [];
+            const add = (on_, col) => { if (on_) cols.push(col); };
+            add(true, { head: 'No', w: 32, c: true, cell: r => `<span class="pf-no">${r.no}</span>` });
+            add(true, { head: getLabel('placeName'), w: 138, grow: 1, cell: r => clamp(r.placeName, 2, 'pf-name') +
+                (r.status === '요청' ? '<span class="pf-badge">AS</span>' : r.status === '종료' ? '<span class="pf-badge end">종료</span>' : '') });
+            add(true, { head: '그룹', w: 80, cell: r => clamp(r.groupName, 2) });
+            add(true, { head: '지역', w: 86, cell: r => clamp(r.region, 2) });
+            add(on('toggleAddress') && some('installAddress'), { head: getLabel('installAddress'), w: 130, grow: 1, cell: r => clamp(r.installAddress, 2, 'pf-small') });
+            add(on('toggleAddress') && some('installLocation'), { head: getLabel('installLocation'), w: 90, cell: r => clamp(r.installLocation, 2, 'pf-small') });
+            if (on('toggleManager') && people) {
+                const nameW = 72, telW = 112, extraW = extra ? 124 : 0;
+                cols.push({ heads: [getLabel('ctName'), getLabel('ctTel')].concat(extra ? [`${getLabel('ctEmail')} · ${getLabel('ctMemo')}`] : []), parts: [nameW, telW].concat(extra ? [extraW] : []), w: nameW + telW + extraW, ct: true,
+                    cell: (r, k) => {
+                        const all = r._contacts || [];
+                        const px = (w) => `style="width:${(w * k).toFixed(1)}px"`;
+                        return all.slice(0, 2).map((c, i) => {
+                            const tels = [c.tel, c.tel2].join('/').split(/[\/,\n]/).map(t => t.trim()).filter(Boolean);
+                            const more = i === 1 && all.length > 2 ? `<span class="pf-sub">외 ${all.length - 2}명</span>` : '';
+                            return `<div class="pf-pp"><div ${px(nameW)}>${clamp(c.name || c.title, 1, 'pf-mt')}${c.name && c.title ? clamp(c.title, 1, 'pf-sub') : ''}${more}</div>` +
+                                `<div ${px(telW)}>${tels.map(t => `<span class="${t.length > 14 ? '' : 'pf-tel'} pf-clamp">${escapeHtml(t)}</span>`).join('')}</div>` +
+                                (extra ? `<div ${px(extraW)} class="pf-small">${clamp(c.email, 2)}${clamp(c.memo, 2)}</div>` : '') + '</div>';
+                        }).join('');
+                    } });
+            }
+            if (on('toggleDevice')) {
+                add(some('deviceModel') || some('deviceType'), { head: `${getLabel('deviceModel')} · ${getLabel('deviceType')}`, w: 100, cell: r => {
+                    const m = split(r.deviceModel), t = split(r.deviceType);
+                    return m.slice(0, 3).map((x, i) => (x ? line(x) : '') + (t[i] ? line(t[i], 'pf-sub') : '')).join('') + (m.length > 3 ? `<span class="pf-sub">외 ${m.length - 3}대</span>` : '');
+                } });
+                add(some('deviceOption'), { head: getLabel('deviceOption'), w: 90, c: true, cell: r => split(r.deviceOption).slice(0, 3).map(x => x ? line(x) : '').join('') });
+            }
+            add(on('toggleRental'), { head: '임대', w: 92, c: true, cell: r => {
+                const dv = split(r.division), term = split(r.rentalPeriod), end = split(r.rentalEndDate);
+                return dv.slice(0, 2).map((x, i) => `<span class="pf-line">${escapeHtml(x)}</span>` +
+                    (term[i] ? `<span class="pf-sub">${escapeHtml(term[i])}</span>` : '') + (end[i] ? `<span class="pf-sub">~ ${escapeHtml(end[i])}</span>` : '')).join('') +
+                    (dv.length > 2 ? `<span class="pf-sub">외 ${dv.length - 2}대</span>` : '');
+            } });
+            // 이력은 거의 뽑을 일이 없어서 기기정보를 켰을 때만 · 한 줄
+            add(on('toggleDevice') && some('memo'), { head: getLabel('memo'), w: 130, cell: r => has(r.memo) ? line(r.memo, 'pf-small') : '' });
+            add(on('toggleSys') && some('note'), { head: getLabel('note'), w: 170, grow: 3, cell: r => {
+                if (!has(r.note)) return '';
+                const { pills, lines } = noteParts(r.note);
+                const items = pills.concat(lines.map(l => ({ k: '', v: l })));
+                if (items.length === 1 && items[0].k && items[0].v) return line(items[0].k, 'pf-mt') + line(items[0].v);
+                return items.slice(0, 3).map(p => p.k && p.v ? `<div class="pf-kv"><b>${escapeHtml(p.k)}</b><span class="pf-line" data-lines="1">${escapeHtml(p.v)}</span></div>` : line(p.k || p.v)).join('') +
+                    (items.length > 3 ? `<span class="pf-sub">외 ${items.length - 3}개</span>` : '');
+            } });
+            return cols;
+        }
+        // 넘치는 글은 "…"로 (html2canvas는 CSS 줄임표를 못 그려서 직접 자름)
+        function pdfClampText(root) {
+            root.querySelectorAll('[data-lines]').forEach(el => {
+                const lines = +el.dataset.lines, one = el.classList.contains('pf-line');
+                const max = parseFloat(getComputedStyle(el).lineHeight) * lines + 2;
+                const over = () => one ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > max;
+                if (!over()) return;
+                const full = el.textContent;
+                let lo = 0, hi = full.length;
+                while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); el.textContent = full.slice(0, mid) + '…'; if (over()) hi = mid - 1; else lo = mid; }
+                el.textContent = full.slice(0, lo).trimEnd() + '…';
+            });
+        }
+
         async function exportSelectedToPDF(evt, visible) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const rows = getSelectedItemsForExport(visible);
             if (!rows) return;
-            const pickText = visible ? '지금 보이는 업체' : '선택 업체';
-
-            // 16차: PDF는 가로 한 장이라 칸이 많으면 글자가 세로로 쪼개짐 → 내보낼 업체 모두 비어있는("-") 칸은 PDF에서만 뺌 (엑셀은 그대로)
-            const columns = getVisibleExportColumns().filter(c => ['no', 'placeName', 'status'].includes(c.key) || rows.some(r => r[c.key] && r[c.key] !== '-'));
-            const DEV_KEYS = ['deviceModel', 'deviceType', 'deviceOption']; // 기기 여러 대는 " / " 대신 줄바꿈으로
+            const viewLabel = exportViewLabel();
+            const title = await askExportTitle('업체 리스트');
+            if (title === null) return;
             const btn = evt ? evt.currentTarget : null;
             const originalBtnHtml = btn ? btn.innerHTML : null;
             if (btn) { btn.disabled = true; btn.innerHTML = '<span>PDF 생성 중...</span>'; }
+            const printArea = document.getElementById('printArea');
 
             try {
-                const badgeClassOf = (status) => {
-                    if (status === '요청') return 'print-badge-danger';
-                    if (status === '종료') return 'print-badge-dark';
-                    return 'print-badge-success';
-                };
+                const cols = pdfColumns(rows);
+                const need = cols.reduce((s, c) => s + c.w, 0);
+                const k = [1.3, 1.15, 1].find(f => need * f <= 1448) || 1448 / need; // 글자 크기 3단계
+                const widths = cols.map(c => c.w * k);
+                let spare = 1448 - need * k;
+                const growSum = cols.reduce((s, c) => s + (c.grow || 0), 0);
+                cols.forEach((c, i) => { if (c.grow) widths[i] += spare * c.grow / growSum; });
 
-                const groupLabel = exportViewLabel();
-                const colWidths = computePdfColumnWidths(columns);
+                const colHtml = [], headHtml = [];
+                cols.forEach((c, i) => {
+                    if (c.ct) c.parts.forEach((p, j) => { colHtml.push(`<col style="width:${p * k}px">`); headHtml.push(`<th>${escapeHtml(c.heads[j])}</th>`); });
+                    else { colHtml.push(`<col style="width:${widths[i]}px">`); headHtml.push(`<th${c.c ? ' class="c"' : ''}>${escapeHtml(c.head)}</th>`); }
+                });
+                const rowHtml = (r, n) => `<tr${n % 2 ? ' class="odd"' : ''}>` + cols.map(c => c.ct ? `<td class="ct" colspan="${c.parts.length}">${c.cell(r, k)}</td>` : `<td${c.c ? ' class="c"' : ''}>${c.cell(r, k)}</td>`).join('') + '</tr>';
+                const count = `${visible ? viewLabel : '선택'} ${rows.length}곳 · ${formatDateYMD(new Date())}`;
+                const page = (body, pageText) => `<div class="pf-page" style="--fs:${(13.5 * k).toFixed(2)}px">` +
+                    `<div class="pf-hd"><div class="pf-tl"><h1>${escapeHtml(title)}</h1><span>${escapeHtml(count)}</span></div><div class="pf-brand"><img src="assets/logo-shield.png" alt="">RHEAVISION</div></div>` +
+                    `<table class="pf-table"><colgroup>${colHtml.join('')}</colgroup><thead><tr>${headHtml.join('')}</tr></thead><tbody>${body}</tbody></table>` +
+                    `<div class="pf-ft"><span>(주)레아비전 업체관리 시스템</span><span>${pageText}</span></div></div>`;
 
-                const theadHtml = `<tr>${columns.map((col, i) =>
-                    `<th style="width:${colWidths[i]}%;">${escapeHtml(col.label)}</th>`
-                ).join('')}</tr>`;
-
-                const rowHtml = (r) => {
-                    const cells = columns.map(col => {
-                        if (col.key === 'status') {
-                            return `<td style="text-align:center;"><span class="print-badge ${badgeClassOf(r.status)}">${escapeHtml(r.status)}</span></td>`;
-                        }
-                        if (col.key === 'no') {
-                            return `<td style="text-align:center;">${r.no}</td>`;
-                        }
-                        if (col.key === 'placeName') {
-                            return `<td style="text-align:center;"><span class="print-place-badge">${escapeHtml(r.placeName)}</span></td>`;
-                        }
-                        const cellHtml = DEV_KEYS.includes(col.key) ? String(r[col.key]).split(' / ').map(escapeHtml).join('<br>') : escapeHtml(r[col.key]);
-                        if (col.compact) {
-                            return `<td class="print-td-compact">${cellHtml}</td>`;
-                        }
-                        return `<td>${cellHtml}</td>`;
-                    }).join('');
-                    return `<tr>${cells}</tr>`;
-                };
-
-                const bannerHtml = `
-                    <div class="deck-header">
-                        <div class="deck-eyebrow">COMPANY MANAGEMENT REPORT</div>
-                        <div class="deck-title-row">
-                            <div class="deck-title">업체관리 리스트</div>
-                            <span class="deck-group-pill">${escapeHtml(groupLabel)}</span>
-                        </div>
-                        <div class="deck-sub">${pickText} <b>${rows.length}건</b> · (주)레아비전 업체관리 시스템</div>
-                        <div class="deck-header-deco2"></div>
-                    </div>
-                `;
-                const compactBannerHtml = `
-                    <div class="deck-header deck-header-compact">
-                        <div class="deck-title-row">
-                            <div class="deck-title deck-title-sm">업체관리 리스트</div>
-                            <span class="deck-group-pill">${escapeHtml(groupLabel)}</span>
-                        </div>
-                    </div>
-                `;
-
-                const printArea = document.getElementById('printArea');
-
-                printArea.innerHTML = `
-                    ${bannerHtml}
-                    <div class="deck-body">
-                        <table class="print-table" id="pdfMeasureTable">
-                            <thead>${theadHtml}</thead>
-                            <tbody>${rows.map(rowHtml).join('')}</tbody>
-                        </table>
-                    </div>
-                `;
-                await new Promise(resolve => setTimeout(resolve, 50));
-
-                const bannerEl = printArea.querySelector('.deck-header');
-                const measureTable = document.getElementById('pdfMeasureTable');
-                const bannerHeight = bannerEl.offsetHeight;
-                const theadHeight = measureTable.querySelector('thead').offsetHeight;
-                const compactBannerHeight = Math.round(bannerHeight * 0.42);
-                const rowHeights = Array.from(measureTable.querySelectorAll('tbody tr')).map(tr => tr.offsetHeight);
+                // 한 번 그려서 긴 글 자르고 줄 높이를 잰 뒤, 장마다 나눠 담음
+                if (document.fonts) await document.fonts.ready;
+                printArea.innerHTML = page(rows.map(rowHtml).join(''), '');
+                await new Promise(resolve => setTimeout(resolve, 60));
+                if (document.fonts) await document.fonts.ready;
+                pdfClampText(printArea);
+                const head = printArea.querySelector('.pf-table thead');
+                const room = 1061 - 56 - (head.getBoundingClientRect().bottom - printArea.getBoundingClientRect().top);
+                const pages = [[]];
+                let used = 0;
+                printArea.querySelectorAll('.pf-table tbody tr').forEach(tr => {
+                    if (pages[pages.length - 1].length && used + tr.offsetHeight > room) { pages.push([]); used = 0; }
+                    pages[pages.length - 1].push(tr.outerHTML);
+                    used += tr.offsetHeight;
+                });
 
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF('l', 'mm', 'a4');
-                const margin = 6;
-                const footerSpace = 6;
-                const pageWidthFull = pdf.internal.pageSize.getWidth();
-                const pageHeightFull = pdf.internal.pageSize.getHeight();
-                const pageWidthMM = pageWidthFull - margin * 2;
-                const pageHeightMM = pageHeightFull - margin * 2 - footerSpace;
-
-                const captureWidthPx = 1500;
-                const mmPerPx = pageWidthMM / captureWidthPx;
-                const maxContentPx = pageHeightMM / mmPerPx;
-
-                const pageChunks = [];
-                let currentChunk = [];
-                let currentHeight = bannerHeight + theadHeight;
-                let isFirstPage = true;
-
-                rowHeights.forEach((h, idx) => {
-                    if (currentChunk.length > 0 && (currentHeight + h) > maxContentPx) {
-                        pageChunks.push({ rows: currentChunk, withFullBanner: isFirstPage });
-                        isFirstPage = false;
-                        currentChunk = [];
-                        currentHeight = compactBannerHeight + theadHeight;
-                    }
-                    currentChunk.push(idx);
-                    currentHeight += h;
-                });
-                if (currentChunk.length > 0) {
-                    pageChunks.push({ rows: currentChunk, withFullBanner: isFirstPage });
-                }
-                if (pageChunks.length === 0) {
-                    pageChunks.push({ rows: [], withFullBanner: true });
-                }
-
-                for (let p = 0; p < pageChunks.length; p++) {
-                    const chunk = pageChunks[p];
-                    const chunkRowsHtml = chunk.rows.map(idx => rowHtml(rows[idx])).join('');
-
-                    printArea.innerHTML = `
-                        ${chunk.withFullBanner ? bannerHtml : compactBannerHtml}
-                        <div class="deck-body">
-                            <table class="print-table">
-                                <thead>${theadHtml}</thead>
-                                <tbody>${chunkRowsHtml}</tbody>
-                            </table>
-                        </div>
-                    `;
+                for (let p = 0; p < pages.length; p++) {
+                    printArea.innerHTML = page(pages[p].join(''), `${p + 1} / ${pages.length}`);
+                    const img = printArea.querySelector('.pf-brand img');
+                    if (img.decode) await img.decode().catch(() => {});
                     await new Promise(resolve => setTimeout(resolve, 30));
-
-                    const canvas = await html2canvas(printArea, {
-                        scale: 2,
-                        backgroundColor: '#ffffff',
-                        useCORS: true
-                    });
-
-                    const imgData = canvas.toDataURL('image/png');
-                    const imgHeightMM = (canvas.height * pageWidthMM) / canvas.width;
-
+                    const canvas = await html2canvas(printArea.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
                     if (p > 0) pdf.addPage();
-                    pdf.addImage(imgData, 'PNG', margin, margin, pageWidthMM, imgHeightMM, undefined, 'FAST'); // FAST = 무손실 압축 (안 하면 한 장에 20MB 넘음)
+                    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210, undefined, 'FAST'); // FAST = 무손실 압축 (안 하면 한 장에 20MB 넘음)
                 }
-
-                const pageCount = pageChunks.length;
-
-                for (let p = 1; p <= pageCount; p++) {
-                    pdf.setPage(p);
-                    pdf.setDrawColor(225, 227, 232);
-                    pdf.setLineWidth(0.2);
-                    pdf.line(margin, pageHeightFull - 7, pageWidthFull - margin, pageHeightFull - 7);
-                    pdf.setFontSize(8.5);
-                    pdf.setTextColor(150, 156, 166);
-                    pdf.text(`${p} / ${pageCount}`, pageWidthFull - margin, pageHeightFull - 3.2, { align: 'right' });
-                }
-
-                pdf.save(`${sanitizeFileName(groupLabel.replace(/ · /g, '_'))}_${formatDateYMD(new Date())}.pdf`);
-
-                printArea.innerHTML = '';
+                pdf.save(exportFileName(title, 'pdf'));
             } catch (err) {
                 console.error(err);
                 alert('PDF 생성 중 오류가 발생했습니다.');
             } finally {
+                printArea.innerHTML = '';
                 if (btn) { btn.disabled = false; btn.innerHTML = originalBtnHtml; }
             }
         }
@@ -7556,90 +7457,116 @@ function generateUniqueId() {
             rows.forEach(r => (r._contacts || []).forEach((c, i) => list.push(Object.assign({ groupName: r.groupName, placeName: r.placeName, rank: i + 1 }, c))));
             if (!list.length) return;
             const sh = workbook.addWorksheet(CT_SHEET);
-            sh.columns = CT_SHEET_COLS.map(([key, header, width]) => ({ header, key, width }));
-            sh.getRow(1).height = 22;
-            sh.getRow(1).eachCell(cell => {
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB03470' } };
+            xlStart(sh, CT_SHEET_COLS.map(([key, header, width]) => ({ header, key, width })), '담당 연락처', `${list.length}명 · ${xlToday()}`);
+            list.forEach((c, idx) => {
+                const row = sh.addRow(c);
+                xlBodyRow(row, idx, n => (n === 3 ? 'center' : 'left'));
+                if (c.rank === 1) row.getCell(4).font = { bold: true, size: 11, color: { argb: XL_NAVY } };
+                if (idx && c.rank === 1) row.eachCell({ includeEmpty: true }, cell => { cell.border = Object.assign({}, cell.border, { top: { style: 'thin', color: { argb: 'FF9AA3B8' } } }); });
+            });
+        }
+        /* v515: 엑셀 공통 모양 — PDF와 같은 모양. 1줄 = 제목·RHEAVISION, 2줄 = 빈 띠, 3줄 = 칸 이름(네이비), 4줄부터 내용
+           올릴 때는 칸 이름 줄을 알아서 찾음(xlHeaderRow) → 받은 파일을 그대로 고쳐 올릴 수 있음 */
+        const XL_NAVY = 'FF1B2942';
+        const XL_HEAD = 3; // 칸 이름 줄
+        const xlFill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+        function xlStart(sheet, cols, title, sub) {
+            sheet.columns = cols.map(c => ({ key: c.key, width: c.width }));
+            const n = cols.length, brandFrom = Math.max(2, n - 2);
+            const top = sheet.getRow(1);
+            top.height = 34;
+            const t = top.getCell(1);
+            t.value = { richText: [{ text: title, font: { size: 18, bold: true, color: { argb: XL_NAVY } } }, { text: sub ? '    ' + sub : '', font: { size: 10, color: { argb: 'FF6B7385' } } }] };
+            t.alignment = { vertical: 'middle' };
+            if (n >= 3) {
+                if (brandFrom > 2) sheet.mergeCells(1, 1, 1, brandFrom - 1);
+                sheet.mergeCells(1, brandFrom, 1, n);
+                const b = top.getCell(brandFrom);
+                b.value = 'RHEAVISION';
+                b.font = { size: 13, bold: true, color: { argb: XL_NAVY } };
+                b.alignment = { horizontal: 'right', vertical: 'middle' };
+            }
+            sheet.getRow(2).height = 6;
+            const head = sheet.getRow(XL_HEAD);
+            head.height = 26;
+            cols.forEach((c, i) => {
+                const gold = i >= n - Math.max(1, Math.round(n * 0.14)); // 제목 아래 선: 끝부분만 골드
+                top.getCell(i + 1).border = { bottom: { style: 'medium', color: { argb: gold ? 'FFC3A267' : XL_NAVY } } };
+                const cell = head.getCell(i + 1);
+                cell.value = c.header;
+                cell.fill = xlFill(XL_NAVY);
                 cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
                 cell.alignment = { horizontal: 'center', vertical: 'middle' };
             });
-            list.forEach((c, idx) => {
-                const row = sh.addRow(c);
-                row.eachCell({ includeEmpty: true }, (cell, n) => {
-                    cell.alignment = { vertical: 'middle', horizontal: n === 3 ? 'center' : 'left', wrapText: true };
-                    cell.border = { bottom: { style: 'thin', color: { argb: 'FFF1F2F6' } } };
-                    if (c.rank === 1) cell.font = { bold: n === 4 };
-                });
-                if (idx && c.rank === 1) row.eachCell({ includeEmpty: true }, cell => { cell.border = Object.assign({}, cell.border, { top: { style: 'thin', color: { argb: 'FFD5CBC2' } } }); });
-            });
-            sh.views = [{ state: 'frozen', ySplit: 1 }];
+            sheet.views = [{ state: 'frozen', ySplit: XL_HEAD, showGridLines: false }];
+            sheet.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: `1:${XL_HEAD}`,
+                margins: { left: 0.25, right: 0.25, top: 0.35, bottom: 0.5, header: 0.2, footer: 0.25 } };
+            sheet.headerFooter = { oddFooter: '&L(주)레아비전 업체관리 시스템&R&P / &N' };
         }
+        // 내용 한 줄: 줄무늬 + 옅은 구분선
+        function xlBodyRow(row, idx, align) {
+            row.eachCell({ includeEmpty: true }, (cell, n) => {
+                cell.alignment = { vertical: 'middle', horizontal: (align && align(n)) || 'left', wrapText: true, indent: (align && align(n)) === 'center' ? 0 : 1 };
+                cell.font = { size: 10.5, color: { argb: 'FF222B3A' } };
+                cell.border = { bottom: { style: 'thin', color: { argb: 'FFDDE0E7' } } };
+                if (idx % 2 === 1) cell.fill = xlFill('FFF5F6F9');
+            });
+        }
+        // 올리기: 칸 이름 줄 찾기 (앞 10줄 안에서 names 중 하나가 있는 줄 · 없으면 첫 줄)
+        function xlHeaderRow(ws, names) {
+            const rg = XLSX.utils.decode_range(ws['!ref']);
+            for (let r = rg.s.r; r <= Math.min(rg.e.r, rg.s.r + 9); r++) {
+                for (let c = rg.s.c; c <= rg.e.c; c++) {
+                    const cell = ws[XLSX.utils.encode_cell({ r, c })];
+                    if (cell && names.includes(String(cell.v).trim())) return r;
+                }
+            }
+            return rg.s.r;
+        }
+        function xlSheetName(name, used) {
+            const base = String(name).replace(/[\\/?*\[\]:]/g, '').trim().slice(0, 28) || 'Sheet';
+            let out = base, n = 2;
+            while (used.has(out)) out = `${base}${n++}`;
+            used.add(out);
+            return out;
+        }
+        const xlToday = () => formatDateYMD(new Date());
+        function addCompanySheet(workbook, sheetName, columns, rows, title) {
+            const sheet = workbook.addWorksheet(sheetName);
+            xlStart(sheet, columns.map(col => ({ header: col.label, key: col.key, width: col.width })), title, `${rows.length}곳 · ${xlToday()}`);
+            rows.forEach((r, idx) => {
+                const row = sheet.addRow(r);
+                xlBodyRow(row, idx, n => columns[n - 1] && columns[n - 1].align);
+                columns.forEach((col, i) => {
+                    const cell = row.getCell(i + 1);
+                    if (col.key === 'placeName') cell.font = { bold: true, size: 11, color: { argb: XL_NAVY } };
+                    if (col.key === 'no') cell.font = { size: 10, color: { argb: 'FF8A92A3' } };
+                    if (col.key === 'status') {
+                        cell.font = r.status === '요청' ? { bold: true, size: 10.5, color: { argb: 'FFA8432F' } } : { size: 10, color: { argb: 'FF8A92A3' } };
+                        if (r.status === '요청') cell.fill = xlFill('FFFBE9E5');
+                    }
+                });
+            });
+            sheet.autoFilter = { from: { row: XL_HEAD, column: 1 }, to: { row: XL_HEAD + rows.length, column: columns.length } };
+            return sheet;
+        }
+        async function xlSave(workbook, fileName) {
+            const buffer = await workbook.xlsx.writeBuffer();
+            saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+        }
+
         async function exportSelectedToExcel(visible) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const rows = getSelectedItemsForExport(visible);
             if (!rows) return;
-
-            const pickText = visible ? '보이는업체' : '선택업체';
             const columns = getVisibleExportColumns();
-            const groupLabel = exportViewLabel();
+            const title = await askExportTitle('업체 리스트');
+            if (title === null) return;
 
             const workbook = new ExcelJS.Workbook();
-            const sheet = workbook.addWorksheet(`${groupLabel} ${pickText}`.replace(/[\\/?*\[\]:]/g, '').slice(0, 31));
-
-            sheet.columns = columns.map(col => ({ header: col.label, key: col.key, width: col.width }));
-
-            const headerRow = sheet.getRow(1);
-            headerRow.height = 22;
-            headerRow.eachCell(cell => {
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2F3640' } };
-                cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
-                cell.alignment = { horizontal: 'center', vertical: 'middle' };
-                cell.border = {
-                    top: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    bottom: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    left: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    right: { style: 'thin', color: { argb: 'FFDCDDE1' } }
-                };
-            });
-
-            const statusColor = {
-                '정상':     { fill: 'FFD4EFDF', font: 'FF1E8449' },
-                '요청':     { fill: 'FFFADBD8', font: 'FFC0392B' },
-                '종료':     { fill: 'FFE5E8E8', font: 'FF2C3E50' }
-            };
-            const hasStatusCol = columns.some(col => col.key === 'status');
-
-            rows.forEach((r, idx) => {
-                const row = sheet.addRow(r);
-                row.eachCell((cell, colNumber) => {
-                    const colDef = columns[colNumber - 1];
-                    cell.alignment = { vertical: 'middle', horizontal: (colDef && colDef.align) || 'left', wrapText: true };
-                    cell.border = {
-                        top: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                        bottom: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                        left: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                        right: { style: 'thin', color: { argb: 'FFF1F2F6' } }
-                    };
-                    if (idx % 2 === 1) {
-                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F9FA' } };
-                    }
-                });
-
-                if (hasStatusCol) {
-                    const statusCell = row.getCell('status');
-                    const color = statusColor[r.status] || statusColor['정상'];
-                    statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color.fill } };
-                    statusCell.font = { color: { argb: color.font }, bold: true };
-                    statusCell.alignment = { vertical: 'middle', horizontal: 'center' };
-                }
-            });
-
-            sheet.views = [{ state: 'frozen', ySplit: 1 }];
+            addCompanySheet(workbook, xlSheetName(title, new Set([CT_SHEET])), columns, rows, title);
             addContactsSheet(workbook, rows);
-
-            const buffer = await workbook.xlsx.writeBuffer();
-            const blob = new Blob([buffer], { type: 'application/octet-stream' });
-            saveAs(blob, `${sanitizeFileName(groupLabel.replace(/ · /g, '_'))}_${formatDateYMD(new Date())}.xlsx`);
+            await xlSave(workbook, exportFileName(title, 'xlsx'));
         }
 
         async function exportAllGroupsToExcel() {
@@ -7649,86 +7576,24 @@ function generateUniqueId() {
                 alert('다운로드할 데이터가 없습니다.');
                 return;
             }
-
             const columns = getVisibleExportColumns();
+            const title = await askExportTitle('업체 리스트');
+            if (title === null) return;
+
             const workbook = new ExcelJS.Workbook();
-
-            const statusColor = {
-                '정상':     { fill: 'FFD4EFDF', font: 'FF1E8449' },
-                '요청':     { fill: 'FFFADBD8', font: 'FFC0392B' },
-                '종료':     { fill: 'FFE5E8E8', font: 'FF2C3E50' }
-            };
-            const hasStatusCol = columns.some(col => col.key === 'status');
-            const usedSheetNames = new Set([CT_SHEET]);
+            const used = new Set([CT_SHEET]);
             const ctRows = [];
-
             // 그룹별 시트 (v313: 판매·임대 상관없이 그룹대로)
-            const sheetsPlan = groupOrder
-                .map(gk => ({ name: groupNames[gk] || gk, items: (allGroupsData[gk] || []) }))
-                .filter(sp => sp.items.length > 0);
-
-            sheetsPlan.forEach(sp => {
-                const rows = mapItemsForExport(sp.items);
+            groupOrder.forEach(gk => {
+                const items = allGroupsData[gk] || [];
+                if (!items.length) return;
+                const rows = mapItemsForExport(items);
                 ctRows.push(...rows);
-
-                const baseName = sanitizeFileName(sp.name).replace(/[\[\]]/g, '').slice(0, 28) || 'Sheet';
-                let finalName = baseName;
-                let suffix = 2;
-                while (usedSheetNames.has(finalName)) {
-                    finalName = `${baseName}${suffix++}`.slice(0, 31);
-                }
-                usedSheetNames.add(finalName);
-
-                const sheet = workbook.addWorksheet(finalName);
-                sheet.columns = columns.map(col => ({ header: col.label, key: col.key, width: col.width }));
-
-                const headerRow = sheet.getRow(1);
-                headerRow.height = 22;
-                headerRow.eachCell(cell => {
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2F3640' } };
-                    cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
-                    cell.alignment = { horizontal: 'center', vertical: 'middle' };
-                    cell.border = {
-                        top: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                        bottom: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                        left: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                        right: { style: 'thin', color: { argb: 'FFDCDDE1' } }
-                    };
-                });
-
-                rows.forEach((r, idx) => {
-                    const row = sheet.addRow(r);
-                    row.eachCell((cell, colNumber) => {
-                        const colDef = columns[colNumber - 1];
-                        cell.alignment = { vertical: 'middle', horizontal: (colDef && colDef.align) || 'left', wrapText: true };
-                        cell.border = {
-                            top: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                            bottom: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                            left: { style: 'thin', color: { argb: 'FFF1F2F6' } },
-                            right: { style: 'thin', color: { argb: 'FFF1F2F6' } }
-                        };
-                        if (idx % 2 === 1) {
-                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F9FA' } };
-                        }
-                    });
-
-                    if (hasStatusCol) {
-                        const statusCell = row.getCell('status');
-                        const color = statusColor[r.status] || statusColor['정상'];
-                        statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color.fill } };
-                        statusCell.font = { color: { argb: color.font }, bold: true };
-                        statusCell.alignment = { vertical: 'middle', horizontal: 'center' };
-                    }
-                });
-
-                sheet.views = [{ state: 'frozen', ySplit: 1 }];
+                const name = groupNames[gk] || gk;
+                addCompanySheet(workbook, xlSheetName(name, used), columns, rows, `${title} · ${name}`);
             });
             addContactsSheet(workbook, ctRows);
-
-            const buffer = await workbook.xlsx.writeBuffer();
-            const blob = new Blob([buffer], { type: 'application/octet-stream' });
-            const dateStr = formatDateYMD(new Date());
-            saveAs(blob, `업체관리_전체_${dateStr}.xlsx`);
+            await xlSave(workbook, exportFileName(title, 'xlsx'));
         }
 
         /* ===================== ⑳ 엑셀 업로드(대량등록) / 등록양식 템플릿 다운로드 ===================== */
@@ -7814,7 +7679,7 @@ function generateUniqueId() {
         }
 
         /* 16차-9: 엑셀 읽기 공통 — 대량 등록·대량 수정 둘 다 이걸로 읽음
-           - 1번 줄(머리줄) 칸 이름으로 읽음 (순서 무관)  - 시트 전부  - 줄마다 실제 엑셀 줄번호·열 글자 기억 (날짜 오류를 "C5"로 알려주려고)
+           - 칸 이름 줄('장소명'이 있는 줄)의 이름으로 읽음 (순서 무관)  - 시트 전부  - 줄마다 실제 엑셀 줄번호·열 글자 기억 (날짜 오류를 "C5"로 알려주려고)
            - 여러 줄 합치기: ① 장소명 빈 줄 → 바로 위 업체 기기 추가  ② 장소명이 완전히 같은 줄 → 한 업체 */
         const XL_LIST_MAX = 10;
         function xlListLines(arr) {
@@ -7830,7 +7695,7 @@ function generateUniqueId() {
                 if (!ws || !ws['!ref']) return;
                 if (nm.trim() === CT_SHEET) {
                     const cv = (v) => { const t = (v === undefined || v === null) ? '' : String(v).trim(); return t === '-' ? '' : t; };
-                    XLSX.utils.sheet_to_json(ws, { raw: false }).forEach((row, n) => {
+                    XLSX.utils.sheet_to_json(ws, { raw: false, range: xlHeaderRow(ws, ['장소명']) }).forEach((row, n) => {
                         const pl = xlNorm(cv(row['장소명']));
                         const c = cleanContacts([{ name: cv(row['이름']), title: cv(row['직책']), tel: cv(row['연락처']), tel2: cv(row['연락처2']), email: cv(row['이메일']), memo: cv(row['참고']) }])[0];
                         if (!pl || !c) return;
@@ -7840,12 +7705,13 @@ function generateUniqueId() {
                     return;
                 }
                 const rg = XLSX.utils.decode_range(ws['!ref']);
+                const hr = xlHeaderRow(ws, [getLabel('placeName'), '장소명', 'placeName']);
                 const colOf = {};
                 for (let c = rg.s.c; c <= rg.e.c; c++) {
-                    const cell = ws[XLSX.utils.encode_cell({ r: rg.s.r, c })];
+                    const cell = ws[XLSX.utils.encode_cell({ r: hr, c })];
                     if (cell && cell.v !== undefined && cell.v !== null) colOf[String(cell.v).trim()] = XLSX.utils.encode_col(c);
                 }
-                XLSX.utils.sheet_to_json(ws, { raw: true }).forEach(row => jsonData.push({ row, sheet: nm, rowNum: (row.__rowNum__ || 0) + 1, colOf }));
+                XLSX.utils.sheet_to_json(ws, { raw: true, range: hr }).forEach(row => jsonData.push({ row, sheet: nm, rowNum: (row.__rowNum__ || 0) + 1, colOf }));
             });
             const DATE_HEADERS = {
                 deviceOption: [getLabel('deviceOption'), DEFAULT_FIELD_LABELS.deviceOption, 'deviceOption', ...(LEGACY_HEADER_ALIASES.deviceOption || [])],
@@ -8153,21 +8019,7 @@ function generateUniqueId() {
             const workbook = new ExcelJS.Workbook();
             const sheet = workbook.addWorksheet('업체등록양식');
 
-            sheet.columns = columns.map(col => ({ header: col.header, key: col.key, width: col.width }));
-
-            const headerRow = sheet.getRow(1);
-            headerRow.height = 22;
-            headerRow.eachCell(cell => {
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2F3640' } };
-                cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
-                cell.alignment = { horizontal: 'center', vertical: 'middle' };
-                cell.border = {
-                    top: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    bottom: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    left: { style: 'thin', color: { argb: 'FFDCDDE1' } },
-                    right: { style: 'thin', color: { argb: 'FFDCDDE1' } }
-                };
-            });
+            xlStart(sheet, columns, '업체 등록 양식', '회색 예시 줄은 지우지 않아도 건너뛰어요');
 
             const exampleData = {};
             columns.forEach(col => { exampleData[col.key] = col.example; });
@@ -8184,10 +8036,9 @@ function generateUniqueId() {
                 };
             });
 
-            sheet.views = [{ state: 'frozen', ySplit: 1 }];
             addContactsSheet(workbook, [{ groupName: '', placeName: TEMPLATE_EXAMPLE_PLACE, _contacts: [{ name: '홍길동', title: '주무관', tel: '010-1234-5678', email: 'test@korea.kr', memo: '정보통신과' }, { name: '김복지', title: '사회복지사', tel: '02-123-4567', email: '', memo: '현장담당' }] }]); // v316: 여러 명 쓰는 시트 (예시 줄은 건너뜀)
             const ctSh = workbook.getWorksheet(CT_SHEET);
-            if (ctSh) ctSh.eachRow((row, n) => { if (n > 1) row.eachCell({ includeEmpty: true }, c => { c.font = { italic: true, color: { argb: 'FF9AA0AC' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } }; }); });
+            if (ctSh) ctSh.eachRow((row, n) => { if (n > XL_HEAD) row.eachCell({ includeEmpty: true }, c => { c.font = { italic: true, color: { argb: 'FF9AA0AC' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } }; }); });
 
             // 16차: 작성 방법 시트 (업로드는 첫 시트만 읽으니 여기 적힌 내용은 등록 안 됨)
             const guide = workbook.addWorksheet('작성방법');
@@ -8211,14 +8062,14 @@ function generateUniqueId() {
                 ['임대', '임대 시작일 = 그 기기 설치날짜. 임대기간 = 1개월·2년·1주일·15일·무기한. 임대종료일을 비우면 설치날짜+기간으로 자동 계산 (무기한은 끝나는 날 없음).'],
                 ['상태', '정상 / 요청 / 종료 중 하나. 비우면 정상.'],
                 ['대량 수정', '데이터 → 엑셀 대량 수정: 장소명이 완전히 같은 기존 업체를 찾아 엑셀에 적힌 칸만 고쳐요. 빈칸은 안 건드림.'],
-                ['', '고칠 칸만 남겨도 돼요 (예: 장소명 + 연락처). 1번 줄 칸 이름으로 읽어서 칸 순서는 상관없어요.'],
+                ['', '고칠 칸만 남겨도 돼요 (예: 장소명 + 연락처). 네이비 칸 이름 줄로 읽어서 칸 순서는 상관없어요.'],
                 ['', '그룹은 안 바뀌고, 구분은 적힌 기기만 바뀌어요. 이력은 기존 이력에 새로 추가되고, 메모는 적힌 내용으로 바뀌어요. 바뀔 내용을 먼저 보여주고 확인 후 저장해요.'],
                 ['다시 올리기', '이 시스템에서 받은 엑셀(체크/보이는 업체/전체)도 이 양식처럼 그대로 다시 올릴 수 있어요. "-"는 빈칸으로 처리돼요.']
             ].forEach((r, i) => {
                 const row = guide.addRow(r);
-                row.getCell(1).font = { bold: true, color: { argb: i === 0 ? 'FFFFFFFF' : 'FF2F3640' } };
+                row.getCell(1).font = { bold: true, color: { argb: i === 0 ? 'FFFFFFFF' : XL_NAVY } };
                 row.getCell(2).alignment = { wrapText: true, vertical: 'middle' };
-                if (i === 0) row.eachCell({ includeEmpty: true }, c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2F3640' } }; });
+                if (i === 0) row.eachCell({ includeEmpty: true }, c => { c.fill = xlFill(XL_NAVY); });
             });
 
             const buffer = await workbook.xlsx.writeBuffer();
