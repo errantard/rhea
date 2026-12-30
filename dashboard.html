@@ -871,11 +871,13 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pf-tl span { font-size: 16px; color: #6b7385; }
         .pf-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: 2px; color: #1B2942; padding-bottom: 6px; }
         .pf-brand img { height: 38px; }
-        .pf-table { table-layout: fixed; width: 1448px; margin-top: 8px; border-collapse: separate; border-spacing: 0; }
+        .pf-tw { position: relative; margin-top: 8px; } .pf-hbg { position: absolute; left: 0; top: 0; width: 1448px; border-radius: 8px; background: #1B2942; } /* 칸 사이 실틈이 세로선처럼 보이지 않게 */
+        .pf-table { position: relative; table-layout: fixed; width: 1448px; border-collapse: separate; border-spacing: 0; }
         .pf-table th { background: #1B2942; color: #fff; font-size: .9em; font-weight: 700; text-align: left; padding: .75em .55em; white-space: nowrap; }
         .pf-table th:first-child { border-radius: 8px 0 0 8px; } .pf-table th:last-child { border-radius: 0 8px 8px 0; }
+        .pf-table th, .pf-table td { border-width: 0; } /* 화면 표의 세로선이 묻어오지 않게 */
         .pf-table th.c, .pf-table td.c { text-align: center; }
-        .pf-table td { padding: .42em .55em; border-bottom: 1px solid #dde0e7; vertical-align: middle; height: 3.4em; line-height: 1.38; white-space: normal; }
+        .pf-table td { padding: .42em .55em; border-bottom: 1px solid #dde0e7 !important; vertical-align: middle; height: 3.4em; line-height: 1.38; white-space: normal; }
         .pf-table tr.odd td { background: #f5f6f9; }
         .pf-table td.ct { padding: .3em 0; }
         .pf-no { color: #8a92a3; }
@@ -7405,9 +7407,10 @@ function generateUniqueId() {
                 });
                 const rowHtml = (r, n) => `<tr${n % 2 ? ' class="odd"' : ''}>` + cols.map(c => c.ct ? `<td class="ct" colspan="${c.parts.length}">${c.cell(r, k)}</td>` : `<td${c.c ? ' class="c"' : ''}>${c.cell(r, k)}</td>`).join('') + '</tr>';
                 const count = `${visible ? viewLabel : '선택'} ${rows.length}곳 · ${formatDateYMD(new Date())}`;
+                let headH = 0; // 머리줄 뒤 네이비 바탕 높이 (첫 그리기에서 잼)
                 const page = (body, pageText) => `<div class="pf-page" style="--fs:${(13.5 * k).toFixed(2)}px">` +
                     `<div class="pf-hd"><div class="pf-tl"><h1>${escapeHtml(title)}</h1><span>${escapeHtml(count)}</span></div><div class="pf-brand"><img src="assets/logo-shield.png" alt="">RHEAVISION</div></div>` +
-                    `<table class="pf-table"><colgroup>${colHtml.join('')}</colgroup><thead><tr>${headHtml.join('')}</tr></thead><tbody>${body}</tbody></table>` +
+                    `<div class="pf-tw"><i class="pf-hbg" style="height:${headH}px"></i><table class="pf-table"><colgroup>${colHtml.join('')}</colgroup><thead><tr>${headHtml.join('')}</tr></thead><tbody>${body}</tbody></table></div>` +
                     `<div class="pf-ft"><span>(주)레아비전 업체관리 시스템</span><span>${pageText}</span></div></div>`;
 
                 // 한 번 그려서 긴 글 자르고 줄 높이를 잰 뒤, 장마다 나눠 담음
@@ -7417,6 +7420,7 @@ function generateUniqueId() {
                 if (document.fonts) await document.fonts.ready;
                 pdfClampText(printArea);
                 const head = printArea.querySelector('.pf-table thead');
+                headH = head.getBoundingClientRect().height;
                 const room = 1061 - 56 - (head.getBoundingClientRect().bottom - printArea.getBoundingClientRect().top);
                 const pages = [[]];
                 let used = 0;
