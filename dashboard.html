@@ -1473,6 +1473,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             body.pt-open .pt-sheet { left: auto; top: 0; right: 0; bottom: 0; width: 460px; height: 100vh; border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px rgba(0,0,0,.3); animation: ptRight .25s cubic-bezier(.2,.8,.3,1); }
             @keyframes ptRight { from { transform: translateX(40px); opacity: .4; } }
             body.pt-open { overflow: auto; }
+            body.pt-open .pt-dim { top: 64px; }   /* 머리줄은 안 가림 → 메뉴 밑줄이 마우스를 따라오고 바로 눌러 옮겨 감 */
             .pt-grab { display: none; }
             .pt-head { padding: 16px 16px 12px; }
             .pt-sheet .mc-card { background: #FFFDF7; border: 1px solid #E3D8BE; border-radius: 12px; padding: 12px 13px 11px; box-shadow: 0 1px 3px rgba(60,40,10,.06); }
@@ -2328,7 +2329,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 }
 </style>
 <link rel="stylesheet" href="assets/rhea-head.css?v=499">
-<script src="assets/rhea-ul.js?v=2" defer></script>
+<script src="assets/rhea-ul.js?v=3" defer></script>
 <style id="v491-mobile">
 #detailModal .m-er { display: none; }
 /* ===================== v491 폰 (≤880px) — 폰 화면 모양은 여기 한 곳에서 =====================
@@ -4060,6 +4061,7 @@ function showSyncStatus(msg, isError) {
         function toggleAsFilter() {
             const panel = document.getElementById('asPanel');
             if (panel && panel.classList.contains('is-empty') && !asOnly) return;
+            if (document.body.classList.contains('pt-open')) { closePartners(); if (asOnly) return; }   // 거래처를 연 채 머리줄 AS를 누르면 수첩부터 닫음
             asOnly = !asOnly;
             if (asOnly) { currentDivision = 'all'; currentGroup = ALL_GROUP_KEY; leaseStage = null; newOnly = false; endedOnly = false; routerOnly = false; }
             renderTable();
