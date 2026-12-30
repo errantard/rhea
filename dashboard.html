@@ -1862,6 +1862,11 @@ body.v-detail-open #hfGroupBox{max-width:var(--v-pw)}
 #hfArchiveBox .v-ar svg{width:16px; height:16px}
 #hfArchiveBox .v-ar em{font-size:12px; font-style:normal; font-weight:700; line-height:1; color:var(--c-navy)}
 #hfArchiveBox .v-ar.warn em{color:var(--c-as)}
+/* v518: PC에서 켜진 칩(임대 여정·보관소)은 네이비로 꽉 채워 확실히 보이게 */
+@media (min-width: 881px){
+  #hfStageBox .v-gp.on, #hfArchiveBox .v-ar.active{border-color:var(--c-navy); background:var(--c-navy); color:#fff}
+  #hfStageBox .v-gp.on .v-jt, #hfStageBox .v-gp.on .v-jt b, #hfStageBox .v-gp.on em, #hfArchiveBox .v-ar.active em, #hfArchiveBox .v-ar.active svg{color:#fff}
+}
 
 /* ── 업체 카드: 검색줄 ── */
 .filter-box{gap:8px !important; margin:0 20px !important; padding:12px 14px !important; background:var(--c-card) !important; border:1px solid var(--c-line) !important; border-bottom:0 !important; border-radius:0 14px 0 0 !important; box-shadow:none !important}
