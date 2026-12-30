@@ -157,6 +157,14 @@
         plus: '<path d="M12 5v14M5 12h14"/>',
         pin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
     };
+    // 폰 머리줄 오른쪽: 업체관리 폰과 같은 AS · 일정 · 거래처 · 사용자
+    function thNav(asN) {
+        const nav = (href, label, d, extra = '') => `<a class="th-nav" href="${href}">${svg(d)}<span>${label}</span>${extra}</a>`;
+        return `<nav class="th-navs">${nav(DASH + '#as', 'AS', '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/>', asN ? `<i>${asN}</i>` : '')}
+            ${nav('../schedule/', '일정', '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>')}
+            ${nav(DASH + '#partners', '거래처', '<rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="9.5" r="2.2"/><path d="M7.5 16.5c.6-2 2-3 3.5-3s2.9 1 3.5 3M18 7h2M18 12h2M18 17h2"/>')}
+            <a class="th-me" href="${DASH}#armory" aria-label="내 정보 · 무기고">${window.RheaRPG ? RheaRPG.badgeIcon() : ''}</a></nav>`;
+    }
     function frame(inner) {
         const asN = [...comps.values()].filter(c => c.status === '요청').length;
         return `<div class="v-top">
@@ -170,16 +178,16 @@
             <div class="v-fill"></div>
             <a class="v-ri" href="${DASH}" title="설정 (업체관리에서)">${svg(IC.gear)}</a>
         </nav>
-        <header class="v-head">
+        ${PHONE.matches ? `<header class="th-top"><a class="mh-brand" href="${DASH}" aria-label="메뉴"><img src="../assets/logo-shield.png?v=491" alt=""><span><small>RHEAVISION</small><strong>출장비</strong></span></a>${thNav(asN)}</header>` : `<header class="v-head">
             <a class="v-brand" href="${DASH}" title="업체관리로"><span class="v-emb"><img class="v-logo" src="../assets/logo-shield.png?v=491" alt=""><span class="v-sheen"></span></span><span class="v-wm"><b>RHEAVISION</b><i>COMMAND LEDGER</i></span></a>
-            <a class="v-np" href="${DASH}"><span class="v-pi"><svg class="ic ic-building" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-f" d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14H4zm11-9h3a2 2 0 0 1 2 2v7h-5v-9z"/><path d="M3 20h18M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14M15 11h3a2 2 0 0 1 2 2v7"/><path d="M8 8h2M8 12h2M8 16h2M17 15h1"/></svg></span><img class="v-pim" src="../assets/hd-office.png?v=390" alt="" width="28" height="28"><span class="v-lb">업체관리</span></a>
-            <a class="v-np" href="../schedule/"><span class="v-pi"><svg class="ic ic-calendar" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="3" y="5" width="18" height="16" rx="2.5"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18"/><path class="rings" d="M8 3v4M16 3v4"/><circle cx="15" cy="15" r="1.4"/></svg></span><img class="v-pim" src="../schedule/hd.png?v=390" alt="" width="28" height="28"><span class="v-lb">일정관리</span></a>
-            <a class="v-np" href="${DASH}#partners"><span class="v-pi"><svg class="ic ic-directory" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="4" y="3" width="14" height="18" rx="2"/><rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="9.5" r="2.2"/><path d="M7.5 16.5c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M18 7h2M18 12h2M18 17h2"/></svg></span><img class="v-pim" src="../assets/hd-partner.png?v=390" alt="" width="28" height="28"><span class="v-lb">거래처</span></a>
-            <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><span class="v-pi"><svg class="ic ic-wrench" viewBox="0 0 24 24" aria-hidden="true"><g class="body"><path class="ic-f" d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/></g></svg></span><img class="v-pim" src="../assets/hd-as.png" alt="" width="28" height="28"><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
+            <a class="v-np" href="${DASH}"><span class="v-pi"><svg class="ic ic-building" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-f" d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14H4zm11-9h3a2 2 0 0 1 2 2v7h-5v-9z"/><path d="M3 20h18M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14M15 11h3a2 2 0 0 1 2 2v7"/><path d="M8 8h2M8 12h2M8 16h2M17 15h1"/></svg></span><span class="v-lb">업체관리</span></a>
+            <a class="v-np" href="../schedule/"><span class="v-pi"><svg class="ic ic-calendar" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="3" y="5" width="18" height="16" rx="2.5"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18"/><path class="rings" d="M8 3v4M16 3v4"/><circle cx="15" cy="15" r="1.4"/></svg></span><span class="v-lb">일정관리</span></a>
+            <a class="v-np" href="${DASH}#partners"><span class="v-pi"><svg class="ic ic-directory" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-f" x="4" y="3" width="14" height="18" rx="2"/><rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="9.5" r="2.2"/><path d="M7.5 16.5c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M18 7h2M18 12h2M18 17h2"/></svg></span><span class="v-lb">거래처</span></a>
+            <a class="v-np as${asN ? '' : ' is-empty'}" href="${DASH}" title="AS 요청 업체 (업체관리에서 모아보기)"><span class="v-pi"><svg class="ic ic-wrench" viewBox="0 0 24 24" aria-hidden="true"><g class="body"><path class="ic-f" d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.6-2.6z"/></g></svg></span><span class="v-lb">AS 요청</span>${asN ? `<span class="v-bdg">${asN}</span>` : ''}</a>
             <div class="v-sp"></div>
             <span class="sc-sync" id="scSync">☁ 저장됨</span>
             ${RheaTools.html(DASH)}
-        </header>
+        </header>`}
         ${inner}
         </div>`;
     }
@@ -221,18 +229,18 @@
 
     // 폰: 짙은 띠 + 세로로 쌓기
     function bandHtml(v) {
-        return `<section class="v-band">
-            <div class="v-tab"><img src="../assets/band-compass.png" alt=""><i>Travel Allowance</i><b>지방 출장비 정산</b></div>
-            <div class="v-bin">
-                <div class="sc-wk"><button class="nb" data-a="mo" data-n="-1">◀</button><b>${monthName()}</b><button class="nb" data-a="mo" data-n="1">▶</button></div>
-                <span class="tp-chip">매월 말일 보고 · 익월 15일 수령</span>
-                <div class="sc-sp"></div>
-                <div class="tp-kpi"><small>청구 출장일</small><b>${v.inc.length}<u>일</u></b></div>
-                <div class="tp-kpi"><small>권역별</small><b style="font-size:15px"><span class="g">1권역 ${v.n1}</span> / <span class="r">2권역 ${v.n2}</span></b></div>
-                <div class="tp-kpi gold"><small>이달 총 청구 금액</small><b>${fmt(v.total)}<u>원</u></b></div>
-                <button class="nb" data-a="reload" title="일정관리에서 다시 불러오기">↻ 일정 불러오기</button>
-                <button class="nb gold" data-a="rep">A4 보고서 출력</button>
-                <button class="nb" data-a="mmap">${$('#tpApp').classList.contains('mmap') ? '지도 닫기' : '기준 지도 보기'}</button>
+        const nb = (n, k, tip) => `<button class="th-arr" data-a="mo" data-n="${n}" aria-label="${tip}">${k}</button>`;
+        return `<div class="th-band">${nb(-1, '‹', '지난달')}<div class="th-mo"><b>${monthName()}</b><small>매월 말일 보고 · 익월 15일 수령</small></div>${nb(1, '›', '다음 달')}</div>
+        <section class="th-sum">
+            <div class="th-kpi">
+                <div><small>출장일</small><b>${v.inc.length}<u>일</u></b></div>
+                <div><small>1권역 · 2권역</small><b>${v.n1}<u>·</u>${v.n2}</b></div>
+                <div class="tot"><small>이달 청구 금액</small><b>${fmt(v.total)}<u>원</u></b></div>
+            </div>
+            <div class="th-act">
+                <button data-a="reload" title="일정관리에서 다시 불러오기">↻ 일정 불러오기</button>
+                <button class="main" data-a="rep">A4 보고서</button>
+                <button data-a="mmap">${$('#tpApp').classList.contains('mmap') ? '지도 닫기' : '기준 지도'}</button>
             </div>
         </section>`;
     }
