@@ -1575,7 +1575,9 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .pt-sheet .mc-ab svg { width: 15px; height: 15px; flex-shrink: 0; }
             .pt-sheet .mc-ab .mc-nmap { width: 18px; height: 18px; display: block; flex-shrink: 0; }
             .pt-sheet .mc-ab.call { background: #1B2942; border-color: #1B2942; color: #fff; }
-            .pt-sheet .mc-ab.off { color: #B5AE9C; background: #FAF7EF; pointer-events: none; }
+            .pt-sheet .mc-ab.call svg.ic-tel { width: 17px; height: 17px; }
+            .pt-sheet .mc-ab.call svg.ic-tel rect { display: none; }   /* 네이비 단추엔 아이콘 배경 없이 흰 수화기만 */
+            .pt-sheet .mc-ab.off { color: #B5AE9C; background: #FAF7EF; border-color: #d9dbe0; pointer-events: none; }
             .pt-sheet .mc-call-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         }
         /* v294: 구분 = 자유 글자 → 이름 바로 아래 작은 글자 (예: 카드리더기) · 상세주소 = 주소 뒤 · 로 (내비엔 안 씀) */
