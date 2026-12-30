@@ -4239,7 +4239,10 @@ function showSyncStatus(msg, isError) {
             const el = document.getElementById('dlTarget');
             if (!el) return;
             const n = checkedForExport().length;
-            el.textContent = n ? `체크 ${n}곳` : `보이는 ${lastRenderedItems.length}곳`;
+            // 아무 조건 없이 전부일 땐 '전체' (종료 업체는 원래 빠짐)
+            const total = getAllGroupsFlatData().filter(i => !isEndedItem(i)).length;
+            const whole = !endedOnly && (n || lastRenderedItems.length) === total;
+            el.textContent = `${whole ? '전체' : n ? '체크' : '보이는'} ${n || lastRenderedItems.length}곳`;
         }
         document.getElementById('dlWrap').addEventListener('mouseenter', syncExportTarget);
         function exportCompanies(kind) {
