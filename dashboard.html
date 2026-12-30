@@ -1629,6 +1629,14 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-qdd{position:relative;display:inline-flex !important;margin:0 !important;padding:0 !important;border:0 !important;background:none !important}
 .v-qpop{display:none;position:absolute;top:44px;left:0;width:190px;background:#fff;border:1px solid #ddd8c9;border-radius:12px;box-shadow:0 10px 28px rgba(40,40,60,.22);padding:8px;z-index:60}
 .v-qpop.open{display:block}
+.v-qpop{max-height:calc(100vh - 220px);overflow-y:auto}
+.v-qmore{margin-left:auto;width:28px;height:28px;flex:0 0 28px;border:0;border-radius:7px;background:none;color:#6f747e;font-size:13px;cursor:var(--cur-hand, pointer)}
+.v-qmore:hover{background:#ece7d6}
+.v-qsubs{display:none;margin:0 0 2px 16px;padding-left:8px;border-left:1px solid #e3dfd2}
+.v-qsubs.open{display:block}
+.v-qsubs .v-qpi{height:30px}
+.v-qpop input[type=checkbox]:indeterminate{background:var(--c-navy) !important;border-color:var(--c-navy) !important}
+.v-qpop input[type=checkbox]:indeterminate::after{content:"" !important;display:block !important;position:static !important;width:9px;height:2px;background:#fff !important;border:0 !important;transform:none}
 .v-qph{font:700 11.5px/1;color:#6f747e;padding:4px 8px 8px}
 .v-qpi{display:flex !important;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:8px;font:600 13.5px;color:#33343a !important;cursor:var(--cur-hand, pointer);margin:0 !important}
 .v-qpi:hover{background:#f8f4e8}
@@ -2698,13 +2706,19 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
             <div class="dl-wrap desktop-only-action" id="dlWrap">
                 <button type="button" class="v-np" onclick="toggleDownloadMenu(event)" title="데이터 · 내려받기 / 올리기 / 백업"><span class="v-pi"><svg class="ic ic-data" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="top" cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span class="v-lb">데이터</span></button>
                     <div class="dl-menu" id="dlMenu">
-                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>내려받기</div>
+                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>파일로 저장</div>
                         <div class="dl-row"><span class="dl-lbl">지금 보이는 업체 <b id="dlVisibleCount">0</b>건</span>
                             <span class="dl-pills"><button type="button" onclick="exportVisible('excel')" title="엑셀 (서식 포함)">엑셀</button><button type="button" onclick="exportVisible('pdf')" title="PDF (디자인 그대로)">PDF</button></span></div>
                         <div class="dl-row"><span class="dl-lbl">체크한 업체</span>
                             <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportSelectedToExcel()" title="엑셀 (서식 포함)">엑셀</button><button type="button" onclick="closeDownloadMenu(); exportSelectedToPDF(null)" title="PDF (디자인 그대로)">PDF</button></span></div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); exportAllGroupsToExcel()">전체 다운로드<small>모든 업체 엑셀</small></button>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); ptExportExcel()" title="거래처 수첩 전체를 엑셀로 (이 파일 그대로 고쳐서 다시 올릴 수 있어요)">거래처 다운로드<small>엑셀</small></button>
+                        <hr>
+                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg>인쇄</div>
+                        <div class="dl-row"><span class="dl-lbl">지금 보이는 업체</span>
+                            <span class="dl-pills"><button type="button" onclick="exportVisible('print')" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
+                        <div class="dl-row"><span class="dl-lbl">체크한 업체</span>
+                            <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportSelectedToPDF(null, false, true)" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
                         <hr>
                         <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>올리기</div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); triggerExcelUpload()" title="엑셀 파일로 새 업체 여러 곳 등록">엑셀 대량 등록<small>새 업체 추가</small></button>
@@ -2797,8 +2811,9 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                         <label class="v-qpi"><input type="checkbox" id="toggleAddress" onchange="handleColumnToggle('address-group', this.checked)"><span data-group-label="address">주소</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleManager" checked onchange="handleColumnToggle('manager-group', this.checked)"><span data-group-label="manager">담당</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleDevice" checked onchange="handleColumnToggle('device-group', this.checked)"><span data-group-label="device">기기정보</span></label>
-                        <label class="v-qpi"><input type="checkbox" id="toggleSys" onchange="handleColumnToggle('sys-group', this.checked)"><span data-group-label="sys">메모</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleRental" onchange="handleColumnToggle('rental-group', this.checked)"><span>임대정보</span></label>
+                        <label class="v-qpi"><input type="checkbox" id="toggleSys" onchange="handleColumnToggle('sys-group', this.checked)"><span data-group-label="sys">메모</span></label>
+                        <label class="v-qpi"><input type="checkbox" id="toggleHistory" onchange="handleColumnToggle('history-group', this.checked)"><span>이력</span></label>
                     </div>
                 </span>
                 <span class="visually-hidden-controls" aria-hidden="true">
@@ -2836,14 +2851,14 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                             <th class="v-sc sortable-th" data-sort-key="regionSi">시도</th>
                             <th class="v-wide sortable-th" data-sort-key="regionGu">시군구</th>
                             <th class="sortable-th" data-sort-key="placeName">업체명</th>
-                            <th class="manager-group sortable-th" data-field-label="ctName" data-sort-key="ctName">담당자</th>
-                            <th class="manager-group sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
-                            <th class="address-group v-wide sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
-                            <th class="device-group sortable-th" data-sort-key="deviceModel">기기정보</th>
+                            <th class="manager-group c-ctName sortable-th" data-field-label="ctName" data-sort-key="ctName">담당자</th>
+                            <th class="manager-group c-ctTel sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
+                            <th class="address-group c-installAddress v-wide sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
+                            <th class="device-group c-device sortable-th" data-sort-key="deviceModel">기기정보</th>
                             <th class="sortable-th" data-sort-key="division">구분</th>
-                            <th class="v-wide sortable-th" data-sort-key="deviceOption">설치일</th>
+                            <th class="c-deviceOption v-wide sortable-th" data-sort-key="deviceOption">설치일</th>
                             <th class="sys-group sortable-th" data-field-label="note" data-sort-key="note">메모</th>
-                            <th class="rental-group sortable-th" data-sort-key="rentalEnd">임대종료일</th>
+                            <th class="rental-group c-rentalEndDate sortable-th" data-sort-key="rentalEnd">임대종료일</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -4230,6 +4245,7 @@ function showSyncStatus(msg, isError) {
             closeDownloadMenu();
             if (!lastRenderedItems.length) { alert('지금 보이는 업체가 없습니다.'); return; }
             if (kind === 'pdf') exportSelectedToPDF(null, true);
+            else if (kind === 'print') exportSelectedToPDF(null, true, true);
             else exportSelectedToExcel(true); // 대상은 인자로 넘김 (도구를 불러오느라 늦게 시작해도 안 풀리게)
         }
 
@@ -4770,14 +4786,14 @@ function generateUniqueId() {
                     <td class="v-t v-sc">${escapeHtml(siVal)}</td>
                     <td class="v-t v-wide">${escapeHtml(guVal)}</td>
                     <td class="v-nm"><b class="place-name-link">${escapeHtml(item.placeName || '-')}</b>${routerBadgeHtml(item)}</td>
-                    <td class="manager-group v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em>${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
-                    <td class="manager-group v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
-                    <td class="address-group v-t v-wide">${escapeHtml(item.installAddress || '-')}</td>
-                    <td class="device-group v-d3" title="${escapeHtml(deviceListText(item))}">${devs.length > 1 ? `<span class="dev-more">${devs.length}대</span>` : ''}<span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
+                    <td class="manager-group c-ctName v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em class="c-ctTitle">${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
+                    <td class="manager-group c-ctTel v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
+                    <td class="address-group c-installAddress v-t v-wide">${escapeHtml(item.installAddress || '-')}</td>
+                    <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}">${devs.length > 1 ? `<span class="dev-more">${devs.length}대</span>` : ''}<span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
                     <td>${renderDivisionBadge(item)}</td>
-                    <td class="v-t v-wide">${escapeHtml(dateDot(fd.date) || '-')}</td>
+                    <td class="c-deviceOption v-t v-wide">${escapeHtml(dateDot(fd.date) || '-')}</td>
                     <td class="sys-group note-cell v-t" title="${escapeHtml(item.note || '')}">${noteCellHtml(item.note)}</td>
-                    <td class="rental-group rental-expiry-cell">${renderRentalExpiry(item)}</td>
+                    <td class="rental-group c-rentalEndDate rental-expiry-cell">${renderRentalExpiry(item)}</td>
                 `;
                 tableBody.appendChild(tr);
             });
@@ -6096,6 +6112,7 @@ function generateUniqueId() {
             ev.stopPropagation();
             const pop = document.getElementById('colPop'), btn = document.getElementById('colPopBtn');
             const on = !pop.classList.contains('open');
+            if (on) buildColTree();
             pop.classList.toggle('open', on); btn.classList.toggle('v-qon', on);
         }
         document.addEventListener('click', function(e) {
@@ -7104,9 +7121,74 @@ function generateUniqueId() {
         }
 
         /* ===================== ⑯ 화면설정(컬럼 표시/숨김 토글) 저장·복원 — Supabase app_settings에 저장돼 새로고침해도 유지됨 ===================== */
+        /* v516: 표시 항목 트리 — 큰 항목(체크 id) 아래 작은 항목(내보내기 칸 key). 끈 작은 항목만 colHidden에 기억 */
+        const COL_TREE = {
+            'address-group': ['installAddress', 'installLocation'],
+            'manager-group': ['ctName', 'ctTitle', 'ctTel', 'ctEmail', 'ctMemo'],
+            'device-group': ['deviceModel', 'deviceType', 'deviceOption'],
+            'rental-group': ['division', 'rentalPeriod', 'rentalEndDate']
+        };
+        let colHidden = new Set();
+        function colShown(key) {
+            const group = Object.keys(COL_TREE).find(g => COL_TREE[g].includes(key));
+            const el = group && document.getElementById(GROUP_TOGGLE_ID[group]);
+            return (!el || el.checked) && !colHidden.has(key);
+        }
         function handleColumnToggle(className, show) {
+            const subs = COL_TREE[className];
+            if (show && subs && subs.every(k => colHidden.has(k))) subs.forEach(k => colHidden.delete(k));
             toggleColumnGroup(className, show);
+            applySubColumns();
             saveSettings();
+        }
+        function handleSubToggle(group, key, show) {
+            const parent = document.getElementById(GROUP_TOGGLE_ID[group]), subs = COL_TREE[group];
+            if (show) {
+                if (!parent.checked) { subs.forEach(k => colHidden.add(k)); parent.checked = true; } // 꺼진 묶음에서 하나만 켜기
+                colHidden.delete(key);
+            } else {
+                colHidden.add(key);
+                if (subs.every(k => colHidden.has(k))) { parent.checked = false; subs.forEach(k => colHidden.delete(k)); }
+            }
+            toggleColumnGroup(group, parent.checked);
+            applySubColumns();
+            saveSettings();
+        }
+        // 화면 표에서 끈 작은 항목 숨기기 + 메뉴 체크 모양 맞추기
+        function applySubColumns() {
+            const off = [];
+            ['ctName', 'ctTitle', 'ctTel', 'installAddress', 'deviceOption', 'rentalEndDate'].forEach(k => { if (!colShown(k)) off.push(`#customerTable .c-${k}`); });
+            if (!colShown('deviceModel')) off.push('#customerTable .v-dm');
+            if (!colShown('deviceType')) off.push('#customerTable .v-do');
+            if (!colShown('deviceModel') && !colShown('deviceType')) off.push('#customerTable .c-device');
+            let style = document.getElementById('colHideStyle');
+            if (!style) { style = document.createElement('style'); style.id = 'colHideStyle'; document.head.appendChild(style); }
+            style.textContent = off.length ? `${off.join(', ')} { display: none !important; }` : '';
+            Object.entries(COL_TREE).forEach(([group, subs]) => {
+                const parent = document.getElementById(GROUP_TOGGLE_ID[group]);
+                parent.indeterminate = parent.checked && subs.some(k => colHidden.has(k));
+                subs.forEach(k => { const c = document.getElementById('sub-' + k); if (c) c.checked = parent.checked && !colHidden.has(k); });
+            });
+        }
+        // 메뉴에 ▸ 와 작은 항목 만들기 (처음 열 때 한 번 · 이름은 열 때마다 새로)
+        function buildColTree() {
+            Object.entries(COL_TREE).forEach(([group, subs]) => {
+                const label = document.getElementById(GROUP_TOGGLE_ID[group]).closest('label');
+                if (!document.getElementById('subs-' + group)) {
+                    label.insertAdjacentHTML('beforeend', '<button type="button" class="v-qmore" aria-label="하위 항목 펼치기" aria-expanded="false">▸</button>');
+                    label.insertAdjacentHTML('afterend', `<div class="v-qsubs" id="subs-${group}">` + subs.map(k =>
+                        `<label class="v-qpi"><input type="checkbox" id="sub-${k}" onchange="handleSubToggle('${group}', '${k}', this.checked)"><span></span></label>`).join('') + '</div>');
+                    const more = label.querySelector('.v-qmore');
+                    more.addEventListener('click', (e) => {
+                        e.preventDefault(); e.stopPropagation();
+                        const open = document.getElementById('subs-' + group).classList.toggle('open');
+                        more.textContent = open ? '▾' : '▸';
+                        more.setAttribute('aria-expanded', open);
+                    });
+                }
+                subs.forEach(k => { document.getElementById('sub-' + k).nextElementSibling.textContent = EXPORT_COLUMN_DEFS.find(d => d.key === k) && DEFAULT_FIELD_LABELS[k] ? getLabel(k) : EXPORT_COLUMN_DEFS.find(d => d.key === k).label; });
+            });
+            applySubColumns();
         }
         function toggleColumnGroup(className, show) {
             const elements = document.querySelectorAll(`table th.${className}, table td.${className}`);
@@ -7122,6 +7204,8 @@ function generateUniqueId() {
                 device: document.getElementById('toggleDevice').checked,
                 sys: document.getElementById('toggleSys').checked,
                 rental: document.getElementById('toggleRental').checked,
+                history: document.getElementById('toggleHistory').checked,
+                hiddenCols: [...colHidden],
                 unsupported: document.getElementById('toggleUnsupported').checked
             };
             // dashboardSettings 안에는 groupColors, hiddenGroups처럼 이 함수가 모르는 다른 키도 같이 들어있을 수 있어서
@@ -7140,6 +7224,8 @@ function generateUniqueId() {
                 if (savedSettings.device !== undefined) document.getElementById('toggleDevice').checked = savedSettings.device;
                 document.getElementById('toggleSys').checked = savedSettings.sys;
                 if (savedSettings.rental !== undefined) document.getElementById('toggleRental').checked = savedSettings.rental;
+                document.getElementById('toggleHistory').checked = !!savedSettings.history;
+                colHidden = new Set(savedSettings.hiddenCols || []);
                 // 12차: "종료 업체 표시" 저장값은 더 이상 안 씀 — 종료 보기는 매번 꺼진 상태로 시작
             }
         }
@@ -7150,6 +7236,7 @@ function generateUniqueId() {
             toggleColumnGroup('device-group', document.getElementById('toggleDevice').checked);
             toggleColumnGroup('sys-group', document.getElementById('toggleSys').checked);
             toggleColumnGroup('rental-group', document.getElementById('toggleRental').checked);
+            applySubColumns();
         }
 
         /* ===================== ⑰ 내보내기(PDF/엑셀) 공통 준비 — 컬럼 정의, 표시컬럼 필터링, 내보낼 데이터 가공 ===================== */
@@ -7172,7 +7259,7 @@ function generateUniqueId() {
             { key: 'division',        label: '구분',       group: 'rental-group',  width: 12,  align: 'center' }, // v313: 기기마다 "판매 / 임대"
             { key: 'rentalPeriod',    label: '임대기간',   group: 'rental-group',  width: 12 },
             { key: 'rentalEndDate',   label: '임대종료일', group: 'rental-group',  width: 16 },
-            { key: 'memo',            label: '이력',       group: null,           width: 24 },
+            { key: 'memo',            label: '이력',       group: 'history-group',         width: 24 },
             { key: 'status',          label: '상태',       group: null,           width: 10, align: 'center' }
         ];
 
@@ -7181,12 +7268,14 @@ function generateUniqueId() {
             'manager-group': 'toggleManager',
             'device-group': 'toggleDevice',
             'sys-group': 'toggleSys',
-            'rental-group': 'toggleRental'
+            'rental-group': 'toggleRental',
+            'history-group': 'toggleHistory'
         };
 
         function filterByVisibleGroups(defs) {
             return defs
                 .filter(col => {
+                    if (colHidden.has(col.key)) return false;
                     if (!col.group) return true;
                     const toggleEl = document.getElementById(GROUP_TOGGLE_ID[col.group]);
                     return toggleEl ? toggleEl.checked : true;
@@ -7280,7 +7369,7 @@ function generateUniqueId() {
         }
 
         /* v515: 내보내기 직전 제목 창 — 취소하면 null · 매번 기본 제목으로 시작 */
-        function askExportTitle(def) {
+        function askExportTitle(def, print) {
             return new Promise(done => {
                 const back = document.createElement('div');
                 back.className = 'xt-back';
@@ -7288,8 +7377,8 @@ function generateUniqueId() {
                     <div class="xt-head">리스트 제목</div>
                     <div class="xt-body">
                         <input type="text" maxlength="30" autocomplete="off">
-                        <div class="xt-note">문서 제목과 파일 이름에 들어가요</div>
-                        <div class="xt-btns"><button type="button" class="no">취소</button><button type="submit" class="ok">저장</button></div>
+                        <div class="xt-note">${print ? '인쇄물 제목에 들어가요' : '문서 제목과 파일 이름에 들어가요'}</div>
+                        <div class="xt-btns"><button type="button" class="no">취소</button><button type="submit" class="ok">${print ? '인쇄' : '저장'}</button></div>
                     </div></form>`;
                 const input = back.querySelector('input');
                 input.value = def;
@@ -7323,38 +7412,46 @@ function generateUniqueId() {
                 (r.status === '요청' ? '<span class="pf-badge">AS</span>' : r.status === '종료' ? '<span class="pf-badge end">종료</span>' : '') });
             add(true, { head: '그룹', w: 80, cell: r => clamp(r.groupName, 2) });
             add(true, { head: '지역', w: 86, cell: r => clamp(r.region, 2) });
-            add(on('toggleAddress') && some('installAddress'), { head: getLabel('installAddress'), w: 130, grow: 1, cell: r => clamp(r.installAddress, 2, 'pf-small') });
-            add(on('toggleAddress') && some('installLocation'), { head: getLabel('installLocation'), w: 90, cell: r => clamp(r.installLocation, 2, 'pf-small') });
-            if (on('toggleManager') && people) {
-                const nameW = 72, telW = 112, extraW = extra ? 124 : 0;
-                cols.push({ heads: [getLabel('ctName'), getLabel('ctTel')].concat(extra ? [`${getLabel('ctEmail')} · ${getLabel('ctMemo')}`] : []), parts: [nameW, telW].concat(extra ? [extraW] : []), w: nameW + telW + extraW, ct: true,
+            add(colShown('installAddress') && some('installAddress'), { head: getLabel('installAddress'), w: 130, grow: 1, cell: r => clamp(r.installAddress, 2, 'pf-small') });
+            add(colShown('installLocation') && some('installLocation'), { head: getLabel('installLocation'), w: 90, cell: r => clamp(r.installLocation, 2, 'pf-small') });
+            const ctKeys = ['ctName', 'ctTitle', 'ctTel', 'ctEmail', 'ctMemo'].filter(colShown);
+            if (ctKeys.length && people) {
+                const is = (k) => ctKeys.includes(k);
+                const hasExtra = extra && (is('ctEmail') || is('ctMemo'));
+                const blocks = [];
+                if (is('ctName') || is('ctTitle')) blocks.push({ head: getLabel(is('ctName') ? 'ctName' : 'ctTitle'), w: 72, html: (c, more) =>
+                    (is('ctName') ? clamp(c.name || c.title, 1, 'pf-mt') : '') + (is('ctTitle') && (!is('ctName') || c.name) ? clamp(c.title, 1, 'pf-sub') : '') + more });
+                if (is('ctTel')) blocks.push({ head: getLabel('ctTel'), w: 112, html: (c) =>
+                    [c.tel, c.tel2].join('/').split(/[\/,\n]/).map(t => t.trim()).filter(Boolean).map(t => `<span class="${t.length > 14 ? '' : 'pf-tel'} pf-clamp">${escapeHtml(t)}</span>`).join('') });
+                if (hasExtra) blocks.push({ head: ['ctEmail', 'ctMemo'].filter(is).map(k => getLabel(k)).join(' · '), w: 124, cls: 'pf-small', html: (c) =>
+                    (is('ctEmail') ? clamp(c.email, 2) : '') + (is('ctMemo') ? clamp(c.memo, 2) : '') });
+                if (blocks.length) cols.push({ heads: blocks.map(b => b.head), parts: blocks.map(b => b.w), w: blocks.reduce((s, b) => s + b.w, 0), ct: true,
                     cell: (r, k) => {
                         const all = r._contacts || [];
-                        const px = (w) => `style="width:${(w * k).toFixed(1)}px"`;
                         return all.slice(0, 2).map((c, i) => {
-                            const tels = [c.tel, c.tel2].join('/').split(/[\/,\n]/).map(t => t.trim()).filter(Boolean);
                             const more = i === 1 && all.length > 2 ? `<span class="pf-sub">외 ${all.length - 2}명</span>` : '';
-                            return `<div class="pf-pp"><div ${px(nameW)}>${clamp(c.name || c.title, 1, 'pf-mt')}${c.name && c.title ? clamp(c.title, 1, 'pf-sub') : ''}${more}</div>` +
-                                `<div ${px(telW)}>${tels.map(t => `<span class="${t.length > 14 ? '' : 'pf-tel'} pf-clamp">${escapeHtml(t)}</span>`).join('')}</div>` +
-                                (extra ? `<div ${px(extraW)} class="pf-small">${clamp(c.email, 2)}${clamp(c.memo, 2)}</div>` : '') + '</div>';
+                            return '<div class="pf-pp">' + blocks.map((b, j) => `<div style="width:${(b.w * k).toFixed(1)}px" class="${b.cls || ''}">${b.html(c, j === 0 ? more : '')}</div>`).join('') + '</div>';
                         }).join('');
                     } });
             }
-            if (on('toggleDevice')) {
-                add(some('deviceModel') || some('deviceType'), { head: `${getLabel('deviceModel')} · ${getLabel('deviceType')}`, w: 100, cell: r => {
-                    const m = split(r.deviceModel), t = split(r.deviceType);
-                    return m.slice(0, 3).map((x, i) => (x ? line(x) : '') + (t[i] ? line(t[i], 'pf-sub') : '')).join('') + (m.length > 3 ? `<span class="pf-sub">외 ${m.length - 3}대</span>` : '');
-                } });
-                add(some('deviceOption'), { head: getLabel('deviceOption'), w: 90, c: true, cell: r => split(r.deviceOption).slice(0, 3).map(x => x ? line(x) : '').join('') });
-            }
-            add(on('toggleRental'), { head: '임대', w: 92, c: true, cell: r => {
-                const dv = split(r.division), term = split(r.rentalPeriod), end = split(r.rentalEndDate);
-                return dv.slice(0, 2).map((x, i) => `<span class="pf-line">${escapeHtml(x)}</span>` +
-                    (term[i] ? `<span class="pf-sub">${escapeHtml(term[i])}</span>` : '') + (end[i] ? `<span class="pf-sub">~ ${escapeHtml(end[i])}</span>` : '')).join('') +
-                    (dv.length > 2 ? `<span class="pf-sub">외 ${dv.length - 2}대</span>` : '');
+            const dv2 = ['deviceModel', 'deviceType'].filter(k => colShown(k) && some(k));
+            if (dv2.length) add(true, { head: dv2.map(k => getLabel(k)).join(' · '), w: 100, cell: r => {
+                const m = colShown('deviceModel') ? split(r.deviceModel) : [], t = colShown('deviceType') ? split(r.deviceType) : [];
+                const n = Math.max(m.length, t.length);
+                return Array.from({ length: Math.min(n, 3) }, (_, i) => (m[i] ? line(m[i]) : '') + (t[i] ? line(t[i], m.length ? 'pf-sub' : '') : '')).join('') + (n > 3 ? `<span class="pf-sub">외 ${n - 3}대</span>` : '');
             } });
-            // 이력은 거의 뽑을 일이 없어서 기기정보를 켰을 때만 · 한 줄
-            add(on('toggleDevice') && some('memo'), { head: getLabel('memo'), w: 130, cell: r => has(r.memo) ? line(r.memo, 'pf-small') : '' });
+            add(colShown('deviceOption') && some('deviceOption'), { head: getLabel('deviceOption'), w: 90, c: true, cell: r => split(r.deviceOption).slice(0, 3).map(x => x ? line(x) : '').join('') });
+            const rentKeys = ['division', 'rentalPeriod', 'rentalEndDate'].filter(colShown);
+            add(rentKeys.length > 0, { head: '임대', w: 92, c: true, cell: r => {
+                const pick = (k) => rentKeys.includes(k) ? split(r[k]) : [];
+                const dv = pick('division'), term = pick('rentalPeriod'), end = pick('rentalEndDate');
+                const n = split(r.division).length;
+                return Array.from({ length: Math.min(n, 2) }, (_, i) => (dv[i] ? `<span class="pf-line">${escapeHtml(dv[i])}</span>` : '') +
+                    (term[i] ? `<span class="pf-sub">${escapeHtml(term[i])}</span>` : '') + (end[i] ? `<span class="pf-sub">~ ${escapeHtml(end[i])}</span>` : '')).join('') +
+                    (n > 2 ? `<span class="pf-sub">외 ${n - 2}대</span>` : '');
+            } });
+            // 이력은 따로 체크할 때만 · 한 줄
+            add(document.getElementById('toggleHistory').checked && some('memo'), { head: getLabel('memo'), w: 130, cell: r => has(r.memo) ? line(r.memo, 'pf-small') : '' });
             add(on('toggleSys') && some('note'), { head: getLabel('note'), w: 170, grow: 3, cell: r => {
                 if (!has(r.note)) return '';
                 const { pills, lines } = noteParts(r.note);
@@ -7379,12 +7476,27 @@ function generateUniqueId() {
             });
         }
 
-        async function exportSelectedToPDF(evt, visible) {
+        // v516 인쇄: 파일로 안 받고, 만든 PDF를 숨은 틀에 띄워 바로 인쇄창 (안 되면 파일로 저장)
+        function printPdf(pdf, fileName) {
+            const old = document.getElementById('printFrame');
+            if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+            const frame = document.createElement('iframe');
+            frame.id = 'printFrame';
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+            frame.onload = () => setTimeout(() => {
+                try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+                catch (e) { console.error(e); pdf.save(fileName); alert('인쇄창을 못 열어서 PDF 파일로 저장했어요. 파일을 열어 인쇄해 주세요.'); }
+            }, 300);
+            frame.src = URL.createObjectURL(pdf.output('blob'));
+            document.body.appendChild(frame);
+        }
+
+        async function exportSelectedToPDF(evt, visible, print) {
             if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
             const rows = getSelectedItemsForExport(visible);
             if (!rows) return;
             const viewLabel = exportViewLabel();
-            const title = await askExportTitle('업체 리스트');
+            const title = await askExportTitle('업체 리스트', print);
             if (title === null) return;
             const btn = evt ? evt.currentTarget : null;
             const originalBtnHtml = btn ? btn.innerHTML : null;
@@ -7441,7 +7553,8 @@ function generateUniqueId() {
                     if (p > 0) pdf.addPage();
                     pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210, undefined, 'FAST'); // FAST = 무손실 압축 (안 하면 한 장에 20MB 넘음)
                 }
-                pdf.save(exportFileName(title, 'pdf'));
+                if (print) printPdf(pdf, exportFileName(title, 'pdf'));
+                else pdf.save(exportFileName(title, 'pdf'));
             } catch (err) {
                 console.error(err);
                 alert('PDF 생성 중 오류가 발생했습니다.');
@@ -7655,6 +7768,10 @@ function generateUniqueId() {
                 const d = { model: models[i] || '', type: types[i] || '', date: nd(dates[i] || '', 'deviceOption') };
                 const dv = at(divs, i);
                 if (dv) d._div = dv.startsWith('임대') ? '임대' : '판매'; // 대량 수정에서 "적힌 칸만" 바꾸려고 (저장 땐 빠짐)
+                // v516: 파일에 실제로 적힌 기간·종료일만 따로 기억 — 그 칸을 빼고 받은 파일이 기본값(1개월)으로 덮지 않게
+                const p0 = at(pers, i), e0 = at(ends, i);
+                if (isValidRentalPeriod(p0)) d._per = p0.replace(/\s+/g, '');
+                if (e0) d._end = nd(e0, 'rentalEndDate');
                 if (d._div === '임대') {
                     const p = at(pers, i);
                     d.lease = true;
@@ -7937,7 +8054,7 @@ function generateUniqueId() {
                     nw.devices = nw.devices.filter(d => devKind(d) === 'kiosk');
                     const multi = srcDevs.length > 1 || nw.devices.length > 1;
                     srcDevs.forEach((d, i) => {
-                        if (!devFilled(d) && !d._div) return;
+                        if (!devFilled(d) && !d._div && !d._per && !d._end) return;
                         const num = multi ? (DEV_NUMS[i] || (i + 1)) + ' ' : '';
                         while (nw.devices.length <= i) nw.devices.push({ model: '', type: '', date: '' });
                         const td = nw.devices[i];
@@ -7946,10 +8063,11 @@ function generateUniqueId() {
                         });
                         // v313: 구분 칸이 적힌 기기만 판매/임대 바꿈 · 임대면 기간·종료도
                         if (d._div === '판매' && td.lease) { changes.push(`${num}구분: 임대 → 판매`); delete td.lease; delete td.period; delete td.end; delete td.returned; }
-                        if (d._div === '임대') {
+                        if (d._div === '임대' || (!d._div && td.lease && (d._per || d._end))) {
                             if (!td.lease) { changes.push(`${num}구분: 판매 → 임대`); Object.assign(td, { lease: true, period: '', end: '', returned: '' }); }
-                            if (d.period !== td.period) { changes.push(`${num}임대기간: ${short(td.period)} → ${short(d.period)}`); td.period = d.period; }
-                            const end = d.end || (d.period === OPEN_LEASE ? '' : calcRentalEndDate(td.date, d.period));
+                            const per = d._per || td.period || d.period, perChanged = per !== td.period;
+                            if (perChanged) { changes.push(`${num}임대기간: ${short(td.period)} → ${short(per)}`); td.period = per; }
+                            const end = per === OPEN_LEASE ? '' : (d._end || (perChanged || !td.end ? calcRentalEndDate(td.date, per) : td.end));
                             if (end !== (td.end || '')) { changes.push(`${num}임대종료일: ${short(td.end)} → ${short(end)}`); td.end = end; }
                         }
                     });
