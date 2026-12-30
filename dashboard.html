@@ -1550,7 +1550,11 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .pt-sheet .pt-card:not(.open) .pt-tt > .mc-name { max-width: calc(100% - 210px); }
         }
         @media (min-width: 881px) and (hover: hover) {
-            .pt-sheet .pt-card:not(:hover):not(:focus-within) :is(.pt-tools, .pt-pdel, .pt-who .pt-ed.empty, .mc-sub2 .pt-ed.empty, .pt-tt > .pt-ed.empty, .mc-sub2:has(.pt-adr2.empty) .pt-dot, .pt-lines .pt-ed.empty, .pt-lines .pt-dot.off) { visibility: hidden; }
+            /* 마우스만 올리면 ＋담당자·삭제만 · 빈칸 안내와 ✕는 그 줄을 고칠 때만 */
+            .pt-sheet .pt-card:not(:hover):not(:focus-within) .pt-tools { visibility: hidden; }
+            .pt-sheet .pt-lines .ln:not(:focus-within) :is(.pt-pdel, .pt-ed.empty, .pt-dot.off) { visibility: hidden; }
+            .pt-sheet .pt-tt:not(:focus-within) :is(.pt-ed.empty, .mc-sub2:has(.pt-adr2.empty) .pt-dot) { visibility: hidden; }
+            .pt-sheet .pt-tools .pt-gone:not(:hover) { color: #8b8f97; }
         }
         #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
         #ptToast.on { visibility: visible; }
