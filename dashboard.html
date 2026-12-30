@@ -1000,6 +1000,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dl-menu .dl-sec { display: flex; align-items: center; gap: 6px; }
         .dl-menu .dl-sec svg { width: 12px; height: 12px; fill: none; stroke: #F2C94C; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
         .dl-menu .dl-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 6px; padding: 5px 6px 5px 10px; border-radius: 8px; }
+        .dl-menu { min-width: 320px; } .dl-menu .dl-lbl { white-space: nowrap; } /* v517: 업체 줄에 단추 3개가 다 들어가게 */
         .dl-menu .dl-row:hover { background: rgba(255,255,255,0.04); }
         .dl-menu .dl-lbl { font: 600 12.5px 'Public Sans', sans-serif; color: #E6EEF4; white-space: nowrap; }
         .dl-menu .dl-lbl b { color: #F7D874; font-family: 'IBM Plex Mono', monospace; }
@@ -2706,19 +2707,11 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
             <div class="dl-wrap desktop-only-action" id="dlWrap">
                 <button type="button" class="v-np" onclick="toggleDownloadMenu(event)" title="데이터 · 내려받기 / 올리기 / 백업"><span class="v-pi"><svg class="ic ic-data" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="top" cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span class="v-lb">데이터</span></button>
                     <div class="dl-menu" id="dlMenu">
-                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>파일로 저장</div>
-                        <div class="dl-row"><span class="dl-lbl">지금 보이는 업체 <b id="dlVisibleCount">0</b>건</span>
-                            <span class="dl-pills"><button type="button" onclick="exportVisible('excel')" title="엑셀 (서식 포함)">엑셀</button><button type="button" onclick="exportVisible('pdf')" title="PDF (디자인 그대로)">PDF</button></span></div>
-                        <div class="dl-row"><span class="dl-lbl">체크한 업체</span>
-                            <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportSelectedToExcel()" title="엑셀 (서식 포함)">엑셀</button><button type="button" onclick="closeDownloadMenu(); exportSelectedToPDF(null)" title="PDF (디자인 그대로)">PDF</button></span></div>
-                        <button type="button" class="dl-item" onclick="closeDownloadMenu(); exportAllGroupsToExcel()">전체 다운로드<small>모든 업체 엑셀</small></button>
-                        <button type="button" class="dl-item" onclick="closeDownloadMenu(); ptExportExcel()" title="거래처 수첩 전체를 엑셀로 (이 파일 그대로 고쳐서 다시 올릴 수 있어요)">거래처 다운로드<small>엑셀</small></button>
-                        <hr>
-                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg>인쇄</div>
-                        <div class="dl-row"><span class="dl-lbl">지금 보이는 업체</span>
-                            <span class="dl-pills"><button type="button" onclick="exportVisible('print')" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
-                        <div class="dl-row"><span class="dl-lbl">체크한 업체</span>
-                            <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportSelectedToPDF(null, false, true)" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
+                        <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>내보내기</div>
+                        <div class="dl-row"><span class="dl-lbl">업체 <b id="dlTarget"></b></span>
+                            <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportCompanies('excel')" title="엑셀 파일로 저장">엑셀</button><button type="button" onclick="closeDownloadMenu(); exportCompanies('pdf')" title="PDF 파일로 저장">PDF</button><button type="button" onclick="closeDownloadMenu(); exportCompanies('print')" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
+                        <div class="dl-row"><span class="dl-lbl">거래처</span>
+                            <span class="dl-pills"><button type="button" onclick="closeDownloadMenu(); exportPartners('excel')" title="엑셀 파일로 저장">엑셀</button><button type="button" onclick="closeDownloadMenu(); exportPartners('pdf')" title="PDF 파일로 저장">PDF</button><button type="button" onclick="closeDownloadMenu(); exportPartners('print')" title="PDF와 같은 모양으로 바로 인쇄">인쇄</button></span></div>
                         <hr>
                         <div class="dl-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>올리기</div>
                         <button type="button" class="dl-item" onclick="closeDownloadMenu(); triggerExcelUpload()" title="엑셀 파일로 새 업체 여러 곳 등록">엑셀 대량 등록<small>새 업체 추가</small></button>
@@ -3322,7 +3315,7 @@ function showSyncStatus(msg, isError) {
         let endedOnly = false;
         let asOnly = false;
         let routerOnly = false; // v252: 라우터 제공중만 보기
-        let lastRenderedItems = []; // 지금 표에 보이는 업체 (다운로드 "지금 보이는 업체"용)
+        let lastRenderedItems = []; // 지금 표에 보이는 업체 (내보내기 대상)
         const NEW_BADGE_MONTHS = 2; // 판매 업체 설치일(설치날짜 항목)로부터 이 개월 수 이내면 NEW 표시
         const DIVISION_ICONS = {"all": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 21.5h19\"/><path d=\"M8 21.5V11l4-5.5 4 5.5v10.5\"/><path d=\"M12 2v3.5M10.9 3.2h2.2\"/><path d=\"M10.4 21.5v-3.6a1.6 1.6 0 0 1 3.2 0v3.6\"/><path d=\"M12 11.3l.9 1.3-.9 1.3-.9-1.3z\"/><path d=\"M4 21.5v-9L5.75 9 7.5 12.5v9\"/><path d=\"M5.75 9V7.3\"/><path d=\"M16.5 21.5v-9L18.25 9 20 12.5v9\"/><path d=\"M18.25 9V7.3\"/><path d=\"M5.75 15v2M18.25 15v2\"/></svg>", "lease": "<svg class=\"dt-ic\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.2 16.5L2.8 8.3l4.9 3.6L12 4.5l4.3 7.4 4.9-3.6-1.4 8.2z\"/><rect x=\"4\" y=\"18.5\" width=\"16\" height=\"2.5\" rx=\"1.1\"/><path d=\"M12 11l1.1 1.6L12 14.2l-1.1-1.6z\"/></svg>"};
         let columnSort = { key: null, dir: 'asc' }; // 테이블 헤더 클릭 정렬 상태
@@ -4223,6 +4216,7 @@ function showSyncStatus(msg, isError) {
             if (!w) return;
             w.classList.remove('dl-suppress');
             w.classList.toggle('open');
+            syncExportTarget();
         }
         function closeDownloadMenu() {
             const w = document.getElementById('dlWrap');
@@ -4239,15 +4233,27 @@ function showSyncStatus(msg, isError) {
             if (w && w.classList.contains('dl-suppress') && !w.contains(e.target)) w.classList.remove('dl-suppress');
         });
 
-        // "지금 보이는 업체" 다운로드 — 기존 체크 업체 내보내기 함수를 그대로 쓰되, 대상만 지금 표에 보이는 업체로 바꿔치기
-        function exportVisible(kind) {
-            if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            closeDownloadMenu();
-            if (!lastRenderedItems.length) { alert('지금 보이는 업체가 없습니다.'); return; }
-            if (kind === 'pdf') exportSelectedToPDF(null, true);
-            else if (kind === 'print') exportSelectedToPDF(null, true, true);
-            else exportSelectedToExcel(true); // 대상은 인자로 넘김 (도구를 불러오느라 늦게 시작해도 안 풀리게)
+        /* v517: 내보내기 대상은 하나 — 체크한 업체가 있으면 그것, 없으면 지금 보이는 업체 */
+        const checkedForExport = () => (getCurrentViewData() || []).filter(i => i.checked);
+        function syncExportTarget() {
+            const el = document.getElementById('dlTarget');
+            if (!el) return;
+            const n = checkedForExport().length;
+            el.textContent = n ? `체크 ${n}곳` : `보이는 ${lastRenderedItems.length}곳`;
         }
+        document.getElementById('dlWrap').addEventListener('mouseenter', syncExportTarget);
+        function exportCompanies(kind) {
+            if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
+            if (!checkedForExport().length && !lastRenderedItems.length) { alert('내보낼 업체가 없습니다.'); return; }
+            if (kind === 'excel') exportCompaniesToExcel();
+            else exportCompaniesToPDF(kind === 'print');
+        }
+        function exportPartners(kind) {
+            if (guestBlocked()) return;
+            if (kind === 'excel') ptExportExcel();
+            else ptExportPDF(kind === 'print');
+        }
+
 
 function generateUniqueId() {
             return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -5780,7 +5786,7 @@ function generateUniqueId() {
                     Object.keys(row).forEach(h => { const k = byHeader[String(h).trim()]; if (k) o[k] = String(row[h] == null ? '' : row[h]).trim(); });
                     return o;
                 }).filter(o => o.name);
-                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n칸 이름 줄이 "이름 · 구분 · 주소 · 상세주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n([거래처 다운로드] 받은 파일을 고쳐서 올리면 돼요)'); return; }
+                if (!items.length) { alert('엑셀에서 거래처를 못 찾았어요.\n칸 이름 줄이 "이름 · 구분 · 주소 · 상세주소 · 담당자 · 전화 · 메모"인지 확인해 주세요.\n(내보내기 → 거래처 [엑셀]로 받은 파일을 고쳐서 올리면 돼요)'); return; }
                 let cur;
                 try { cur = await ptFetchAll(); } catch (e) { alert('거래처를 못 불러왔어요: ' + (e.message || e)); return; }
                 const byName = new Map(cur.map(r => [String(r.name || '').trim(), r]));
@@ -6270,8 +6276,6 @@ function generateUniqueId() {
         // 12차: 상단 숫자는 전부 헤더(renderHeaderFilters)가 그림
         function updateStats() {
             renderHeaderFilters();
-            const vc = document.getElementById('dlVisibleCount');
-            if (vc) vc.textContent = lastRenderedItems.length;
         }
 
         // 그룹전체/정상/지원 카드 클릭 시 상태필터(filterStatus)와 연동. 지금 어떤 카드가 선택돼있는지 골드색으로 구분감을 줌
@@ -7349,21 +7353,6 @@ function generateUniqueId() {
             });
         }
 
-        function getSelectedItemsForExport(visible) {
-            if (visible) return mapItemsForExport(lastRenderedItems); // 12차: "지금 보이는 업체" 다운로드
-            const currentData = getCurrentViewData();
-            if (!currentData || currentData.length === 0) {
-                alert('내보낼 데이터가 없습니다.');
-                return null;
-            }
-            const selectedItems = currentData.filter(item => item.checked);
-            if (selectedItems.length === 0) {
-                alert('내보낼 업체를 선택해주세요. (체크박스 선택 필수)');
-                return null;
-            }
-            return mapItemsForExport(selectedItems);
-        }
-
         function sanitizeFileName(name) {
             return String(name || '업체').replace(/[\\/:*?"<>|]/g, '').trim() || '업체';
         }
@@ -7491,34 +7480,22 @@ function generateUniqueId() {
             document.body.appendChild(frame);
         }
 
-        async function exportSelectedToPDF(evt, visible, print) {
-            if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const rows = getSelectedItemsForExport(visible);
-            if (!rows) return;
-            const viewLabel = exportViewLabel();
-            const title = await askExportTitle('업체 리스트', print);
-            if (title === null) return;
-            const btn = evt ? evt.currentTarget : null;
-            const originalBtnHtml = btn ? btn.innerHTML : null;
-            if (btn) { btn.disabled = true; btn.innerHTML = '<span>PDF 생성 중...</span>'; }
+        // 칸 정의(cols)와 내용(rows)으로 A4 가로 PDF를 만들어 저장하거나 인쇄 (업체·거래처 공용)
+        async function makePdf(cols, rows, title, count, print) {
             const printArea = document.getElementById('printArea');
-
             try {
-                const cols = pdfColumns(rows);
                 const need = cols.reduce((s, c) => s + c.w, 0);
                 const k = [1.3, 1.15, 1].find(f => need * f <= 1448) || 1448 / need; // 글자 크기 3단계
                 const widths = cols.map(c => c.w * k);
                 let spare = 1448 - need * k;
                 const growSum = cols.reduce((s, c) => s + (c.grow || 0), 0);
                 cols.forEach((c, i) => { if (c.grow) widths[i] += spare * c.grow / growSum; });
-
                 const colHtml = [], headHtml = [];
                 cols.forEach((c, i) => {
                     if (c.ct) c.parts.forEach((p, j) => { colHtml.push(`<col style="width:${p * k}px">`); headHtml.push(`<th>${escapeHtml(c.heads[j])}</th>`); });
                     else { colHtml.push(`<col style="width:${widths[i]}px">`); headHtml.push(`<th${c.c ? ' class="c"' : ''}>${escapeHtml(c.head)}</th>`); }
                 });
                 const rowHtml = (r, n) => `<tr${n % 2 ? ' class="odd"' : ''}>` + cols.map(c => c.ct ? `<td class="ct" colspan="${c.parts.length}">${c.cell(r, k)}</td>` : `<td${c.c ? ' class="c"' : ''}>${c.cell(r, k)}</td>`).join('') + '</tr>';
-                const count = `${visible ? viewLabel : '선택'} ${rows.length}곳 · ${formatDateYMD(new Date())}`;
                 let headH = 0; // 머리줄 뒤 네이비 바탕 높이 (첫 그리기에서 잼)
                 const page = (body, pageText) => `<div class="pf-page" style="--fs:${(13.5 * k).toFixed(2)}px">` +
                     `<div class="pf-hd"><div class="pf-tl"><h1>${escapeHtml(title)}</h1><span>${escapeHtml(count)}</span></div><div class="pf-brand"><img src="assets/logo-shield.png" alt="">RHEAVISION</div></div>` +
@@ -7560,8 +7537,36 @@ function generateUniqueId() {
                 alert('PDF 생성 중 오류가 발생했습니다.');
             } finally {
                 printArea.innerHTML = '';
-                if (btn) { btn.disabled = false; btn.innerHTML = originalBtnHtml; }
             }
+        }
+        async function exportCompaniesToPDF(print) {
+            const checked = checkedForExport();
+            const rows = mapItemsForExport(checked.length ? checked : lastRenderedItems);
+            const label = checked.length ? '선택' : exportViewLabel();
+            const title = await askExportTitle('업체 리스트', print);
+            if (title === null) return;
+            await makePdf(pdfColumns(rows), rows, title, `${label} ${rows.length}곳 · ${formatDateYMD(new Date())}`, print);
+        }
+        async function ptExportPDF(print) {
+            let rows;
+            try { rows = (await ptFetchAll(), ptSorted()); }
+            catch (e) { console.error(e); alert('거래처를 못 불러왔어요: ' + (e.message || e)); return; }
+            if (!rows.length) { alert('내보낼 거래처가 없습니다.'); return; }
+            const title = await askExportTitle('거래처 리스트', print);
+            if (title === null) return;
+            const clamp = (t, n, cls) => t ? `<span class="pf-clamp ${cls || ''}" data-lines="${n}">${escapeHtml(t)}</span>` : '';
+            let no = 0;
+            const cols = [
+                { head: 'No', w: 32, c: true, cell: () => '' },
+                { head: '이름', w: 170, grow: 1, cell: r => clamp(r.name, 2, 'pf-name') },
+                { head: '구분', w: 100, cell: r => clamp(r.kind, 2) },
+                { head: '주소', w: 250, grow: 2, cell: r => clamp(r.address, 2, 'pf-small') + clamp(r.address_detail, 1, 'pf-sub') },
+                { head: '담당자', w: 90, cell: r => clamp(r.contact_name, 2, 'pf-mt') },
+                { head: '전화', w: 130, cell: r => String(r.phone || '').split(/[\/,\n]/).map(t => t.trim()).filter(Boolean).map(t => `<span class="${t.length > 14 ? '' : 'pf-tel'} pf-clamp">${escapeHtml(t)}</span>`).join('') },
+                { head: '메모', w: 260, grow: 3, cell: r => clamp(r.memo, 3, 'pf-small') }
+            ];
+            cols[0].cell = () => `<span class="pf-no">${++no}</span>`;
+            await makePdf(cols, rows, title, `${rows.length}곳 · ${formatDateYMD(new Date())}`, print);
         }
 
         /* ===================== ⑲ 엑셀 내보내기 (ExcelJS로 서식 포함해서 선택/전체그룹 다운로드) ===================== */
@@ -7672,44 +7677,27 @@ function generateUniqueId() {
             saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
         }
 
-        async function exportSelectedToExcel(visible) {
-            if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const rows = getSelectedItemsForExport(visible);
-            if (!rows) return;
-            const columns = getVisibleExportColumns();
-            const title = await askExportTitle('업체 리스트');
-            if (title === null) return;
-
-            const workbook = new ExcelJS.Workbook();
-            addCompanySheet(workbook, xlSheetName(title, new Set([CT_SHEET])), columns, rows, title);
-            addContactsSheet(workbook, rows);
-            await xlSave(workbook, exportFileName(title, 'xlsx'));
-        }
-
-        async function exportAllGroupsToExcel() {
-            if (guestBlocked()) return; // 17차-2 게스트 읽기 전용
-            const hasAnyData = groupOrder.some(key => (allGroupsData[key] || []).length > 0);
-            if (!hasAnyData) {
-                alert('다운로드할 데이터가 없습니다.');
-                return;
-            }
+        async function exportCompaniesToExcel() {
+            const checked = checkedForExport();
+            const rows = mapItemsForExport(checked.length ? checked : lastRenderedItems);
             const columns = getVisibleExportColumns();
             const title = await askExportTitle('업체 리스트');
             if (title === null) return;
 
             const workbook = new ExcelJS.Workbook();
             const used = new Set([CT_SHEET]);
-            const ctRows = [];
-            // 그룹별 시트 (v313: 판매·임대 상관없이 그룹대로)
-            groupOrder.forEach(gk => {
-                const items = allGroupsData[gk] || [];
-                if (!items.length) return;
-                const rows = mapItemsForExport(items);
-                ctRows.push(...rows);
-                const name = groupNames[gk] || gk;
-                addCompanySheet(workbook, xlSheetName(name, used), columns, rows, `${title} · ${name}`);
-            });
-            addContactsSheet(workbook, ctRows);
+            if (!checked.length && currentGroup === ALL_GROUP_KEY) {
+                // 전체 탭에서 그냥 받으면 그룹별 시트 (시트마다 No 는 1부터)
+                const order = groupOrder.map(gk => groupNames[gk] || gk);
+                const names = [...new Set(rows.map(r => r.groupName))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+                names.forEach(name => {
+                    const part = rows.filter(r => r.groupName === name).map((r, i) => Object.assign({}, r, { no: i + 1 }));
+                    addCompanySheet(workbook, xlSheetName(name, used), columns, part, `${title} · ${name}`);
+                });
+            } else {
+                addCompanySheet(workbook, xlSheetName(title, used), columns, rows, title);
+            }
+            addContactsSheet(workbook, rows);
             await xlSave(workbook, exportFileName(title, 'xlsx'));
         }
 
@@ -7930,8 +7918,8 @@ function generateUniqueId() {
             };
         }
         readExcelFile = needLibs(['xlsx'], readExcelFile);
-        ['ptExportExcel', 'exportSelectedToExcel', 'exportAllGroupsToExcel', 'downloadTemplateExcel'].forEach(n => { window[n] = needLibs(['exceljs'], window[n]); });
-        exportSelectedToPDF = needLibs(['h2c', 'jspdf'], exportSelectedToPDF);
+        ['ptExportExcel', 'exportCompaniesToExcel', 'downloadTemplateExcel'].forEach(n => { window[n] = needLibs(['exceljs'], window[n]); });
+        ['exportCompaniesToPDF', 'ptExportPDF'].forEach(n => { window[n] = needLibs(['h2c', 'jspdf'], window[n]); });
 
         // ===== 엑셀 대량 등록 (새 업체 추가) =====
         function handleExcelUpload(input) {
