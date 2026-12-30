@@ -1556,7 +1556,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-memo > span { display: block; }
         #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
         #ptToast button { display: flex; align-items: center; gap: 5px; }
-        #ptToast button svg { width: 14px; height: 14px; }
+        #ptToast button svg { width: 15px; height: 15px; }
         #ptToast.on { visibility: visible; }
         #ptToast button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #fff; color: #1B2942; font: inherit; cursor: var(--cur-hand, pointer); }
         @media (max-width: 880px) { .pt-sheet .pt-in { font-size: 16px; } }
@@ -5904,7 +5904,7 @@ function generateUniqueId() {
         function ptToast(msg, undo) {
             let t = document.getElementById('ptToast');
             if (!t) { t = document.createElement('div'); t.id = 'ptToast'; document.body.appendChild(t); }
-            t.innerHTML = `<span>${msg}</span><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg>되돌리기</button>`;
+            t.innerHTML = `<span>${msg}</span><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6a7.2 7.2 0 11-7.2 7.2"/><path d="M7 6l6-4.2v8.4z" fill="currentColor" stroke="none"/></svg>되돌리기</button>`;
             t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); renderPartners(); };
             t.classList.add('on');
             clearTimeout(ptToast.timer); ptToast.timer = setTimeout(() => t.classList.remove('on'), 5000);
