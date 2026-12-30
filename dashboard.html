@@ -1498,6 +1498,33 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         /* v294: 구분 = 자유 글자 → 이름 바로 아래 작은 글자 (예: 카드리더기) · 상세주소 = 주소 뒤 · 로 (내비엔 안 씀) */
         .pt-kind2 { font-size: 12px; font-weight: 700; color: #8A6D3B; margin-top: 2px; line-height: 1.35; }
         .pt-adr2 { color: #2B3A4A; font-weight: 700; }
+        .pt-sheet .pt-card .pt-top { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; font: inherit; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .pt-sheet .pt-tt .pt-kind2 { margin: 0; }
+        .pt-sheet .pt-tt .mc-name { flex: none; font-size: 17px; }
+        .pt-sheet .pt-tt .mc-sub2 { margin: 0; }
+        .pt-sheet .pt-arw { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #c9ccd2; }
+        .pt-sheet .pt-arw svg { width: 24px; height: 24px; }
+        .pt-sheet .pt-card.open .pt-arw { background: #3E8E6A; color: #fff; }
+        .pt-sheet .pt-ex { margin-top: 10px; padding-top: 6px; border-top: 1px solid #e3e4e8; }
+        .pt-sheet .pt-who { display: grid; grid-template-columns: 20px auto auto 1fr; align-items: center; column-gap: 8px; padding: 5px 0; }
+        .pt-sheet .pt-who i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #f1f2f4; color: #6b717b; font: 700 11px 'Public Sans', sans-serif; }
+        .pt-sheet .pt-who i.first { background: #1B2942; color: #fff; }
+        .pt-sheet .pt-who b { font-size: 14.5px; color: #1C2A39; }
+        .pt-sheet .pt-who small { font-size: 12px; color: #6b717b; }
+        .pt-sheet .pt-who span { grid-column: 4; display: flex; flex-direction: column; align-items: flex-end; }
+        .pt-sheet .pt-who em { font: 600 14.5px 'Public Sans', sans-serif; font-style: normal; color: #1C2A39; font-variant-numeric: tabular-nums; }
+        .pt-sheet .pt-ex .mc-memo { margin-top: 6px; }
+        .pt-sheet .pt-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin-top: 9px; }
+        .pt-sheet .pt-bt { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 48px; border: 0; border-radius: 8px; background: #f1f2f4; color: #1F2430; font: inherit; text-decoration: none; cursor: var(--cur-hand, pointer); overflow: hidden; }
+        .pt-sheet .pt-bt.call { background: #e8eef8; }
+        .pt-sheet .pt-bt.off { color: #a9adb5; cursor: default; }
+        .pt-sheet .pt-bt img, .pt-sheet .pt-bt > svg { width: 30px; height: 30px; border-radius: 7px; flex: none; }
+        .pt-sheet .pt-2l { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+        .pt-sheet .pt-2l small { font-size: 10px; font-weight: 700; line-height: 12px; color: #6b7690; }
+        .pt-sheet .pt-2l b { max-width: 100%; font-size: 16px; line-height: 19px; font-weight: 800; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pt-sheet .pt-edit { display: block; margin: 8px 0 0 auto; height: 32px; padding: 0 14px; border: 1px solid #d9dbe0; border-radius: 8px; background: #fff; color: #4A4638; font: 700 12.5px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
+        @media (min-width: 881px) { .pt-sheet .pt-bt.navi { display: none; } }  /* 카카오내비는 폰 앱 */
         .pt-f label { grid-template-columns: 56px 1fr !important; }
         .pt-card .mc-memo { cursor: default; }
         .pt-f { display: grid; gap: 8px; }
@@ -5684,21 +5711,29 @@ function generateUniqueId() {
             const k = r => String(r.kind || '').trim();
             return ptRows.slice().sort((a, b) => (!k(a)) - (!k(b)) || k(a).localeCompare(k(b), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
         }
+        // v521: 카드 = 접힘(구분·이름·주소 + ∨) / 펼침(담당자·메모·큰 단추) — 폰 일정 카드와 같은 모양
+        const ptOpen = new Set();
+        function ptToggle(id) { ptOpen.has(id) ? ptOpen.delete(id) : ptOpen.add(id); renderPartners(); }
         function ptCardHtml(r) {
-            const addr = (r.address || '').trim();
-            // v293: 전화 칸에 여러 명 = 업체 카드처럼 "기기 김OO 010-… / SW 이OO 010-…" → 폰에서 고르는 창 (구분은 / , 아무거나)
-            const tels = ptPhones(r);
-            const many = tels.length > 1;
-            const call = tels.length ? `<a class="mc-ab call" href="tel:${tels[0].tel}" title="${escapeHtml(tels.map(t => [t.name, t.shown].filter(Boolean).join(' ')).join(' / '))}"${many ? ` onclick="return ptCall('${r.id}')"` : ''}>${M_ICON.tel}<span class="mc-call-name">${escapeHtml(tels[0].name || tels[0].shown)}</span>${many ? '<small class="mc-call-more">▾</small>' : ''}</a>`
-                             : `<span class="mc-ab call off">${M_ICON.call}번호 없음</span>`;
-            const map = addr ? `<a class="mc-ab" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener">${M_ICON.nmap}네이버지도</a>`
-                             : `<span class="mc-ab off">${M_ICON.map}주소 없음</span>`;
-            const navi = (addr && KAKAO_JS_KEY) ? `<button type="button" class="mc-navi" onclick="ptNavi('${r.id}', this)" aria-label="카카오내비 안내" title="카카오내비 안내">${M_ICON.navi}</button>` : '';
-            const det = (r.address_detail || '').trim();
-            return `<div class="mc-card pt-card"><div class="mc-top"><div class="mc-name">${escapeHtml(r.name || '-')}${r.kind ? `<div class="pt-kind2">${escapeHtml(r.kind)}</div>` : ''}</div></div>
-                <div class="mc-mid${navi ? ' has-navi' : ''}"><div class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</div>
-                <div class="mc-memo"><span>${escapeHtml(r.memo || '메모 없음')}</span></div>${navi}</div>
-                <div class="mc-acts">${call}${map}<button type="button" class="mc-ab pt-editbtn" onclick="ptEdit('${r.id}')">고치기</button></div></div>`;
+            const addr = (r.address || '').trim(), det = (r.address_detail || '').trim(), memo = (r.memo || '').trim();
+            const open = ptOpen.has(String(r.id));
+            const head = `<button type="button" class="pt-top" aria-expanded="${open}" onclick="ptToggle('${r.id}')">
+                <span class="pt-tt">${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}<span class="mc-name">${escapeHtml(r.name || '-')}</span>
+                <span class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</span></span>
+                <span class="pt-arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg></span></button>`;
+            if (!open) return `<div class="mc-card pt-card">${head}</div>`;
+            const people = ptContacts(r).map((c, i) => `<div class="pt-who"><i class="${i ? '' : 'first'}">${i + 1}</i><b>${escapeHtml(c.name || '담당자')}</b><small>${escapeHtml(c.title || '')}</small>
+                <span>${[c.tel, c.tel2].filter(Boolean).map(t => `<em>${escapeHtml(t)}</em>`).join('')}</span></div>`).join('');
+            const tels = ptPhones(r), one = tels[0], many = tels.length > 1;
+            const two = (small, big) => `<span class="pt-2l"><small>${small}</small><b>${big}</b></span>`;
+            const call = one ? `<a class="pt-bt call" href="tel:${one.tel}"${many ? ` onclick="return ptCall('${r.id}')"` : ''}>${M_ICON.tel}${two(escapeHtml(one.title || '전화'), escapeHtml(one.name || one.shown) + (many ? ' ▾' : ''))}</a>`
+                             : `<span class="pt-bt off">${M_ICON.tel}${two('전화', '번호 없음')}</span>`;
+            const map = addr ? `<a class="pt-bt" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener"><img src="assets/ic-nmap.png" alt="">${two('네이버', '지도')}</a>`
+                             : `<span class="pt-bt off"><img src="assets/ic-nmap.png" alt="">${two('네이버', '주소 없음')}</span>`;
+            const navi = (addr && KAKAO_JS_KEY) ? `<button type="button" class="pt-bt navi" onclick="ptNavi('${r.id}', this)" aria-label="카카오내비 안내"><img src="assets/ic-knavi.png" alt="">${two('카카오', '내비')}</button>` : '';
+            return `<div class="mc-card pt-card open">${head}<div class="pt-ex">${people}${memo ? `<div class="mc-memo"><span>${escapeHtml(memo)}</span></div>` : ''}
+                <div class="pt-btns">${call}${map}${navi}</div>
+                <button type="button" class="pt-edit" onclick="ptEdit('${r.id}')">✎ 고치기</button></div></div>`;
         }
         // v519: 거래처 담당자 = partners.contacts [{name,title,tel,tel2}] — 사람마다 번호 2개까지
         const ptContacts = (r) => (Array.isArray(r.contacts) ? r.contacts : []);
