@@ -1464,7 +1464,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-head h3 svg { width: 18px; height: 18px; color: #2F8F6A; }
         .pt-add { border: 1px solid #E6C674; background: linear-gradient(180deg, #2F8F6A, #185C43); color: #EAF7EF; font-weight: 800; border-radius: 16px; padding: 6px 12px; font-size: 13px; cursor: var(--cur-hand); }
         .pt-x { border: 0; background: none; font-size: 20px; color: #8B8470; padding: 4px 6px; cursor: var(--cur-hand); }
-        body.is-guest .pt-add, body.is-guest .pt-gone, body.is-guest .pt-sheet .pt-pdel, body.is-guest .pt-sheet .pt-padd { display: none !important; }
+        body.is-guest .pt-add, body.is-guest .pt-sheet .pt-tools, body.is-guest .pt-sheet .pt-pdel { display: none !important; }
         .pt-list { overflow: auto; padding: 12px 14px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
         .pt-list .mc-card { margin-bottom: 12px; }
         .pt-empty { text-align: center; color: #8B8470; font-size: 13px; padding: 40px 10px; line-height: 1.7; }
@@ -1507,33 +1507,42 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-arw svg { width: 24px; height: 24px; }
         .pt-sheet button.pt-arw { border: 0; padding: 0; background: none; align-self: flex-start; cursor: var(--cur-hand, pointer); }
         .pt-sheet .pt-card.open .pt-arw { background: #3E8E6A; color: #fff; }
-        .pt-sheet .pt-ex { margin-top: 10px; padding-top: 6px; border-top: 1px solid #e3e4e8; }
-        .pt-sheet .pt-who { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 24px; align-items: start; column-gap: 8px; padding: 6px 0; }
-        .pt-sheet .pt-who i { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px; border-radius: 50%; background: #f1f2f4; color: #6b717b; font: 700 11px 'Public Sans', sans-serif; font-style: normal; }
-        .pt-sheet .pt-who i.first { background: #1B2942; color: #fff; }
-        .pt-sheet .pt-who > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-width: 0; }
+        .pt-sheet .pt-ex { margin-top: 10px; padding-top: 6px; border-top: 1px solid #ece7da; }
+        .pt-sheet .pt-who { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: start; column-gap: 8px; padding: 4px 0; }
+        .pt-sheet .pt-who > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; min-width: 0; }
         .pt-sheet .pt-who .nums { flex-direction: column; align-items: flex-end; }
         .pt-sheet .pt-who .n { font-weight: 700; font-size: 14.5px; color: #1C2A39; }
         .pt-sheet .pt-who .t { font-size: 12px; color: #6b717b; }
-        .pt-sheet .pt-who .no { font: 600 14.5px/22px 'Public Sans', 'Noto Sans KR', sans-serif; color: #1C2A39; font-variant-numeric: tabular-nums; }
-        .pt-sheet .pt-pdel { width: 24px; height: 26px; padding: 0; border: 0; background: none; color: #b9bcc3; cursor: var(--cur-hand, pointer); }
-        .pt-sheet .pt-ed { display: inline-block; min-width: 24px; padding: 1px 4px; margin: 0 -2px; border-radius: 5px; cursor: var(--cur-hand, pointer); overflow-wrap: anywhere; }
-        .pt-sheet .pt-ed:hover, .pt-sheet .pt-ed:focus-visible { background: #eef0f4; }
+        .pt-sheet .pt-who .no { font: 700 16px/23px 'Public Sans', 'Noto Sans KR', sans-serif; color: #1C2A39; font-variant-numeric: tabular-nums; }
+        .pt-sheet .pt-pdel { width: 20px; height: 23px; padding: 0; border: 0; background: none; color: #b9bcc3; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-ed { display: inline-block; min-width: 24px; padding: 0 3px; margin: 0 -3px; border-radius: 4px; cursor: var(--cur-hand, pointer); overflow-wrap: anywhere; }
+        .pt-sheet .pt-ed:hover, .pt-sheet .pt-ed:focus-visible { background: #eef1f7; }
         .pt-sheet .pt-who .pt-ed.empty, .pt-sheet .pt-ed.empty { color: #a9adb5; font-size: 12px; font-weight: 500; }
         .pt-sheet .pt-tt .pt-ed { align-self: flex-start; }
-        .pt-sheet .pt-in { box-sizing: border-box; width: 100%; min-width: 0; padding: 3px 7px; border: 1.5px solid #1B2942; border-radius: 6px; background: #fff; color: #1C2A39; font: 600 14px 'Noto Sans KR', sans-serif; }
-        .pt-sheet .pt-who .t.pt-in { width: 80px; }
-        .pt-sheet .pt-who .n.pt-in { width: 110px; }
-        .pt-sheet .pt-who .no.pt-in { width: 140px; text-align: right; }
-        .pt-sheet .mc-sub2 .pt-in { margin: 2px 0; }
-        .pt-sheet .pt-ex .pt-padd { width: 100%; height: 34px; border: 1px dashed #cfc8b4; border-radius: 8px; background: none; color: #4A4638; font: 700 12.5px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
-        .pt-sheet .pt-memo { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #f5efdf; white-space: pre-wrap; font-size: 13px; }
+        .pt-sheet .pt-in { box-sizing: border-box; max-width: 100%; min-width: 0; padding: 0 3px; margin: 0 -3px; border: 0; border-bottom: 2px solid #1B2942; border-radius: 0; background: #eef1f7; color: #1C2A39; font: inherit; outline: 0; }
+        .pt-sheet .mc-name.pt-in { font-size: 17px; font-weight: 800; }
+        .pt-sheet .pt-who .nums .pt-in { text-align: right; }
+        .pt-sheet textarea.pt-in { display: block; width: 100%; margin: 0; resize: vertical; }
+        .pt-sheet .pt-memo { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #f5efdf; white-space: pre-wrap; font-size: 13px; color: #4A4638; }
         .pt-sheet .pt-memo .pt-ed { display: block; }
-        .pt-sheet .pt-gone { display: block; margin: 10px 0 0 auto; height: 30px; padding: 0 12px; border: 1px solid #ecd2cc; border-radius: 8px; background: #fff; color: #b4452f; font: 700 12px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-memo .pt-ed.empty { font-size: 13px; }
+        .pt-sheet .pt-tools { display: flex; justify-content: space-between; margin-top: 8px; }
+        .pt-sheet .pt-tools button { padding: 3px 2px; border: 0; background: none; color: #8b8f97; font: 700 12px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-tools .pt-gone { color: #b4452f; }
+        .pt-sheet .pt-map { display: flex; flex: none; align-self: flex-start; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #e0dccf; border-radius: 8px; background: #fff; color: #1C2A39; font-size: 12px; font-weight: 700; text-decoration: none; }
+        .pt-sheet .pt-map img { width: 18px; height: 18px; border-radius: 4px; }
+        .pt-sheet .pt-map.none { display: none; }
+        @media (min-width: 881px) and (hover: hover) {
+            .pt-sheet .pt-card:not(:hover):not(:focus-within) :is(.pt-tools, .pt-pdel, .pt-who .pt-ed.empty, .mc-sub2 .pt-ed.empty, .pt-tt > .pt-ed.empty, .mc-sub2:has(.pt-adr2.empty) .pt-dot) { visibility: hidden; }
+        }
         #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
         #ptToast.on { visibility: visible; }
         #ptToast button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #fff; color: #1B2942; font: inherit; cursor: var(--cur-hand, pointer); }
         @media (max-width: 880px) { .pt-sheet .pt-in { font-size: 16px; } }
+        .pt-sheet .pt-tt > .pt-ed { margin-left: -3px; }
+        .pt-sheet .pt-dot { font-style: normal; }
+        .pt-sheet .pt-who .nums { position: relative; }
+        .pt-sheet .pt-who .nums .pt-ed.empty:last-child { position: absolute; top: 3px; right: 100%; margin-right: 8px; white-space: nowrap; }  /* 빈 일반전화는 줄을 안 차지 */
         .pt-sheet .pt-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin-top: 9px; }
         .pt-sheet .pt-bt { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 48px; border: 0; border-radius: 8px; background: #f1f2f4; color: #1F2430; font: inherit; text-decoration: none; cursor: var(--cur-hand, pointer); overflow: hidden; }
         .pt-sheet .pt-bt.call { background: #e8eef8; }
@@ -5729,8 +5738,10 @@ function generateUniqueId() {
             const k = r => String(r.kind || '').trim();
             return ptRows.slice().sort((a, b) => (!k(a)) - (!k(b)) || k(a).localeCompare(k(b), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
         }
-        // v521: 카드 = 접힘(이름·주소 + 전화·지도·내비) / 펼침(= 고치기: 누른 칸만 입력칸, Enter·바깥 누름 = 저장, Esc = 취소)
+        // v523: PC = 번호·메모까지 한 번에(전화 단추 없음) / 폰 = 접힘(큰 단추) · 펼치면 담당자·메모. 누른 칸만 입력칸(Enter·바깥 누름 = 저장, Esc = 취소)
         const ptOpen = new Set();
+        const ptPhone = window.matchMedia('(max-width: 880px)');
+        ptPhone.addEventListener('change', () => { if (document.body.classList.contains('pt-open')) renderPartners(); });
         function ptToggle(id) {
             const r = ptRows.find(x => String(x.id) === id);
             if (r) r.contacts = ptContacts(r).filter(ptFilled);   // 적다 만 빈 담당자 줄은 버림
@@ -5743,7 +5754,7 @@ function generateUniqueId() {
         function ptEd(r, k, i, cls) {
             const who = i === '' || i === undefined;
             const v = String((who ? r[k] : (ptContacts(r)[i] || {})[k]) || '').trim();
-            return `<span class="pt-ed ${cls || ''}${v ? '' : ' empty'}" role="button" tabindex="0" data-k="${k}" data-i="${who ? '' : i}" onclick="ptInline(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ptInline(this); }">${v ? escapeHtml(v) : '＋ ' + PT_PH[k]}</span>`;
+            return `<span class="pt-ed ${cls || ''}${v ? '' : ' empty'}" role="button" tabindex="0" data-k="${k}" data-i="${who ? '' : i}" onclick="ptInline(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ptInline(this); }">${v ? escapeHtml(v) : (k === 'memo' ? '메모 없음' : '＋ ' + PT_PH[k])}</span>`;
         }
         function ptBtnsHtml(r) {
             const addr = (r.address || '').trim();
@@ -5756,26 +5767,29 @@ function generateUniqueId() {
             const navi = (addr && KAKAO_JS_KEY) ? `<button type="button" class="pt-bt navi" onclick="ptNavi('${r.id}', this)" aria-label="카카오내비 안내"><img src="assets/ic-knavi.png" alt="">${two('카카오', '내비')}</button>` : '';
             return `<div class="pt-btns">${call}${map}${navi}</div>`;
         }
+        function ptMapHtml(r) {
+            const addr = (r.address || '').trim();
+            return addr ? `<a class="pt-map" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener"><img src="assets/ic-nmap.png" alt="">지도</a>` : '<span class="pt-map none"></span>';
+        }
         function ptCardHtml(r) {
             const addr = (r.address || '').trim(), det = (r.address_detail || '').trim();
-            const open = ptOpen.has(String(r.id));
+            const phone = ptPhone.matches, open = ptOpen.has(String(r.id));
             const arw = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
-            if (!open) return `<div class="mc-card pt-card" data-id="${r.id}"><button type="button" class="pt-top" aria-expanded="false" onclick="ptToggle('${r.id}')">
-                <span class="pt-tt">${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}<span class="mc-name">${escapeHtml(r.name || '-')}</span>
+            if (phone && !open) return `<div class="mc-card pt-card" data-id="${r.id}"><button type="button" class="pt-top" aria-expanded="false" onclick="ptToggle('${r.id}')">
+                <span class="pt-tt"><span class="mc-name">${escapeHtml(r.name || '-')}</span>${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}
                 <span class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</span></span>
                 <span class="pt-arw">${arw}</span></button>${ptBtnsHtml(r)}</div>`;
             const people = ptContacts(r).map((c, i) => ptWhoHtml(r, i)).join('');
-            return `<div class="mc-card pt-card open" data-id="${r.id}">
-                <div class="pt-top"><div class="pt-tt">${ptEd(r, 'kind', '', 'pt-kind2')}${ptEd(r, 'name', '', 'mc-name')}
-                    <div class="mc-sub2">${ptEd(r, 'address')} · ${ptEd(r, 'address_detail', '', 'pt-adr2')}</div></div>
-                    <button type="button" class="pt-arw" aria-expanded="true" aria-label="접기" onclick="ptToggle('${r.id}')">${arw}</button></div>
-                ${ptBtnsHtml(r)}
-                <div class="pt-ex">${people}<button type="button" class="pt-padd" onclick="ptAddWho('${r.id}')">+ 담당자 추가</button>
-                    <div class="pt-memo">${ptEd(r, 'memo')}</div>
-                    <button type="button" class="pt-gone" onclick="ptDelete('${r.id}')">거래처 삭제</button></div></div>`;
+            const side = phone ? `<button type="button" class="pt-arw" aria-expanded="true" aria-label="접기" onclick="ptToggle('${r.id}')">${arw}</button>` : ptMapHtml(r);
+            return `<div class="mc-card pt-card${phone ? ' open' : ''}" data-id="${r.id}">
+                <div class="pt-top"><div class="pt-tt">${ptEd(r, 'name', '', 'mc-name')}${ptEd(r, 'kind', '', 'pt-kind2')}
+                    <div class="mc-sub2">${ptEd(r, 'address')}<i class="pt-dot"> · </i>${ptEd(r, 'address_detail', '', 'pt-adr2')}</div></div>${side}</div>
+                ${phone ? ptBtnsHtml(r) : ''}
+                <div class="pt-ex">${people}<div class="pt-memo">${ptEd(r, 'memo')}</div>
+                    <div class="pt-tools"><button type="button" class="pt-padd" onclick="ptAddWho('${r.id}')">＋ 담당자</button><button type="button" class="pt-gone" onclick="ptDelete('${r.id}')">삭제</button></div></div></div>`;
         }
         function ptWhoHtml(r, i) {
-            return `<div class="pt-who"><i class="${i ? '' : 'first'}">${i + 1}</i><div>${ptEd(r, 'name', i, 'n')}${ptEd(r, 'title', i, 't')}</div>
+            return `<div class="pt-who"><div>${ptEd(r, 'name', i, 'n')}${ptEd(r, 'title', i, 't')}</div>
                 <div class="nums">${ptEd(r, 'tel', i, 'no')}${ptEd(r, 'tel2', i, 'no')}</div>
                 <button type="button" class="pt-pdel" onclick="ptDelWho('${r.id}', ${i})" aria-label="이 담당자 빼기" title="이 담당자 빼기">✕</button></div>`;
         }
@@ -5790,6 +5804,7 @@ function generateUniqueId() {
             if (k === 'tel' || k === 'tel2') inp.type = 'tel';
             if (k === 'memo') { inp.rows = 3; inp.setAttribute('data-nobullet', ''); }
             if (k === 'kind') inp.setAttribute('list', 'ptKindList');
+            if (k !== 'memo') inp.style.width = Math.max(el.offsetWidth + 24, k === 'tel' || k === 'tel2' ? 150 : 90) + 'px';
             let cancel = false;
             inp.onkeydown = e => {
                 if (e.isComposing) return;
@@ -5803,6 +5818,7 @@ function generateUniqueId() {
                 const box = document.createElement('div'); box.innerHTML = ptEd(r, k, i, cls);
                 inp.replaceWith(box.firstChild);
                 const btns = card.querySelector('.pt-btns'); if (btns) btns.outerHTML = ptBtnsHtml(r);
+                const map = card.querySelector('.pt-map'); if (map) map.outerHTML = ptMapHtml(r);
             };
             el.replaceWith(inp); inp.focus();
         }
