@@ -5715,16 +5715,11 @@ function generateUniqueId() {
             if (filled && !confirm('이 담당자를 뺄까요? (저장해야 반영돼요)')) return;
             p.remove();
         }
-        const PT_TITLE_RE = /^(.*?[가-힣A-Za-z]{2})\s*(행정실장|교무부장|연구부장|정보부장|특수교사|사회복지사|사무국장|사무장|담임|대표|회장|사장|원장|관장|교장|교감|센터장|국장|선생|교사|강사|사서|간사|복지사|주무관|매니저|이사|상무|전무|본부장|실장|소장|팀장|부장|차장|과장|대리|주임|사원|책임|선임|수석)님?$/;
         // 화면의 담당자 상자 → contacts (네 칸 다 빈 상자는 버림)
         function ptReadPeople() {
             return [...document.querySelectorAll('#ptList .pt-person')].map(p => {
                 const g = k => p.querySelector('.ptP_' + k).value.trim();
-                let name = g('name'), title = g('title');
-                // 「박성철부장」처럼 이름 칸에 붙여 쓰고 직책 칸이 비었으면 나눠서 저장
-                const m = !title && name.match(PT_TITLE_RE);
-                if (m) { name = m[1].trim(); title = m[2]; }
-                return { name, title, tel: g('tel'), tel2: g('tel2') };
+                return { name: g('name'), title: g('title'), tel: g('tel'), tel2: g('tel2') };
             }).filter(c => c.name || c.title || c.tel || c.tel2);
         }
         function ptFormHtml(r) {
