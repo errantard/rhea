@@ -11,7 +11,7 @@
     const KINDS = ['설치', 'AS', '회수', '방문', '기타', '이동'];
     const STATUS = ['예정', '완료'];
     const COMP_COLS = 'id,place_name,region_si,region_gu,install_address,install_location,contacts,status,memo_list,devices';
-    const PART_COLS = 'id,name,kind,address,address_detail,contact_name,phone';
+    const PART_COLS = 'id,name,kind,address,address_detail,contacts';
     const DASH = '../dashboard.html';
     const NAVER_KEY = 'c8b50rp3at';
     const GEO_KEY = 'rheaSchGeo';
@@ -113,8 +113,7 @@
             (Array.isArray(c.contacts) ? c.contacts : []).forEach(x => add(parsePhones([x.tel, x.tel2].filter(Boolean).join(' / ')).map(p => Object.assign(p, { name: x.name || p.name || '' })), x.title || '담당'));
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id); if (!p) return out;
-            const ph = parsePhones(p.phone); if (ph[0] && !ph[0].name) ph[0].name = p.contact_name || '';
-            add(ph, '거래처');
+            (Array.isArray(p.contacts) ? p.contacts : []).forEach(x => add(parsePhones([x.tel, x.tel2].filter(Boolean).join(' / ')).map(o => Object.assign(o, { name: x.name || o.name || '' })), x.title || '거래처'));
         }
         return out;
     }
