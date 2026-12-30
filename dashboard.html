@@ -1464,7 +1464,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-head h3 svg { width: 18px; height: 18px; color: #2F8F6A; }
         .pt-add { border: 1px solid #E6C674; background: linear-gradient(180deg, #2F8F6A, #185C43); color: #EAF7EF; font-weight: 800; border-radius: 16px; padding: 6px 12px; font-size: 13px; cursor: var(--cur-hand); }
         .pt-x { border: 0; background: none; font-size: 20px; color: #8B8470; padding: 4px 6px; cursor: var(--cur-hand); }
-        body.is-guest .pt-add, body.is-guest .pt-editbtn { display: none !important; }
+        body.is-guest .pt-add, body.is-guest .pt-gone, body.is-guest .pt-sheet .pt-pdel, body.is-guest .pt-sheet .pt-padd { display: none !important; }
         .pt-list { overflow: auto; padding: 12px 14px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
         .pt-list .mc-card { margin-bottom: 12px; }
         .pt-empty { text-align: center; color: #8B8470; font-size: 13px; padding: 40px 10px; line-height: 1.7; }
@@ -1505,16 +1505,35 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-tt .mc-sub2 { margin: 0; }
         .pt-sheet .pt-arw { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #c9ccd2; }
         .pt-sheet .pt-arw svg { width: 24px; height: 24px; }
+        .pt-sheet button.pt-arw { border: 0; padding: 0; background: none; align-self: flex-start; cursor: var(--cur-hand, pointer); }
         .pt-sheet .pt-card.open .pt-arw { background: #3E8E6A; color: #fff; }
         .pt-sheet .pt-ex { margin-top: 10px; padding-top: 6px; border-top: 1px solid #e3e4e8; }
-        .pt-sheet .pt-who { display: grid; grid-template-columns: 20px auto auto 1fr; align-items: center; column-gap: 8px; padding: 5px 0; }
-        .pt-sheet .pt-who i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #f1f2f4; color: #6b717b; font: 700 11px 'Public Sans', sans-serif; }
+        .pt-sheet .pt-who { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 24px; align-items: start; column-gap: 8px; padding: 6px 0; }
+        .pt-sheet .pt-who i { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px; border-radius: 50%; background: #f1f2f4; color: #6b717b; font: 700 11px 'Public Sans', sans-serif; font-style: normal; }
         .pt-sheet .pt-who i.first { background: #1B2942; color: #fff; }
-        .pt-sheet .pt-who b { font-size: 14.5px; color: #1C2A39; }
-        .pt-sheet .pt-who small { font-size: 12px; color: #6b717b; }
-        .pt-sheet .pt-who span { grid-column: 4; display: flex; flex-direction: column; align-items: flex-end; }
-        .pt-sheet .pt-who em { font: 600 14.5px 'Public Sans', sans-serif; font-style: normal; color: #1C2A39; font-variant-numeric: tabular-nums; }
-        .pt-sheet .pt-ex .mc-memo { margin-top: 6px; }
+        .pt-sheet .pt-who > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-width: 0; }
+        .pt-sheet .pt-who .nums { flex-direction: column; align-items: flex-end; }
+        .pt-sheet .pt-who .n { font-weight: 700; font-size: 14.5px; color: #1C2A39; }
+        .pt-sheet .pt-who .t { font-size: 12px; color: #6b717b; }
+        .pt-sheet .pt-who .no { font: 600 14.5px/22px 'Public Sans', 'Noto Sans KR', sans-serif; color: #1C2A39; font-variant-numeric: tabular-nums; }
+        .pt-sheet .pt-pdel { width: 24px; height: 26px; padding: 0; border: 0; background: none; color: #b9bcc3; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-ed { display: inline-block; min-width: 24px; padding: 1px 4px; margin: 0 -2px; border-radius: 5px; cursor: var(--cur-hand, pointer); overflow-wrap: anywhere; }
+        .pt-sheet .pt-ed:hover, .pt-sheet .pt-ed:focus-visible { background: #eef0f4; }
+        .pt-sheet .pt-who .pt-ed.empty, .pt-sheet .pt-ed.empty { color: #a9adb5; font-size: 12px; font-weight: 500; }
+        .pt-sheet .pt-tt .pt-ed { align-self: flex-start; }
+        .pt-sheet .pt-in { box-sizing: border-box; width: 100%; min-width: 0; padding: 3px 7px; border: 1.5px solid #1B2942; border-radius: 6px; background: #fff; color: #1C2A39; font: 600 14px 'Noto Sans KR', sans-serif; }
+        .pt-sheet .pt-who .t.pt-in { width: 80px; }
+        .pt-sheet .pt-who .n.pt-in { width: 110px; }
+        .pt-sheet .pt-who .no.pt-in { width: 140px; text-align: right; }
+        .pt-sheet .mc-sub2 .pt-in { margin: 2px 0; }
+        .pt-sheet .pt-ex .pt-padd { width: 100%; height: 34px; border: 1px dashed #cfc8b4; border-radius: 8px; background: none; color: #4A4638; font: 700 12.5px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
+        .pt-sheet .pt-memo { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #f5efdf; white-space: pre-wrap; font-size: 13px; }
+        .pt-sheet .pt-memo .pt-ed { display: block; }
+        .pt-sheet .pt-gone { display: block; margin: 10px 0 0 auto; height: 30px; padding: 0 12px; border: 1px solid #ecd2cc; border-radius: 8px; background: #fff; color: #b4452f; font: 700 12px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
+        #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
+        #ptToast.on { visibility: visible; }
+        #ptToast button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #fff; color: #1B2942; font: inherit; cursor: var(--cur-hand, pointer); }
+        @media (max-width: 880px) { .pt-sheet .pt-in { font-size: 16px; } }
         .pt-sheet .pt-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin-top: 9px; }
         .pt-sheet .pt-bt { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 48px; border: 0; border-radius: 8px; background: #f1f2f4; color: #1F2430; font: inherit; text-decoration: none; cursor: var(--cur-hand, pointer); overflow: hidden; }
         .pt-sheet .pt-bt.call { background: #e8eef8; }
@@ -1523,7 +1542,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-2l { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
         .pt-sheet .pt-2l small { font-size: 10px; font-weight: 700; line-height: 12px; color: #6b7690; }
         .pt-sheet .pt-2l b { max-width: 100%; font-size: 16px; line-height: 19px; font-weight: 800; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pt-sheet .pt-edit { display: block; margin: 8px 0 0 auto; height: 32px; padding: 0 14px; border: 1px solid #d9dbe0; border-radius: 8px; background: #fff; color: #4A4638; font: 700 12.5px 'Noto Sans KR', sans-serif; cursor: var(--cur-hand, pointer); }
         @media (min-width: 881px) { .pt-sheet .pt-bt.navi { display: none; } }  /* 카카오내비는 폰 앱 */
         .pt-f label { grid-template-columns: 56px 1fr !important; }
         .pt-card .mc-memo { cursor: default; }
@@ -5711,19 +5729,24 @@ function generateUniqueId() {
             const k = r => String(r.kind || '').trim();
             return ptRows.slice().sort((a, b) => (!k(a)) - (!k(b)) || k(a).localeCompare(k(b), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
         }
-        // v521: 카드 = 접힘(구분·이름·주소 + ∨) / 펼침(담당자·메모·큰 단추) — 폰 일정 카드와 같은 모양
+        // v521: 카드 = 접힘(이름·주소 + 전화·지도·내비) / 펼침(= 고치기: 누른 칸만 입력칸, Enter·바깥 누름 = 저장, Esc = 취소)
         const ptOpen = new Set();
-        function ptToggle(id) { ptOpen.has(id) ? ptOpen.delete(id) : ptOpen.add(id); renderPartners(); }
-        function ptCardHtml(r) {
-            const addr = (r.address || '').trim(), det = (r.address_detail || '').trim(), memo = (r.memo || '').trim();
-            const open = ptOpen.has(String(r.id));
-            const head = `<button type="button" class="pt-top" aria-expanded="${open}" onclick="ptToggle('${r.id}')">
-                <span class="pt-tt">${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}<span class="mc-name">${escapeHtml(r.name || '-')}</span>
-                <span class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</span></span>
-                <span class="pt-arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg></span></button>`;
-            if (!open) return `<div class="mc-card pt-card">${head}</div>`;
-            const people = ptContacts(r).map((c, i) => `<div class="pt-who"><i class="${i ? '' : 'first'}">${i + 1}</i><b>${escapeHtml(c.name || '담당자')}</b><small>${escapeHtml(c.title || '')}</small>
-                <span>${[c.tel, c.tel2].filter(Boolean).map(t => `<em>${escapeHtml(t)}</em>`).join('')}</span></div>`).join('');
+        function ptToggle(id) {
+            const r = ptRows.find(x => String(x.id) === id);
+            if (r) r.contacts = ptContacts(r).filter(ptFilled);   // 적다 만 빈 담당자 줄은 버림
+            ptOpen.has(id) ? ptOpen.delete(id) : ptOpen.add(id);
+            renderPartners();
+        }
+        const ptFilled = (c) => PT_P.some(k => (c[k] || '').trim());
+        const PT_PH = { name: '이름', kind: '구분', address: '주소', address_detail: '상세주소', memo: '메모', title: '직책', tel: '휴대폰', tel2: '일반전화' };
+        // 고칠 수 있는 칸 하나 (i = 담당자 순번, 거래처 칸이면 '')
+        function ptEd(r, k, i, cls) {
+            const who = i === '' || i === undefined;
+            const v = String((who ? r[k] : (ptContacts(r)[i] || {})[k]) || '').trim();
+            return `<span class="pt-ed ${cls || ''}${v ? '' : ' empty'}" role="button" tabindex="0" data-k="${k}" data-i="${who ? '' : i}" onclick="ptInline(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ptInline(this); }">${v ? escapeHtml(v) : '＋ ' + PT_PH[k]}</span>`;
+        }
+        function ptBtnsHtml(r) {
+            const addr = (r.address || '').trim();
             const tels = ptPhones(r), one = tels[0], many = tels.length > 1;
             const two = (small, big) => `<span class="pt-2l"><small>${small}</small><b>${big}</b></span>`;
             const call = one ? `<a class="pt-bt call" href="tel:${one.tel}"${many ? ` onclick="return ptCall('${r.id}')"` : ''}>${M_ICON.tel}${two(escapeHtml(one.title || '전화'), escapeHtml(one.name || one.shown) + (many ? ' ▾' : ''))}</a>`
@@ -5731,9 +5754,109 @@ function generateUniqueId() {
             const map = addr ? `<a class="pt-bt" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener"><img src="assets/ic-nmap.png" alt="">${two('네이버', '지도')}</a>`
                              : `<span class="pt-bt off"><img src="assets/ic-nmap.png" alt="">${two('네이버', '주소 없음')}</span>`;
             const navi = (addr && KAKAO_JS_KEY) ? `<button type="button" class="pt-bt navi" onclick="ptNavi('${r.id}', this)" aria-label="카카오내비 안내"><img src="assets/ic-knavi.png" alt="">${two('카카오', '내비')}</button>` : '';
-            return `<div class="mc-card pt-card open">${head}<div class="pt-ex">${people}${memo ? `<div class="mc-memo"><span>${escapeHtml(memo)}</span></div>` : ''}
-                <div class="pt-btns">${call}${map}${navi}</div>
-                <button type="button" class="pt-edit" onclick="ptEdit('${r.id}')">✎ 고치기</button></div></div>`;
+            return `<div class="pt-btns">${call}${map}${navi}</div>`;
+        }
+        function ptCardHtml(r) {
+            const addr = (r.address || '').trim(), det = (r.address_detail || '').trim();
+            const open = ptOpen.has(String(r.id));
+            const arw = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
+            if (!open) return `<div class="mc-card pt-card" data-id="${r.id}"><button type="button" class="pt-top" aria-expanded="false" onclick="ptToggle('${r.id}')">
+                <span class="pt-tt">${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}<span class="mc-name">${escapeHtml(r.name || '-')}</span>
+                <span class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</span></span>
+                <span class="pt-arw">${arw}</span></button>${ptBtnsHtml(r)}</div>`;
+            const people = ptContacts(r).map((c, i) => ptWhoHtml(r, i)).join('');
+            return `<div class="mc-card pt-card open" data-id="${r.id}">
+                <div class="pt-top"><div class="pt-tt">${ptEd(r, 'kind', '', 'pt-kind2')}${ptEd(r, 'name', '', 'mc-name')}
+                    <div class="mc-sub2">${ptEd(r, 'address')} · ${ptEd(r, 'address_detail', '', 'pt-adr2')}</div></div>
+                    <button type="button" class="pt-arw" aria-expanded="true" aria-label="접기" onclick="ptToggle('${r.id}')">${arw}</button></div>
+                ${ptBtnsHtml(r)}
+                <div class="pt-ex">${people}<button type="button" class="pt-padd" onclick="ptAddWho('${r.id}')">+ 담당자 추가</button>
+                    <div class="pt-memo">${ptEd(r, 'memo')}</div>
+                    <button type="button" class="pt-gone" onclick="ptDelete('${r.id}')">거래처 삭제</button></div></div>`;
+        }
+        function ptWhoHtml(r, i) {
+            return `<div class="pt-who"><i class="${i ? '' : 'first'}">${i + 1}</i><div>${ptEd(r, 'name', i, 'n')}${ptEd(r, 'title', i, 't')}</div>
+                <div class="nums">${ptEd(r, 'tel', i, 'no')}${ptEd(r, 'tel2', i, 'no')}</div>
+                <button type="button" class="pt-pdel" onclick="ptDelWho('${r.id}', ${i})" aria-label="이 담당자 빼기" title="이 담당자 빼기">✕</button></div>`;
+        }
+        // 누른 칸 → 입력칸. 화면 전체를 다시 그리지 않음 (다음에 누른 칸이 살아 있게)
+        function ptInline(el) {
+            if (guestBlocked()) return;
+            const card = el.closest('.pt-card'), r = ptRows.find(x => String(x.id) === card.dataset.id);
+            const k = el.dataset.k, i = el.dataset.i === '' ? '' : Number(el.dataset.i), cls = el.className.replace(/\b(pt-ed|empty)\b/g, '').trim();
+            const old = String((i === '' ? r[k] : (r.contacts[i] || {})[k]) || '');
+            const inp = document.createElement(k === 'memo' ? 'textarea' : 'input');
+            inp.className = `pt-in ${cls}`; inp.value = old; inp.placeholder = PT_PH[k]; inp.setAttribute('aria-label', PT_PH[k]); inp.autocomplete = 'off';
+            if (k === 'tel' || k === 'tel2') inp.type = 'tel';
+            if (k === 'memo') { inp.rows = 3; inp.setAttribute('data-nobullet', ''); }
+            if (k === 'kind') inp.setAttribute('list', 'ptKindList');
+            let cancel = false;
+            inp.onkeydown = e => {
+                if (e.isComposing) return;
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel = true; inp.blur(); }
+                else if (e.key === 'Enter' && !(k === 'memo' && e.shiftKey)) { e.preventDefault(); inp.blur(); }
+            };
+            inp.onblur = () => {
+                let v = inp.value.trim();
+                if (cancel || (k === 'name' && i === '' && !v)) v = old;
+                if (v !== old) ptPut(r, k, i, v, old);
+                const box = document.createElement('div'); box.innerHTML = ptEd(r, k, i, cls);
+                inp.replaceWith(box.firstChild);
+                const btns = card.querySelector('.pt-btns'); if (btns) btns.outerHTML = ptBtnsHtml(r);
+            };
+            el.replaceWith(inp); inp.focus();
+        }
+        let ptQueue = Promise.resolve();
+        // 바뀐 칸 하나만 저장 (순서대로)
+        function ptSend(r, patch) {
+            ptQueue = ptQueue.then(async () => {
+                const { data, error } = await sb.from('partners').update(Object.assign(patch, { updated_at: new Date().toISOString() })).eq('id', r.id).select();
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('저장 권한이 없어요 (RLS 정책 확인)');
+            }).catch(async e => {
+                console.error(e); alert('저장에 실패했어요: ' + (e.message || e));
+                try { await ptFetchAll(); } catch (x) { /* 다음에 열 때 다시 */ }
+                renderPartners();
+            });
+        }
+        function ptPut(r, k, i, v, old) {
+            let patch, undo;
+            if (i === '') {
+                r[k] = v; patch = { [k]: v };
+                undo = () => { r[k] = old; ptSend(r, { [k]: old }); };
+            } else {
+                const c = r.contacts[i];
+                c[k] = v; patch = { contacts: r.contacts.filter(ptFilled) };
+                undo = () => { c[k] = old; ptSend(r, { contacts: r.contacts.filter(ptFilled) }); };
+            }
+            ptSend(r, patch);
+            ptToast('저장했어요', undo);
+        }
+        function ptToast(msg, undo) {
+            let t = document.getElementById('ptToast');
+            if (!t) { t = document.createElement('div'); t.id = 'ptToast'; document.body.appendChild(t); }
+            t.innerHTML = `<span>${msg}</span><button type="button">되돌리기</button>`;
+            t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); renderPartners(); };
+            t.classList.add('on');
+            clearTimeout(ptToast.timer); ptToast.timer = setTimeout(() => t.classList.remove('on'), 5000);
+        }
+        function ptAddWho(id) {
+            if (guestBlocked()) return;
+            const r = ptRows.find(x => String(x.id) === id);
+            r.contacts = ptContacts(r).filter(ptFilled).concat({ name: '', title: '', tel: '', tel2: '' });
+            renderPartners();
+            ptInline(document.querySelector(`#ptList .pt-card[data-id="${id}"] .pt-ed[data-k="name"][data-i="${r.contacts.length - 1}"]`));
+        }
+        function ptDelWho(id, i) {
+            if (guestBlocked()) return;
+            const r = ptRows.find(x => String(x.id) === id);
+            const before = r.contacts.slice();
+            r.contacts = before.filter((c, n) => n !== i);
+            if (ptFilled(before[i])) {
+                ptSend(r, { contacts: r.contacts.filter(ptFilled) });
+                ptToast('담당자를 뺐어요', () => { r.contacts = before; ptSend(r, { contacts: before.filter(ptFilled) }); });
+            }
+            renderPartners();
         }
         // v519: 거래처 담당자 = partners.contacts [{name,title,tel,tel2}] — 사람마다 번호 2개까지
         const ptContacts = (r) => (Array.isArray(r.contacts) ? r.contacts : []);
@@ -5785,35 +5908,32 @@ function generateUniqueId() {
                 return { name: g('name'), title: g('title'), tel: g('tel'), tel2: g('tel2') };
             }).filter(c => c.name || c.title || c.tel || c.tel2);
         }
-        function ptFormHtml(r) {
-            const v = k => escapeHtml(r[k] || '');
-            const isNew = !r.id;
-            const people = ptContacts(r).length ? ptContacts(r) : [{}];
+        // 새 거래처 입력창 (있는 거래처는 카드에서 바로 고침)
+        function ptFormHtml() {
             return `<div class="mc-card pt-card"><div class="pt-f">
-                <label>이름<input id="ptF_name" autocomplete="off" value="${v('name')}" placeholder="거래처 이름"></label>
-                <label>구분<input id="ptF_kind" autocomplete="off" list="ptKindList" value="${v('kind')}" placeholder="하는 일 (예: 카드리더기 · 공장 · 인증)"></label>
-                <datalist id="ptKindList">${ptKindOptions().map(k => `<option value="${escapeHtml(k)}">`).join('')}</datalist>
-                <label>주소<input id="ptF_address" autocomplete="off" value="${v('address')}" placeholder="지도에서 찾을 주소 (도로명·번지)"></label>
-                <label>상세주소<input id="ptF_address_detail" autocomplete="off" value="${v('address_detail')}" placeholder="건물·동·층 (예: 이노플렉스 A동 3층)"></label>
-                <div class="pt-people"><span class="pt-plbl">담당자</span>${people.map(ptPersonHtml).join('')}<button type="button" class="pt-padd" onclick="ptAddPerson(this)">+ 담당자 추가</button></div>
-                <label>메모<textarea id="ptF_memo" data-nobullet placeholder="짧은 메모">${v('memo')}</textarea></label>
-                <div class="pt-fbtns">${isNew ? '' : `<button type="button" class="del" onclick="ptDelete('${r.id}')">삭제</button>`}<button type="button" onclick="ptEditing=null; renderPartners()">취소</button><button type="button" class="save" onclick="ptSave()">저장</button></div>
+                <label>이름<input id="ptF_name" autocomplete="off" placeholder="거래처 이름"></label>
+                <label>구분<input id="ptF_kind" autocomplete="off" list="ptKindList" placeholder="하는 일 (예: 카드리더기 · 공장 · 인증)"></label>
+                <label>주소<input id="ptF_address" autocomplete="off" placeholder="지도에서 찾을 주소 (도로명·번지)"></label>
+                <label>상세주소<input id="ptF_address_detail" autocomplete="off" placeholder="건물·동·층 (예: 이노플렉스 A동 3층)"></label>
+                <div class="pt-people"><span class="pt-plbl">담당자</span>${ptPersonHtml()}<button type="button" class="pt-padd" onclick="ptAddPerson(this)">+ 담당자 추가</button></div>
+                <label>메모<textarea id="ptF_memo" data-nobullet placeholder="짧은 메모"></textarea></label>
+                <div class="pt-fbtns"><button type="button" onclick="ptEditing=null; renderPartners()">취소</button><button type="button" class="save" onclick="ptSave()">저장</button></div>
             </div></div>`;
         }
         function renderPartners() {
             const list = document.getElementById('ptList');
             document.getElementById('ptCount').textContent = ptRows.length ? `${ptRows.length}곳` : '';
             let html = '';
-            if (ptEditing === 'new') html += ptFormHtml({});
-            html += ptSorted().map(r => r.id === ptEditing ? ptFormHtml(r) : ptCardHtml(r)).join('');
+            if (ptEditing === 'new') html += ptFormHtml();
+            html += ptSorted().map(ptCardHtml).join('');
             if (!html) html = '<div class="pt-empty">아직 거래처가 없어요.<br>[+ 추가]로 공장·인증·부품 거래처를 넣어보세요.</div>';
-            list.innerHTML = html;
-            if (ptEditing) { const f = document.getElementById('ptF_name'); if (f && ptEditing === 'new') f.focus(); }
+            list.innerHTML = html + `<datalist id="ptKindList">${ptKindOptions().map(k => `<option value="${escapeHtml(k)}">`).join('')}</datalist>`;
+            if (ptEditing) document.getElementById('ptF_name').focus();
         }
-        function ptEdit(id) {
+        function ptNew() {
             if (guestBlocked()) return;
-            ptEditing = id; renderPartners();
-            if (id === 'new') document.getElementById('ptList').scrollTop = 0;
+            ptEditing = 'new'; renderPartners();
+            document.getElementById('ptList').scrollTop = 0;
         }
         async function ptSave() {
             if (guestBlocked()) return;
@@ -5821,14 +5941,12 @@ function generateUniqueId() {
             const row = { name: g('name'), kind: g('kind'), address: g('address'), address_detail: g('address_detail'), contacts: ptReadPeople(), memo: g('memo') };
             if (!row.name) { alert('이름을 넣어주세요.'); return; }
             try {
-                const q = ptEditing === 'new' ? sb.from('partners').insert(row).select()
-                                              : sb.from('partners').update(Object.assign(row, { updated_at: new Date().toISOString() })).eq('id', ptEditing).select();
+                const q = sb.from('partners').insert(row).select();
                 const { data, error } = await q;
                 if (error) throw error;
                 if (!data || !data.length) throw new Error('저장 권한이 없어요 (RLS 정책 확인)');
                 const saved = data[0];
-                const i = ptRows.findIndex(r => r.id === saved.id);
-                if (i >= 0) ptRows[i] = saved; else ptRows.push(saved);
+                ptRows.push(saved);
                 ptEditing = null; renderPartners();
                 showSyncStatus('☁️ 거래처 저장 완료');
             } catch (e) { console.error(e); alert('저장에 실패했어요: ' + (e.message || e)); }
@@ -8325,7 +8443,7 @@ function generateUniqueId() {
 <div class="pt-dim" onclick="closePartners()"></div>
 <div class="pt-sheet" role="dialog" aria-label="거래처 수첩">
     <div class="pt-grab" onclick="closePartners()"></div>
-    <div class="pt-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg>거래처 수첩 <small id="ptCount"></small></h3><button type="button" class="pt-add" onclick="ptEdit('new')">+ 추가</button><button type="button" class="pt-x" onclick="closePartners()" aria-label="닫기">✕</button></div>
+    <div class="pt-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg>거래처 수첩 <small id="ptCount"></small></h3><button type="button" class="pt-add" onclick="ptNew()">+ 추가</button><button type="button" class="pt-x" onclick="closePartners()" aria-label="닫기">✕</button></div>
     <div class="pt-list" id="ptList"></div>
 </div>
 <!-- v282 폰: 칼 동전 누르면 나오는 메뉴 -->
