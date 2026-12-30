@@ -1532,8 +1532,24 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .pt-sheet .pt-map { display: flex; flex: none; align-self: flex-start; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #e0dccf; border-radius: 8px; background: #fff; color: #1C2A39; font-size: 12px; font-weight: 700; text-decoration: none; }
         .pt-sheet .pt-map img { width: 18px; height: 18px; border-radius: 4px; }
         .pt-sheet .pt-map.none { display: none; }
+        .pt-sheet .pt-lines { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: baseline; margin-top: 8px; }
+        .pt-sheet .pt-lines:empty { display: none; }
+        .pt-sheet .pt-lines .who { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+        .pt-sheet .pt-lines .nums { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; }
+        .pt-sheet .pt-lines .n { font-size: 13px; font-weight: 800; color: #1C2A39; }
+        .pt-sheet .pt-lines .t { font-size: 12px; color: #6b717b; }
+        .pt-sheet .pt-lines .no { font: 700 15px/22px 'Public Sans', 'Noto Sans KR', sans-serif; color: #1C2A39; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .pt-sheet .pt-lines .pt-ed.empty { font-size: 12px; font-weight: 500; color: #a9adb5; }
+        .pt-sheet .pt-lines .pt-dot { color: #c4bba3; font-style: normal; }
+        .pt-sheet .pt-lines .pt-pdel { margin-left: auto; }
+        @media (min-width: 881px) {
+            .pt-sheet .pt-card:not(.open) > div.pt-top { position: relative; }
+            .pt-sheet .pt-card:not(.open) .pt-map { position: absolute; top: 0; right: 0; }
+            .pt-sheet .pt-top > .pt-tools { position: absolute; top: 3px; right: 108px; gap: 8px; margin: 0; }
+            .pt-sheet .pt-card:not(.open) .pt-tt > .mc-name { max-width: calc(100% - 210px); }
+        }
         @media (min-width: 881px) and (hover: hover) {
-            .pt-sheet .pt-card:not(:hover):not(:focus-within) :is(.pt-tools, .pt-pdel, .pt-who .pt-ed.empty, .mc-sub2 .pt-ed.empty, .pt-tt > .pt-ed.empty, .mc-sub2:has(.pt-adr2.empty) .pt-dot) { visibility: hidden; }
+            .pt-sheet .pt-card:not(:hover):not(:focus-within) :is(.pt-tools, .pt-pdel, .pt-who .pt-ed.empty, .mc-sub2 .pt-ed.empty, .pt-tt > .pt-ed.empty, .mc-sub2:has(.pt-adr2.empty) .pt-dot, .pt-lines .pt-ed.empty, .pt-lines .pt-dot.off) { visibility: hidden; }
         }
         #ptToast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 10px; background: #1B2942; color: #fff; font: 600 13.5px 'Noto Sans KR', sans-serif; white-space: nowrap; transform: translateX(-50%); visibility: hidden; }
         #ptToast.on { visibility: visible; }
@@ -5738,7 +5754,7 @@ function generateUniqueId() {
             const k = r => String(r.kind || '').trim();
             return ptRows.slice().sort((a, b) => (!k(a)) - (!k(b)) || k(a).localeCompare(k(b), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
         }
-        // v523: PC = 번호·메모까지 한 번에(전화 단추 없음) / 폰 = 접힘(큰 단추) · 펼치면 담당자·메모. 누른 칸만 입력칸(Enter·바깥 누름 = 저장, Esc = 취소)
+        // v524: PC = 담당자·번호를 글자로 한 장에(단추는 지도만) / 폰 = 접힘(큰 단추) · 펼치면 담당자·메모. 누른 칸만 입력칸(Enter·바깥 누름 = 저장, Esc = 취소)
         const ptOpen = new Set();
         const ptPhone = window.matchMedia('(max-width: 880px)');
         ptPhone.addEventListener('change', () => { if (document.body.classList.contains('pt-open')) renderPartners(); });
@@ -5754,7 +5770,7 @@ function generateUniqueId() {
         function ptEd(r, k, i, cls) {
             const who = i === '' || i === undefined;
             const v = String((who ? r[k] : (ptContacts(r)[i] || {})[k]) || '').trim();
-            return `<span class="pt-ed ${cls || ''}${v ? '' : ' empty'}" role="button" tabindex="0" data-k="${k}" data-i="${who ? '' : i}" onclick="ptInline(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ptInline(this); }">${v ? escapeHtml(v) : (k === 'memo' ? '메모 없음' : '＋ ' + PT_PH[k])}</span>`;
+            return `<span class="pt-ed ${cls || ''}${v ? '' : ' empty'}" role="button" tabindex="0" data-k="${k}" data-i="${who ? '' : i}" onmousedown="if (!event.button) { event.preventDefault(); ptInline(this); }" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ptInline(this); }">${v ? escapeHtml(v) : (k === 'memo' ? '메모 없음' : '＋ ' + PT_PH[k])}</span>`;
         }
         function ptBtnsHtml(r) {
             const addr = (r.address || '').trim();
@@ -5769,7 +5785,7 @@ function generateUniqueId() {
         }
         function ptMapHtml(r) {
             const addr = (r.address || '').trim();
-            return addr ? `<a class="pt-map" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener"><img src="assets/ic-nmap.png" alt="">지도</a>` : '<span class="pt-map none"></span>';
+            return addr ? `<a class="pt-map" href="https://map.naver.com/p/search/${encodeURIComponent(addr)}" target="_blank" rel="noopener"><img src="assets/ic-nmap.png" alt="">네이버지도</a>` : '<span class="pt-map none"></span>';
         }
         function ptCardHtml(r) {
             const addr = (r.address || '').trim(), det = (r.address_detail || '').trim();
@@ -5779,14 +5795,24 @@ function generateUniqueId() {
                 <span class="pt-tt"><span class="mc-name">${escapeHtml(r.name || '-')}</span>${r.kind ? `<span class="pt-kind2">${escapeHtml(r.kind)}</span>` : ''}
                 <span class="mc-sub2">${escapeHtml(addr || (det ? '' : '주소 없음'))}${det ? `${addr ? ' · ' : ''}<span class="pt-adr2">${escapeHtml(det)}</span>` : ''}</span></span>
                 <span class="pt-arw">${arw}</span></button>${ptBtnsHtml(r)}</div>`;
-            const people = ptContacts(r).map((c, i) => ptWhoHtml(r, i)).join('');
-            const side = phone ? `<button type="button" class="pt-arw" aria-expanded="true" aria-label="접기" onclick="ptToggle('${r.id}')">${arw}</button>` : ptMapHtml(r);
-            return `<div class="mc-card pt-card${phone ? ' open' : ''}" data-id="${r.id}">
-                <div class="pt-top"><div class="pt-tt">${ptEd(r, 'name', '', 'mc-name')}${ptEd(r, 'kind', '', 'pt-kind2')}
-                    <div class="mc-sub2">${ptEd(r, 'address')}<i class="pt-dot"> · </i>${ptEd(r, 'address_detail', '', 'pt-adr2')}</div></div>${side}</div>
-                ${phone ? ptBtnsHtml(r) : ''}
-                <div class="pt-ex">${people}<div class="pt-memo">${ptEd(r, 'memo')}</div>
-                    <div class="pt-tools"><button type="button" class="pt-padd" onclick="ptAddWho('${r.id}')">＋ 담당자</button><button type="button" class="pt-gone" onclick="ptDelete('${r.id}')">삭제</button></div></div></div>`;
+            const tt = `<div class="pt-tt">${ptEd(r, 'name', '', 'mc-name')}${ptEd(r, 'kind', '', 'pt-kind2')}
+                <div class="mc-sub2">${ptEd(r, 'address')}<i class="pt-dot"> · </i>${ptEd(r, 'address_detail', '', 'pt-adr2')}</div></div>`;
+            const memo = `<div class="pt-memo">${ptEd(r, 'memo')}</div>`;
+            const tools = `<div class="pt-tools"><button type="button" class="pt-padd" onclick="ptAddWho('${r.id}')">＋ 담당자</button><button type="button" class="pt-gone" onclick="ptDelete('${r.id}')">삭제</button></div>`;
+            if (!phone) return `<div class="mc-card pt-card" data-id="${r.id}">
+                <div class="pt-top">${tt}${tools}${ptMapHtml(r)}</div>
+                <div class="pt-lines">${ptContacts(r).map((c, i) => ptLineHtml(r, i)).join('')}</div>${memo}</div>`;
+            return `<div class="mc-card pt-card open" data-id="${r.id}">
+                <div class="pt-top">${tt}<button type="button" class="pt-arw" aria-expanded="true" aria-label="접기" onclick="ptToggle('${r.id}')">${arw}</button></div>
+                ${ptBtnsHtml(r)}
+                <div class="pt-ex">${ptContacts(r).map((c, i) => ptWhoHtml(r, i)).join('')}${memo}${tools}</div></div>`;
+        }
+        // PC 담당 한 줄: 이름 직책 | 휴대폰 · 일반전화 (번호 첫 자리가 세로로 맞음)
+        function ptLineHtml(r, i) {
+            const c = ptContacts(r)[i];
+            return `<div class="who">${ptEd(r, 'name', i, 'n')}${ptEd(r, 'title', i, 't')}</div>
+                <div class="nums">${ptEd(r, 'tel', i, 'no')}<i class="pt-dot${String(c.tel2 || '').trim() ? '' : ' off'}">·</i>${ptEd(r, 'tel2', i, 'no')}
+                <button type="button" class="pt-pdel" onclick="ptDelWho('${r.id}', ${i})" aria-label="이 담당자 빼기" title="이 담당자 빼기">✕</button></div>`;
         }
         function ptWhoHtml(r, i) {
             return `<div class="pt-who"><div>${ptEd(r, 'name', i, 'n')}${ptEd(r, 'title', i, 't')}</div>
