@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const START = false;
-    const POS = { 서울: [71, 75], 인천: [44, 83], 경기: [87, 97], 강원: [142, 63], 충남: [55, 145], 충북: [114, 124], 세종: [82, 139], 대전: [94, 164], 전북: [79, 201], 광주: [61, 239], 전남: [68, 269], 경북: [169, 158], 대구: [157, 194], 울산: [194, 213], 부산: [184, 240], 경남: [136, 230], 제주: [46, 360] };
+    const POS = window.CT_MAP.pos, PATHS = window.CT_MAP.paths;
     const AREAS = [['수도권', ['경기', '서울', '인천']], ['영남권', ['부산', '경남', '경북', '대구', '울산']], ['충청권', ['충남', '대전', '충북', '세종']], ['호남권', ['전남', '전북', '광주']], ['강원권', ['강원']], ['제주권', ['제주']]];
     const LONG = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북' };
     const ICON_NAMES = { table: '테이블', stand: '스탠드', mobile: '이동식', large: '대형', edu: '테이블에듀', etc: '기타' };
@@ -12,6 +12,7 @@
     const openBtn = rail.querySelector('button.v-ri');
     const officeBtn = rail.querySelector('button.v-ri.on');
     let view = null, sched = [], partnerNames = new Map(), schedError = false, ticket = 0;
+    let pick = null, openedAt = 0, regions = {};
 
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -134,17 +135,57 @@
     }
 
     function mapCard(f) {
-        const cnt = {};
+        regions = {};
         let none = 0;
-        f.items.forEach((c) => { const s = sidoOf(c); if (s) cnt[s] = (cnt[s] || 0) + 1; else none++; });
-        const dots = Object.entries(cnt).map(([s, n]) => `<g><title>${s} ${n}곳</title><circle cx="${POS[s][0]}" cy="${POS[s][1]}" r="${String(n).length > 2 ? 15 : 13}"/><text x="${POS[s][0]}" y="${POS[s][1] + 4.6}">${n}</text></g>`).join('');
-        const rows = AREAS.map(([name, list]) => {
-            const total = sum(list, (s) => cnt[s] || 0);
-            const parts = list.filter((s) => cnt[s]).sort((a, b) => cnt[b] - cnt[a]).map((s) => `${s}&nbsp;${cnt[s]}`).join(' · ');
-            return `<div class="ct-area"><div><b>${name}</b><strong>${total}곳</strong></div><p>${parts || '&nbsp;'}</p></div>`;
-        }).join('');
-        const sub = `${Object.keys(cnt).length}개 시·도 · ${f.items.length}곳${none ? ` · 지역 없음 ${none}` : ''}`;
-        return card('ct-map', '전국 설치 현황', sub, `<div class="ct-mapbody"><div class="ct-pic"><img src="control/map.svg" alt="" width="230" height="378"><svg width="230" height="378" viewBox="0 0 230 378">${dots}</svg></div><div class="ct-areas">${rows}</div></div>`);
+        f.items.forEach((c) => { const s = sidoOf(c); if (s) (regions[s] = regions[s] || []).push(c); else none++; });
+        const count = (s) => (regions[s] || []).length;
+        const shapes = Object.entries(PATHS).map(([s, d]) => `<path data-hi="${s}"${count(s) ? ` data-reg="${s}"` : ''} d="${d}"/>`).join('');
+        const late = performance.now() - openedAt;
+        const dots = Object.keys(regions).sort((a, b) => POS[a][1] - POS[b][1]).map((s, i) => `<g data-reg="${s}" data-hi="${s}" style="animation-delay:${Math.round(200 + i * 60 - late)}ms"><circle cx="${POS[s][0]}" cy="${POS[s][1]}" r="${count(s) > 99 ? 14 : 11.5}"/><text x="${POS[s][0]}" y="${POS[s][1] + 4.2}">${count(s)}</text></g>`).join('');
+        const sub = `${Object.keys(regions).length}개 시·도 · ${f.items.length}곳${none ? ` · 지역 없음 ${none}` : ''}`;
+        const pic = `<div class="ct-pic"><svg class="ct-ring" viewBox="0 0 260 378" aria-hidden="true"><ellipse cx="128" cy="205" rx="126" ry="50" transform="rotate(-20 128 205)"/></svg><img src="control/map.webp?v=554" alt="" width="260" height="378"><svg viewBox="0 0 260 378"><defs><radialGradient id="ctCoin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe7ae"/><stop offset="1" stop-color="#d9a94f"/></radialGradient></defs>${shapes}${dots}</svg><div class="ct-tip" hidden></div></div>`;
+        return card('ct-map', '전국 설치 현황', sub, `<div class="ct-mapbody">${pic}<div class="ct-areas">${sideList()}</div></div>`);
+    }
+
+    function sideList() {
+        const count = (s) => (regions[s] || []).length;
+        const area = pick && AREAS.find(([name]) => name === pick);
+        const names = area ? area[1] : pick ? [pick] : [];
+        const list = names.flatMap((s) => regions[s] || []);
+        if (!list.length) {
+            return AREAS.map(([name, sidos]) => {
+                const total = sum(sidos, count);
+                const parts = sidos.filter(count).sort((a, b) => count(b) - count(a)).map((s) => `${s}&nbsp;${count(s)}`).join(' · ');
+                return `<button type="button" class="ct-area" data-area="${name}" data-hi="${sidos.join(' ')}"${total ? '' : ' disabled'}><span><b>${name}</b><strong>${total}곳</strong></span><small>${parts || '&nbsp;'}</small></button>`;
+            }).join('');
+        }
+        list.sort((a, b) => String(a.placeName).localeCompare(String(b.placeName), 'ko'));
+        return `<div class="ct-pickhead"><b>${pick} <strong>${list.length}곳</strong></b><button type="button" data-back aria-label="닫기">✕</button></div><div class="ct-picklist">${list.map((c) => `<button type="button" data-open="${esc(c.id)}"><b>${esc(c.placeName)}</b><small>${esc(regionText(c))}</small></button>`).join('')}</div>`;
+    }
+
+    function showPick(name) {
+        pick = name;
+        view.querySelector('.ct-areas').innerHTML = sideList();
+        const area = AREAS.find(([n]) => n === name);
+        light(area ? area[1].join(' ') : name || '', 'sel');
+    }
+
+    function light(names, cls) {
+        const set = names.split(' ');
+        view.querySelectorAll('.ct-pic path').forEach((p) => p.classList.toggle(cls, set.includes(p.dataset.hi)));
+    }
+
+    function onHover(e) {
+        const tip = view.querySelector('.ct-tip');
+        if (!tip) return;
+        const hit = e.type === 'mouseover' ? e.target.closest('[data-hi]') : null;
+        light(hit ? hit.dataset.hi : '', 'on');
+        const s = hit && hit.closest('.ct-pic') ? hit.dataset.hi : '';
+        tip.hidden = !s;
+        if (!s) return;
+        tip.textContent = `${s} ${(regions[s] || []).length}곳`;
+        tip.style.left = `${POS[s][0]}px`;
+        tip.style.top = `${POS[s][1] - 16}px`;
     }
 
     function assetCard(f) {
@@ -193,15 +234,19 @@
             view = document.createElement('div');
             view.id = 'controlView';
             view.addEventListener('click', onClick);
+            view.addEventListener('mouseover', onHover);
+            view.addEventListener('mouseout', onHover);
             document.body.appendChild(view);
         }
         view.hidden = false;
         mark(true);
+        pick = null;
+        openedAt = performance.now();
         const mine = ++ticket;
         render();
         fit();
         try { await loadSchedule(); schedError = false; } catch (e) { console.error(e); schedError = true; }
-        if (mine === ticket && !view.hidden) { render(); fit(); }
+        if (mine === ticket && !view.hidden) { render(); fit(); showPick(pick); }
     }
 
     function close() {
@@ -211,8 +256,11 @@
     }
 
     function onClick(e) {
-        const hit = e.target.closest('[data-open],[data-act]');
+        const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back]');
         if (!hit) return;
+        if (hit.dataset.reg) { showPick(hit.dataset.reg); return; }
+        if (hit.dataset.area) { showPick(hit.dataset.area); return; }
+        if (hit.hasAttribute('data-back')) { showPick(null); return; }
         if (hit.dataset.open) { close(); openDetailModal(hit.dataset.open); return; }
         const act = hit.dataset.act;
         if (act === 'company') { close(); openModalForAdd(); }
@@ -231,7 +279,8 @@
         if (b && b !== openBtn) close();
     }, true));
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && view && !view.hidden && !document.body.classList.contains('pt-open')) close();
+        if (e.key !== 'Escape' || !view || view.hidden || document.body.classList.contains('pt-open')) return;
+        if (pick) showPick(null); else close();
     });
     matchMedia('(max-width:1180px)').addEventListener('change', (e) => { if (e.matches) close(); });
     if (START) {

@@ -70,15 +70,36 @@
 #controlView .ct-btns button{height:40px;border:1px solid #c4cada;border-radius:8px;background:#fff;color:#16233a;font:inherit;font-size:14px;font-weight:500;cursor:var(--cur-hand,pointer)}
 #controlView .ct-btns button:hover{background:#f1f2f5}
 #controlView .ct-mapbody{display:flex;gap:16px;height:378px;flex:none}
-#controlView .ct-pic{position:relative;flex:none;width:230px;height:378px}
-#controlView .ct-pic img,#controlView .ct-pic>svg{position:absolute;left:0;top:0}
-#controlView .ct-pic circle{fill:#e2c47e;stroke:#fff;stroke-width:1.5}
-#controlView .ct-pic text{font-size:13px;font-weight:700;text-anchor:middle;fill:#16233a}
-#controlView .ct-areas{flex:1;min-width:0;display:flex;flex-direction:column}
-#controlView .ct-area{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid #e9eaef}
-#controlView .ct-area>div{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
-#controlView .ct-area strong{font-size:17px}
-#controlView .ct-area p{font-size:12px;line-height:1.35;white-space:normal;word-break:keep-all}
+#controlView .ct-pic{position:relative;flex:none;width:260px;height:378px}
+#controlView .ct-pic img,#controlView .ct-pic>svg{position:absolute;left:0;top:0;width:260px;height:378px;overflow:visible}
+#controlView .ct-pic img,#controlView .ct-ring{pointer-events:none}
+#controlView .ct-ring ellipse{fill:none;stroke:#e2c47e;stroke-width:1;opacity:.4}
+#controlView .ct-pic path{fill:transparent;stroke:none;pointer-events:all}
+#controlView .ct-pic path.sel{fill:rgba(242,205,125,.2)}
+#controlView .ct-pic path.on{fill:rgba(242,205,125,.32)}
+#controlView .ct-pic [data-reg]{cursor:var(--cur-hand,pointer)}
+#controlView .ct-pic g{animation:ct-in .35s ease-out both;transform-box:fill-box;transform-origin:center}
+#controlView .ct-pic circle{fill:url(#ctCoin);stroke:#fff3d2;stroke-width:1}
+#controlView .ct-pic text{font-size:12.5px;font-weight:700;text-anchor:middle;fill:#3a2606}
+@keyframes ct-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#controlView .ct-pic g{animation:none}}
+#controlView .ct-tip{position:absolute;transform:translate(-50%,-100%);padding:3px 10px;border:1px solid #c9a45c;border-radius:999px;background:#101b33;color:#ffe3a8;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+#controlView .ct-map{background:#101b33;border-color:#101b33;color:#fff}
+#controlView .ct-map h2 span{color:#9fabc6}
+#controlView .ct-areas{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+#controlView .ct-areas button{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:var(--cur-hand,pointer)}
+#controlView .ct-area{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;padding:0 4px;border-top:1px solid #26334f!important}
+#controlView .ct-areas button:not(:disabled):hover{background:#1b2946}
+#controlView .ct-area:disabled{opacity:.45;cursor:default}
+#controlView .ct-area>span{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:14px}
+#controlView .ct-area strong,#controlView .ct-pickhead strong{font-size:17px;color:#f0cd82}
+#controlView .ct-area small{font-size:12px;line-height:1.35;color:#9fabc6;word-break:keep-all}
+#controlView .ct-pickhead{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-top:1px solid #26334f;font-size:14px}
+#controlView .ct-areas .ct-pickhead button{width:28px;height:28px;text-align:center;border-radius:6px;color:#9fabc6}
+#controlView .ct-picklist{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a4a6c transparent}
+#controlView .ct-picklist button{display:block;width:100%;padding:7px 4px;border-top:1px solid #26334f}
+#controlView .ct-picklist b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controlView .ct-picklist small{display:block;font-size:12px;color:#9fabc6}
 #controlView .ct-assetbody{flex:1;display:flex;align-items:center;gap:24px;min-height:0}
 #controlView .ct-assetbody .ct-rows{align-self:stretch}
 #controlView .ct-asset span{display:block}
