@@ -1705,6 +1705,9 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-qsubs{display:none;margin:0 0 2px 16px;padding-left:8px;border-left:1px solid #e3dfd2}
 .v-qsubs.open{display:block}
 .v-qsubs .v-qpi{height:30px}
+.v-qbase{border-bottom:1px solid #ece8dd;border-radius:0 !important;margin-bottom:4px !important;padding-bottom:4px !important;box-sizing:content-box}
+#colPop.basic > :not(.v-qph):not(.v-qbase){opacity:.38;pointer-events:none}   /* v540: 기본모드 = 나머지 잠금 */
+#colPop.basic > .v-qsubs{display:none !important}
 .v-qpop input[type=checkbox]:indeterminate{background:var(--c-navy) !important;border-color:var(--c-navy) !important}
 .v-qpop input[type=checkbox]:indeterminate::after{content:"" !important;display:block !important;position:static !important;width:9px;height:2px;background:#fff !important;border:0 !important;transform:none}
 .v-qph{font:700 11.5px/1;color:#6f747e;padding:4px 8px 8px}
@@ -1821,7 +1824,10 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 body.v-detail-open #customerTable thead th,body.v-detail-open #customerTable tbody td{padding-left:6px !important;padding-right:6px !important}
 body.v-detail-open #customerTable td.v-nm{max-width:160px;overflow:hidden;text-overflow:ellipsis}   /* v539: 상세 옆에선 긴 글자만 … */
 body.v-detail-open #customerTable td.v-wn{max-width:112px;overflow:hidden;text-overflow:ellipsis}
-body.v-detail-open #customerTable td.v-d3{max-width:136px}
+body.v-detail-open #customerTable td.v-d3{max-width:160px}
+body #customerTable thead tr th.v-no, body #customerTable thead tr th.v-ck{width:28px; padding:0 4px !important}   /* v540: 번호·체크 좁히고 그만큼 기기정보 넓힘 */
+body #customerTable tbody tr td.v-no, body #customerTable tbody tr td.v-ck{width:28px; padding:0 4px !important}
+body #customerTable thead tr th.v-no, body #customerTable tbody tr td.v-no{width:32px}
 body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-shadow:inset 3px 0 0 #b8975a}
 }
 /* 표시 항목 맨 위 '기본 보기' */
@@ -2915,6 +2921,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                     <button type="button" class="v-sel v-qbtn" id="colPopBtn" onclick="toggleColPop(event)" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>표시 항목 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                     <div class="v-qpop" id="colPop">
                         <div class="v-qph">표시 항목</div>
+                        <label class="v-qpi v-qbase"><input type="checkbox" id="toggleBasic" checked onchange="handleBasicToggle(this.checked)"><span>기본모드</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleAddress" onchange="handleColumnToggle('address-group', this.checked)"><span data-group-label="address">주소</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleManager" checked onchange="handleColumnToggle('manager-group', this.checked)"><span data-group-label="manager">담당</span></label>
                         <label class="v-qpi"><input type="checkbox" id="toggleDevice" checked onchange="handleColumnToggle('device-group', this.checked)"><span data-group-label="device">기기정보</span></label>
@@ -7455,6 +7462,11 @@ function generateUniqueId() {
             const el = group && document.getElementById(GROUP_TOGGLE_ID[group]);
             return (!el || el.checked) && !colHidden.has(key);
         }
+        // v540: 기본모드(처음값 켬) = 표는 아래 항목으로 고정 · 끄면 체크한 대로 · 엑셀·PDF는 체크한 대로
+        const BASIC_COLS = ['ctName', 'ctTel', 'deviceModel', 'deviceType'];
+        const isBasic = () => document.getElementById('toggleBasic').checked;
+        const screenShown = key => isBasic() ? BASIC_COLS.includes(key) : colShown(key);
+        function handleBasicToggle(on) { applyColumnVisibilities(); saveSettings(); }
         function handleColumnToggle(className, show) {
             const subs = COL_TREE[className];
             if (show && subs && subs.every(k => colHidden.has(k))) subs.forEach(k => colHidden.delete(k));
@@ -7478,10 +7490,10 @@ function generateUniqueId() {
         // 화면 표에서 끈 작은 항목 숨기기 + 메뉴 체크 모양 맞추기
         function applySubColumns() {
             const off = [];
-            ['ctName', 'ctTitle', 'ctTel', 'installAddress', 'deviceOption', 'rentalEndDate'].forEach(k => { if (!colShown(k)) off.push(`#customerTable .c-${k}`); });
-            if (!colShown('deviceModel')) off.push('#customerTable .v-dm');
-            if (!colShown('deviceType')) off.push('#customerTable .v-do');
-            if (!colShown('deviceModel') && !colShown('deviceType')) off.push('#customerTable .c-device');
+            ['ctName', 'ctTitle', 'ctTel', 'installAddress', 'deviceOption', 'rentalEndDate'].forEach(k => { if (!screenShown(k)) off.push(`#customerTable .c-${k}`); });
+            if (!screenShown('deviceModel')) off.push('#customerTable .v-dm');
+            if (!screenShown('deviceType')) off.push('#customerTable .v-do');
+            if (!screenShown('deviceModel') && !screenShown('deviceType')) off.push('#customerTable .c-device');
             let style = document.getElementById('colHideStyle');
             if (!style) { style = document.createElement('style'); style.id = 'colHideStyle'; document.head.appendChild(style); }
             style.textContent = off.length ? `${off.join(', ')} { display: none !important; }` : '';
@@ -7512,6 +7524,7 @@ function generateUniqueId() {
             applySubColumns();
         }
         function toggleColumnGroup(className, show) {
+            if (isBasic()) show = BASIC_COLS.some(k => COL_TREE[className] && COL_TREE[className].includes(k));
             const elements = document.querySelectorAll(`table th.${className}, table td.${className}`);
             elements.forEach(el => {
                 el.style.display = show ? '' : 'none';
@@ -7520,6 +7533,7 @@ function generateUniqueId() {
 
         function saveSettings() {
             const settings = {
+                basic: isBasic(),
                 address: document.getElementById('toggleAddress').checked,
                 manager: document.getElementById('toggleManager').checked,
                 device: document.getElementById('toggleDevice').checked,
@@ -7540,6 +7554,7 @@ function generateUniqueId() {
         function loadSettings() {
             const savedSettings = dashboardSettings;
             if (savedSettings) {
+                document.getElementById('toggleBasic').checked = savedSettings.basic !== false;
                 document.getElementById('toggleAddress').checked = savedSettings.address;
                 document.getElementById('toggleManager').checked = savedSettings.manager;
                 if (savedSettings.device !== undefined) document.getElementById('toggleDevice').checked = savedSettings.device;
@@ -7552,6 +7567,7 @@ function generateUniqueId() {
         }
 
         function applyColumnVisibilities() {
+            document.getElementById('colPop').classList.toggle('basic', isBasic());
             toggleColumnGroup('address-group', document.getElementById('toggleAddress').checked);
             toggleColumnGroup('manager-group', document.getElementById('toggleManager').checked);
             toggleColumnGroup('device-group', document.getElementById('toggleDevice').checked);
