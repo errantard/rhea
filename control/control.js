@@ -11,8 +11,8 @@
     if (!rail) return;
     const openBtn = rail.querySelector('button.v-ri');
     const officeBtn = rail.querySelector('button.v-ri.on');
-    let view = null, sched = [], partnerNames = new Map(), schedError = false, ticket = 0;
-    let pick = null, openedAt = 0, regions = {};
+    let view = null, sched = [], later = [], partnerNames = new Map(), schedError = false, ticket = 0;
+    let pick = null, openedAt = 0, regions = {}, box = null;
 
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -28,7 +28,13 @@
         return POS[short] ? short : '';
     }
     const regionText = (c) => [sidoOf(c), c.regionGu].filter(Boolean).join(' ');
-    const typeName = (d) => ICON_NAMES[d.icon || 'table'] || ICON_NAMES.etc;
+    const iconName = (d) => ICON_NAMES[d.icon || 'table'] || ICON_NAMES.etc;
+    const nameKey = (d) => String(d.model || '').replace(/\s+/g, '').toLowerCase();
+    const devClass = () => (dashboardSettings && dashboardSettings.devClass) || null;
+    function typeName(d) {
+        const map = devClass() && devClass().map, key = nameKey(d);
+        return (map && Object.prototype.hasOwnProperty.call(map, key) && map[key]) || iconName(d);
+    }
     const deviceText = (list) => !list.length ? '' : `${typeName(list[0])} ${list.length}대`;
 
     function figures() {
@@ -61,15 +67,21 @@
         return [iso(from), iso(to)];
     }
 
+    const real = (list) => (list || []).filter((x) => x.note !== '자동넘김');
+
     async function loadSchedule() {
         const [from, to] = week();
-        const [a, b] = await Promise.all([
+        const today = iso(todayZero());
+        const [a, b, c] = await Promise.all([
             sb.from('sch_items').select('*').gte('day', from).lte('day', to),
-            sb.from('partners').select('id,name')
+            sb.from('partners').select('id,name'),
+            sb.from('sch_items').select('*').gt('day', today).order('day').limit(40)
         ]);
         if (a.error) throw a.error;
         if (b.error) throw b.error;
-        sched = (a.data || []).filter((x) => x.note !== '자동넘김');
+        if (c.error) throw c.error;
+        sched = real(a.data).filter((x) => x.day >= from && x.day <= to);
+        later = real(c.data).filter((x) => x.day > today && x.status !== '완료');
         partnerNames = new Map((b.data || []).map((p) => [String(p.id), p.name]));
     }
 
@@ -82,17 +94,34 @@
     const empty = (text) => `<div class="ct-empty">${text}</div>`;
     const row = (id, inner) => id ? `<button type="button" class="ct-row" data-open="${esc(id)}">${inner}</button>` : `<div class="ct-row">${inner}</div>`;
 
+    function dayLabel(day, today) {
+        const d = new Date(`${day}T00:00:00`), gap = Math.round((d - today) / 86400000);
+        return gap === 0 ? '오늘' : gap === 1 ? '내일' : `${md(d)} (${'일월화수목금토'[d.getDay()]})`;
+    }
+
     function todayCard(byId) {
-        const today = iso(todayZero());
-        const list = sched.filter((x) => x.day === today).sort((a, b) => String(a.time || '99').localeCompare(String(b.time || '99')) || (a.ord || 0) - (b.ord || 0));
-        const rows = list.slice(0, 5).map((it) => {
+        const now = todayZero(), today = iso(now);
+        const order = (a, b) => a.day.localeCompare(b.day) || String(a.time || '99').localeCompare(String(b.time || '99')) || (a.ord || 0) - (b.ord || 0);
+        const list = sched.filter((x) => x.day === today).sort(order);
+        const line = (it) => {
             const c = it.target === 'company' ? byId.get(String(it.ref_id)) : null;
             const name = c ? c.placeName : (it.target === 'partner' ? partnerNames.get(String(it.ref_id)) : '') || it.title || '(이름 없음)';
             const where = c ? [regionText(c), deviceText(kioskDevices(c))].filter(Boolean).join(' · ') : '';
-            return row(c && c.id, `<b class="ct-time">${esc(it.time || '—')}</b><em class="${KIND_CLASS[it.kind] || ''}">${esc(it.kind || '일정')}</em><b class="ct-name">${esc(name)}</b><span>${esc(where)}</span><span class="ct-end">${it.status === '완료' ? '✓ 완료' : ''}</span>`);
-        }).join('');
-        const body = schedError ? empty('일정을 불러오지 못했어요') : list.length ? rows : empty('오늘 잡힌 일정이 없어요');
-        return card('ct-today', `오늘의 현장 일정 (${schedError ? '-' : list.length}건)`, '<a href="schedule/">전체보기 ›</a>', `<div class="ct-rows">${body}</div>`);
+            const html = row(c && c.id, `<b class="ct-day">${dayLabel(it.day, now)}</b><b class="ct-time">${esc(it.time || '—')}</b><em class="${KIND_CLASS[it.kind] || ''}">${esc(it.kind || '일정')}</em><b class="ct-name">${esc(name)}</b><span>${esc(where)}</span><span class="ct-end">${it.status === '완료' ? '✓ 완료' : ''}</span>`);
+            return it.day === today ? html.replace('class="ct-row"', 'class="ct-row ct-now"') : html;
+        };
+        const none = list.length ? '' : '<div class="ct-row ct-none">오늘 일정 없음</div>';
+        const rows = none + list.map(line).join('') + later.slice().sort(order).slice(0, 12).map(line).join('');
+        const body = schedError ? empty('일정을 불러오지 못했어요') : rows;
+        return card('ct-today', `현장 일정 (오늘 ${schedError ? '-' : list.length}건)`, '<a href="schedule/">전체보기 ›</a>', `<div class="ct-rows">${body}</div>`);
+    }
+
+    function trimRows() {
+        const box = view && !view.hidden && view.querySelector('.ct-today .ct-rows');
+        if (!box) return;
+        const rows = [...box.querySelectorAll('.ct-row')];
+        rows.forEach((r) => { r.hidden = false; });
+        for (let i = rows.length - 1; i > 0 && box.scrollHeight > box.clientHeight + 1; i--) rows[i].hidden = true;
     }
 
     function journeyCard(f) {
@@ -116,10 +145,16 @@
         return card('ct-as', 'AS 대기', `${f.as.length}건`, `<div class="ct-rows">${rows || empty('대기 중인 AS가 없어요')}</div>`);
     }
 
+    function topTypes(types, max) {
+        if (types.length <= max) return types;
+        const rest = types.slice(max - 1);
+        return [...types.slice(0, max - 1), { name: '기타', lease: sum(rest, (t) => t.lease), sale: sum(rest, (t) => t.sale) }];
+    }
+
     function typeCard(f) {
-        const tiles = f.types.slice(0, 3).map((t) => {
+        const tiles = topTypes(f.types, 4).map((t) => {
             const all = t.lease + t.sale;
-            return `<div class="ct-tile">${donut(Math.round(t.lease / all * 100), 58, 8)}<div><span>${t.name}</span><b>임대 ${t.lease}대</b><small>전체 ${all}대</small></div></div>`;
+            return `<div class="ct-tile">${donut(Math.round(t.lease / all * 100), 58, 8)}<div><span>${esc(t.name)}</span><b>임대 ${t.lease}대</b><small>전체 ${all}대</small></div></div>`;
         }).join('');
         const cells = [['판매', f.sale.length - f.soon], ['임대', f.lease.length - f.upcoming], ['설치예정', f.soon + f.upcoming], ['회수대기', f.awaiting]]
             .map(([a, b]) => `<div><span>${a}</span><b>${b}대</b></div>`).join('');
@@ -127,11 +162,20 @@
         const months = [5, 4, 3, 2, 1, 0].map((n) => new Date(t.getFullYear(), t.getMonth() - n, 1));
         const dates = f.items.flatMap((c) => kioskDevices(c)).map((d) => parseLooseDate(d.date)).filter((d) => d && d <= t);
         const vals = months.map((m) => dates.filter((d) => d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth()).length);
-        const top = Math.max(1, ...vals);
-        const pts = vals.map((v, i) => [14 + i * 66, Math.round((66 - v / top * 48) * 10) / 10]);
-        const line = pts.map((p) => p.join(',')).join(' ');
-        const chart = `<svg viewBox="0 0 358 92" preserveAspectRatio="xMidYMid meet" aria-label="최근 6개월 설치 대수"><polygon points="14,72 ${line} 344,72" fill="#e3e6ee"/><polyline points="${line}" fill="none" stroke="#22345a" stroke-width="2.5"/>${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#22345a"/><text x="${x}" y="${y - 7}">${vals[i]}</text><text class="m" x="${x}" y="88">${months[i].getMonth() + 1}월</text>`).join('')}</svg>`;
+        const points = months.map((m, i) => `${m.getMonth() + 1}:${vals[i]}`).join(',');
+        const chart = `<div class="ct-plot" data-points="${points}"></div>`;
         return card('ct-types', '기기 유형별 임대 현황', '전체 대비 임대 비율', `<div class="ct-tiles">${tiles || empty('등록된 기기가 없어요')}</div><div class="ct-sum"><div class="ct-cells">${cells}</div><div class="ct-chart"><p>최근 6개월 설치 추이 (대)</p>${chart}</div></div>`);
+    }
+
+    function drawChart() {
+        const box = view && !view.hidden && view.querySelector('.ct-plot');
+        if (!box || !box.clientWidth || !box.clientHeight) return;
+        const w = box.clientWidth, h = box.clientHeight, base = h - 22;
+        const data = box.dataset.points.split(',').map((p) => p.split(':').map(Number));
+        const top = Math.max(1, ...data.map((d) => d[1]));
+        const pts = data.map((d, i) => [Math.round(24 + i * (w - 48) / (data.length - 1)), Math.round(base - 6 - d[1] / top * (base - 28))]);
+        const line = pts.map((p) => p.join(',')).join(' ');
+        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 6개월 설치 대수"><polygon points="24,${base} ${line} ${w - 24},${base}" fill="#e3e6ee"/><polyline points="${line}" fill="none" stroke="#22345a" stroke-width="2.5"/>${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#22345a"/><text x="${x}" y="${y - 8}">${data[i][1]}</text><text class="m" x="${x}" y="${h - 4}">${data[i][0]}월</text>`).join('')}</svg>`;
     }
 
     function mapCard(f) {
@@ -189,10 +233,105 @@
     }
 
     function assetCard(f) {
-        const rows = f.types.slice(0, 3).map((t) => `<div class="ct-row"><div class="ct-asset"><b>${t.name}</b><span>임대 ${t.lease} · 판매 ${t.sale}</span></div><b class="ct-end">${t.lease + t.sale}대</b></div>`).join('');
-        const router = `<div class="ct-row"><div class="ct-asset"><b>라우터</b><span>제공 중</span></div><b class="ct-end">${f.routers}대</b></div>`;
+        const line = (name, sub, n) => `<div class="ct-row"><div class="ct-asset"><b>${esc(name)}</b><span>${sub}</span></div><b class="ct-end">${n}대</b></div>`;
+        const rows = topTypes(f.types, 6).map((t) => line(t.name, `임대 ${t.lease} · 판매 ${t.sale}`, t.lease + t.sale)).join('');
         const total = f.lease.length + f.sale.length;
-        return card('ct-assets', '기기 자산 현황', `키오스크 ${total}대`, `<div class="ct-assetbody"><div class="ct-rows">${rows}${router}</div>${donut(total ? Math.round(f.lease.length / total * 100) : 0, 150, 13, '임대 비율')}</div>`);
+        return card('ct-assets', '기기 자산 현황', `키오스크 ${total}대`, `<div class="ct-assetbody">${donut(total ? Math.round(f.lease.length / total * 100) : 0, 120, 11, '임대 비율')}<div class="ct-rows">${rows}${line('라우터', '제공 중', f.routers)}</div></div>`);
+    }
+
+    function deviceNames() {
+        const names = new Map();
+        live().forEach((c) => kioskDevices(c).forEach((d) => {
+            const key = nameKey(d);
+            if (!key) return;
+            const n = names.get(key) || { key, label: String(d.model).trim(), auto: iconName(d), count: 0 };
+            n.count++;
+            names.set(key, n);
+        }));
+        return [...names.values()].sort((a, b) => a.label.localeCompare(b.label, 'ko', { numeric: true }));
+    }
+
+    function unsorted() {
+        const map = (devClass() && devClass().map) || {};
+        return deviceNames().filter((n) => !Object.prototype.hasOwnProperty.call(map, n.key)).length;
+    }
+
+    function openClass() {
+        const saved = devClass() || {};
+        const names = deviceNames();
+        const cats = (saved.cats || ['24인치 스탠드', '24인치 테이블', '테이블에듀']).map((name, i) => ({ id: i + 1, name }));
+        let next = cats.length + 1;
+        const map = {};
+        Object.entries(saved.map || {}).forEach(([key, name]) => { const c = cats.find((x) => x.name === name); if (c) map[key] = c.id; });
+        closeClass();
+        box = document.createElement('div');
+        box.id = 'ctClass';
+        const draw = () => {
+            const options = (n) => `<option value="">자동 (${n.auto})</option>` + cats.map((c) => `<option value="${c.id}"${map[n.key] === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+            box.innerHTML = `<div class="ct-dlg" role="dialog" aria-modal="true" aria-label="기기 분류">
+                <h2>기기 분류<small>적어 둔 기기 이름을 같은 종류끼리 묶어요</small></h2>
+                <div class="ct-cats">${cats.map((c) => `<span><input value="${esc(c.name)}" data-cat="${c.id}" maxlength="20" aria-label="분류 이름"><button type="button" data-del="${c.id}" aria-label="분류 지우기">✕</button></span>`).join('')}<button type="button" data-new>+ 분류</button></div>
+                <div class="ct-names">${names.map((n) => `<label><b title="${esc(n.label)}">${esc(n.label)}</b><small>${n.count}대</small><select data-key="${esc(n.key)}">${options(n)}</select></label>`).join('') || empty('이름을 적은 기기가 없어요')}</div>
+                <div class="ct-dlgbtns"><button type="button" data-close>닫기</button><button type="button" data-save>저장</button></div>
+            </div>`;
+        };
+        box.addEventListener('input', (e) => {
+            const id = Number(e.target.dataset.cat);
+            if (!id) return;
+            cats.find((c) => c.id === id).name = e.target.value;
+            box.querySelectorAll(`option[value="${id}"]`).forEach((o) => { o.textContent = e.target.value; });
+        });
+        box.addEventListener('change', (e) => {
+            if (e.target.dataset.key === undefined) return;
+            const id = Number(e.target.value);
+            if (id) map[e.target.dataset.key] = id; else delete map[e.target.dataset.key];
+        });
+        box.addEventListener('click', (e) => {
+            if (e.target === box || e.target.closest('[data-close]')) { closeClass(); return; }
+            const del = e.target.closest('[data-del]');
+            if (del) {
+                const id = Number(del.dataset.del);
+                cats.splice(cats.findIndex((c) => c.id === id), 1);
+                Object.keys(map).forEach((k) => { if (map[k] === id) delete map[k]; });
+                draw();
+            } else if (e.target.closest('[data-new]')) {
+                cats.push({ id: next++, name: '' });
+                draw();
+                box.querySelector(`[data-cat="${next - 1}"]`).focus();
+            } else if (e.target.closest('[data-save]')) {
+                const out = {};
+                Object.entries(map).forEach(([key, id]) => { const name = cats.find((c) => c.id === id).name.trim(); if (name) out[key] = name; });
+                saveClass({ cats: [...new Set(cats.map((c) => c.name.trim()).filter(Boolean))], map: out }, e.target.closest('[data-save]'));
+            }
+        });
+        draw();
+        document.body.appendChild(box);
+    }
+
+    async function saveClass(value, button) {
+        button.disabled = true;
+        try {
+            const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
+            if (cur.error) throw cur.error;
+            const next = Object.assign({}, (cur.data && cur.data.dashboard_settings) || dashboardSettings, { devClass: value });
+            const { error } = await sb.from('app_settings').update({ dashboard_settings: next }).eq('id', 1);
+            if (error) throw error;
+            dashboardSettings = Object.assign({}, dashboardSettings, { devClass: value });
+            closeClass();
+            render();
+            fit();
+            showPick(pick);
+            showSyncStatus('☁️ 기기 분류 저장 완료');
+        } catch (e) {
+            console.error(e);
+            button.disabled = false;
+            showSyncStatus('⚠️ 저장 실패 (인터넷 연결을 확인해주세요)', true);
+        }
+    }
+
+    function closeClass() {
+        if (box) box.remove();
+        box = null;
     }
 
     function render() {
@@ -203,7 +342,7 @@
         const done = sched.filter((x) => x.status === '완료').length;
         const now = todayZero();
         view.innerHTML = `<div class="ct-wrap">
-            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p></header>
+            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p>${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 기기 분류${unsorted() ? `<i>미분류 ${unsorted()}</i>` : ''}</button>`}</header>
             <div class="ct-kpis">
                 ${kpi('', '총 관리 업체', f.items.length, '곳', groups)}
                 ${kpi('', '임대 기기', f.lease.length, '대', `전체 ${f.lease.length + f.sale.length}대 중 · 판매 ${f.sale.length}대`)}
@@ -227,6 +366,8 @@
         const z = Math.min(view.clientWidth / 1860, view.clientHeight / 900);
         wrap.classList.toggle('ct-big', z > 1);
         wrap.style.zoom = z > 1 ? z : '';
+        trimRows();
+        drawChart();
     }
 
     async function open() {
@@ -250,14 +391,16 @@
     }
 
     function close() {
+        closeClass();
         if (!view || view.hidden) return;
         view.hidden = true;
         mark(false);
     }
 
     function onClick(e) {
-        const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back]');
+        const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back],[data-class]');
         if (!hit) return;
+        if (hit.hasAttribute('data-class')) { openClass(); return; }
         if (hit.dataset.reg) { showPick(hit.dataset.reg); return; }
         if (hit.dataset.area) { showPick(hit.dataset.area); return; }
         if (hit.hasAttribute('data-back')) { showPick(null); return; }
@@ -280,7 +423,7 @@
     }, true));
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || !view || view.hidden || document.body.classList.contains('pt-open')) return;
-        if (pick) showPick(null); else close();
+        if (box) closeClass(); else if (pick) showPick(null); else close();
     });
     matchMedia('(max-width:1180px)').addEventListener('change', (e) => { if (e.matches) close(); });
     if (START) {

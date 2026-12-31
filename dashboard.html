@@ -3800,8 +3800,10 @@ function showSyncStatus(msg, isError) {
             try {
                 if (partial.dashboard_settings) {   // v418: 출장비(trip) 설정이 오래된 화면 값에 덮이지 않게 최신 것을 붙여서 저장
                     const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
-                    const tr = cur.data && cur.data.dashboard_settings && cur.data.dashboard_settings.trip;
-                    if (tr) partial = Object.assign({}, partial, { dashboard_settings: Object.assign({}, partial.dashboard_settings, { trip: tr }) });
+                    const now = (cur.data && cur.data.dashboard_settings) || {};
+                    const keep = {};
+                    ['trip', 'devClass'].forEach((k) => { if (now[k]) keep[k] = now[k]; });
+                    partial = Object.assign({}, partial, { dashboard_settings: Object.assign({}, partial.dashboard_settings, keep) });
                 }
                 const { error } = await sb.from('app_settings').update(partial).eq('id', 1);
                 if (error) throw error;
@@ -8848,6 +8850,6 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
   #detailModal.v-panel .note-pill.solo i { white-space:normal; color:#3b4252; }
 }
 </style>
-<link rel="stylesheet" href="control/control.css?v=555"><script src="control/map.js?v=554"></script><script src="control/control.js?v=554"></script>
+<link rel="stylesheet" href="control/control.css?v=556"><script src="control/map.js?v=554"></script><script src="control/control.js?v=556"></script>
 </body>
 </html>
