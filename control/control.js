@@ -180,6 +180,14 @@
         officeBtn.classList.toggle('on', !on);
     }
 
+    function fit() {
+        const wrap = view && !view.hidden && view.querySelector('.ct-wrap');
+        if (!wrap) return;
+        const z = Math.min(view.clientWidth / 1860, view.clientHeight / 900);
+        wrap.classList.toggle('ct-big', z > 1);
+        wrap.style.zoom = z > 1 ? z : '';
+    }
+
     async function open() {
         if (!view) {
             view = document.createElement('div');
@@ -191,8 +199,9 @@
         mark(true);
         const mine = ++ticket;
         render();
+        fit();
         try { await loadSchedule(); schedError = false; } catch (e) { console.error(e); schedError = true; }
-        if (mine === ticket && !view.hidden) render();
+        if (mine === ticket && !view.hidden) { render(); fit(); }
     }
 
     function close() {
@@ -211,6 +220,7 @@
         else location.href = 'schedule/';
     }
 
+    window.addEventListener('resize', fit);
     openBtn.removeAttribute('onclick');
     openBtn.title = '관제실';
     openBtn.setAttribute('aria-label', '관제실');
