@@ -539,6 +539,8 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .dv-icpop button:hover { background: #F2F6FA; }
         .dv-icpop button.on { background: #EAF3FE; color: #1A5FB4; outline: 1.5px solid #9CC4F0; }
         .dv-icpop svg { width: 36px; height: 36px; }
+        .dv-addpop { grid-template-columns: 110px; gap: 2px; padding: 6px; }
+        .dv-addpop button { padding: 10px 0; font-size: 13.5px; }
         .dvr-f { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
         .dvr-f small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
         .dvr-model { flex: 1 1 88px; }
@@ -2204,6 +2206,11 @@ body .ct-menu hr{border-top-color:var(--c-line)}
 #detailModal.v-panel .dvr-del, #detailModal.v-panel .dvr-ic{position:absolute; top:50%; opacity:0; transition:opacity .12s}
 #detailModal.v-panel .dvr-del{right:10px; margin:-12px 0 0}
 #detailModal.v-panel .dvr-ic{right:40px; margin:-14px 0 0}
+@media (min-width:881px){
+  #detailModal.v-panel .dvc.sale .dvr, #detailModal.v-panel .dvc.lease .dvr{padding-left:32px; padding-right:34px}
+  #detailModal.v-panel .dvc.sale .dvr-ic{left:4px; right:auto; width:24px}
+  #detailModal.v-panel .dv-wrap{container:dvbox / inline-size}
+}
 #detailModal.v-panel .dvr:hover .dvr-del, #detailModal.v-panel .dvr:hover .dvr-ic, #detailModal.v-panel .dvr:focus-within .dvr-del, #detailModal.v-panel .dvr:focus-within .dvr-ic{opacity:1}
 /* 임대 상태 알약 · 회수: 파스텔 (임박·지남만 붉은 기) */
 #detailModal.v-panel .dvr-st{box-shadow:none; font-weight:700}
@@ -2374,6 +2381,14 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
 }
 @container ctbox (max-width:399px){
   #detailModal.v-panel .dtag-row .ct-box > .ct-card{grid-column:1 / -1}
+}
+@container dvbox (max-width:359px){
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 64px}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:1/3; width:64px}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/3}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4}
 }
 </style>
 <link rel="stylesheet" href="assets/rhea-head.css?v=499">
@@ -3138,7 +3153,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                         <div class="ct-box" id="detailCtFields"></div> <!-- v316: 담당 연락처 사람 카드 (renderDetailContacts) -->
                     </div>
 
-                    <div class="dtag-row"><div class="v-hb"><button type="button" onclick="devAdd('sale')">＋ 판매</button><button type="button" onclick="devAdd('lease')">＋ 임대</button><button type="button" onclick="devAdd('router')">＋ 라우터</button></div>
+                    <div class="dtag-row"><div class="v-hb"><button type="button" id="devAddBtn" onclick="devAddPop(this)">＋ 추가</button></div>
                         <div class="rp-dtag-col"><div class="dtag dc-dev">
                             <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                             <span>기기</span>
@@ -5156,6 +5171,20 @@ function generateUniqueId() {
         }
         document.addEventListener('mousedown', (e) => { const p = document.getElementById('devIconPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.dvr-kiob'))) p.remove(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('devIconPop'); if (p) p.remove(); } });
+        // v546: 기기 [＋ 추가] 하나 → 판매 · 임대 · 라우터
+        function devAddPop(btn) {
+            const old = document.getElementById('devAddPop'); if (old) { old.remove(); return; }
+            const pop = document.createElement('div');
+            pop.id = 'devAddPop'; pop.className = 'dv-icpop dv-addpop';
+            pop.innerHTML = [['sale', '판매'], ['lease', '임대'], ['router', '라우터']].map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('');
+            document.body.appendChild(pop);
+            const r = btn.getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth)) + 'px';
+            pop.style.top = (r.bottom + pop.offsetHeight + 12 > window.innerHeight ? r.top - pop.offsetHeight - 6 : r.bottom + 6) + 'px';
+            pop.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; pop.remove(); devAdd(b.dataset.k); });
+        }
+        document.addEventListener('mousedown', (e) => { const p = document.getElementById('devAddPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('#devAddBtn'))) p.remove(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('devAddPop'); if (p) p.remove(); } });
         // 제공일부터 지난 기간 글자 (무기한 알약 · "8개월째")
         function elapsedText(start) {
             if (!start) return '날짜 없음';
