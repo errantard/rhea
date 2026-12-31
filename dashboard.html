@@ -2759,6 +2759,15 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .note-view { padding: 6px 10px; }
   #detailModal.v-panel .as-input-wrap:not(.row-on) .as-date-row :is(label, input) { display: none; }
 }
+
+/* v535 폰: 일정관리처럼 페이지 전체가 스크롤(당겨서 새로고침이 되게) · 머리줄은 위에 붙어 따라옴 */
+@media (max-width: 880px){
+  body { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+  .header-fixed { position: sticky; top: 0; }
+  .main-content, .container { flex: 1 0 auto; overflow: visible; }
+  #headerFilterRow { touch-action: pan-x; }   /* 그룹 띠 쓸기 = 펼침만 (새로고침과 안 겹치게) */
+  body.m-lock { overflow: hidden; }           /* 창이 열려 있으면 뒤 목록·새로고침 잠금 */
+}
 </style>
 </head>
 <body>
@@ -3805,7 +3814,8 @@ function showSyncStatus(msg, isError) {
                 if (window.RheaBack) {
                     const shown = (id) => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; };
                     const bodyHas = (c) => document.body.classList.contains(c);
-                    RheaBack.init({ layers: [
+                    const dlOpen = () => { const w = document.getElementById('dlWrap'); return !!w && w.classList.contains('open'); };
+                    const layers = [
                         { open: () => bodyHas('pt-open'), close: closePartners },
                         { open: () => bodyHas('m-sheet-open'), close: closeMobileSheet },
                         { open: () => shown('modal'), close: closeModal },
@@ -3814,12 +3824,16 @@ function showSyncStatus(msg, isError) {
                         { open: () => !document.getElementById('groupPanel').hidden, close: closeGroupPanel },
                         { open: () => { const p = document.getElementById('rpPanel'); return !!p && !p.hidden; }, close: () => window.RheaPhoto && RheaPhoto.closePanel() },
                         { open: () => bodyHas('um-open'), close: closeUserMenu },
-                        { open: () => { const w = document.getElementById('dlWrap'); return !!w && w.classList.contains('open'); }, close: closeDownloadMenu },
+                        { open: dlOpen, close: closeDownloadMenu },
                         { open: () => { const a = document.getElementById('rpgArmory'); return !!a && a.classList.contains('open'); }, close: () => window.closeArmory && closeArmory() },
                         { open: () => !!document.getElementById('rpgGames'), close: () => { const x = document.querySelector('#rpgGames .rpg-gm-x'); if (x) x.click(); } },
                         { open: () => !!document.querySelector('.pp-dim.open'), close: () => window.RheaPangpang && RheaPangpang.close() },
                         { open: () => !!document.querySelector('.sw-dim.open'), close: () => window.RheaWall && RheaWall.close() }
-                    ] });
+                    ];
+                    RheaBack.init({ layers });
+                    const lock = () => document.body.classList.toggle('m-lock', !!document.querySelector('.m-scrim.on, .xt-back') || layers.some(L => L.open !== dlOpen && L.open())); // v535
+                    new MutationObserver(lock).observe(document.body, { attributes: true, subtree: true, childList: true, attributeFilter: ['style', 'class', 'hidden', 'open'] });
+                    lock();
                 }
                 // v297: 다른 페이지(기능 모듈)의 [상세 ›] = dashboard.html?open=업체번호 → 그 업체 상세창 바로 열기 (주소에서 ?open은 지움)
                 try {
@@ -4805,11 +4819,11 @@ function generateUniqueId() {
             if (currentDivision === 'lease') return '임대';
             return '지금 보기';
         }
+        function listToTop() { document.querySelector('.container').scrollTop = 0; if (matchMedia('(max-width:880px)').matches) window.scrollTo(0, 0); } // 폰은 페이지가, PC는 표 칸이 스크롤
         // 버튼·엔터 공용 — 검색어·지역필터는 그대로, 보기만 전체로 (= 전체 깃발 클릭과 같은 경로)
         function widenSearchToAll() {
             setDivision('all');
-            const c = document.querySelector('.container');
-            if (c) c.scrollTop = 0;
+            listToTop();
         }
         // 검색창 엔터: 버튼이 떠 있을 때만 / 한글 조합 중 엔터는 무시(두 번 실행·마지막 글자 빠짐 방지)
         function handleSearchEnter(e) {
@@ -5670,7 +5684,7 @@ function generateUniqueId() {
             const kind = mSheetKind;
             closeMobileSheet();
             if (kind === 'as') toggleAsFilter(); else setLeaseStage(kind);
-            const c = document.querySelector('.container'); if (c) c.scrollTop = 0;
+            listToTop();
             setTimeout(() => { const on = document.querySelector('#headerFilterRow .way.active'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60);
         }
         // 회수완료: PC와 같은 markLeaseReturned(확인창 → 상태 "종료") 후 시트가 열려 있으면 새로 그림
