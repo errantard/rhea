@@ -2007,6 +2007,15 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 #customerTable thead tr::after, #customerTable tbody tr::after{content:''; display:table-cell}
 #customerTable thead tr::after{position:sticky; top:0; z-index:10; border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line); background:var(--c-soft)}
 #customerTable tbody tr::after{border-bottom:1px solid var(--c-row); background:var(--c-card)}
+/* v541: 상세창 옆 + 기본모드 = 남는 폭은 빈 채움 칸 말고 기기정보가 가짐 (좁은 화면은 830에서 옆으로 밀기) */
+@media (min-width:881px){
+  body.v-detail-open #customerTable.basic{width:100%; min-width:830px}
+  body.v-detail-open #customerTable.basic th.c-device{width:auto}
+  body.v-detail-open #customerTable.basic th.v-gc{width:66px}
+  body.v-detail-open #customerTable.basic th.v-sc{width:100px}
+  body.v-detail-open #customerTable.basic td.v-d3{max-width:none}
+  body.v-detail-open #customerTable.basic tr::after{display:none}
+}
 #customerTable tbody tr:hover::after{background:#f6f5f1}
 #customerTable tbody tr.checked-row::after, #customerTable tbody tr.detail-open-row::after, #customerTable tbody tr.open-row::after{background:var(--c-sel)}
 
@@ -7568,6 +7577,7 @@ function generateUniqueId() {
 
         function applyColumnVisibilities() {
             document.getElementById('colPop').classList.toggle('basic', isBasic());
+            document.getElementById('customerTable').classList.toggle('basic', isBasic());
             toggleColumnGroup('address-group', document.getElementById('toggleAddress').checked);
             toggleColumnGroup('manager-group', document.getElementById('toggleManager').checked);
             toggleColumnGroup('device-group', document.getElementById('toggleDevice').checked);
