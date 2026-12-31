@@ -1817,9 +1817,7 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th[data-sort-key=ctTel]{width:140px}
 #customerTable th[data-sort-key=installAddress]{width:260px}
 #customerTable th[data-sort-key=deviceModel]{width:150px}
-#customerTable th[data-sort-key=division]{width:108px}   /* v543: 판매+임대 배지 두 개 자리 */
-#customerTable th.c-qty{width:46px}
-#customerTable th.c-qty, #customerTable td.c-qty{text-align:center; min-width:0; max-width:46px}   /* device-group 공통 130px 무시 */
+#customerTable th[data-sort-key=division]{width:128px}   /* v544: 판매 N + 임대 N 자리 */
 #customerTable th[data-sort-key=deviceOption]{width:100px}
 #customerTable th[data-sort-key=note]{width:200px}
 #customerTable th[data-sort-key=rentalEnd]{width:112px}
@@ -2019,8 +2017,7 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
   body.v-detail-open #customerTable.basic th[data-sort-key=placeName]{width:148px}
   body.v-detail-open #customerTable.basic th[data-sort-key=ctName]{width:124px}
   body.v-detail-open #customerTable.basic th[data-sort-key=ctTel]{width:122px}
-  body.v-detail-open #customerTable.basic th.c-qty{width:44px}
-  body.v-detail-open #customerTable.basic th[data-sort-key=division]{width:106px}
+  body.v-detail-open #customerTable.basic th[data-sort-key=division]{width:124px}
   body.v-detail-open #customerTable.basic .division-badge{margin-right:2px; padding-left:5px; padding-right:5px}
   body.v-detail-open #customerTable.basic td.v-d3{max-width:none}
   body.v-detail-open #customerTable.basic tr::after{display:none}
@@ -2985,7 +2982,6 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                             <th class="manager-group c-ctTel sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
                             <th class="address-group c-installAddress sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
                             <th class="device-group c-device sortable-th" data-sort-key="deviceModel">기기정보</th>
-                            <th class="device-group c-qty sortable-th" data-sort-key="qty">수량</th>
                             <th class="sortable-th" data-sort-key="division">구분</th>
                             <th class="c-deviceOption sortable-th" data-sort-key="deviceOption">설치일</th>
                             <th class="sys-group sortable-th" data-field-label="note" data-sort-key="note">메모</th>
@@ -4765,7 +4761,6 @@ function generateUniqueId() {
             if (key === 'group') return groupNames[item.groupId] || '';
             if (key === 'regionSi') return mRegion(item); // v539: 지역 칸 = 시도 → 시군구 순
             if (key === 'division') return divisionText(item); // v313: 기기 보고
-            if (key === 'qty') { const n = kioskDevices(item).filter(d => !d.returned).length; return n ? String(n).padStart(4, '0') : ''; } // v542: 수량 = 숫자 순서
             if (key === 'rentalEnd') { const d = getRentalEndDateObj(item); return d ? formatDateYMD(d) : ''; } // v224: 임대만료일 (판매 = 빈칸)
             if (devField(key)) return (firstDevice(item)[devField(key)] || '').toString(); // v250: 표의 기기 칸 = 1대째 기준
             if (CT_COL[key]) { const c = ctFirst(item); return c ? (key === 'ctName' ? (c.name ? ctLabel(c) : '') : c[CT_COL[key]]) : ''; } // v316: 1순위 사람 기준
@@ -4945,7 +4940,6 @@ function generateUniqueId() {
                     <td class="manager-group c-ctTel v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="address-group c-installAddress v-t">${escapeHtml(item.installAddress || '-')}</td>
                     <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}"><span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
-                    <td class="device-group c-qty">${devs.length || '-'}</td>
                     <td>${renderDivisionBadge(item)}</td>
                     <td class="c-deviceOption v-t">${escapeHtml(dateDot(fd.date) || '-')}</td>
                     <td class="sys-group note-cell v-t" title="${escapeHtml(item.note || '')}">${noteCellHtml(item.note)}</td>
@@ -6392,9 +6386,10 @@ function generateUniqueId() {
         function getRentalEndDateObj(item) { const s = leaseInfo(item); return s ? s.end : null; } // 제일 급한 임대 기기의 종료일
 
         function renderDivisionBadge(item) { // v313: 기기 보고 — 판매 / 임대 N / 둘 다
-            const l = leaseKiosks(item).length;
-            if (!l) return '<span class="division-badge division-sale">판매</span>';
-            return (saleKiosks(item).length ? '<span class="division-badge division-sale">판매</span>' : '') + `<span class="division-badge division-rental">임대${l > 1 ? ' ' + l : ''}</span>`;
+            const l = leaseKiosks(item).length, n = saleKiosks(item).length;
+            const sale = `<span class="division-badge division-sale">판매${n > 1 ? ' ' + n : ''}</span>`; // v544: 2대부터 숫자 (수량 칸 대신)
+            if (!l) return sale;
+            return (n ? sale : '') + `<span class="division-badge division-rental">임대${l > 1 ? ' ' + l : ''}</span>`;
         }
 
         function renderRentalExpiry(item) {
