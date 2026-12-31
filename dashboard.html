@@ -1750,7 +1750,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-d3{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .v-dm{color:#33343a;font-weight:600}
 .v-do{color:#5a606b;margin-left:6px;font-size:12px}
-body.v-detail-open .v-wide{display:none}
 @media (min-width:881px){.container .table-container{display:block !important}}
 @media (max-width:880px){.v-ft{display:none}}
 /* 표 아래 한 줄 */
@@ -1811,8 +1810,6 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th.v-no{width:44px}
 #customerTable th.v-ck{width:40px}
 #customerTable th.v-gc{width:88px}
-#customerTable th.v-sc{width:52px}
-#customerTable th[data-sort-key=regionGu]{width:96px}
 #customerTable th[data-sort-key=ctName]{width:124px}
 #customerTable th[data-sort-key=ctTel]{width:140px}
 #customerTable th[data-sort-key=installAddress]{width:260px}
@@ -1821,13 +1818,12 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th[data-sort-key=deviceOption]{width:100px}
 #customerTable th[data-sort-key=note]{width:200px}
 #customerTable th[data-sort-key=rentalEnd]{width:112px}
-body.v-detail-open #customerTable thead th,body.v-detail-open #customerTable tbody td{padding-left:8px !important;padding-right:8px !important}
-body.v-detail-open #customerTable th:nth-child(n+12),body.v-detail-open #customerTable td:nth-child(n+12){display:none}
+body.v-detail-open #customerTable thead th,body.v-detail-open #customerTable tbody td{padding-left:6px !important;padding-right:6px !important}
+body.v-detail-open #customerTable td.v-nm{max-width:160px;overflow:hidden;text-overflow:ellipsis}   /* v539: 상세 옆에선 긴 글자만 … */
+body.v-detail-open #customerTable td.v-wn{max-width:112px;overflow:hidden;text-overflow:ellipsis}
+body.v-detail-open #customerTable td.v-d3{max-width:136px}
 body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-shadow:inset 3px 0 0 #b8975a}
 }
-/* 상세 열린 채로 화면이 좁으면 열을 오른쪽부터 하나씩 숨김 */
-@media (min-width:881px) and (max-width:1799px){body.v-detail-open #customerTable th:nth-child(10),body.v-detail-open #customerTable td:nth-child(10){display:none}}
-@media (min-width:881px) and (max-width:1499px){body.v-detail-open #customerTable th:nth-child(8),body.v-detail-open #customerTable td:nth-child(8),body.v-detail-open #customerTable th:nth-child(11),body.v-detail-open #customerTable td:nth-child(11){display:none}}
 /* 표시 항목 맨 위 '기본 보기' */
 
 /* v347: 머리줄 세로줄 제거, 그룹 칩 안 잘리게, 위 메뉴 간격 축소 */
@@ -1848,7 +1844,8 @@ body{--v-pw:calc((100vw - 116px) / 2)}
 /* v370: 상세를 닫았을 때도 열 폭 그대로 (표가 화면 따라 늘어나지 않음) */
 @media (min-width:881px){
   #customerTable{width:max-content}   /* v395: 상세가 열려 있든 닫혀 있든 열 폭 고정 */
-  #customerTable th[data-sort-key=regionSi]{width:56px}
+  #customerTable th[data-sort-key=regionSi]{width:108px}
+  #customerTable td.v-sc{white-space:nowrap}
 }
 /* v380: 폰 윗띠 — 그룹은 한 줄 가로 스와이프, 임대 여정·보관소는 버튼 하나로 접기 · 색은 머리줄 남색 */
 /* v383: 저장 취소 버튼 (저장 왼쪽) */
@@ -1962,7 +1959,7 @@ body.v-detail-open .filter-box{margin-right:calc(var(--v-pw) + 40px) !important}
 
 /* ── 업체 카드: 표 ── */
 .container{display:flex; flex-direction:column; padding:0 20px !important}
-body.v-detail-open .container{padding-right:calc(var(--v-pw) + 40px) !important}
+body.v-detail-open .container{margin-right:calc(var(--v-pw) + 20px) !important}   /* v539: 여백이 아니라 칸 자체를 좁혀야 넘친 표를 옆으로 밀 수 있음 */
 .container .v-split{display:flex; flex-direction:column; flex:1 0 auto}
 .container .table-container{flex:1 0 auto; background:var(--c-card) !important; border-color:var(--c-line); border-bottom:0}
 #customerTable thead th{height:36px; background:var(--c-soft) !important; color:var(--c-sub) !important; font-size:12px; font-weight:600; border-top:1px solid var(--c-line); border-bottom:1px solid var(--c-line)}
@@ -1971,8 +1968,13 @@ body.v-detail-open .container{padding-right:calc(var(--v-pw) + 40px) !important}
 #customerTable tbody tr:hover td{background:#f6f5f1 !important}
 #customerTable tbody tr.checked-row td, #customerTable tbody tr.detail-open-row td, #customerTable tbody tr.open-row td{background:var(--c-sel) !important}
 body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-shadow:inset 3px 0 0 var(--c-gold)}
-#customerTable th.v-gc{width:88px}
-#customerTable th[data-sort-key=placeName]{width:176px}
+#customerTable th.v-gc{width:72px}
+#customerTable th[data-sort-key=ctName]{width:128px}
+#customerTable th[data-sort-key=ctTel]{width:124px}
+#customerTable th[data-sort-key=placeName]{width:160px}
+.container.x-over{scrollbar-width:thin}   /* v539: 칸이 넘칠 때만 옆으로 미는 막대 */
+.container.x-over::-webkit-scrollbar{display:block; width:8px; height:10px}
+.container.x-over::-webkit-scrollbar-thumb{background:var(--c-line2); border-radius:6px}
 #customerTable th.v-gc, #customerTable td.v-gc, #customerTable th.v-sc, #customerTable td.v-sc{text-align:left}
 #customerTable td.v-no{color:var(--c-sub)}
 #customerTable td.v-ck input, #customerTable th.v-ck input{width:16px; height:16px; border-color:var(--c-line2); border-radius:4px}
@@ -2952,15 +2954,14 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                             <th class="v-no">#</th>
                             <th class="v-ck"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" title="전체 선택/해제"></th>
                             <th class="v-gc sortable-th" data-sort-key="group">그룹</th>
-                            <th class="v-sc sortable-th" data-sort-key="regionSi">시도</th>
-                            <th class="v-wide sortable-th" data-sort-key="regionGu">시군구</th>
+                            <th class="v-sc sortable-th" data-sort-key="regionSi">지역</th>
                             <th class="sortable-th" data-sort-key="placeName">업체명</th>
                             <th class="manager-group c-ctName sortable-th" data-field-label="ctName" data-sort-key="ctName">담당자</th>
                             <th class="manager-group c-ctTel sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
-                            <th class="address-group c-installAddress v-wide sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
+                            <th class="address-group c-installAddress sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
                             <th class="device-group c-device sortable-th" data-sort-key="deviceModel">기기정보</th>
                             <th class="sortable-th" data-sort-key="division">구분</th>
-                            <th class="c-deviceOption v-wide sortable-th" data-sort-key="deviceOption">설치일</th>
+                            <th class="c-deviceOption sortable-th" data-sort-key="deviceOption">설치일</th>
                             <th class="sys-group sortable-th" data-field-label="note" data-sort-key="note">메모</th>
                             <th class="rental-group c-rentalEndDate sortable-th" data-sort-key="rentalEnd">임대종료일</th>
                         </tr>
@@ -4736,6 +4737,7 @@ function generateUniqueId() {
         /* ===================== ⑦ 메인 테이블 렌더링 (검색/필터/정렬 포함) ===================== */
         function getColumnSortValue(item, key) {
             if (key === 'group') return groupNames[item.groupId] || '';
+            if (key === 'regionSi') return mRegion(item); // v539: 지역 칸 = 시도 → 시군구 순
             if (key === 'division') return divisionText(item); // v313: 기기 보고
             if (key === 'rentalEnd') { const d = getRentalEndDateObj(item); return d ? formatDateYMD(d) : ''; } // v224: 임대만료일 (판매 = 빈칸)
             if (devField(key)) return (firstDevice(item)[devField(key)] || '').toString(); // v250: 표의 기기 칸 = 1대째 기준
@@ -4821,6 +4823,9 @@ function generateUniqueId() {
             if (currentDivision === 'lease') return '임대';
             return '지금 보기';
         }
+        // v539: 표가 옆으로 넘칠 때만 막대를 보여줌 (표·칸 크기가 바뀔 때마다)
+        document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('.container'), t = document.getElementById('customerTable'); if (!c || !t || !window.ResizeObserver) return;
+            const ro = new ResizeObserver(() => c.classList.toggle('x-over', matchMedia('(min-width:881px)').matches && t.offsetWidth > c.clientWidth - parseFloat(getComputedStyle(c).paddingLeft) - parseFloat(getComputedStyle(c).paddingRight) + 1)); ro.observe(t); ro.observe(c); });
         function listToTop() { document.querySelector('.container').scrollTop = 0; if (matchMedia('(max-width:880px)').matches) window.scrollTo(0, 0); } // 폰은 페이지가, PC는 표 칸이 스크롤
         // 버튼·엔터 공용 — 검색어·지역필터는 그대로, 보기만 전체로 (= 전체 깃발 클릭과 같은 경로)
         function widenSearchToAll() {
@@ -4898,8 +4903,6 @@ function generateUniqueId() {
                 // isUrgent만으로 No./장소명 색을 바꿔 "요청(AS 진행중)"만 눈에 띄게 표시.
                 const isUrgent = item.status === '요청';
 
-                const siVal = item.regionSi || '';
-                const guVal = item.regionGu || '';
 
                 const ct0 = ctFirst(item), ctN = (item.contacts || []).length; // v316: 표 = 1순위 한 명 + "외 N"
 
@@ -4909,15 +4912,14 @@ function generateUniqueId() {
                     <td class="v-no">${isUrgent ? '<b class="v-as" title="AS 요청중" aria-label="AS 요청중">!</b>' : (index + 1)}</td>
                     <td class="v-ck"><input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)"></td>
                     <td class="v-gc"><span class="v-grp" style="--gc:${getGroupColor(item.groupId)}">${escapeHtml(groupNames[item.groupId] || '-')}</span></td>
-                    <td class="v-t v-sc">${escapeHtml(siVal)}</td>
-                    <td class="v-t v-wide">${escapeHtml(guVal)}</td>
+                    <td class="v-t v-sc">${escapeHtml(mRegion(item) || '-')}</td>
                     <td class="v-nm"><b class="place-name-link">${escapeHtml(item.placeName || '-')}</b>${routerBadgeHtml(item)}</td>
                     <td class="manager-group c-ctName v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em class="c-ctTitle">${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group c-ctTel v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
-                    <td class="address-group c-installAddress v-t v-wide">${escapeHtml(item.installAddress || '-')}</td>
+                    <td class="address-group c-installAddress v-t">${escapeHtml(item.installAddress || '-')}</td>
                     <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}">${devs.length > 1 ? `<span class="dev-more">${devs.length}대</span>` : ''}<span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
                     <td>${renderDivisionBadge(item)}</td>
-                    <td class="c-deviceOption v-t v-wide">${escapeHtml(dateDot(fd.date) || '-')}</td>
+                    <td class="c-deviceOption v-t">${escapeHtml(dateDot(fd.date) || '-')}</td>
                     <td class="sys-group note-cell v-t" title="${escapeHtml(item.note || '')}">${noteCellHtml(item.note)}</td>
                     <td class="rental-group c-rentalEndDate rental-expiry-cell">${renderRentalExpiry(item)}</td>
                 `;
