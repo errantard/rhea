@@ -17,22 +17,26 @@
 #controlView h2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;font-size:17px;font-weight:700;line-height:1.35}
 #controlView h2 span,#controlView h2 a{font-size:13px;font-weight:400;color:#5f6675;text-decoration:none;white-space:nowrap}
 #controlView p{margin:0;font-size:13px;color:#5f6675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#controlView .ct-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;min-width:0;min-height:0;margin:0;overflow:hidden;padding:16px 24px;background:#fff;border:1px solid #dfe1e8;border-radius:12px}
+#controlView .ct-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;min-height:0;margin:0;overflow:hidden;padding:14px 24px;background:#fff;border:1px solid #dfe1e8;border-radius:12px}
 #controlView .ct-kpis{grid-area:kpis;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-#controlView .ct-kpi{gap:0;padding:12px 20px}
+#controlView .ct-kpi{gap:0;padding:9px 20px}
 #controlView .ct-n{font-size:34px;font-weight:700;line-height:1.3}
 #controlView .ct-n i{margin-left:6px;font-size:17px;font-style:normal}
 #controlView .ct-alert .ct-n{color:#b4552a}
-#controlView .ct-today{flex:312 1 0}
-#controlView .ct-journey{flex:346 1 0}
-#controlView .ct-types{flex:350 1 0}
-#controlView .ct-as{flex:192 1 0}
+#controlView .ct-today{flex:270 1 0}
+#controlView .ct-journey{flex:none}
+#controlView .ct-journey .ct-rows{flex:none;height:72px}
+#controlView .ct-recent{flex:1}
+#controlView .ct-care{flex:1}
+#controlView .ct-models{flex:392 1 0}
+#controlView .ct-as{flex:none}
+#controlView .ct-as .ct-rows{flex:none;max-height:108px;min-height:72px}
 #controlView .ct-quick{flex:none;padding:12px 20px}
 #controlView .ct-map{flex:none;padding:14px 20px 14px 14px;gap:6px}
 #controlView .ct-map h2{padding-left:8px}
-#controlView .ct-assets{flex:1}
-#controlView .ct-rows{flex:1;display:flex;flex-direction:column;min-height:0;font-size:14px}
-#controlView .ct-row{display:flex;align-items:center;gap:12px;flex:1;max-height:64px;min-width:0;width:100%;padding:0;border:0;border-top:1px solid #e9eaef;background:none;color:inherit;font:inherit;text-align:left}
+#controlView .ct-rows{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;font-size:14px}
+#controlView .ct-row{display:flex;align-items:center;gap:12px;flex:none;height:36px;min-width:0;width:100%;padding:0;border:0;border-top:1px solid #e9eaef;background:none;color:inherit;font:inherit;text-align:left}
+#controlView .ct-row[hidden]{display:none}
 #controlView button.ct-row{cursor:var(--cur-hand,pointer)}
 #controlView button.ct-row:hover{background:#f6f7fa}
 #controlView .ct-row span{min-width:0;font-size:13px;color:#5f6675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -46,35 +50,37 @@
 #controlView .ct-empty{margin:auto;font-size:14px;color:#8a909d}
 #controlView .ct-steps{display:flex;gap:6px;align-items:center}
 #controlView .ct-steps i{font-style:normal;color:#9aa2b4}
-#controlView .ct-step{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:13px}
+#controlView .ct-step{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:13px}
 #controlView .ct-step b{font-size:22px;line-height:1.2}
 #controlView .ct-s1{background:#eceef2;color:#3f4a60}
 #controlView .ct-s2{background:#dde4f3;color:#22345a}
 #controlView .ct-s3{background:#f6e3e0;color:#96362f}
 #controlView .ct-s4{background:#f6ead6;color:#8a5f1c}
-#controlView .ct-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
-#controlView .ct-tile{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:10px;background:#f1f2f5;font-size:13px}
-#controlView .ct-tile>div:last-child{min-width:0}
-#controlView .ct-tile>div:last-child>span{white-space:normal;word-break:keep-all;line-height:1.3}
-#controlView .ct-tile span,#controlView .ct-tile b,#controlView .ct-tile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#controlView .ct-tile b{font-size:17px}
-#controlView .ct-tile small{font-size:13px;color:#5f6675}
-#controlView .ct-donut{position:relative;flex:none}
-#controlView .ct-donut svg{display:block}
-#controlView .ct-donut>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
-#controlView .ct-donut small{font-size:13px}
-#controlView .ct-assets .ct-donut b{font-size:30px}
-#controlView .ct-sum{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-#controlView .ct-cells{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 8px;border-radius:10px;background:#f1f2f5}
+#controlView .ct-cells{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:7px 8px;border-radius:10px;background:#f1f2f5}
 #controlView .ct-cells div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 12px;border-left:1px solid #e0e2e8;white-space:nowrap;font-size:13px;color:#5f6675}
 #controlView .ct-cells b{font-size:16px;color:#16233a}
 #controlView .ct-cells div:first-child{border-left:0}
-#controlView .ct-chart{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 16px;border-radius:10px;background:#f1f2f5}
+#controlView .ct-chart{flex:1;display:flex;flex-direction:column;min-height:74px;padding:8px 16px 6px;border-radius:10px;background:#f1f2f5}
 #controlView .ct-chart p{color:#16233a}
 #controlView .ct-plot{flex:1;position:relative;min-height:0}
 #controlView .ct-plot svg{position:absolute;left:0;top:0;width:100%;height:100%}
 #controlView .ct-chart text{font-size:12px;text-anchor:middle;fill:#16233a}
 #controlView .ct-chart text.m{fill:#5f6675}
+#controlView .ct-row em.ct-n0{background:#eceef2;color:#5f6675}
+#controlView .ct-care .ct-row em{width:68px}
+#controlView .ct-care .ct-row>span{margin-left:auto;flex:none}
+#controlView .ct-bars{flex:none;display:flex;flex-direction:column;gap:6px}
+#controlView .ct-bar{display:flex;align-items:center;gap:12px;height:18px;font-size:13px}
+#controlView .ct-bar span{flex:none;width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controlView .ct-bar div{flex:1;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eceef2}
+#controlView .ct-bar i{background:#22345a}
+#controlView .ct-bar u{background:#aab6d3}
+#controlView .ct-bar b{flex:none;width:44px;text-align:right}
+#controlView .ct-bar.ct-raw{color:#8a909d}
+#controlView .ct-bar.ct-raw i{background:#c3c7d2}
+#controlView .ct-bar.ct-raw u{background:#dcdfe7}
+#controlView .ct-models h2 .ct-key{display:inline-block;width:9px;height:9px;margin:0 5px 0 12px;border-radius:2px;background:#22345a;text-decoration:none}
+#controlView .ct-models h2 .ct-key.ct-lease{background:#aab6d3}
 #controlView .ct-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #controlView .ct-btns button{height:40px;border:1px solid #c4cada;border-radius:8px;background:#fff;color:#16233a;font:inherit;font-size:14px;font-weight:500;cursor:var(--cur-hand,pointer)}
 #controlView .ct-btns button:hover{background:#f1f2f5}
@@ -111,22 +117,12 @@
 #controlView .ct-picklist button{display:block;width:100%;padding:7px 4px;border-top:1px solid #26334f}
 #controlView .ct-picklist b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controlView .ct-picklist small{display:block;font-size:12px;color:#9fabc6}
-#controlView .ct-assetbody{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
-#controlView .ct-assetbody .ct-rows{align-self:stretch}
-#controlView .ct-assetbody .ct-row{max-height:52px}
-#controlView .ct-asset{display:flex;align-items:baseline;gap:10px;min-width:0}
-#controlView .ct-asset b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#controlView .ct-today .ct-rows{overflow:hidden}
-#controlView .ct-today .ct-row{flex:none;height:40px}
-#controlView .ct-today .ct-row[hidden]{display:none}
 #controlView .ct-row.ct-now{background:#f1f4fb}
 #controlView .ct-row.ct-none{color:#8a909d;padding-left:8px}
 #controlView .ct-day{flex:none;width:66px;padding-left:8px;box-sizing:content-box;white-space:nowrap}
 @media (max-width:1500px){
 #controlView .ct-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 501px;padding:12px 16px 16px}
 #controlView .ct-name{width:120px}
-#controlView .ct-tile{flex-direction:column;gap:6px;padding:10px 6px;text-align:center}
-#controlView .ct-tile>div:last-child{width:100%}
 #controlView .ct-cells div{flex-direction:column;gap:0;padding:0 4px}
 }
 @media (max-width:1180px){#controlView{display:none}}
@@ -176,3 +172,10 @@
 #ctClass footer{flex:none;display:flex;justify-content:flex-end;gap:10px;padding:12px 24px;border-top:1px solid #e3e5ec}
 #ctClass footer button{height:38px;padding:0 18px;font-weight:500}
 #ctClass footer [data-undo]{margin-right:auto}
+
+/* 작은 화면: 업체 이름이 먼저 보이게 */
+@media (max-width:1600px){
+#controlView .ct-today .ct-row span:not(.ct-end),#controlView .ct-today .ct-row .ct-time{display:none}
+#controlView .ct-today .ct-row .ct-name{flex:1;width:auto;max-width:none}
+#controlView .ct-journey .ct-row .ct-end,#controlView .ct-recent .ct-row .ct-end{flex:0 1 auto;max-width:50%}
+}
