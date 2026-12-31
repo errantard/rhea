@@ -2527,6 +2527,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #mobileCardList .mc-ab { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 40px; padding: 0 4px; border: 1px solid var(--p-line2); border-radius: 8px; background: var(--p-card); color: var(--p-ink); font: 700 13.5px var(--p-font); text-decoration: none; white-space: nowrap; }
   #mobileCardList .mc-ab svg { width: 18px; height: 18px; flex: none; }
   #mobileCardList .mc-ab svg.ic-tel { width: 20px; height: 20px; }
+  #mobileCardList .mc-ab svg.ic-tel rect { fill: var(--p-band); }   /* v547: 위 그룹 띠와 같은 네이비 */
   #mobileCardList .mc-ab img { width: 20px; height: 20px; flex: none; display: block; border-radius: 5px; }
   #mobileCardList .mc-ab.call { border-color: var(--p-navyln); background: var(--p-navybg); color: var(--p-navy); }
   #mobileCardList .mc-ab.busy { opacity: .55; pointer-events: none; }
@@ -2778,6 +2779,17 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .ct-call svg { width: 14px; height: 14px; }
   #detailModal.v-panel .ct-call { border: 0; border-radius: 8px; background: none; }
   #detailModal.v-panel .ct-call svg.ic-tel { width: 28px; height: 28px; }
+  /* v547: 전화 = 배경 없이 네이비 수화기만 */
+  #detailModal.v-panel .ct-call svg.ic-tel rect { display: none; }
+  #detailModal.v-panel .ct-call svg.ic-tel g { fill: var(--p-navy); }
+  #detailModal.v-panel .ct-call svg.ic-tel path[stroke] { stroke: var(--p-navy); }
+  /* v547: 번호가 2개면 아이콘도 각 번호 줄 옆에 (세로) */
+  #detailModal.v-panel .ct-card .ct-calls { grid-area: 1 / 2 / 3 / 3; align-self: start; flex-direction: column; gap: 0; }
+  #detailModal.v-panel .ct-card .ct-call + .ct-call::after { content: none; }
+  #detailModal.v-panel .ct-card:has(.ct-t2) .ct-ex { grid-area: 2 / 1; }
+  #detailModal.v-panel .ct-card:has(.ct-t2) :is(.ct-line, .ct-t2, .ct-call) { min-height: 36px; }
+  #detailModal.v-panel .ct-card:has(.ct-t2) .ct-call { height: 36px; }
+  #detailModal.v-panel .ct-card:has(.ct-t2):has(.ct-tel input:placeholder-shown) .ct-calls { margin-top: 36px; }
   .m-sh-t svg.ic-tel { width: 22px; height: 22px; margin-right: 8px; vertical-align: -4px; }
   #detailModal.v-panel .ct-ex .ct-f input { height: 20px; font-size: 13px; }
   /* 기기: 1줄 [판매] 모델 옵션 · 2줄 날짜 설치 — 아이콘·⇄·✕ 는 그 줄을 고칠 때만 */
