@@ -2406,8 +2406,21 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel .detail-main .v-addrline, #detailModal.v-panel .detail-main .v-addrline *,
   #detailModal.v-panel .detail-main .ct-box .ct-card .ct-line .ct-tel input,
   #detailModal.v-panel .detail-main .ct-box .ct-card .ct-ex .ct-t2 input{font-size:13.5px !important; font-weight:500 !important; color:var(--c-ink) !important; letter-spacing:0 !important}
+  /* v549: 들여쓰기 없이 좌우 꽉 · 번호/전화/이메일 아이콘 한 줄 · 제목-내용 10px, 구역 사이 18px */
+  #detailModal.v-panel .detail-main .dtag-row > :is(.dfields, .ct-box, .dv-wrap){padding-left:0}
+  #detailModal.v-panel .detail-main .dtag-row:has(.dc-addr) .dfields{margin-top:8px; padding-left:0}
+  #detailModal.v-panel .detail-main .dtag-row:has(.dc-sw) > .note-box{margin:8px 0 0; width:auto}
+  #detailModal.v-panel .detail-main .dtag.dc-mgr{margin-bottom:10px}
+  #detailModal.v-panel .detail-main .dtag-row:has(.dc-dev) > .dv-wrap{margin-top:10px}
+  #detailModal.v-panel .detail-main .dtag-row:has(.dc-mgr), #detailModal.v-panel .detail-main .dtag-row:has(.dc-dev), #detailModal.v-panel .detail-main .dtag-row:has(.dc-sw){margin-top:18px}
+  #detailModal.v-panel .detail-main .ct-box .ct-card{grid-template-columns:18px minmax(0,1fr); column-gap:2px}
+  #detailModal.v-panel .detail-main .ct-box .ct-card .ct-no{width:18px; height:18px; min-width:0; margin-top:2px; font-size:11px; line-height:18px}
+  #detailModal.v-panel .detail-main .ct-box .ct-card .ct-line .ct-tel, #detailModal.v-panel .detail-main .ct-box .ct-card .ct-ex{margin-left:-18px}
+  #detailModal.v-panel .detail-main .ct-box .ct-card :is(.ct-tel, .ct-t2, .ct-em)::before{width:14px; height:14px}
+  #detailModal.v-panel .detail-main .dvc.sale .dvr, #detailModal.v-panel .detail-main .dvc.lease .dvr{padding-left:22px}
+  #detailModal.v-panel .detail-main .dvc.sale .dvr-ic{left:1px; width:20px}
 }
-@container ctbox (max-width:399px){
+@container ctbox (max-width:359px){
   #detailModal.v-panel .dtag-row .ct-box > .ct-card{grid-column:1 / -1}
 }
 @container dvbox (min-width:360px){
@@ -2426,6 +2439,12 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel .dvc-rtb .dev-router .rx-termbox{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px; width:auto}
   #detailModal.v-panel .dvc-rtb .dev-router > .rx-retwrap{justify-self:start; margin:0}
   #detailModal.v-panel .dvc-rtb .dev-router > .dev-del{position:static; justify-self:end; align-self:center; margin:0}
+}
+@container dvbox (min-width:360px) and (max-width:419px){
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px 100px minmax(127px,1fr) 50px}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{width:50px; min-width:0}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt input{width:100%; min-width:0}
+  #detailModal.v-panel .dvc-rt .dvc-rth{column-gap:7px}
 }
 @container dvbox (max-width:359px){
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 64px}
