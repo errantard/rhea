@@ -3802,7 +3802,7 @@ function showSyncStatus(msg, isError) {
                     const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
                     const now = (cur.data && cur.data.dashboard_settings) || {};
                     const keep = {};
-                    ['trip', 'devClass'].forEach((k) => { if (now[k]) keep[k] = now[k]; });
+                    ['trip', 'models'].forEach((k) => { if (now[k]) keep[k] = now[k]; });
                     partial = Object.assign({}, partial, { dashboard_settings: Object.assign({}, partial.dashboard_settings, keep) });
                 }
                 const { error } = await sb.from('app_settings').update(partial).eq('id', 1);
@@ -8850,6 +8850,6 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
   #detailModal.v-panel .note-pill.solo i { white-space:normal; color:#3b4252; }
 }
 </style>
-<link rel="stylesheet" href="control/control.css?v=556"><script src="control/map.js?v=554"></script><script src="control/control.js?v=556"></script>
+<link rel="stylesheet" href="control/control.css?v=557"><script src="control/map.js?v=554"></script><script src="control/control.js?v=557"></script>
 </body>
 </html>

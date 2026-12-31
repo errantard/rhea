@@ -29,12 +29,11 @@
     }
     const regionText = (c) => [sidoOf(c), c.regionGu].filter(Boolean).join(' ');
     const iconName = (d) => ICON_NAMES[d.icon || 'table'] || ICON_NAMES.etc;
-    const nameKey = (d) => String(d.model || '').replace(/\s+/g, '').toLowerCase();
-    const devClass = () => (dashboardSettings && dashboardSettings.devClass) || null;
-    function typeName(d) {
-        const map = devClass() && devClass().map, key = nameKey(d);
-        return (map && Object.prototype.hasOwnProperty.call(map, key) && map[key]) || iconName(d);
-    }
+    const modelOf = (d) => String(d.model || '').trim();
+    const models = () => (dashboardSettings && dashboardSettings.models) || ['24인치 스탠드', '24인치 테이블', '테이블에듀'];
+    const matched = (d) => models().includes(modelOf(d));
+    const typeName = (d) => matched(d) ? modelOf(d) : iconName(d);
+    const unmatched = () => companies().reduce((n, c) => n + kioskDevices(c).filter((d) => !matched(d)).length, 0);
     const deviceText = (list) => !list.length ? '' : `${typeName(list[0])} ${list.length}대`;
 
     function figures() {
@@ -48,8 +47,9 @@
         const soon = sale.filter((x) => { const s = parseLooseDate(x.d.date); return s && s > today; }).length;
         const types = new Map();
         const add = (name, key) => { const t = types.get(name) || { name, lease: 0, sale: 0 }; t[key]++; types.set(name, t); };
-        lease.forEach((x) => add(typeName(x.d), 'lease'));
-        sale.forEach((x) => add(typeName(x.d), 'sale'));
+        const group = (d) => matched(d) ? modelOf(d) : '미정리';
+        lease.forEach((x) => add(group(x.d), 'lease'));
+        sale.forEach((x) => add(group(x.d), 'sale'));
         const stage = (k) => lease.filter((x) => x.stage === k).length;
         return {
             items, lease, sale, soon,
@@ -239,94 +239,196 @@
         return card('ct-assets', '기기 자산 현황', `키오스크 ${total}대`, `<div class="ct-assetbody">${donut(total ? Math.round(f.lease.length / total * 100) : 0, 120, 11, '임대 비율')}<div class="ct-rows">${rows}${line('라우터', '제공 중', f.routers)}</div></div>`);
     }
 
-    function deviceNames() {
-        const names = new Map();
-        live().forEach((c) => kioskDevices(c).forEach((d) => {
-            const key = nameKey(d);
-            if (!key) return;
-            const n = names.get(key) || { key, label: String(d.model).trim(), auto: iconName(d), count: 0 };
-            n.count++;
-            names.set(key, n);
-        }));
-        return [...names.values()].sort((a, b) => a.label.localeCompare(b.label, 'ko', { numeric: true }));
-    }
-
-    function unsorted() {
-        const map = (devClass() && devClass().map) || {};
-        return deviceNames().filter((n) => !Object.prototype.hasOwnProperty.call(map, n.key)).length;
-    }
-
-    function openClass() {
-        const saved = devClass() || {};
-        const names = deviceNames();
-        const cats = (saved.cats || ['24인치 스탠드', '24인치 테이블', '테이블에듀']).map((name, i) => ({ id: i + 1, name }));
-        let next = cats.length + 1;
-        const map = {};
-        Object.entries(saved.map || {}).forEach(([key, name]) => { const c = cats.find((x) => x.name === name); if (c) map[key] = c.id; });
+    async function openModels() {
+        if (guestBlocked()) return;
         closeClass();
-        box = document.createElement('div');
-        box.id = 'ctClass';
-        const draw = () => {
-            const options = (n) => `<option value="">자동 (${n.auto})</option>` + cats.map((c) => `<option value="${c.id}"${map[n.key] === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
-            box.innerHTML = `<div class="ct-dlg" role="dialog" aria-modal="true" aria-label="기기 분류">
-                <h2>기기 분류<small>적어 둔 기기 이름을 같은 종류끼리 묶어요</small></h2>
-                <div class="ct-cats">${cats.map((c) => `<span><input value="${esc(c.name)}" data-cat="${c.id}" maxlength="20" aria-label="분류 이름"><button type="button" data-del="${c.id}" aria-label="분류 지우기">✕</button></span>`).join('')}<button type="button" data-new>+ 분류</button></div>
-                <div class="ct-names">${names.map((n) => `<label><b title="${esc(n.label)}">${esc(n.label)}</b><small>${n.count}대</small><select data-key="${esc(n.key)}">${options(n)}</select></label>`).join('') || empty('이름을 적은 기기가 없어요')}</div>
-                <div class="ct-dlgbtns"><button type="button" data-close>닫기</button><button type="button" data-save>저장</button></div>
-            </div>`;
-        };
-        box.addEventListener('input', (e) => {
-            const id = Number(e.target.dataset.cat);
-            if (!id) return;
-            cats.find((c) => c.id === id).name = e.target.value;
-            box.querySelectorAll(`option[value="${id}"]`).forEach((o) => { o.textContent = e.target.value; });
-        });
-        box.addEventListener('change', (e) => {
-            if (e.target.dataset.key === undefined) return;
-            const id = Number(e.target.value);
-            if (id) map[e.target.dataset.key] = id; else delete map[e.target.dataset.key];
-        });
-        box.addEventListener('click', (e) => {
-            if (e.target === box || e.target.closest('[data-close]')) { closeClass(); return; }
-            const del = e.target.closest('[data-del]');
-            if (del) {
-                const id = Number(del.dataset.del);
-                cats.splice(cats.findIndex((c) => c.id === id), 1);
-                Object.keys(map).forEach((k) => { if (map[k] === id) delete map[k]; });
-                draw();
-            } else if (e.target.closest('[data-new]')) {
-                cats.push({ id: next++, name: '' });
-                draw();
-                box.querySelector(`[data-cat="${next - 1}"]`).focus();
-            } else if (e.target.closest('[data-save]')) {
-                const out = {};
-                Object.entries(map).forEach(([key, id]) => { const name = cats.find((c) => c.id === id).name.trim(); if (name) out[key] = name; });
-                saveClass({ cats: [...new Set(cats.map((c) => c.name.trim()).filter(Boolean))], map: out }, e.target.closest('[data-save]'));
-            }
-        });
-        draw();
-        document.body.appendChild(box);
-    }
+        closeDetailModal();
+        const state = { picked: new Set(), open: new Set(), undo: null, backed: false, busy: false, rows: [], target: '', extra: '', loading: true, error: false };
+        const own = document.createElement('div');
+        own.id = 'ctClass';
+        box = own;
 
-    async function saveClass(value, button) {
-        button.disabled = true;
-        try {
-            const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
-            if (cur.error) throw cur.error;
-            const next = Object.assign({}, (cur.data && cur.data.dashboard_settings) || dashboardSettings, { devClass: value });
-            const { error } = await sb.from('app_settings').update({ dashboard_settings: next }).eq('id', 1);
-            if (error) throw error;
-            dashboardSettings = Object.assign({}, dashboardSettings, { devClass: value });
-            closeClass();
+        const devicesOf = (r) => (r.devices || []).filter((d) => devKind(d) === 'kiosk');
+        const all = () => state.rows.flatMap((r) => devicesOf(r).map((d) => ({ r, d })));
+        const groups = () => {
+            const map = new Map();
+            all().filter((x) => !matched(x.d)).forEach((x) => {
+                const key = modelOf(x.d);
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(x);
+            });
+            return [...map].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true }));
+        };
+        const picked = () => groups().filter(([key]) => state.picked.has(key));
+
+        function draw() {
+            const list = all(), rest = groups(), names = models();
+            const left = list.filter((x) => !matched(x.d)).length;
+            const count = picked().reduce((n, g) => n + g[1].length, 0);
+            if (!names.includes(state.target)) state.target = names[0] || '';
+            const modelRows = names.map((m) => `<li><b title="${esc(m)}">${esc(m)}</b><span>${list.filter((x) => modelOf(x.d) === m).length}대</span><button type="button" data-del="${esc(m)}" aria-label="모델 빼기">✕</button></li>`).join('');
+            const restRows = rest.map(([key, items]) => {
+                const shown = state.open.has(key);
+                const who = shown ? `<ul>${items.map((x) => `<li>${esc(x.r.place_name)}<small>${esc([x.d.type, x.d.date].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '';
+                return `<div class="ct-old"><label><input type="checkbox" data-key="${esc(key)}"${state.picked.has(key) ? ' checked' : ''}><b title="${esc(key)}">${esc(key || '(이름 없음)')}</b></label><button type="button" data-who="${esc(key)}" aria-expanded="${shown}">${items.length}대 ${shown ? '▴' : '▾'}</button>${who}</div>`;
+            }).join('');
+            const body = state.loading ? empty('불러오는 중…') : state.error ? empty('업체 정보를 불러오지 못했어요') : restRows || empty('모든 기기 이름이 정리됐어요');
+            const scroll = own.querySelector('.ct-olds');
+            const top = scroll ? scroll.scrollTop : 0;
+            const ready = !state.loading && !state.error;
+            own.innerHTML = `<div class="ct-dlg" role="dialog" aria-modal="true" aria-label="모델 정리">
+                <header><h2>모델 정리<small>기기 이름을 바꾸면 업체 정보에도 그대로 저장돼요</small></h2><button type="button" data-close aria-label="닫기">✕</button></header>
+                <div class="ct-dbody">
+                    <section class="ct-std"><h3>모델</h3><ul>${modelRows}</ul>
+                        <form><input name="model" maxlength="30" placeholder="새 모델 이름" autocomplete="off"><button type="submit">추가</button></form>
+                        <p>정리됨 <b>${ready ? list.length - left : '-'}</b> / 전체 ${ready ? list.length : '-'}대<small>종료 업체 포함</small></p></section>
+                    <section class="ct-rest"><h3><label><input type="checkbox" data-all${rest.length && rest.every(([k]) => state.picked.has(k)) ? ' checked' : ''}>안 바꾼 이름</label><strong>${ready ? `${left}대 남음` : ''}</strong></h3>
+                        <div class="ct-olds">${body}</div>
+                        <div class="ct-apply"><select aria-label="바꿀 모델">${names.map((m) => `<option${m === state.target ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select><input data-extra maxlength="30" value="${esc(state.extra)}" placeholder="옵션에 덧붙일 말 (예: 리퍼)"><button type="button" data-apply${count && state.target && !state.busy ? '' : ' disabled'}>${count ? `${count}대 ` : ''}바꾸기</button></div></section>
+                </div>
+                <footer>${state.undo ? `<button type="button" data-undo${state.busy ? ' disabled' : ''}>↶ 방금 바꾼 것 되돌리기</button>` : ''}<button type="button" data-close>닫기</button></footer>
+            </div>`;
+            own.querySelector('.ct-olds').scrollTop = top;
+        }
+
+        function take(row) {
+            const at = findItemLocation(row.id);
+            if (!at.item) return;
+            const item = Object.assign(dbRowToItem(row), { checked: at.item.checked });
+            at.arr.splice(at.index, 1, item);
+            const i = state.rows.findIndex((r) => r.id === row.id);
+            if (i >= 0) state.rows[i] = row;
+        }
+
+        async function write(changes) {
+            const done = [];
+            let failed = 0;
+            for (const { row, devices } of changes) {
+                let q = sb.from('companies').update({ devices, updated_at: new Date().toISOString() }).eq('id', row.id);
+                if (row.updated_at) q = q.eq('updated_at', row.updated_at);
+                const { data, error } = await q.select();
+                if (error || !data || !data.length) { if (error) console.error(error); failed++; continue; }
+                done.push({ row: data[0], before: row.devices });
+                take(data[0]);
+            }
+            return { done, failed };
+        }
+
+        function after(message, failed) {
+            renderTable();
             render();
             fit();
             showPick(pick);
-            showSyncStatus('☁️ 기기 분류 저장 완료');
-        } catch (e) {
-            console.error(e);
-            button.disabled = false;
-            showSyncStatus('⚠️ 저장 실패 (인터넷 연결을 확인해주세요)', true);
+            showSyncStatus(failed ? `⚠️ ${failed}곳은 못 바꿨어요 (창을 다시 열어 확인해주세요)` : message, !!failed);
         }
+
+        async function run(work) {
+            state.busy = true;
+            draw();
+            try { await work(); } catch (e) { console.error(e); showSyncStatus('⚠️ 저장 실패 (인터넷 연결을 확인해주세요)', true); }
+            state.busy = false;
+            draw();
+        }
+
+        function apply() {
+            const chosen = picked();
+            const keys = new Set(chosen.map((g) => g[0]));
+            const count = chosen.reduce((n, g) => n + g[1].length, 0);
+            const target = state.target, extra = state.extra.trim();
+            const names = chosen.map((g) => g[0] || '(이름 없음)').join(', ');
+            if (!count || !confirm(`${names}\n\n위 이름의 기기 ${count}대를 "${target}"(으)로 바꿀까요?${extra ? `\n옵션에 "${extra}"을(를) 덧붙여요.` : ''}`)) return;
+            if (!state.backed) { backupData(); state.backed = true; }
+            run(async () => {
+                const changes = state.rows.filter((r) => devicesOf(r).some((d) => keys.has(modelOf(d)) && !matched(d))).map((row) => ({
+                    row,
+                    devices: row.devices.map((d) => devKind(d) === 'kiosk' && keys.has(modelOf(d)) && !matched(d)
+                        ? Object.assign({}, d, { model: target }, extra ? { type: [d.type, extra].filter(Boolean).join(' ') } : {})
+                        : d)
+                }));
+                const { done, failed } = await write(changes);
+                state.undo = done.length ? done : null;
+                state.picked.clear();
+                state.extra = '';
+                after(`☁️ "${target}"(으)로 바꿨어요`, failed);
+            });
+        }
+
+        function undo() {
+            run(async () => {
+                const { failed } = await write(state.undo.map((x) => ({ row: x.row, devices: x.before })));
+                state.undo = null;
+                after('↶ 바꾸기 전으로 되돌렸어요', failed);
+            });
+        }
+
+        async function saveModels(list) {
+            const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
+            if (cur.error) throw cur.error;
+            const next = Object.assign({}, (cur.data && cur.data.dashboard_settings) || dashboardSettings, { models: list });
+            const { error } = await sb.from('app_settings').update({ dashboard_settings: next }).eq('id', 1);
+            if (error) throw error;
+            dashboardSettings = Object.assign({}, dashboardSettings, { models: list });
+            state.picked.clear();
+            after('☁️ 모델 목록 저장 완료');
+        }
+
+        own.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = e.target.elements.model.value.trim();
+            if (!name || state.busy || models().includes(name)) return;
+            run(() => saveModels([...models(), name])).then(() => own.querySelector('[name=model]').focus());
+        });
+        own.addEventListener('change', (e) => {
+            const t = e.target;
+            if (t.matches('select')) { state.target = t.value; return; }
+            if (t.hasAttribute('data-all')) groups().forEach(([k]) => { if (t.checked) state.picked.add(k); else state.picked.delete(k); });
+            else if (t.dataset.key !== undefined) { if (t.checked) state.picked.add(t.dataset.key); else state.picked.delete(t.dataset.key); }
+            else return;
+            const focus = t.dataset.key;
+            draw();
+            const again = [...own.querySelectorAll('[data-key]')].find((x) => x.dataset.key === focus);
+            if (again) again.focus({ preventScroll: true });
+        });
+        own.addEventListener('input', (e) => { if (e.target.hasAttribute('data-extra')) state.extra = e.target.value; });
+        own.addEventListener('keydown', (e) => {
+            if (e.target.dataset.key === undefined || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+            e.preventDefault();
+            const list = [...own.querySelectorAll('[data-key]')];
+            const next = list[list.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1)];
+            if (next) next.focus();
+        });
+        own.addEventListener('click', (e) => {
+            if (e.target === own || e.target.closest('[data-close]')) { closeClass(); return; }
+            const who = e.target.closest('[data-who]');
+            if (who) {
+                const key = who.dataset.who;
+                if (state.open.has(key)) state.open.delete(key); else state.open.add(key);
+                draw();
+                return;
+            }
+            if (state.busy) return;
+            const del = e.target.closest('[data-del]');
+            if (del) run(() => saveModels(models().filter((m) => m !== del.dataset.del)));
+            else if (e.target.closest('[data-apply]')) apply();
+            else if (e.target.closest('[data-undo]')) undo();
+        });
+
+        draw();
+        document.body.appendChild(own);
+        const { data, error } = await sb.from('companies').select('*').order('created_at', { ascending: true });
+        if (box !== own) return;
+        state.loading = false;
+        state.error = !!error;
+        if (error) console.error(error);
+        else {
+            state.rows = data;
+            data.forEach(take);
+            renderTable();
+            render();
+            fit();
+            showPick(pick);
+        }
+        draw();
     }
 
     function closeClass() {
@@ -342,7 +444,7 @@
         const done = sched.filter((x) => x.status === '완료').length;
         const now = todayZero();
         view.innerHTML = `<div class="ct-wrap">
-            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p>${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 기기 분류${unsorted() ? `<i>미분류 ${unsorted()}</i>` : ''}</button>`}</header>
+            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p>${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 모델 정리${unmatched() ? `<i>남은 ${unmatched()}대</i>` : ''}</button>`}</header>
             <div class="ct-kpis">
                 ${kpi('', '총 관리 업체', f.items.length, '곳', groups)}
                 ${kpi('', '임대 기기', f.lease.length, '대', `전체 ${f.lease.length + f.sale.length}대 중 · 판매 ${f.sale.length}대`)}
@@ -400,7 +502,7 @@
     function onClick(e) {
         const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back],[data-class]');
         if (!hit) return;
-        if (hit.hasAttribute('data-class')) { openClass(); return; }
+        if (hit.hasAttribute('data-class')) { openModels(); return; }
         if (hit.dataset.reg) { showPick(hit.dataset.reg); return; }
         if (hit.dataset.area) { showPick(hit.dataset.area); return; }
         if (hit.hasAttribute('data-back')) { showPick(null); return; }

@@ -133,22 +133,46 @@
 @media print{#controlView,#ctClass{display:none}}
 #ctClass{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,27,51,.45);color:#16233a}
 #ctClass *{box-sizing:border-box}
-#ctClass .ct-dlg{display:flex;flex-direction:column;gap:14px;width:560px;max-width:100%;max-height:min(720px,100%);padding:22px 24px;border-radius:14px;background:#fff}
-#ctClass h2{display:flex;align-items:baseline;gap:10px;margin:0;font-size:19px}
-#ctClass h2 small{font-size:13px;font-weight:400;color:#5f6675}
+#ctClass .ct-dlg{display:flex;flex-direction:column;width:900px;max-width:100%;height:min(700px,100%);overflow:hidden;border-radius:16px;background:#fff}
+#ctClass header{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;background:#101b33;border-bottom:2px solid #c9a45c;color:#fff}
+#ctClass h2{display:flex;align-items:baseline;gap:12px;margin:0;font-size:20px;color:#fff}
+#ctClass h2 small{font-size:13px;font-weight:400;color:#9fabc6}
 #ctClass input,#ctClass select,#ctClass button{font:inherit;font-size:14px;color:inherit}
 #ctClass button{border:1px solid #c4cada;border-radius:8px;background:#fff;cursor:var(--cur-hand,pointer)}
-#ctClass .ct-cats{display:flex;flex-wrap:wrap;gap:8px;max-height:120px;overflow:auto}
-#ctClass .ct-cats span{display:flex;align-items:center;border-radius:8px;background:#eef1f8}
-#ctClass .ct-cats input{width:130px;height:34px;padding:0 4px 0 12px;border:0;background:none}
-#ctClass .ct-cats span button{width:28px;height:34px;border:0;background:none;color:#7a8296}
-#ctClass .ct-cats>button{height:34px;padding:0 12px;border-style:dashed}
-#ctClass .ct-names{flex:1;min-height:120px;overflow:auto;border-top:1px solid #e9eaef}
-#ctClass label{display:flex;align-items:center;gap:12px;margin:0;padding:6px 0;border-bottom:1px solid #e9eaef}
-#ctClass label b{flex:1;min-width:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ctClass label small{width:44px;text-align:right;font-size:13px;color:#5f6675}
-#ctClass select{width:190px;height:34px;padding:0 8px;border:1px solid #c4cada;border-radius:8px;background:#fff}
-#ctClass .ct-empty{padding:32px 0;text-align:center;font-size:14px;color:#8a909d}
-#ctClass .ct-dlgbtns{display:flex;justify-content:flex-end;gap:10px}
-#ctClass .ct-dlgbtns button{width:104px;height:40px;font-weight:500}
-#ctClass [data-save]{border-color:#22345a;background:#22345a;color:#fff}
+#ctClass button:disabled{opacity:.45;cursor:default}
+#ctClass header button{width:34px;height:34px;border:0;background:none;color:#fff;font-size:18px}
+#ctClass input[type=checkbox]{flex:none;width:16px;height:16px;margin:0;accent-color:#22345a}
+#ctClass input:not([type=checkbox]),#ctClass select{height:36px;min-width:0;padding:0 10px;border:1px solid #c4cada;border-radius:8px;background:#fff}
+#ctClass ul{margin:0;padding:0;list-style:none}
+#ctClass h3{display:flex;justify-content:space-between;align-items:center;margin:0;font-size:15px}
+#ctClass label{display:flex;align-items:center;gap:10px;margin:0;min-width:0;cursor:var(--cur-hand,pointer)}
+#ctClass .ct-dbody{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
+#ctClass section{display:flex;flex-direction:column;gap:12px;min-height:0;padding:18px 24px}
+#ctClass .ct-std{background:#f5f6f9;border-right:1px solid #e3e5ec}
+#ctClass .ct-std ul{flex:1;min-height:0;overflow:auto}
+#ctClass .ct-std li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3e5ec;font-size:14px}
+#ctClass .ct-std li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctClass .ct-std li button{width:26px;height:26px;border:0;background:none;color:#7a8296}
+#ctClass form{display:flex;gap:8px;margin:0}
+#ctClass form input{flex:1}
+#ctClass form button{width:56px;height:36px}
+#ctClass .ct-std p{margin:0;padding-top:12px;border-top:1px solid #d5d8e2;font-size:14px}
+#ctClass .ct-std p b{font-size:20px}
+#ctClass .ct-std p small{display:block;font-size:12px;color:#7a8296}
+#ctClass h3 strong{font-size:15px;color:#96362f}
+#ctClass .ct-olds{flex:1;min-height:0;overflow:auto;border-top:1px solid #e9eaef}
+#ctClass .ct-old{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid #e9eaef}
+#ctClass .ct-old label{flex:1;padding:9px 0}
+#ctClass .ct-old label b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctClass .ct-old>button{width:72px;height:28px;margin-right:8px;border:0;background:#f1f2f5;font-size:13px;color:#5f6675}
+#ctClass .ct-old ul{flex-basis:100%;padding:0 0 8px 26px;font-size:13px;color:#5f6675}
+#ctClass .ct-old li{padding:2px 0}
+#ctClass .ct-old li small{margin-left:8px;color:#8a909d}
+#ctClass .ct-apply{flex:none;display:flex;gap:8px}
+#ctClass .ct-apply select{width:170px}
+#ctClass .ct-apply input{flex:1}
+#ctClass .ct-apply button{width:120px;height:36px;border-color:#22345a;background:#22345a;color:#fff;font-weight:500}
+#ctClass .ct-empty{padding:48px 0;text-align:center;font-size:14px;color:#8a909d}
+#ctClass footer{flex:none;display:flex;justify-content:flex-end;gap:10px;padding:12px 24px;border-top:1px solid #e3e5ec}
+#ctClass footer button{height:38px;padding:0 18px;font-weight:500}
+#ctClass footer [data-undo]{margin-right:auto}
