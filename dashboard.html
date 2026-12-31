@@ -2416,7 +2416,8 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #hfArchiveBox .v-ar::after { font: 700 13px/1 var(--p-font); }
   #hfNewChip::after { content: '신규'; } #hfEndedChip::after { content: '종료'; } #hfRouterChip::after { content: '라우터'; }
   #hfArchiveBox .v-ar em { position: static; min-width: 0; height: auto; margin-left: 2px; padding: 0; border: 0; background: none; box-shadow: none; color: #e3c58a; font: 700 13px/1 var(--p-font); font-style: normal; }
-  .v-row-j .v-gp.on, #hfArchiveBox .v-ar.active { background: #2e3b52; border-color: #a8926a; color: #fff; }
+  .v-row-j .v-gp.on, #hfArchiveBox .v-ar.active { background: #e3c58a; border-color: #e3c58a; color: #17202f; opacity: 1; }   /* v538: 켜진 필터 = 금색 꽉 채움 */
+  .v-row-j .v-gp.on :is(small, b), #hfArchiveBox .v-ar.active :is(svg, em) { color: #17202f !important; }
 
   /* ---------- 검색줄 ---------- */
   .filter-box { display: block; margin: 0 !important; padding: 10px 14px 8px !important; background: var(--p-bg) !important; border: 0 !important; }
