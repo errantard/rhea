@@ -2339,6 +2339,42 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   #detailModal.v-panel .ct-card .ct-line .ct-tel{grid-column:1 / -1}
   #detailModal.v-panel .ct-card .ct-ex .ct-t2{padding-left:0}
 }
+/* v545: PC 업체상세 = 주소 카드 · 담당자 카드(두 칸, 끌어서 순서 바꾸기) */
+@media (min-width:881px){
+  #detailModal.v-panel .dtag-row:has(.dc-addr) .dfields{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; margin-top:8px; padding:10px 12px; border:1px solid var(--c-line2); border-radius:12px; background:var(--c-card)}
+  #detailModal.v-panel .dtag-row:has(.dc-addr) .dfields::before{grid-column:1 / -1; width:auto; padding-left:20px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d93a0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") left center / 14px no-repeat; font-size:12px; line-height:18px}
+  #detailModal.v-panel .v-addrline{padding-left:20px}
+  #detailModal.v-panel .dtag-row:has(.dc-mgr){margin-top:18px}
+  #detailModal.v-panel .dtag.dc-mgr{display:flex; margin-bottom:6px}
+  #detailModal.v-panel .dtag.dc-mgr span{font-size:0}
+  #detailModal.v-panel .dtag.dc-mgr span::after{content:'담당자 정보 (' attr(data-n) ')'; font-size:15px}
+  #detailModal.v-panel .dtag-row .ct-box{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:stretch}
+  #detailModal.v-panel .ct-box .ct-card{display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:6px; align-content:start; align-items:start; padding:10px; border:1px solid var(--c-line2); border-radius:12px; background:var(--c-card)}
+  #detailModal.v-panel .ct-box .ct-card::before{content:none}
+  #detailModal.v-panel .ct-box .ct-card .ct-no{grid-area:1/1; margin:4px 0 0}
+  #detailModal.v-panel .ct-box .ct-card .ct-body{grid-area:1/2 / auto / 3; min-width:0}
+  #detailModal.v-panel .ct-box .ct-card .ct-line{display:flex; flex-wrap:wrap; align-items:center; gap:0 4px}
+  #detailModal.v-panel .ct-box .ct-card .ct-line .ct-f input{width:auto; min-width:40px; max-width:120px; field-sizing:content}
+  #detailModal.v-panel .ct-box .ct-card .ct-tt input:not(:placeholder-shown){height:22px; border-radius:11px; background:var(--c-soft)}
+  #detailModal.v-panel .ct-box .ct-card .ct-line .ct-tel{grid-column:auto; flex:0 0 100%; gap:2px}
+  #detailModal.v-panel .ct-box .ct-card .ct-line .ct-tel input{width:100%; max-width:170px; field-sizing:fixed; font-size:17px; font-weight:700}
+  #detailModal.v-panel .ct-box .ct-card .ct-ex{flex-direction:column; flex-wrap:nowrap; gap:0}
+  #detailModal.v-panel .ct-box .ct-card .ct-ex .ct-f{padding-left:0; gap:2px; min-width:0}
+  #detailModal.v-panel .ct-box .ct-card .ct-ex .ct-t2{flex:none; padding-left:0}
+  #detailModal.v-panel .ct-box .ct-card .ct-ex .ct-f input{max-width:100%; min-width:0}
+  #detailModal.v-panel .ct-box .ct-card .ct-tel::before,
+  #detailModal.v-panel .ct-box .ct-card .ct-t2::before,
+  #detailModal.v-panel .ct-box .ct-card .ct-em::before{content:''; flex:none; width:15px; height:15px; margin:0; background:#8d93a0; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") center / contain no-repeat}
+  #detailModal.v-panel .ct-box .ct-card .ct-em::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E")}
+  #detailModal.v-panel .ct-box .ct-act{top:8px; right:8px; transform:none}
+  #detailModal.v-panel .ct-box .ct-card[draggable="true"]{cursor:grab}
+  #detailModal.v-panel .ct-box .ct-card.dragging{opacity:.4}
+  #detailModal.v-panel .ct-box .ct-card.drag-over{border-color:var(--c-navy); background:var(--c-navy-bg)}
+  #detailModal.v-panel .ct-box .ct-card.wide{grid-column:1 / -1}
+}
+@container ctbox (max-width:399px){
+  #detailModal.v-panel .dtag-row .ct-box > .ct-card{grid-column:1 / -1}
+}
 </style>
 <link rel="stylesheet" href="assets/rhea-head.css?v=499">
 <script src="assets/rhea-ul.js?v=3" defer></script>
@@ -5317,7 +5353,7 @@ function generateUniqueId() {
             box.innerHTML = detailCts.map((c, i) => {
                 const t2 = c.tel2 || c._t2, em = c.email || c._em, mm = c.memo || c._mm;
                 const ex = (t2 || em || mm) ? `<div class="ct-ex">${t2 ? `<label class="ct-f ct-t2"><small>연락처 2</small><input type="text" data-c="tel2" value="${v(c.tel2)}" inputmode="tel" placeholder="사무실 번호 등" style="width:${ctW(c.tel2, 12)}ch"></label>` : ''}${em ? `<label class="ct-f ct-em"><small>이메일</small><input type="text" data-c="email" value="${v(c.email)}" ${innerWidth <= 880 ? 'placeholder="이메일" inputmode="email"' : ''} style="width:${ctW(c.email, 12)}ch"></label>` : ''}${mm ? `<label class="ct-f ct-mm"><small>참고</small><input type="text" data-c="memo" value="${v(c.memo)}" placeholder="부서 · 현장담당 · 메모" style="width:${ctW(c.memo, 12)}ch"></label>` : ''}</div>` : '';
-                return `<div class="ct-card ${i ? '' : 'first'}" data-ci="${i}">
+                return `<div class="ct-card ${i ? '' : 'first'}${ctW(c.email) > 27 ? ' wide' : ''}" data-ci="${i}">
                     <button type="button" class="ct-no" onclick="ctMenu(this, ${i})" title="${i ? '' : '전화 1순위 · '}순서 · 연락처 2 · 이메일 · 참고 · 삭제">${i ? i + 1 : M_ICON.call}</button>
                     <div class="ct-body"><div class="ct-line">
                         <label class="ct-f ct-nm"><small>이름</small><input type="text" data-c="name" value="${v(c.name)}" placeholder="${innerWidth <= 880 ? '이름' : '담당자'}"></label>
@@ -5327,7 +5363,45 @@ function generateUniqueId() {
                     <span class="ct-act"><button type="button" class="pl" onclick="ctMenu(this, ${i})" title="연락처 2 · 이메일 · 참고 넣기/빼기">＋</button><button type="button" onclick="ctMove(${i}, -1)" ${i ? '' : 'disabled'} title="위로 (전화 순서)">▲</button><button type="button" onclick="ctMove(${i}, 1)" ${i < n - 1 ? '' : 'disabled'} title="아래로">▼</button><button type="button" class="x" onclick="ctDel(${i})" title="이 사람 지우기 (저장해야 반영)">✕</button></span>
                 </div>`;
             }).join('') + `<button type="button" class="ct-add" onclick="ctAdd()">＋ 사람 추가</button>`;
+            const lab = document.querySelector('#detailModal .dc-mgr span');
+            if (lab) lab.dataset.n = n;
         }
+        // v545: PC 담당자 카드 끌어서 순서 바꾸기 (맨 앞 = 1순위 · [저장]해야 반영)
+        let ctDragFrom = null;
+        const ctCardOf = (e) => e.target && e.target.closest ? e.target.closest('#detailCtFields .ct-card') : null;
+        document.addEventListener('mousedown', (e) => {
+            const card = ctCardOf(e);
+            if (card) card.draggable = window.innerWidth > 880 && !isGuestUser() && detailCts.length > 1 && !e.target.closest('.ct-act, a') && !(e.target.matches('input') && document.activeElement === e.target); // 고치는 중인 칸은 글자 선택
+        });
+        document.addEventListener('dragstart', (e) => {
+            const card = ctCardOf(e);
+            if (!card || !card.draggable) return;
+            ctDragFrom = +card.dataset.ci;
+            e.dataTransfer.setData('application/x-rhea-ct', String(ctDragFrom));
+            e.dataTransfer.effectAllowed = 'move';
+            card.classList.add('dragging');
+        });
+        const ctDragMark = (card) => document.querySelectorAll('#detailCtFields .ct-card.drag-over').forEach(x => { if (x !== card) x.classList.remove('drag-over'); });
+        document.addEventListener('dragover', (e) => {
+            if (ctDragFrom === null) return;
+            const card = ctCardOf(e);
+            ctDragMark(card);
+            if (!card) return;
+            e.preventDefault();
+            if (+card.dataset.ci !== ctDragFrom) card.classList.add('drag-over');
+        });
+        document.addEventListener('drop', (e) => {
+            if (ctDragFrom === null) return;
+            const card = ctCardOf(e);
+            if (!card) return;
+            e.preventDefault();
+            const from = ctDragFrom, to = +card.dataset.ci;
+            ctDragFrom = null;
+            if (from === to) return;
+            detailCts.splice(to, 0, detailCts.splice(from, 1)[0]);
+            renderDetailContacts();
+        });
+        document.addEventListener('dragend', () => { ctDragFrom = null; ctDragMark(null); document.querySelectorAll('#detailCtFields .ct-card.dragging').forEach(x => x.classList.remove('dragging')); });
         document.addEventListener('input', (e) => {
             const el = e.target, k = el && el.dataset ? el.dataset.c : null;
             const card = k && el.closest('#detailCtFields .ct-card');
