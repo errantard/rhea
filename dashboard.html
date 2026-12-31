@@ -1291,11 +1291,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .mc-ab.off { color: #B5AE9C; background: #FAF7EF; pointer-events: none; }
             .mc-ab:active { transform: scale(.97); }
 
-            /* ---- 신규등록 둥근 버튼 ---- */
-            .m-fab { position: fixed; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; height: 50px; padding: 0 18px; border: 1px solid #E6C674; border-radius: 999px;
-                background: linear-gradient(180deg, #F3D68C, #D2AA55); color: #1A1206; font: 800 14px 'Public Sans', sans-serif; display: inline-flex !important; align-items: center; gap: 6px;
-                box-shadow: 0 8px 20px rgba(120,90,30,.45), inset 0 1px 0 rgba(255,255,255,.6); }
-
             /* ---- 아래에서 올라오는 시트 (PC 말풍선 대신) ---- */
             .m-sheet-dim { position: fixed; inset: 0; z-index: 4500; background: rgba(5,10,18,.55); opacity: 0; pointer-events: none; transition: opacity .2s; display: block !important; }
             .m-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4501; max-height: 78vh; display: flex !important; flex-direction: column;
@@ -1348,12 +1343,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 
         /* ===== 📱 14차-3: + 버튼을 로고줄로 · COMMAND LEDGER 문구 복원 ===== */
         @media (max-width: 880px){
-            .m-add { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: inline-flex !important; align-items: center; justify-content: center; cursor: var(--cur-hand);
-                border: 1px solid #E6C674; color: #1A1206; background: linear-gradient(180deg, #F3D68C, #D2AA55);
-                box-shadow: 0 3px 10px rgba(190,150,70,.35), inset 0 1px 0 rgba(255,255,255,.6); }
-            .m-add svg { width: 17px; height: 17px; }
-            .m-add:active { transform: scale(.94); }
-            /* 아래 둥근 버튼이 없어졌으니 목록 아래 여백도 줄임 */
             .container { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
         }
 
@@ -2372,12 +2361,11 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   .v-head .user-profile .up-ring .p { stroke: #d9b877; stroke-linecap: round; }
   .v-head .user-profile .up-ic .rpg-ic, .v-head .user-profile .up-ic .rb-frame { width: 33px !important; height: 33px !important; }
 
-  /* 신규 등록 = 오른쪽 아래 떠 있는 금색 버튼 */
-  .v-head .m-add { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; display: flex !important; align-items: center; gap: 7px;
-      width: auto !important; min-width: 0 !important; height: 50px !important; padding: 0 20px 0 16px !important; border: 0 !important; border-radius: 25px !important;
-      background: var(--p-gold) !important; color: #17202f; box-shadow: 0 6px 16px rgba(12,19,32,.26) !important; filter: none !important; font: 800 15px var(--p-font); }
-  .v-head .m-add svg { display: block; width: 19px; height: 19px; }
-  .v-head .m-add::after { content: '신규 등록'; }
+  /* 신규 등록 = 오른쪽 아래 둥근 + 버튼 (일정관리 .m-fab 과 같은 모양) */
+  .v-head .m-add { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; display: flex !important; align-items: center; justify-content: center;
+      width: 58px !important; min-width: 0 !important; height: 58px !important; padding: 0 !important; border: 2px solid #C08A2E !important; border-radius: 50% !important;
+      background: linear-gradient(180deg, #e3c58a, #c9a468) !important; color: #0D2347; box-shadow: 0 4px 12px rgba(10,18,31,.3) !important; filter: none !important; cursor: var(--cur-hand, pointer); }
+  .v-head .m-add svg { display: block; width: 28px; height: 28px; stroke-width: 2.8; }
   body.m-sheet-open .v-head .m-add, body.is-guest .v-head .m-add { display: none !important; }
 
   /* ---------- 그룹 띠: 이름 + 금색 숫자, 한 줄 밀기 (아래로 쓸면 임대 여정·보관소) ---------- */
