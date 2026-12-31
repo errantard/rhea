@@ -1818,6 +1818,8 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th[data-sort-key=installAddress]{width:260px}
 #customerTable th[data-sort-key=deviceModel]{width:150px}
 #customerTable th[data-sort-key=division]{width:60px}
+#customerTable th.c-qty{width:46px}
+#customerTable th.c-qty, #customerTable td.c-qty{text-align:center; min-width:0; max-width:46px}   /* device-group 공통 130px 무시 */
 #customerTable th[data-sort-key=deviceOption]{width:100px}
 #customerTable th[data-sort-key=note]{width:200px}
 #customerTable th[data-sort-key=rentalEnd]{width:112px}
@@ -2976,6 +2978,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
                             <th class="manager-group c-ctTel sortable-th" data-field-label="ctTel" data-sort-key="ctTel">연락처</th>
                             <th class="address-group c-installAddress sortable-th" data-field-label="installAddress" data-sort-key="installAddress">설치주소</th>
                             <th class="device-group c-device sortable-th" data-sort-key="deviceModel">기기정보</th>
+                            <th class="device-group c-qty sortable-th" data-sort-key="qty">수량</th>
                             <th class="sortable-th" data-sort-key="division">구분</th>
                             <th class="c-deviceOption sortable-th" data-sort-key="deviceOption">설치일</th>
                             <th class="sys-group sortable-th" data-field-label="note" data-sort-key="note">메모</th>
@@ -4755,6 +4758,7 @@ function generateUniqueId() {
             if (key === 'group') return groupNames[item.groupId] || '';
             if (key === 'regionSi') return mRegion(item); // v539: 지역 칸 = 시도 → 시군구 순
             if (key === 'division') return divisionText(item); // v313: 기기 보고
+            if (key === 'qty') { const n = kioskDevices(item).filter(d => !d.returned).length; return n ? String(n).padStart(4, '0') : ''; } // v542: 수량 = 숫자 순서
             if (key === 'rentalEnd') { const d = getRentalEndDateObj(item); return d ? formatDateYMD(d) : ''; } // v224: 임대만료일 (판매 = 빈칸)
             if (devField(key)) return (firstDevice(item)[devField(key)] || '').toString(); // v250: 표의 기기 칸 = 1대째 기준
             if (CT_COL[key]) { const c = ctFirst(item); return c ? (key === 'ctName' ? (c.name ? ctLabel(c) : '') : c[CT_COL[key]]) : ''; } // v316: 1순위 사람 기준
@@ -4933,7 +4937,8 @@ function generateUniqueId() {
                     <td class="manager-group c-ctName v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em class="c-ctTitle">${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group c-ctTel v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="address-group c-installAddress v-t">${escapeHtml(item.installAddress || '-')}</td>
-                    <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}">${devs.length > 1 ? `<span class="dev-more">${devs.length}대</span>` : ''}<span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
+                    <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}"><span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
+                    <td class="device-group c-qty">${devs.length || '-'}</td>
                     <td>${renderDivisionBadge(item)}</td>
                     <td class="c-deviceOption v-t">${escapeHtml(dateDot(fd.date) || '-')}</td>
                     <td class="sys-group note-cell v-t" title="${escapeHtml(item.note || '')}">${noteCellHtml(item.note)}</td>
@@ -7511,6 +7516,8 @@ function generateUniqueId() {
                 parent.indeterminate = parent.checked && subs.some(k => colHidden.has(k));
                 subs.forEach(k => { const c = document.getElementById('sub-' + k); if (c) c.checked = parent.checked && !colHidden.has(k); });
             });
+            const note = document.querySelector('.hidden-by-filter-row td'); // v542: 99칸이면 빈 칸이 생겨 기기정보 폭을 나눠 가짐
+            if (note) note.colSpan = [...document.querySelectorAll('#customerTable thead th')].filter(h => getComputedStyle(h).display !== 'none').length;
         }
         // 메뉴에 ▸ 와 작은 항목 만들기 (처음 열 때 한 번 · 이름은 열 때마다 새로)
         function buildColTree() {
