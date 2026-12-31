@@ -1817,7 +1817,7 @@ body.v-detail-open .filter-box #sortSelect{display:none}
 #customerTable th[data-sort-key=ctTel]{width:140px}
 #customerTable th[data-sort-key=installAddress]{width:260px}
 #customerTable th[data-sort-key=deviceModel]{width:150px}
-#customerTable th[data-sort-key=division]{width:60px}
+#customerTable th[data-sort-key=division]{width:108px}   /* v543: 판매+임대 배지 두 개 자리 */
 #customerTable th.c-qty{width:46px}
 #customerTable th.c-qty, #customerTable td.c-qty{text-align:center; min-width:0; max-width:46px}   /* device-group 공통 130px 무시 */
 #customerTable th[data-sort-key=deviceOption]{width:100px}
@@ -2013,8 +2013,15 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 @media (min-width:881px){
   body.v-detail-open #customerTable.basic{width:100%; min-width:830px}
   body.v-detail-open #customerTable.basic th.c-device{width:auto}
-  body.v-detail-open #customerTable.basic th.v-gc{width:66px}
-  body.v-detail-open #customerTable.basic th.v-sc{width:100px}
+  body.v-detail-open #customerTable.basic thead th, body.v-detail-open #customerTable.basic tbody td{padding-left:5px !important; padding-right:5px !important}
+  body.v-detail-open #customerTable.basic th.v-gc{width:60px}
+  body.v-detail-open #customerTable.basic th.v-sc{width:88px}
+  body.v-detail-open #customerTable.basic th[data-sort-key=placeName]{width:148px}
+  body.v-detail-open #customerTable.basic th[data-sort-key=ctName]{width:124px}
+  body.v-detail-open #customerTable.basic th[data-sort-key=ctTel]{width:122px}
+  body.v-detail-open #customerTable.basic th.c-qty{width:44px}
+  body.v-detail-open #customerTable.basic th[data-sort-key=division]{width:106px}
+  body.v-detail-open #customerTable.basic .division-badge{margin-right:2px; padding-left:5px; padding-right:5px}
   body.v-detail-open #customerTable.basic td.v-d3{max-width:none}
   body.v-detail-open #customerTable.basic tr::after{display:none}
 }

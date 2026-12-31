@@ -121,9 +121,20 @@
     const leaseLive = (c) => kiosksOf(c).filter(x => x.lease && !x.returned);
     const SI_SHORT = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북', 강원도: '강원', 강원특별자치도: '강원', 제주도: '제주', 제주특별자치도: '제주', 세종특별자치시: '세종' };
     function shortSi(s, g) { s = String(s || '').trim(); if (s.startsWith('전남광주')) return /^\S*구(\s|$)/.test(String(g || '').trim()) ? '광주' : '전남'; return SI_SHORT[s] || s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '').trim(); }
+    /* 임시 주소: 업체에 주소가 아직 없을 때 이 일정에만 적어두는 위치 (note = '임시주소:…'). 업체에 진짜 주소가 생기면 그쪽이 이김 */
+    const TMP = '임시주소:';
+    const isFullAddr = a => /(로|길|동|리|가)\s*(지하\s*|산\s*)?\d/.test(String(a || ''));
+    const noAddr = ref => { const c = comps.get(ref); return !!c && !String(c.install_address || '').trim(); };
+    const tmpOf = it => it.target === 'company' && String(it.note || '').startsWith(TMP) ? it.note.slice(TMP.length).trim() : '';
+    function regionOfAddr(a) { const w = String(a).trim().split(/\s+/); return { si: shortSi(w[0], w[1]), gu: /(시|군|구)$/.test(w[1] || '') ? w[1] : '' }; }
     function infoOf(it) {
         if (it.target === 'company') {
             const c = comps.get(it.ref_id);
+            const t = c && noAddr(it.ref_id) ? tmpOf(it) : '';
+            if (t) {
+                const r = isFullAddr(t) || !c.region_si ? regionOfAddr(t) : { si: shortSi(c.region_si, c.region_gu), gu: c.region_gu || '' };
+                return { name: c.place_name || it.title || '(이름 없음)', si: r.si || '기타', gu: r.gu, addr: t, tmp: t, loc: '', ended: c.status === '종료', tag: leaseLive(c).length ? '임대' : '' };
+            }
             if (c) return { name: c.place_name || it.title || '(이름 없음)', si: shortSi(c.region_si, c.region_gu) || '기타', gu: c.region_gu || '', addr: c.install_address || '', loc: c.install_location || '', ended: c.status === '종료', tag: leaseLive(c).length ? '임대' : '' };
         } else if (it.target === 'partner') {
             const p = parts.get(it.ref_id);
@@ -136,7 +147,7 @@
     }
     const noReg = it => it.target === 'free' && it.status === '완료' && !String(it.note || '').trim();
     const RQ = '<span class="rq">지역 미확인</span>';
-    const noteOf = (it) => (it.target === 'free' ? '' : it.note || '');
+    const noteOf = (it) => (it.target === 'free' || tmpOf(it) ? '' : it.note || '');
     const regionText = (inf) => [inf.si === '기타' ? '' : inf.si, inf.gu].filter(Boolean).join(' ');
     function shortRegion(inf) {
         if (!inf.gu) return inf.si === '기타' ? '' : inf.si;
@@ -403,7 +414,7 @@
     function poolRow(it) {
         const inf = infoOf(it);
         const tag = it.kind ? `<span class="tg ty ${KCLS[it.kind] || ''}">${esc(it.kind)}</span>` : (inf.tag === '거래처' ? '<span class="tg pt">거래처</span>' : '');
-        return `<div class="sc-pi " data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><label class="mpk" data-act="mpk" title="지도로 볼 곳"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''}></label><button class="pg ${it.grp ? 'g-' + it.grp + ' on' : ''}" data-act="pgrp" data-id="${it.id}" title="그룹 고르기 (가까운 곳끼리 묶기)" ${me.guest ? 'disabled' : ''}>${it.grp || '+'}</button><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${tag}</div>`;
+        return `<div class="sc-pi " data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit" title="${esc(it.memo || '')}"><label class="mpk" data-act="mpk" title="지도로 볼 곳"><input type="checkbox" class="mp" data-act="map-pick" data-id="${it.id}" ${mapPick.has(it.id) ? 'checked' : ''}></label><button class="pg ${it.grp ? 'g-' + it.grp + ' on' : ''}" data-act="pgrp" data-id="${it.id}" title="그룹 고르기 (가까운 곳끼리 묶기)" ${me.guest ? 'disabled' : ''}>${it.grp || '+'}</button><span class="nm">${esc(inf.name)}</span><span class="rg">${esc(shortRegion(inf))}</span>${inf.tmp ? (me.guest ? '<span class="tmpbt">임시</span>' : `<button type="button" class="tmpbt" data-act="tmpfix" data-id="${it.id}">임시</button>`) : ''}${tag}</div>`;
     }
     function ckHtml(d, cls) {
         const lines = [];
@@ -438,7 +449,7 @@
         const tip = [it.memo, noteOf(it)].filter(Boolean).join('\n');
         return `<div class="sc-card ${st}${nr}" data-id="${it.id}" ${me.guest ? '' : 'draggable="true"'} data-act="edit"${tip ? ` title="${esc(tip)}"` : ''}>
             <div class="l1">${mark}<span class="nm">${esc(inf.name)}</span>${badge}</div>
-            <div class="l2"><span class="rg">${noReg(it) ? RQ : esc(regionText(inf) || '')}</span>${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
+            <div class="l2"><span class="rg">${noReg(it) ? RQ : esc(regionText(inf) || '')}</span>${inf.tmp && !me.guest ? `<button type="button" class="tmpbt" data-act="tmpfix" data-id="${it.id}">임시</button>` : inf.tmp ? '<span class="tmpbt">임시</span>' : ''}${it.time ? `<span class="mt">${esc(it.time)}</span>` : ''}${it.memo ? `<span class="jb">${esc(it.memo.replace(/\s*\n+\s*/g, ' · '))}</span>` : ''}</div></div>`;
     }
     let memoOpen = false; // PC 띠: 끝낸 메모 펼침
     function memoBar() {
@@ -573,7 +584,7 @@
             ex = `<div class="ex">
                 ${it.memo ? `<div class="sc-job">${esc(it.memo).replace(/\[([^\]]*)\]/g, '<b>[$1]</b>')}</div>` : ''}
                 ${p0 ? `<div class="r"><span class="k">${esc(p0.tag)}</span><span>${esc(p0.name)} · ${esc(p0.shown)}${ph.length > 1 ? ` <small style="color:#8792A2">외 ${ph.length - 1}</small>` : ''}</span></div>` : ''}
-                ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''}</span></div>` : ''}
+                ${inf.addr ? `<div class="r"><span class="k">주소</span><span>${esc(inf.addr)}${inf.loc ? ' · ' + esc(inf.loc) : ''} ${inf.tmp && !me.guest ? `<button type="button" class="tmpbt" data-act="tmpfix" data-id="${it.id}">임시</button>` : inf.tmp ? '<span class="tmpbt">임시</span>' : ''}</span></div>` : ''}
                 ${it.target === 'company' && comps.has(it.ref_id) ? asRow(it.ref_id) : ''}
                 ${noteOf(it) ? `<div class="r note"><span class="k">메모</span><span>${esc(noteOf(it))}</span></div>` : ''}
                 <div class="m-btns">${callBtn}${navi}${kakao}</div>
@@ -639,7 +650,7 @@
         const ro = me.guest;
         const body = `
             <div class="fl"><label>어디</label><div id="edTgt"></div></div>
-            <div class="fl" id="edRegRow" hidden><label>지역</label><div class="regline"><div class="regbox"><i class="ed-pin" aria-hidden="true"></i><input class="in" id="edReg" placeholder="가는 지역 (예: 부산, 경북 구미)" autocomplete="off" value="${esc(f.target === 'free' ? f.note || '' : '')}" ${ro ? 'disabled' : ''}><div class="res" id="edRegRes" hidden></div></div>${ro ? '' : '<button type="button" class="bt" id="edRegFind">주소 찾기</button>'}</div></div>
+            <div class="fl top" id="edRegRow" hidden><label id="edRegLb">지역</label><div><div class="regline"><div class="regbox"><i class="ed-pin" aria-hidden="true"></i><input class="in" id="edReg" placeholder="가는 지역 (예: 부산, 경북 구미)" autocomplete="off" value="${esc(f.target === 'free' ? f.note || '' : tmpOf(f))}" ${ro ? 'disabled' : ''}><div class="res" id="edRegRes" hidden></div></div>${ro ? '' : '<button type="button" class="bt" id="edRegFind">주소 찾기</button>'}</div><div class="tmpline" id="edTmp" hidden></div></div></div>
             <div class="fl dt"><label>날짜</label><div class="dtline"><div class="dcard"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div class="dv"><input type="date" id="edDay" aria-label="날짜" value="${f.day || ''}" ${ro ? 'disabled' : ''}></div><button class="bt" id="edNone" ${ro ? 'disabled' : ''}>${f.day ? '날짜 미정으로' : '날짜 미정'}</button></div><span class="ed-k ed-tk">시간</span><div class="dcard tm"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div class="dv"><input id="edTime" aria-label="시간" placeholder="예: 09:30 · 오전" value="${esc(f.time)}" ${ro ? 'disabled' : ''}></div></div></div></div>
             <div class="fl top"><label>그룹</label><div><div class="row ed-gk"><div class="seg grp" id="edGrp">${GRPS.map(g => `<button class="g-${g} ${f.grp === g ? 'on' : ''}" data-v="${g}" ${ro ? 'disabled' : ''}>${g}</button>`).join('')}<button class="g-N ${!f.grp ? 'on' : ''}" data-v="" ${ro ? 'disabled' : ''}>없음</button></div><span class="ed-k">종류</span><div class="seg kind" id="edKind">${KINDS.map(k => `<button class="${KCLS[k]} ${f.kind === k ? 'on' : ''}" data-v="${k}" ${ro ? 'disabled' : ''}>${k}</button>`).join('')}</div></div><div class="hint sync" id="edSync"></div></div></div>
             ${it ? `<div class="fl"><label>상태</label><div class="seg" id="edSt">${STATUS.map(s => `<button class="${f.status === s ? 'on' : ''}" data-v="${s}" ${ro ? 'disabled' : ''}>${s}</button>`).join('')}</div></div>` : ''}
@@ -664,6 +675,8 @@
             noneBtn.onclick = () => { f.day = null; dayIn.value = ''; syncNone(); };
             syncNone();
             bindRegion(ov);
+            $('#edReg', ov).addEventListener('input', () => syncTmp(ov, f));
+            $('#edReg', ov).addEventListener('change', () => syncTmp(ov, f));
             bindPost(ov, f);
             drawTarget(ov, f, !f.target && !ro);
             if ($('#edSave', ov)) $('#edSave', ov).onclick = () => submitEdit(ov);
@@ -674,7 +687,52 @@
             ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'edSearch' && !e.isComposing && $('#edSave', ov)) submitEdit(ov); });
         });
     }
-    function syncReg(ov, f) { $('#edRegRow', ov).hidden = f.target === 'company' || f.target === 'partner'; }
+    function syncReg(ov, f) {
+        const tmp = f.target === 'company' && noAddr(f.ref_id);
+        $('#edRegRow', ov).hidden = f.target === 'partner' || (f.target === 'company' && !tmp);
+        $('#edRegLb', ov).textContent = tmp ? '임시 주소' : '지역';
+        $('#edReg', ov).placeholder = tmp ? '주소 받기 전 임시 위치 (주소 찾기)' : '가는 지역 (예: 부산, 경북 구미)';
+        syncTmp(ov, f);
+    }
+    function syncTmp(ov, f) {
+        const el = $('#edTmp', ov), v = $('#edReg', ov).value.trim();
+        const on = f.target === 'company' && noAddr(f.ref_id);
+        el.hidden = !on;
+        if (!on) return;
+        el.innerHTML = v && !me.guest ? '<button type="button" class="tmpbt" id="edTmpFix">임시</button><span>맞는 주소면 눌러서 업체 주소로 저장</span>' : '<span>업체에 주소가 없어 · 이 일정에만 저장돼</span>';
+        const b = $('#edTmpFix', ov);
+        if (b) b.onclick = () => fixTmp(f.ref_id, $('#edReg', ov).value.trim(), () => {
+            const it = items.find(x => x.id === f.id);
+            f.note = '';
+            if (it && tmpOf(it)) { it.note = ''; save('sch_items', { id: it.id, note: '' }); }
+            $('#edReg', ov).value = ''; drawTarget(ov, f, false); render();
+        });
+    }
+    /* 작은 확인창 — 열려 있는 일정 창은 그대로 두고 위에 뜸 */
+    function closeTmpAsk() { const o = $('#tmpOv'); if (o) o.click(); }
+    function tmpAsk(msg) {
+        return new Promise(res => {
+            const ov = document.createElement('div'); ov.className = 'sc-ov'; ov.id = 'tmpOv';
+            ov.innerHTML = `<div class="sc-sheet" role="dialog" aria-label="확인"><div class="sc-sb"><div class="ask"><p>${esc(msg)}</p></div></div><div class="sc-sf"><span class="by"></span><button class="bt" data-k="no">취소</button><button class="bt pri" data-k="yes">저장</button></div></div>`;
+            ov.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-k]'); if (!b && e.target !== ov) return; ov.remove(); res(!!b && b.dataset.k === 'yes'); });
+            document.body.appendChild(ov);
+        });
+    }
+    /* '임시' 딱지 → 업체관리 주소로 저장 (대충 적은 지역이면 주소 찾기부터). 이미 주소가 있으면 안 덮음 */
+    async function fixTmp(ref, addr, done) {
+        if (me.guest || !addr) return;
+        if (!isFullAddr(addr)) { toast('정확한 주소를 골라줘'); openPost(addr, a => fixTmp(ref, a, done), true); return; }
+        const c = comps.get(ref); if (!c) return;
+        if (!await tmpAsk(`"${c.place_name}" 업체 주소로 저장할까?\n${addr}`)) return;
+        const r = await compWrite(ref, 'install_address,region_si,region_gu', d => {
+            if (String(d.install_address || '').trim()) return '업체에 이미 주소가 있어서 안 바꿨어';
+            const g = regionOfAddr(addr);
+            return Object.assign({ install_address: addr }, g.si ? { region_si: g.si, region_gu: g.gu || null } : {});
+        });
+        if (r === false) return;
+        if (r !== true) { await refreshComps(); toast(r); } else toast('업체 주소로 저장했어');
+        done();
+    }
     function bindRegion(ov) {
         const inp = $('#edReg', ov), res = $('#edRegRes', ov); if (!inp || inp.disabled) return;
         const list = window.KREG || []; let hi = -1, cur = [];
@@ -684,7 +742,7 @@
             res.innerHTML = cur.map((k, i) => `<button type="button" class="${i === hi ? 'hi' : ''}" data-k="${esc(k)}"><span class="nm">${esc(k)}</span></button>`).join('');
             res.hidden = !cur.length;
         };
-        const pick = (k) => { inp.value = k; close(); inp.focus(); };
+        const pick = (k) => { inp.value = k; close(); inp.focus(); inp.dispatchEvent(new Event('change')); };
         inp.addEventListener('input', () => {
             const q = norm(inp.value); if (!q) { close(); return; }
             cur = list.filter(k => k.replace(/\s+/g, '').includes(q)).sort((a, b) => (a.replace(/\s+/g, '').startsWith(q) ? 0 : 1) - (b.replace(/\s+/g, '').startsWith(q) ? 0 : 1)).slice(0, 8);
@@ -714,9 +772,9 @@
         return postP;
     }
     function closePost() { const o = $('#pcOv'); if (o) o.remove(); }
-    async function openPost(q, done) {
+    async function openPost(q, done, anywhere) {
         try { await loadPost(); } catch (e) { toast('주소 검색을 못 불러왔어. 직접 써줘', true); return; }
-        if (!$('#edReg')) return;
+        if (!anywhere && !$('#edReg')) return;
         closePost();
         const ov = document.createElement('div'); ov.id = 'pcOv'; ov.className = 'pc-ov';
         ov.innerHTML = '<div class="pc-box" role="dialog" aria-label="주소 찾기"><div class="pc-hd"><b>주소 찾기</b><button type="button" class="pc-x" aria-label="닫기">✕</button></div><div class="pc-bd"></div></div>';
@@ -732,8 +790,8 @@
         const btn = $('#edRegFind', ov), inp = $('#edReg', ov); if (!btn) return;
         btn.onclick = () => {
             const name = f.target === 'free' ? f.title : ($('#edSearch', ov) || {}).value;
-            openPost(String(name || inp.value || '').trim(), (addr) => {
-                inp.value = addr; inp.focus();
+            openPost(String((f.target === 'company' ? inp.value : name || inp.value) || '').trim(), (addr) => {
+                inp.value = addr; inp.focus(); syncTmp(ov, f);
             });
         };
     }
@@ -771,6 +829,7 @@
         };
         const choose = (h) => {
             if (!h) return;
+            if (f.target === 'company' && f.ref_id !== h.ref_id) $('#edReg', ov).value = ''; // 다른 업체의 임시 주소가 따라가지 않게
             f.target = h.target; f.ref_id = h.ref_id; f.title = h.target === 'free' ? h.title : h.name;
             drawTarget(ov, f, false);
             const t = $('#edTime', ov); if (t) t.focus();
@@ -829,7 +888,7 @@
         if (!f.target) { toast('어디 가는지 먼저 골라줘', true); return; }
         f.time = $('#edTime', ov).value.trim();
         f.memo = $('#edMemo', ov).value.replace(/\s+$/, '');
-        f.note = f.target === 'free' ? region : '';
+        f.note = f.target === 'free' ? region : f.target === 'company' && noAddr(f.ref_id) && region ? TMP + region : '';
         const fields = ['day', 'time', 'grp', 'kind', 'target', 'ref_id', 'title', 'memo', 'chk', 'status', 'note'];
         if (s.isNew) {
             const peers = dayList(f.day);
@@ -1853,6 +1912,7 @@
             case 'mw-open': { setMWeek(false); mSel = el.dataset.day; openId = id; render(); const c = document.querySelector(`.sc-mc[data-id="${id}"]`); if (c) c.scrollIntoView({ block: 'center' }); break; }
             case 'mo-day': if (!drag) { const d = el.dataset.day; weekStart = mondayOf(parseISO(d)); flashDay = d; setView('w', true); } break;
             case 'add': openEdit(null, el.dataset.day || null); break;
+            case 'tmpfix': { e.stopPropagation(); const t = items.find(x => x.id === id); if (t) fixTmp(t.ref_id, tmpOf(t), () => { t.note = ''; save('sch_items', { id: t.id, note: '' }); render(); }); break; }
             case 'edit': if (!drag) openEdit(id || el.closest('[data-id]').dataset.id); break;
             case 'import': openImport(); break;
             case 'pool-sort': { const k = Object.keys(SORTS); poolSort = k[(k.indexOf(poolSort) + 1) % k.length]; try { localStorage.setItem(SORT_KEY, poolSort); } catch (e) { } render(); break; }
@@ -1949,12 +2009,13 @@
         let lastW = isMobile();
         let fitT = null;
         window.addEventListener('resize', () => { if (isMobile() !== lastW) { lastW = isMobile(); render(); } else if (view === 'm' && !isMobile()) { clearTimeout(fitT); fitT = setTimeout(fitMonth, 80); } });
-        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#pcOv')) closePost(); else if ($('#scAsOv')) asClose(); else if ($('#scOv')) closeSheet(); });
+        document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#pcOv')) closePost(); else if ($('#tmpOv')) closeTmpAsk(); else if ($('#scAsOv')) asClose(); else if ($('#scOv')) closeSheet(); });
         if (window.RheaBack) RheaBack.init({ layers: [
             { open: () => !!document.querySelector('#mFab.open'), close: () => { const f = $('#mFab'); if (f) f.classList.remove('open'); } },
             { open: () => !!document.querySelector('.sc-mc.open'), close: () => { openId = null; render(); } },
             { open: () => !!$('#pcOv'), close: closePost },
             { open: () => !!$('#scOv'), close: closeSheet },
+            { open: () => !!$('#tmpOv'), close: closeTmpAsk },
             { open: () => !!$('#scAsOv'), close: asClose },
             { open: () => !!$('#scMenu'), close: closeMenu }
         ] });
