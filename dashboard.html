@@ -2765,7 +2765,8 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   body { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
   .header-fixed { position: sticky; top: 0; }
   .main-content, .container { flex: 1 0 auto; overflow: visible; }
-  #headerFilterRow, .filter-box { touch-action: pan-x; pointer-events: auto; }   /* 그룹 띠·검색줄 쓸기 = 펼침만 (새로고침과 안 겹치게) */
+  #headerFilterRow, #headerFilterRow *, .filter-box { touch-action: pan-x; }   /* * = 옆으로 밀리는 그룹 칸 안쪽까지 (안 하면 그 칸에선 쓸기를 브라우저가 가져감) */
+  #headerFilterRow, .filter-box { pointer-events: auto; }   /* 그룹 띠·검색줄 쓸기 = 펼침만 (새로고침과 안 겹치게) */
   body.m-lock { overflow: hidden; }           /* 창이 열려 있으면 뒤 목록·새로고침 잠금 */
 }
 </style>
