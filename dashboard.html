@@ -2765,7 +2765,7 @@ body.is-guest #detailModal.v-panel .v-sech > .v-mini{display:none}
   body { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
   .header-fixed { position: sticky; top: 0; }
   .main-content, .container { flex: 1 0 auto; overflow: visible; }
-  #headerFilterRow { touch-action: pan-x; }   /* 그룹 띠 쓸기 = 펼침만 (새로고침과 안 겹치게) */
+  #headerFilterRow, .filter-box { touch-action: pan-x; pointer-events: auto; }   /* 그룹 띠·검색줄 쓸기 = 펼침만 (새로고침과 안 겹치게) */
   body.m-lock { overflow: hidden; }           /* 창이 열려 있으면 뒤 목록·새로고침 잠금 */
 }
 </style>
@@ -6966,15 +6966,17 @@ function generateUniqueId() {
             r.classList.toggle('m-open', o); sc.classList.toggle('on', o);
         }
         function brandTap() { if (window.matchMedia('(max-width:880px)').matches) toggleMenu(true); else goHomeRefresh(); }
-        document.addEventListener('DOMContentLoaded', () => { // 폰: 그룹 띠를 아래로 쓸면 임대 여정·보관소가 열리고 위로 쓸면 닫힘
+        document.addEventListener('DOMContentLoaded', () => { // 폰: 그룹 띠·검색줄을 아래로 쓸면 임대 여정·보관소가 열리고 위로 쓸면 닫힘
             const b = document.getElementById('headerFilterRow'), r = document.getElementById('vRail'); let x0 = 0, y0 = 0;
             if (r) r.addEventListener('click', e => { if (e.target.closest('.v-ri')) toggleMenu(false); });
             if (!b) return;
-            b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-            b.addEventListener('touchend', e => {
+            [b, document.querySelector('.filter-box')].forEach(z => { // v536: 검색줄에서 쓸어도 됨
+            z.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+            z.addEventListener('touchend', e => {
                 const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
                 if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx) * 1.5 && window.matchMedia('(max-width:880px)').matches) b.classList.toggle('o-all', dy > 0);
             }, { passive: true });
+            });
         });
         function toggleDetailEnd() { // 한 번 더 누르면 종료 해제
             setDetailStatus(document.getElementById('detailStatusValue').value === '종료' ? '정상' : '종료');
