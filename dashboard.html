@@ -2463,6 +2463,14 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/3}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4}
 }
+/* 임대 아랫줄 = 상태·회수 오른쪽 끝 정렬 (× 와 같은 선) */
+@media (min-width:881px){
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/5; justify-self:end; margin:0 26px 0 0}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/2/3/5; justify-self:end; width:48px; padding:0; margin:0 -28px 0 0}
+}
+@container dvbox (max-width:359px){
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw,   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:3/2/4/4}
+}
 </style>
 <link rel="stylesheet" href="assets/rhea-head.css?v=499">
 <script src="assets/rhea-ul.js?v=3" defer></script>
