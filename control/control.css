@@ -96,7 +96,9 @@
 #controlView .ct-area small{font-size:12px;line-height:1.35;color:#9fabc6;word-break:keep-all}
 #controlView .ct-pickhead{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-top:1px solid #26334f;font-size:14px}
 #controlView .ct-areas .ct-pickhead button{width:28px;height:28px;text-align:center;border-radius:6px;color:#9fabc6}
-#controlView .ct-picklist{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a4a6c transparent}
+#controlView .ct-picklist{flex:1;min-height:0;overflow:auto;margin-right:-16px;padding-right:10px}
+#controlView .ct-picklist::-webkit-scrollbar{width:6px}
+#controlView .ct-picklist::-webkit-scrollbar-thumb{border-radius:3px;background:#3a4a6c}
 #controlView .ct-picklist button{display:block;width:100%;padding:7px 4px;border-top:1px solid #26334f}
 #controlView .ct-picklist b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controlView .ct-picklist small{display:block;font-size:12px;color:#9fabc6}
