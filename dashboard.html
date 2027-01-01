@@ -1980,7 +1980,7 @@ body.v-detail-open .container{margin-right:calc(var(--v-pw) + 20px) !important} 
 #customerTable tbody tr:hover td{background:#f6f5f1 !important}
 #customerTable tbody tr.checked-row td, #customerTable tbody tr.detail-open-row td, #customerTable tbody tr.open-row td{background:var(--c-sel) !important}
 body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-shadow:inset 3px 0 0 var(--c-gold)}
-#customerTable th.v-gc{width:72px}
+#customerTable th.v-gc{width:94px} /* v569: 그룹 이름 5글자까지 */
 #customerTable th[data-sort-key=ctName]{width:128px}
 #customerTable th[data-sort-key=ctTel]{width:124px}
 #customerTable th[data-sort-key=placeName]{width:160px}
@@ -2015,10 +2015,10 @@ body.v-detail-open #customerTable tbody tr.detail-open-row td:first-child{box-sh
 #customerTable tbody tr::after{border-bottom:1px solid var(--c-row); background:var(--c-card)}
 /* v541: 상세창 옆 + 기본모드 = 남는 폭은 빈 채움 칸 말고 기기정보가 가짐 (좁은 화면은 830에서 옆으로 밀기) */
 @media (min-width:881px){
-  body.v-detail-open #customerTable.basic{width:100%; min-width:830px}
+  body.v-detail-open #customerTable.basic{width:100%; min-width:864px}
   body.v-detail-open #customerTable.basic th.c-device{width:auto}
   body.v-detail-open #customerTable.basic thead th, body.v-detail-open #customerTable.basic tbody td{padding-left:5px !important; padding-right:5px !important}
-  body.v-detail-open #customerTable.basic th.v-gc{width:60px}
+  body.v-detail-open #customerTable.basic th.v-gc{width:94px}
   body.v-detail-open #customerTable.basic th.v-sc{width:88px}
   body.v-detail-open #customerTable.basic th[data-sort-key=placeName]{width:148px}
   body.v-detail-open #customerTable.basic th[data-sort-key=ctName]{width:124px}
