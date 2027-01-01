@@ -2974,6 +2974,33 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:4/3; justify-self:end}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:4/2}
 } }
+/* v572: 줄 지우기 = [삭제] 모드 · 달력 아이콘 없음 · 좌우 여백 맞춤 */
+@media (min-width:881px){
+  #detailModal.v-panel #detailDevFields .dvc.sale .dvr, #detailModal.v-panel #detailDevFields .dvc.lease .dvr{padding-right:9px}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-del{display:none}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del{display:flex; opacity:1; left:7px; right:auto; top:50%; width:32px; height:30px; margin:-15px 0 0; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as); z-index:1}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc.lease .dvr > .dvr-del{top:5px; margin:0}
+  #detailModal.v-panel #devDelBtn.on{background:var(--c-as); border-color:var(--c-as); color:#fff}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date{flex:0 0 auto}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date input{width:auto; padding-right:0; text-align:right; cursor:var(--cur-hand, pointer)}
+  #detailModal.v-panel #detailDevFields .dvr-date input::-webkit-calendar-picker-indicator{display:none}
+  #detailModal.v-panel #detailDevFields .dvr-date:has(input:invalid:not(:focus))::after{left:auto; right:0}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 44px auto}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{justify-self:end; margin-right:0}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr:has(> .dvr-del) > .dvr-kiob, #detailModal.v-panel #detailDevFields.dev-sw .dvc .dvr:has(> .dvr-ic) > .dvr-kiob{visibility:hidden}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del, #detailModal.v-panel #detailDevFields.dev-sw .dvc .dvr > .dvr-ic{top:6px; margin:0}
+}
+@media (min-width:881px){ @container dvbox (max-width:359px){
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 36px}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{flex:0 0 auto}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{justify-self:start}
+} }
+@media (max-width:880px){ #detailModal.v-panel #devDelBtn{display:none} }
+body.is-guest #detailModal.v-panel #devDelBtn{display:none !important}
+@media (min-width:881px){ /* v572: '1대' 붙여 쓰기 · 숫자는 오른쪽 정렬 */
+  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox{justify-content:flex-end}
+  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox input{width:22px; padding:0 1px 0 0; text-align:right}
+}
 </style>
 </head>
 <body>
@@ -3284,7 +3311,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
                         <div class="ct-box" id="detailCtFields"></div> <!-- v316: 담당 연락처 사람 카드 (renderDetailContacts) -->
                     </div>
 
-                    <div class="dtag-row"><div class="v-hb"><button type="button" id="devSwBtn" onclick="devSwToggle()" title="판매 ↔ 임대 전환" aria-pressed="false">⇄ 전환</button><button type="button" id="devAddBtn" onclick="devAddPop(this)">＋ 추가</button></div>
+                    <div class="dtag-row"><div class="v-hb"><button type="button" id="devDelBtn" onclick="devDelToggle()" title="지울 줄 고르기" aria-pressed="false">삭제</button><button type="button" id="devSwBtn" onclick="devSwToggle()" title="판매 ↔ 임대 전환" aria-pressed="false">⇄ 전환</button><button type="button" id="devAddBtn" onclick="devAddPop(this)">＋ 추가</button></div>
                         <div class="rp-dtag-col"><div class="dtag dc-dev">
                             <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                             <span>기기</span>
@@ -5513,7 +5540,16 @@ function generateUniqueId() {
         function devSwToggle(on) {
             const box = document.getElementById('detailDevFields'), b = document.getElementById('devSwBtn');
             on = box.classList.toggle('dev-sw', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+            if (on) devDelToggle(false);
         }
+        // v572: [삭제] 켜면 줄마다 ✕ (평소엔 안 보임) · [전환]과는 하나만 켜짐
+        function devDelToggle(on) {
+            const box = document.getElementById('detailDevFields'), b = document.getElementById('devDelBtn');
+            on = box.classList.toggle('dev-rm', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+            if (on) devSwToggle(false);
+        }
+        // v572: 달력 아이콘 대신 날짜를 누르면 달력이 열림
+        document.addEventListener('click', (e) => { const t = e.target; if (window.innerWidth > 880 && t.matches && t.matches('#detailDevFields .dvr-date input') && !t.disabled && t.showPicker) { try { t.showPicker(); } catch (x) { } } });
         function devMove(i) { // 판매 ↔ 임대 (잘못 넣었을 때)
             const d = detailDevs[i]; if (!d) return;
             const toSale = !!d.lease;
@@ -7468,7 +7504,7 @@ function generateUniqueId() {
         })();
 
         function openDetailModal(id) {
-            devSwToggle(false);
+            devSwToggle(false); devDelToggle(false);
             const loc = findItemLocation(id);
             const item = loc.item;
             if (!item) return;
