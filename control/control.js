@@ -565,25 +565,26 @@
     function showAll(on, move) {
         const col = view && view.querySelector('.ct-b');
         if (!col) return;
-        const small = col.querySelector('.ct-models'), months = col.querySelector('.ct-months');
+        const months = col.querySelector('.ct-months');
         let big = col.querySelector('.ct-all');
         allModels = on;
         if (!on) {
             if (!big) return;
             if (!move) { big.remove(); return; }
-            big.classList.add('closing');
-            big.style.top = `${small.offsetTop}px`;
-            setTimeout(() => { if (big.classList.contains('closing')) big.remove(); }, 260);
+            big.classList.remove('show');
+            setTimeout(() => { if (!big.classList.contains('show')) big.remove(); }, 320);
             return;
         }
         if (big) big.remove();
         const f = figures();
         big = document.createElement('section');
         big.className = 'ct-card ct-all';
-        big.innerHTML = `<h2>모델별 설치 비율<span class="ct-allbox"><u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대 · 전체 ${f.lease.length + f.sale.length}대<button type="button" class="ct-allbtn" data-models="0">접기</button></span></h2><div class="ct-mlist">${allCard(f)}</div>`;
-        big.style.top = `${move ? small.offsetTop : months.offsetTop}px`;
+        big.innerHTML = `<h2>모델별 설치 비율<span class="ct-allbox"><u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대 · 전체 ${f.lease.length + f.sale.length}대<button type="button" class="ct-allbtn" data-models="0" aria-label="닫기">✕</button></span></h2><div class="ct-mlist">${allCard(f)}</div>`;
+        big.style.top = `${months.offsetTop}px`;
         col.appendChild(big);
-        if (move) { big.offsetHeight; big.style.top = `${months.offsetTop}px`; }
+        if (move) big.offsetHeight;
+        else big.style.transition = 'none';
+        big.classList.add('show');
     }
 
     function render() {
@@ -657,6 +658,7 @@
     }
 
     function onClick(e) {
+        if (allModels && !e.target.closest('.ct-all')) { showAll(false, true); return; } // 떠 있는 창 바깥 = 닫기
         const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back],[data-class],[data-models]');
         if (!hit) return;
         if (hit.hasAttribute('data-class')) { openModels(); return; }
@@ -672,6 +674,7 @@
     }
 
     window.addEventListener('resize', fit);
+    window.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !allModels) return; e.stopImmediatePropagation(); e.preventDefault(); showAll(false, true); }, true); // Esc = 이 창만 닫기
     openBtn.removeAttribute('onclick');
     openBtn.title = '관제실';
     openBtn.setAttribute('aria-label', '관제실');
