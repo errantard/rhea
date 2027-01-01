@@ -3984,7 +3984,7 @@ function showSyncStatus(msg, isError) {
 
         function itemToDbRow(item, groupId) {
             return {
-                group_id: groupId,
+                group_id: groupId === '__none' ? null : groupId, // [임시청소]
                 region_si: item.regionSi || null,
                 region_gu: item.regionGu || null,
                 place_name: item.placeName || '',
@@ -4065,6 +4065,14 @@ function showSyncStatus(msg, isError) {
                 if (!allGroupsData[item.groupId]) allGroupsData[item.groupId] = [];
                 allGroupsData[item.groupId].push(item);
             });
+            // [임시청소] 그룹 없는 업체를 '그룹 없음' 칸에 모음 — 다 지우면 [임시청소] 표시된 곳 전부 삭제
+            const lost = Object.keys(allGroupsData).filter(k => !groupOrder.some(g => String(g) === k));
+            if (lost.length) {
+                const arr = lost.flatMap(k => allGroupsData[k]);
+                lost.forEach(k => delete allGroupsData[k]);
+                arr.forEach(i => { i.groupId = '__none'; });
+                allGroupsData.__none = arr; groupOrder.push('__none'); groupNames.__none = '그룹 없음';
+            }
 
             const settings = settingsRes.data || {};
             customFieldLabels = settings.field_labels || {};
@@ -4285,6 +4293,7 @@ function showSyncStatus(msg, isError) {
             const nw = ('nw' in o) ? o.nw : newOnly;
             const as = ('as' in o) ? o.as : asOnly;
             const rt = ('router' in o) ? o.router : (Object.keys(o).length ? false : routerOnly); // 숫자 계산(o 있음)엔 안 섞이게
+            if (grp === '__none') return item.groupId === grp; // [임시청소] 종료된 곳까지 전부
             if (rt) return activeRouters(item).length > 0; // v252: 라우터 보기 = 구분·그룹·종료 상관없이 반납 안 된 라우터가 있는 곳 전부
             if (grp && grp !== ALL_GROUP_KEY && item.groupId !== grp) return false; // v313: 그룹은 판매·임대 상관없이 모든 업체
 
@@ -7363,7 +7372,7 @@ function generateUniqueId() {
             // 어느 화면에서든 등록 가능 · 그룹 기본 = 지금 고른 그룹 (v313: 판매·임대 상관없이)
             document.getElementById('modalTitle').innerText = '신규 업체 등록';
             const gs = document.getElementById('regGroupSelect');
-            gs.innerHTML = groupOrder.filter(k => !isGroupHidden(k) || k === currentGroup).map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
+            gs.innerHTML = groupOrder.filter(k => k !== '__none' /* [임시청소] */ && (!isGroupHidden(k) || k === currentGroup)).map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
             gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getDefaultGroupKey();
             document.getElementById('dataForm').reset();
             setRegIcon('table');
