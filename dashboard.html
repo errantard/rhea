@@ -5351,7 +5351,7 @@ function generateUniqueId() {
             return `<span class="dvr-num">${dvKiosks().indexOf(d) + 1}</span><button type="button" class="dvr-kiob" onclick="devIconPop(this, devIdx(this))" title="아이콘 바꾸기 (${(DEV_ICONS.find(x => x[0] === devIconKey(d)) || [])[1]})">${devIconSvg(devIconKey(d), 'dvr-kio')}</button>
                 <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}" placeholder="모델명"></label>
                 <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}" placeholder="옵션"></label>
-                <label class="dvr-f dvr-qty"><small>수량</small><span class="dvr-qbox"><input type="number" min="1" max="99" data-k="qty" value="${devMates(d).length}" aria-label="수량"${d.returned ? ' readonly' : ''}>대</span></label>
+                <label class="dvr-f dvr-qty"><small>수량</small><span class="dvr-qbox"><input type="number" min="1" max="99" data-k="qty" value="${devMates(d).length}" aria-label="수량">대</span></label>
                 <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}" required></label>`;
         }
         function dvSaleRow(d) {
@@ -8885,6 +8885,8 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
 #modal .section-tab .division-switch { margin:-6px 0 -6px auto; }
 #modal .division-switch input:checked + span { background:#1B2942; color:#fff; }
 #modal .section-fields { padding:0; background:none; gap:10px 14px; }
+/* v566: 회수일 말풍선 날짜가 흰 바탕에 흰 글자로 안 보이던 것 */
+#detailModal .rx-retpop input[type=date] { background:#fff !important; color:#1B2942 !important; -webkit-text-fill-color:#1B2942; color-scheme:light; }
 @media (min-width:881px){ #modal .dev-fields { grid-template-columns:minmax(0,3fr) minmax(0,2fr) 72px minmax(0,2fr); } }
 @media (max-width:880px){ /* v565: 폰 등록창 기기 아이콘이 화면 가득 커지던 것 */
   #modal .model-row{display:flex; gap:6px}
