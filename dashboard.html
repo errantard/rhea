@@ -3006,6 +3006,16 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields.dev-rm .dvc-rt .dvc-rtb .dev-router > .dev-del{display:flex; width:32px; height:28px; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as)}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dvc-rtadd{margin:2px 0 0}
 }
+@media (min-width:881px){ /* v574: 바탕 흰색 · 판매/임대 구분 줄만 색 · 줄 간격 여유 */
+  #detailModal.v-panel #detailDevFields.dv-wrap{background:#fff}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd{height:28px; font-size:12px}
+  #detailModal.v-panel #detailDevFields .dvc.sale .dvc-hd{background:#e9f0fa; color:#27486f}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvc-hd{background:#e8f3ec; color:#2a6244}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd svg{color:inherit}
+  #detailModal.v-panel #detailDevFields .dvc.sale .dvr, #detailModal.v-panel #detailDevFields .dvc.lease .dvr{padding-top:6px; padding-bottom:6px; background:#fff}
+  #detailModal.v-panel #detailDevFields .dvc .dvr input:hover{background:var(--c-soft)}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth{padding-top:8px; padding-bottom:8px}
+}
 @media (min-width:881px){ @container dvbox (max-width:359px){
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router{grid-template-columns:1fr 1fr}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .rx-retwrap{grid-column:2; grid-row:3}
