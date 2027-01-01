@@ -10,7 +10,7 @@
         co: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/>',
         dev: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
         cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-        back: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
+        add: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
         fix: '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5z"/>'
     };
 
@@ -65,6 +65,19 @@
             routers: items.flatMap((c) => activeRouters(c)).length,
             as: items.filter((c) => c.status === '요청')
         };
+    }
+
+    // 오늘까지 30일 설치 대수와 그 전 30일
+    function recent30(f) {
+        const today = todayZero();
+        let now = 0, before = 0;
+        f.sale.concat(f.lease).forEach((x) => {
+            const d = parseLooseDate(x.d.date);
+            if (!d || d > today) return;
+            const age = Math.round((today - d) / 86400000);
+            if (age < 30) now++; else if (age < 60) before++;
+        });
+        return { now, gap: now - before };
     }
 
     function week() {
@@ -500,6 +513,7 @@
         const f = figures();
         const byId = new Map(companies().map((c) => [String(c.id), c]));
         const groups = groupOrder.map((k) => [groupNames[k], f.items.filter((c) => c.groupId === k).length]).filter((g) => g[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((g) => `${esc(g[0])} ${g[1]}`).join(' · ');
+        const month = recent30(f);
         const done = sched.filter((x) => x.status === '완료').length;
         const now = todayZero();
         const add = [f.soon ? `설치예정 ${f.soon}대` : '', f.routers ? `라우터 ${f.routers}대` : ''].filter(Boolean).map((x) => ` · ${x}`).join('');
@@ -510,8 +524,8 @@
             <div class="ct-kpis">
                 ${kpi('', 'co', '총 관리 업체', f.items.length, '곳', groups)}
                 ${kpi('', 'dev', '설치 기기', f.lease.length + f.sale.length, '대', `판매 ${f.sale.length}대 · 임대 ${f.lease.length}대${add}`)}
+                ${kpi('ct-new', 'add', '최근 30일 설치', month.now, '대', month.gap ? `그 전 30일보다 ${month.gap > 0 ? '+' : ''}${month.gap}대` : '그 전 30일과 같음')}
                 ${kpi('', 'cal', '이번 주 일정', schedError ? '-' : sched.length, '건', schedError ? '' : `완료 ${done} · 예정 ${sched.length - done}`)}
-                ${kpi('ct-back', 'back', '회수 챙길 기기', f.awaiting + f.expiring, '대', `회수대기 ${f.awaiting}대 · 종료임박 ${f.expiring}대`)}
                 ${kpi('ct-alert', 'fix', 'AS 대기', f.as.length, '건', f.as.length ? esc(f.as[0].placeName) + (f.as.length > 1 ? ` 외 ${f.as.length - 1}곳` : '') : '')}
             </div>
             ${col('ct-a', todayCard(byId) + recentCard(f) + asCard(f))}
