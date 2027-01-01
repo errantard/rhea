@@ -5,7 +5,14 @@
     const AREAS = [['수도권', ['경기', '서울', '인천']], ['영남권', ['부산', '경남', '경북', '대구', '울산']], ['충청권', ['충남', '대전', '충북', '세종']], ['호남권', ['전남', '전북', '광주']], ['강원권', ['강원']], ['제주권', ['제주']]];
     const LONG = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북' };
     const ICON_NAMES = { table: '테이블', stand: '스탠드', mobile: '이동식', large: '대형', edu: '테이블에듀', etc: '기타' };
-    const KIND_CLASS = { 설치: '', AS: 'ct-w', 회수: 'ct-g' };
+    const KIND_CLASS = { 설치: 'k-in', AS: 'k-as', 회수: 'k-rt', 방문: 'k-vi', 기타: 'k-et', 이동: 'k-mv' };
+    const ICONS = {
+        co: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/>',
+        dev: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+        cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        back: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
+        fix: '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4.3 16.7a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5z"/>'
+    };
 
     const rail = document.getElementById('vRail');
     if (!rail) return;
@@ -86,7 +93,7 @@
     }
 
     const card = (cls, title, right, body) => `<section class="ct-card ${cls}"><h2>${title}<span>${right || ''}</span></h2>${body}</section>`;
-    const kpi = (cls, title, n, unit, sub) => `<section class="ct-card ct-kpi ${cls}"><h2>${title}</h2><div class="ct-n">${n}<i>${unit}</i></div><p>${sub || '&nbsp;'}</p></section>`;
+    const kpi = (cls, icon, title, n, unit, sub) => `<section class="ct-card ct-kpi ${cls}"><h2>${title}</h2><div class="ct-n">${n}<i>${unit}</i></div><p>${sub || '&nbsp;'}</p><svg class="ct-ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg></section>`;
     const empty = (text) => `<div class="ct-empty">${text}</div>`;
     const row = (id, inner) => id ? `<button type="button" class="ct-row" data-open="${esc(id)}">${inner}</button>` : `<div class="ct-row">${inner}</div>`;
 
@@ -103,13 +110,13 @@
             const c = it.target === 'company' ? byId.get(String(it.ref_id)) : null;
             const name = c ? c.placeName : (it.target === 'partner' ? partnerNames.get(String(it.ref_id)) : '') || it.title || '(이름 없음)';
             const where = c ? [regionText(c), deviceText(kioskDevices(c))].filter(Boolean).join(' · ') : '';
-            const html = row(c && c.id, `<b class="ct-day">${dayLabel(it.day, now)}</b><b class="ct-time">${esc(it.time || '—')}</b><em class="${KIND_CLASS[it.kind] || ''}">${esc(it.kind || '일정')}</em><b class="ct-name">${esc(name)}</b><span>${esc(where)}</span><span class="ct-end">${it.status === '완료' ? '✓ 완료' : ''}</span>`);
+            const html = row(c && c.id, `<b class="ct-day">${dayLabel(it.day, now)}</b><em class="${KIND_CLASS[it.kind] || 'k-et'}">${esc(it.kind || '일정')}</em><b class="ct-name">${esc(name)}</b><span>${esc(where)}</span><span class="ct-end">${it.status === '완료' ? '✓ 완료' : ''}</span>`);
             return it.day === today ? html.replace('class="ct-row"', 'class="ct-row ct-now"') : html;
         };
         const none = todays.length ? '' : '<div class="ct-row ct-none">오늘 일정 없음</div>';
         const rows = none + todays.map(line).join('') + later.slice().sort(order).slice(0, 12).map(line).join('');
         const body = schedError ? empty('일정을 불러오지 못했어요') : rows;
-        return card('ct-today', `현장 일정 (오늘 ${schedError ? '-' : todays.length}건)`, '<a href="schedule/">전체보기 ›</a>', `${head([['h-day', '날짜'], ['h-time', '시간'], ['h-em', '구분'], ['h-name', '업체명'], ['h-flex', '내용']])}<div class="ct-rows ct-fit">${body}</div>`);
+        return card('ct-today', `현장 일정 (오늘 ${schedError ? '-' : todays.length}건)`, '<a href="schedule/">전체보기 ›</a>', `${head([['h-day', '날짜'], ['h-em', '구분'], ['h-name', '업체명'], ['h-flex', '내용']])}<div class="ct-rows ct-fit">${body}</div>`);
     }
 
     function trimRows() {
@@ -133,7 +140,7 @@
         const rows = f.lease.filter((x) => !x.open && (x.end || x.stage === 'upcoming'))
             .sort((a, b) => rank[a.stage] - rank[b.stage] || (a.stage === 'upcoming' ? a.start - b.start : a.end - b.end))
             .filter((x) => !seen.has(x.c.id) && seen.add(x.c.id)).slice(0, 2).map((x) => {
-                const chip = x.stage === 'awaiting' ? ['회수', 'ct-g'] : x.stage === 'upcoming' ? ['예정', ''] : [`D-${x.dd}`, x.stage === 'expiring' ? 'ct-w' : ''];
+                const chip = x.stage === 'awaiting' ? ['회수', 'k-rt'] : x.stage === 'upcoming' ? ['예정', 'k-in'] : [`D-${x.dd}`, x.stage === 'expiring' ? 'ct-w' : 'ct-g'];
                 const when = x.stage === 'upcoming' ? `${dayText(x.start)} 설치` : `${dayText(x.end)} 종료`;
                 return row(x.c.id, `<em class="${chip[1]}">${chip[0]}</em><b class="ct-name wide">${esc(x.c.placeName)}</b><span class="ct-end">${esc(typeName(x.d))} · ${when}</span>`);
             }).join('');
@@ -158,18 +165,24 @@
     }
 
     function asCard(f) {
-        const rows = f.as.map((c) => row(c.id, `<em class="ct-w">AS</em><b class="ct-name wide">${esc(c.placeName)}</b><span class="h-model">${esc(regionText(c))}</span>`)).join('');
+        const rows = f.as.map((c) => row(c.id, `<em class="k-as">AS</em><b class="ct-name wide">${esc(c.placeName)}</b><span class="h-model">${esc(regionText(c))}</span>`)).join('');
         return card('ct-as', 'AS 대기', `${f.as.length}건`, head([['h-em', '구분'], ['h-flex', '업체명'], ['h-model', '지역']]) + list(rows, '대기 중인 AS가 없어요'));
     }
 
     const KEY = '<u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대';
 
     function modelCard(f) {
-        const rest = f.types.filter((t) => t.name === '미정리');
-        const rows = topTypes(f.types.filter((t) => t.name !== '미정리'), rest.length ? 4 : 5).concat(rest);
-        const max = Math.max(1, ...rows.map((t) => t.lease + t.sale));
-        const bars = rows.map((t) => `<div class="ct-bar${t.name === '미정리' ? ' ct-raw' : ''}"><span title="${esc(t.name)}">${esc(t.name)}</span><div><i style="width:${t.sale / max * 100}%"></i><u style="width:${t.lease / max * 100}%"></u></div><b>${t.lease + t.sale}대</b></div>`).join('');
-        return card('ct-models', '모델별 설치', KEY, `<div class="ct-bars">${bars || empty('등록된 기기가 없어요')}</div>`);
+        const total = f.lease.length + f.sale.length;
+        const pct = (n) => total ? Math.round(n / total * 100) : 0;
+        const top = f.types.filter((t) => t.name !== '미정리').slice(0, 3);
+        const rings = top.map((t, i) => {
+            const n = t.sale + t.lease;
+            return `<div class="ct-donut ct-d${i}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="v" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="${n / total * 100} 100"/><text x="32" y="37">${pct(n)}%</text></svg><div><b title="${esc(t.name)}">${esc(t.name)}</b><strong>${n}대</strong><small>판매 ${t.sale} · 임대 ${t.lease}</small></div></div>`;
+        }).join('');
+        const raw = sum(f.types.filter((t) => t.name === '미정리'), (t) => t.sale + t.lease);
+        const other = total - sum(top, (t) => t.sale + t.lease) - raw;
+        const rest = [other ? `그 외 ${other}대 (${pct(other)}%)` : '', raw ? `이름 미정리 ${raw}대 (${pct(raw)}%)` : ''].filter(Boolean).join(' · ');
+        return card('ct-models', '모델별 설치 비율', `전체 ${total}대`, `<div class="ct-donuts">${rings || empty('정리된 모델이 없어요')}</div>${rest ? `<p>${rest}</p>` : ''}`);
     }
 
     function monthCard(f) {
@@ -179,13 +192,7 @@
         const points = months.map((m) => `${m.getFullYear() % 100}:${m.getMonth() + 1}:${count(f.sale, m)}:${count(f.lease, m)}`).join(',');
         const undated = f.sale.concat(f.lease).filter((x) => !parseLooseDate(x.d.date)).length;
         const note = undated ? `<s>날짜 없음 ${undated}대</s>` : '';
-        return card('ct-months', '월별 판매 · 임대', `${note}${KEY}`, `<div class="ct-plot" data-points="${points}"></div>`);
-    }
-
-    function topTypes(types, max) {
-        if (types.length <= max) return types;
-        const rest = types.slice(max - 1);
-        return [...types.slice(0, max - 1), { name: '기타', lease: sum(rest, (t) => t.lease), sale: sum(rest, (t) => t.sale) }];
+        return card('ct-months', '월별 판매 · 임대', `${note}${KEY}<u class="ct-key ct-sum"></u>12개월 누적`, `<div class="ct-plot" data-points="${points}"></div>`);
     }
 
     function drawChart() {
@@ -193,17 +200,24 @@
         if (!box || !box.clientWidth || !box.clientHeight) return;
         const w = box.clientWidth, h = box.clientHeight, base = h - 22;
         const data = box.dataset.points.split(',').map((p) => p.split(':').map(Number));
-        const top = Math.max(1, ...data.map((d) => Math.max(d[2], d[3])));
-        const slot = w / data.length, width = Math.min(16, slot * .3);
-        const bar = (x, n, cls) => {
-            const high = n / top * (base - 22);
-            return n ? `<rect class="${cls}" x="${x}" y="${base - high}" width="${width}" height="${high}" rx="2"/><text x="${x + width / 2}" y="${base - high - 5}">${n}</text>` : `<rect class="${cls}" x="${x}" y="${base - 2}" width="${width}" height="2" opacity=".35"/>`;
-        };
+        const top = Math.max(1, ...data.map((d) => d[2] + d[3]));
+        const total = sum(data, (d) => d[2] + d[3]);
+        const slot = w / data.length, width = Math.min(22, slot * .46);
+        let run = 0;
+        const line = [];
         const bars = data.map(([year, month, sale, lease], i) => {
-            const mid = slot * i + slot / 2;
-            return `${bar(mid - width - 1, sale, 'sale')}${bar(mid + 1, lease, 'lease')}<text class="m" x="${mid}" y="${h - 4}">${month === 1 ? `${year}년 ` : ''}${month}월</text>`;
+            const mid = slot * i + slot / 2, x = mid - width / 2, n = sale + lease;
+            const high = (v) => v / top * (base - 26) * .72;
+            run += n;
+            line.push([mid, base - (total ? run / total : 0) * (base - 26)]);
+            const stack = n
+                ? `<rect class="sale" x="${x}" y="${base - high(sale)}" width="${width}" height="${high(sale)}"/><rect class="lease" x="${x}" y="${base - high(n)}" width="${width}" height="${high(lease)}"/><text x="${mid}" y="${base - high(n) - 5}">${n}</text>`
+                : `<rect class="none" x="${x}" y="${base - 2}" width="${width}" height="2"/>`;
+            return `${stack}<text class="m" x="${mid}" y="${h - 4}">${month === 1 && slot > 44 ? `${year}년 ` : ''}${month}월</text>`;
         }).join('');
-        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 12개월 판매와 임대 설치 대수"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#d5d8e2"/>${bars}</svg>`;
+        const end = line[line.length - 1];
+        const trend = total ? `<polyline class="sum" points="${line.map((p) => p.join(',')).join(' ')}"/>${line.map((p) => `<circle class="sum" cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('')}<text class="sum" x="${Math.min(end[0], w - 24)}" y="${end[1] - 9}">${total}대</text>` : '';
+        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 12개월 판매와 임대 설치 대수, 누적"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#d9e0ee"/>${bars}${trend}</svg>`;
     }
 
     function mapCard(f) {
@@ -494,10 +508,11 @@
         view.innerHTML = `<div class="ct-wrap">
             <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p><div class="ct-acts">${btns}${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 모델 정리${unmatched() ? `<i>남은 ${unmatched()}대</i>` : ''}</button>`}</div></header>
             <div class="ct-kpis">
-                ${kpi('', '총 관리 업체', f.items.length, '곳', groups)}
-                ${kpi('', '설치 기기', f.lease.length + f.sale.length, '대', `판매 ${f.sale.length}대 · 임대 ${f.lease.length}대${add}`)}
-                ${kpi('', '이번 주 일정', schedError ? '-' : sched.length, '건', schedError ? '' : `완료 ${done} · 예정 ${sched.length - done}`)}
-                ${kpi('ct-alert', 'AS 대기', f.as.length, '건', f.as.length ? esc(f.as[0].placeName) + (f.as.length > 1 ? ` 외 ${f.as.length - 1}곳` : '') : '')}
+                ${kpi('', 'co', '총 관리 업체', f.items.length, '곳', groups)}
+                ${kpi('', 'dev', '설치 기기', f.lease.length + f.sale.length, '대', `판매 ${f.sale.length}대 · 임대 ${f.lease.length}대${add}`)}
+                ${kpi('', 'cal', '이번 주 일정', schedError ? '-' : sched.length, '건', schedError ? '' : `완료 ${done} · 예정 ${sched.length - done}`)}
+                ${kpi('ct-back', 'back', '회수 챙길 기기', f.awaiting + f.expiring, '대', `회수대기 ${f.awaiting}대 · 종료임박 ${f.expiring}대`)}
+                ${kpi('ct-alert', 'fix', 'AS 대기', f.as.length, '건', f.as.length ? esc(f.as[0].placeName) + (f.as.length > 1 ? ` 외 ${f.as.length - 1}곳` : '') : '')}
             </div>
             ${col('ct-a', todayCard(byId) + recentCard(f) + asCard(f))}
             ${col('ct-b', journeyCard(f) + monthCard(f) + modelCard(f))}
