@@ -177,6 +177,9 @@
 #ctClass .ct-std li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3e5ec;font-size:14px}
 #ctClass .ct-std li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ctClass .ct-std li button{width:26px;height:26px;border:0;background:none;color:#7a8296}
+#ctClass .ct-std li[draggable]{cursor:grab}
+#ctClass .ct-std li .ct-grip{width:18px;height:26px;padding:0;color:#a6adbd;cursor:grab}
+#ctClass .ct-std li.ct-over{background:#e4ebfa}
 #ctClass form{display:flex;gap:8px;margin:0}
 #ctClass form input{flex:1}
 #ctClass form button{width:56px;height:36px}

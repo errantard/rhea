@@ -319,7 +319,7 @@
             const left = list.filter((x) => !matched(x.d)).length;
             const count = picked().reduce((n, g) => n + g[1].length, 0);
             if (!names.includes(state.target)) state.target = names[0] || '';
-            const modelRows = names.map((m) => `<li><b title="${esc(m)}">${esc(m)}</b><span>${list.filter((x) => modelOf(x.d) === m).length}대</span><button type="button" data-del="${esc(m)}" aria-label="모델 빼기">✕</button></li>`).join('');
+            const modelRows = names.map((m) => `<li draggable="true" data-model="${esc(m)}"><button type="button" class="ct-grip" data-grip="${esc(m)}" title="끌어서 순서 바꾸기 (↑↓ 키)" aria-label="${esc(m)} 순서 바꾸기">⠿</button><b title="${esc(m)}">${esc(m)}</b><span>${list.filter((x) => modelOf(x.d) === m).length}대</span><button type="button" data-del="${esc(m)}" aria-label="모델 빼기">✕</button></li>`).join('');
             const restRows = rest.map(([key, items]) => {
                 const shown = state.open.has(key);
                 const who = shown ? `<ul>${items.map((x) => `<li><a href="dashboard.html?open=${encodeURIComponent(x.r.id)}" target="_blank" rel="noopener" title="새 탭에서 업체 상세 열기">${esc(x.r.place_name || '(이름 없음)')} ↗</a><small>${esc([x.d.type, x.d.date].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '';
@@ -430,14 +430,26 @@
             draw();
         }
 
-        async function saveModels(list) {
+        // 모델 순서 바꾸기: from을 to 자리로
+        function move(from, to) {
+            const list = [...models()];
+            const a = list.indexOf(from), b = list.indexOf(to);
+            if (state.busy || a < 0 || b < 0 || a === b) return;
+            list.splice(b, 0, list.splice(a, 1)[0]);
+            run(() => saveModels(list, true)).then(() => {
+                const grip = [...own.querySelectorAll('[data-grip]')].find((x) => x.dataset.grip === from);
+                if (grip) grip.focus();
+            });
+        }
+
+        async function saveModels(list, keepPicked) {
             const cur = await sb.from('app_settings').select('dashboard_settings').eq('id', 1).single();
             if (cur.error) throw cur.error;
             const next = Object.assign({}, (cur.data && cur.data.dashboard_settings) || dashboardSettings, { models: list });
             const { error } = await sb.from('app_settings').update({ dashboard_settings: next }).eq('id', 1);
             if (error) throw error;
             dashboardSettings = Object.assign({}, dashboardSettings, { models: list });
-            state.picked.clear();
+            if (!keepPicked) state.picked.clear();
             after('☁️ 모델 목록 저장 완료');
         }
 
@@ -459,7 +471,38 @@
             if (again) again.focus({ preventScroll: true });
         });
         own.addEventListener('input', (e) => { if (e.target.hasAttribute('data-extra')) state.extra = e.target.value; });
+        let dragged = null;
+        const overRow = (e) => dragged !== null && e.target.closest('[data-model]');
+        const clearOver = () => own.querySelectorAll('.ct-over').forEach((x) => x.classList.remove('ct-over'));
+        own.addEventListener('dragstart', (e) => {
+            const li = e.target.closest && e.target.closest('[data-model]');
+            if (!li) return;
+            dragged = li.dataset.model;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', dragged);
+        });
+        own.addEventListener('dragover', (e) => {
+            const li = overRow(e);
+            clearOver();
+            if (!li) return;
+            e.preventDefault();
+            li.classList.add('ct-over');
+        });
+        own.addEventListener('drop', (e) => {
+            const li = overRow(e);
+            if (!li) return;
+            e.preventDefault();
+            move(dragged, li.dataset.model);
+        });
+        own.addEventListener('dragend', () => { dragged = null; clearOver(); });
         own.addEventListener('keydown', (e) => {
+            const grip = e.target.dataset.grip;
+            if (grip !== undefined && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                e.preventDefault();
+                const list = models(), to = list[list.indexOf(grip) + (e.key === 'ArrowDown' ? 1 : -1)];
+                if (to !== undefined) move(grip, to);
+                return;
+            }
             if (e.target.dataset.key === undefined || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
             e.preventDefault();
             const list = [...own.querySelectorAll('[data-key]')];
