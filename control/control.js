@@ -268,7 +268,8 @@
         if (guestBlocked()) return;
         closeClass();
         closeDetailModal();
-        const state = { picked: new Set(), open: new Set(), undo: null, backed: false, busy: false, rows: [], target: '', extra: '', loading: true, error: false };
+        const state = { picked: new Set(), open: new Set(), undo: null, backed: false, busy: false, rows: [], target: '', extra: '', loading: true, error: false, away: false, writes: 0 };
+        const hasQty = (name) => /\d+\s*대|다수/.test(name);
         const own = document.createElement('div');
         own.id = 'ctClass';
         box = own;
@@ -294,8 +295,8 @@
             const modelRows = names.map((m) => `<li><b title="${esc(m)}">${esc(m)}</b><span>${list.filter((x) => modelOf(x.d) === m).length}대</span><button type="button" data-del="${esc(m)}" aria-label="모델 빼기">✕</button></li>`).join('');
             const restRows = rest.map(([key, items]) => {
                 const shown = state.open.has(key);
-                const who = shown ? `<ul>${items.map((x) => `<li>${esc(x.r.place_name)}<small>${esc([x.d.type, x.d.date].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '';
-                return `<div class="ct-old"><label><input type="checkbox" data-key="${esc(key)}"${state.picked.has(key) ? ' checked' : ''}><b title="${esc(key)}">${esc(key || '(이름 없음)')}</b></label><button type="button" data-who="${esc(key)}" aria-expanded="${shown}">${items.length}대 ${shown ? '▴' : '▾'}</button>${who}</div>`;
+                const who = shown ? `<ul>${items.map((x) => `<li><a href="dashboard.html?open=${encodeURIComponent(x.r.id)}" target="_blank" rel="noopener" title="새 탭에서 업체 상세 열기">${esc(x.r.place_name || '(이름 없음)')} ↗</a><small>${esc([x.d.type, x.d.date].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '';
+                return `<div class="ct-old"><label><input type="checkbox" data-key="${esc(key)}"${state.picked.has(key) ? ' checked' : ''}><b title="${esc(key)}">${esc(key || '(이름 없음)')}</b>${hasQty(key) ? '<em>수량 확인</em>' : ''}</label><button type="button" data-who="${esc(key)}" aria-expanded="${shown}">${items.length}대 ${shown ? '▴' : '▾'}</button>${who}</div>`;
             }).join('');
             const body = state.loading ? empty('불러오는 중…') : state.error ? empty('업체 정보를 불러오지 못했어요') : restRows || empty('모든 기기 이름이 정리됐어요');
             const scroll = own.querySelector('.ct-olds');
@@ -349,6 +350,7 @@
 
         async function run(work) {
             state.busy = true;
+            state.writes++;
             draw();
             try { await work(); } catch (e) { console.error(e); showSyncStatus('⚠️ 저장 실패 (인터넷 연결을 확인해주세요)', true); }
             state.busy = false;
@@ -361,7 +363,7 @@
             const count = chosen.reduce((n, g) => n + g[1].length, 0);
             const target = state.target, extra = state.extra.trim();
             const names = chosen.map((g) => g[0] || '(이름 없음)').join(', ');
-            if (!count || !confirm(`${names}\n\n위 이름의 기기 ${count}대를 "${target}"(으)로 바꿀까요?${extra ? `\n옵션에 "${extra}"을(를) 덧붙여요.` : ''}`)) return;
+            if (!count || !confirm(`${names}\n\n위 이름의 기기 ${count}대를 "${target}"(으)로 바꿀까요?${extra ? `\n옵션에 "${extra}"을(를) 덧붙여요.` : ''}${chosen.some((g) => hasQty(g[0])) ? '\n\n⚠ 수량이 적힌 이름이 있어요. 바꾸면 그 수량은 없어져요.' : ''}`)) return;
             if (!state.backed) { backupData(); state.backed = true; }
             run(async () => {
                 const changes = state.rows.filter((r) => devicesOf(r).some((d) => keys.has(modelOf(d)) && !matched(d))).map((row) => ({
@@ -384,6 +386,21 @@
                 state.undo = null;
                 after('↶ 바꾸기 전으로 되돌렸어요', failed);
             });
+        }
+
+        // 새 탭에서 업체를 고치고 돌아오면 다시 읽기
+        async function reload() {
+            if (!state.away || state.busy || state.loading) return;
+            const seen = state.writes;
+            const { data, error } = await sb.from('companies').select('*').order('created_at', { ascending: true });
+            if (error || box !== own || state.busy || seen !== state.writes) return;
+            state.rows = data;
+            data.forEach(take);
+            renderTable();
+            render();
+            fit();
+            showPick(pick);
+            draw();
         }
 
         async function saveModels(list) {
@@ -431,6 +448,7 @@
                 draw();
                 return;
             }
+            if (e.target.closest('a')) { state.away = true; return; }
             if (state.busy) return;
             const del = e.target.closest('[data-del]');
             if (del) run(() => saveModels(models().filter((m) => m !== del.dataset.del)));
@@ -440,6 +458,8 @@
 
         draw();
         document.body.appendChild(own);
+        window.addEventListener('focus', reload);
+        own.cleanup = () => window.removeEventListener('focus', reload);
         const { data, error } = await sb.from('companies').select('*').order('created_at', { ascending: true });
         if (box !== own) return;
         state.loading = false;
@@ -457,7 +477,7 @@
     }
 
     function closeClass() {
-        if (box) box.remove();
+        if (box) { if (box.cleanup) box.cleanup(); box.remove(); }
         box = null;
     }
 

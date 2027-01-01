@@ -169,6 +169,9 @@
 #ctClass .ct-old>button{width:72px;height:28px;margin-right:8px;border:0;background:#f1f2f5;font-size:13px;color:#5f6675}
 #ctClass .ct-old ul{flex-basis:100%;padding:0 0 8px 26px;font-size:13px;color:#5f6675}
 #ctClass .ct-old li{padding:2px 0}
+#ctClass .ct-old li a{color:#22345a;font-weight:500;text-decoration:none}
+#ctClass .ct-old li a:hover{text-decoration:underline}
+#ctClass .ct-old label em{flex:none;padding:1px 8px;border-radius:999px;background:#f7ecd9;color:#80591a;font-size:12px;font-style:normal}
 #ctClass .ct-old li small{margin-left:8px;color:#8a909d}
 #ctClass .ct-apply{flex:none;display:flex;gap:8px}
 #ctClass .ct-apply select{width:170px}
