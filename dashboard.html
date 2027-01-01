@@ -1759,6 +1759,7 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
 .v-d3{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .v-dm{color:#33343a;font-weight:600}
 .v-do{color:#5a606b;margin-left:6px;font-size:12px}
+.v-rf{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#4f8a6a;color:#fff;font-size:11px;font-weight:600;line-height:17px;vertical-align:1px}
 @media (min-width:881px){.container .table-container{display:block !important}}
 @media (max-width:880px){.v-ft{display:none}}
 /* 표 아래 한 줄 */
@@ -5100,7 +5101,7 @@ function generateUniqueId() {
                     <td class="manager-group c-ctName v-wn" title="${escapeHtml((item.contacts || []).map(c => `${ctLabel(c)} ${[c.tel, c.tel2].filter(Boolean).join(' / ')}`.trim()).join('\n'))}">${ct0 ? `${escapeHtml(ct0.name || ct0.title || '담당자')}${ct0.name && ct0.title ? ` <em class="c-ctTitle">${escapeHtml(ct0.title)}</em>` : ''}${ctN > 1 ? `<span class="ct-more">외 ${ctN - 1}</span>` : ''}` : '-'}</td>
                     <td class="manager-group c-ctTel v-wt">${escapeHtml((ct0 && ct0.tel) || '-')}</td>
                     <td class="address-group c-installAddress v-t">${escapeHtml(item.installAddress || '-')}</td>
-                    <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}"><span class="v-dm">${escapeHtml(fd.model || '-')}</span>${fd.type ? `<span class="v-do">${escapeHtml(fd.type)}</span>` : ''}</td>
+                    <td class="device-group c-device v-d3" title="${escapeHtml(deviceListText(item))}"><span class="v-dm">${escapeHtml(fd.model || '-')}</span>${isRefurb(fd) ? '<span class="v-rf">리퍼</span>' : ''}${optText(fd) ? `<span class="v-do">${escapeHtml(optText(fd))}</span>` : ''}</td>
                     <td>${renderDivisionBadge(item)}</td>
                     <td class="c-deviceOption v-t">${escapeHtml(dateDot(fd.date) || '-')}</td>
                     <td class="sys-group note-cell v-t" title="${escapeHtml(item.note || '')}">${noteCellHtml(item.note)}</td>
@@ -5201,6 +5202,10 @@ function generateUniqueId() {
         function kioskDevices(item) { return (item.devices || []).filter(d => devKind(d) === 'kiosk'); }
         function allDevices(item) { return kioskDevices(item); } // 표·엑셀·NEW 판정은 키오스크만 (라우터는 설치 대수에서 뺌)
         function firstDevice(item) { return kioskDevices(item)[0] || {}; }
+        // v570: 옵션에 '리퍼' = 모델명 뒤 녹색 태그 · 옵션 글자에선 '리퍼'를 빼고 보여줌
+        const RF_WORD = /\(?\s*리퍼(비시)?\s*\)?/g;
+        function isRefurb(d) { return String((d && d.type) || '').includes('리퍼'); }
+        function optText(d) { return String((d && d.type) || '').replace(RF_WORD, ' ').replace(/([·,\/+])(\s*[·,\/+])+/g, '$1').replace(/\s{2,}/g, ' ').replace(/^[\s·,\/+]+|[\s·,\/+]+$/g, ''); }
         function activeRouters(item) { return (item.devices || []).filter(d => devKind(d) === 'router' && !d.returned); }
         function routerFeeText(fee) { return (!fee || fee === 'free') ? '무상' : `월 ${Number(fee).toLocaleString('ko-KR')}원`; }
         // 라우터 한 대 상태 → 뱃지 글자 · 주황 여부 (임대종료가 30일 안이거나 지났으면 주황)
@@ -7807,7 +7812,7 @@ function generateUniqueId() {
             const off = [];
             ['ctName', 'ctTitle', 'ctTel', 'installAddress', 'deviceOption', 'rentalEndDate'].forEach(k => { if (!screenShown(k)) off.push(`#customerTable .c-${k}`); });
             if (!screenShown('deviceModel')) off.push('#customerTable .v-dm');
-            if (!screenShown('deviceType')) off.push('#customerTable .v-do');
+            if (!screenShown('deviceType')) off.push('#customerTable .v-do', '#customerTable .v-rf');
             if (!screenShown('deviceModel') && !screenShown('deviceType')) off.push('#customerTable .c-device');
             let style = document.getElementById('colHideStyle');
             if (!style) { style = document.createElement('style'); style.id = 'colHideStyle'; document.head.appendChild(style); }
