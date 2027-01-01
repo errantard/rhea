@@ -1112,7 +1112,6 @@
         synced(await compWrite(it.ref_id, 'status,memo_list', row => row.status !== '요청' ? '업체관리는 이미 AS 완료돼 있어'
             : { status: '정상', memo_list: memoPut(row.memo_list, '• AS 완료', d) }), '업체관리도 AS 완료했어 ✅');
     }
-    const NUMS = '①②③④⑤⑥⑦⑧⑨⑩';
     async function syncReturn(it, c) {
         if (c.status === '종료') return;
         const ks = kiosksOf(c), live = leaseLive(c);
@@ -1139,7 +1138,7 @@
             const got = picks.map(n => k[n]).filter(x => x && x.lease && !x.returned);
             if (!got.length) return '업체관리에서 이미 회수돼 있어';
             got.forEach(x => { x.returned = d; });
-            const nums = k.length > 1 ? ` (${got.map(x => NUMS[k.indexOf(x)] || '').join('')})` : '';
+            const nums = k.length > 1 ? ` (${got.length}대)` : '';
             const patch = { devices: dv, memo_list: memoPut(row.memo_list, '• 기기 회수 완료' + nums, d) };
             if (!k.some(x => !x.returned)) { patch.status = '종료'; ended = true; }
             return patch;

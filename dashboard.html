@@ -2807,7 +2807,6 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel .detail-footer.er-on .detail-pick-badge, #detailModal.v-panel .detail-footer.er-on #detailDeleteBtn { visibility: visible; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end { display: inline-flex; align-items: center; justify-content: center; width: 150px; height: 46px; padding: 0; border: 1px solid #dcab9f; border-radius: 10px; background: var(--p-card); color: var(--p-as); box-shadow: 0 8px 22px rgba(20,30,50,.18); animation: none; font: 700 15px var(--p-font); white-space: nowrap; cursor: var(--cur-hand, pointer); }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active { background: #f9ece8; border-color: var(--p-as); }
-  #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end.active::after { content: '해제'; margin-left: 4px; }
   #detailModal.v-panel .detail-footer .detail-pick-opt.pick-end svg, #detailModal.v-panel #detailPickEnd br { display: none !important; }
   #detailModal.v-panel .detail-footer .v-closebtn { order: 1; flex: 1 1 0; height: 42px; margin: 0; padding: 0; border: 1px solid var(--p-line2) !important; border-radius: 10px; background: var(--p-card) !important; color: var(--p-ink) !important; box-shadow: none; font: 700 14.5px var(--p-font); }
   #detailModal.v-panel .detail-footer .v-undo-btn { order: 2; flex: none; width: 42px; height: 42px; border-radius: 10px; }
@@ -3174,6 +3173,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
                 <div class="detail-hero-titlewrap">
                     <div class="v-nmrow">
                     <input type="text" class="detail-place-name" id="detailPlaceName" placeholder="장소명" title="클릭해서 장소명 수정" oninput="autoSizeDetailPlaceName()">
+                    <span id="detailEndTag" class="v-endtag" hidden></span>
                     <button type="button" id="vAsBtn" class="v-asbtn" onclick="toggleDetailAs()" title="AS 요청이 들어왔으면 눌러주세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a.6.6 0 0 1 1 .2 6 6 0 0 1-8.3 7.1l-7.9 7.9a1 1 0 0 1-3-3l7.9-7.9a6 6 0 0 1 7.1-8.3c.4.1.5.7.2 1z"/></svg><span class="vab-t"><b class="t-off">AS 요청</b><b class="t-on">AS 진행중</b><b class="t-done">AS 완료</b></span></button>
                     </div>
                     <div class="detail-address">
@@ -3308,7 +3308,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
                 <div class="detail-pick-badge">
                             <span class="detail-pick-opt pick-end" id="detailPickEnd" onclick="toggleDetailEnd()">
                                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 5.8a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                                <span>관리<br>종료</span>
+                                <span id="detailEndTxt">관리종료</span>
                             </span>
                         </div>
                 <button type="button" class="v-split-btn" id="vSplitBtn" onclick="cycleDetailSplit()" title="정보 : 이력 폭 바꾸기 (55:45)">⇄</button>
@@ -4108,7 +4108,10 @@ function showSyncStatus(msg, isError) {
 
 
         /* ===================== 2026-10-03 12차: 헤더 필터(구분 탭 · 그룹 · 임대 단계 · 신규 · 종료 · AS 요청) ===================== */
-        function isEndedItem(item) { return item.status === '종료'; }
+        /* v568: 임대만 하던 업체가 다 회수되면 알아서 보관소 (판매 기기·AS 요청 있으면 제외 · 기기를 다시 넣으면 자동 복귀) */
+        function isLeaseDone(item) { const k = kioskDevices(item); return item.status !== '요청' && k.length > 0 && k.every(d => d.lease && d.returned); }
+        function isEndedItem(item) { return item.status === '종료' || isLeaseDone(item); }
+        function shownLease(item) { return isEndedItem(item) ? kioskDevices(item).filter(d => d.lease) : leaseKiosks(item); } // 보관소에선 회수 끝난 임대도 '임대'
         /* v313: 판매/임대 = 기기 단위 — 키오스크 {model, type, date(설치날짜 = 임대 시작)} + 임대면 {lease:true, period("2개월"·"무기한"), end(임대종료), returned(회수일)}
            업체 구분(판매/임대)·임대 단계는 전부 기기 보고 계산 · 판매+임대 섞인 업체는 판매 탭·임대 탭 둘 다 */
         const OPEN_LEASE = '무기한';
@@ -4116,7 +4119,7 @@ function showSyncStatus(msg, isError) {
         function leaseKiosks(item) { return kioskDevices(item).filter(d => d.lease && !d.returned); } // 회수 안 된 임대만
         function isLeaseItem(item) { return leaseKiosks(item).length > 0; }
         function isSaleItem(item) { return saleKiosks(item).length > 0 || !isLeaseItem(item); } // 기기 없는 업체는 판매 쪽
-        function divisionText(item) { const l = leaseKiosks(item).length; return l ? (saleKiosks(item).length ? '판매+임대' : '임대') : '판매'; }
+        function divisionText(item) { const l = shownLease(item).length; return l ? (saleKiosks(item).length ? '판매+임대' : '임대') : '판매'; }
         function leaseDevEnd(d) { return (!d || d.period === OPEN_LEASE) ? null : parseLooseDate(d.end || calcRentalEndDate(d.date, d.period || '1개월')); }
         // 임대 기기 한 대 상태 · rank 0 회수대기 · 1 종료임박(7일 안) · 2 임대중 · 3 예정 · 4 무기한 (알림 없음)
         function leaseDevState(d) {
@@ -4471,10 +4474,10 @@ function showSyncStatus(msg, isError) {
         function withAsDoneMemo(list) {
             return (list || []).concat({ id: generateUniqueId(), date: formatDateYMD(todayZero()), text: '• AS 완료', author: currentUserDisplayName(), authorIcon: window.RheaRPG ? RheaRPG.currentIcon() : undefined });
         }
-        // v313: 기기 번호 글자 ①②③ (키오스크 순서 · 키오스크가 1대면 빈 글자)
+        // v568: 회수한 대수 (키오스크가 1대면 빈 글자)
         function devNumsText(devices, picks) {
             const ks = (devices || []).filter(d => devKind(d) === 'kiosk');
-            return ks.length < 2 ? '' : picks.map(d => DEV_NUMS[ks.indexOf(d)] || '').join('');
+            return ks.length < 2 ? '' : `${picks.length}대`;
         }
         // 회수대기 → [회수완료] (v313): 기한 지난 임대 기기만 오늘 회수 · 키오스크가 하나도 안 남으면 업체도 "종료"
         async function markLeaseReturned(id) {
@@ -5076,7 +5079,7 @@ function generateUniqueId() {
             filteredData.forEach((item, index) => {
                 const tr = document.createElement('tr');
                 if (item.checked) tr.classList.add('checked-row');
-                if (item.status === '종료') tr.classList.add('row-terminated');
+                if (isEndedItem(item)) tr.classList.add('row-terminated');
                 tr.dataset.id = item.id;
 
                 // 2026-09-18: "상태" 컬럼(뱃지) 자체를 표에서 없애면서 이 변수는 더 안 씀 — 대신 아래
@@ -5418,6 +5421,7 @@ function generateUniqueId() {
                 el.style.display = parts.length ? '' : 'none';
             }
             updateDetailStageChip();
+            updateEndUi();
         }
         function scrollToDetailDevices() {
             const t = document.getElementById('detailDevFields');
@@ -6664,7 +6668,7 @@ function generateUniqueId() {
         function getRentalEndDateObj(item) { const s = leaseInfo(item); return s ? s.end : null; } // 제일 급한 임대 기기의 종료일
 
         function renderDivisionBadge(item) { // v313: 기기 보고 — 판매 / 임대 N / 둘 다
-            const l = leaseKiosks(item).length, n = saleKiosks(item).length;
+            const l = shownLease(item).length, n = saleKiosks(item).length;
             const sale = `<span class="division-badge division-sale">판매${n > 1 ? ' ' + n : ''}</span>`; // v544: 2대부터 숫자 (수량 칸 대신)
             if (!l) return sale;
             return (n ? sale : '') + `<span class="division-badge division-rental">임대${l > 1 ? ' ' + l : ''}</span>`;
@@ -7299,6 +7303,22 @@ function generateUniqueId() {
             const vb = document.getElementById('vAsBtn');
             if (vb) { vb.classList.toggle('is-req', req); vb.title = req ? 'AS 끝났으면 눌러서 완료 (저장하면 이력에 "AS 완료" 기록)' : 'AS 요청이 들어왔으면 눌러주세요'; }
             document.getElementById('detailPickEnd').classList.toggle('active', val === '종료');
+            updateEndUi();
+        }
+        // v568: 이름 옆 태그(임대종료 = 자동 · 관리종료 = 직접) · 버튼 글자
+        function detailCameBack(item, status) {
+            const live = (list) => cleanDevices(list).filter(d => devKind(d) === 'kiosk' && !d.returned).length;
+            return !!item && item.status === '종료' && status === '종료' && live(detailDevs) > live(item.devices);
+        }
+        function updateEndUi() {
+            let status = document.getElementById('detailStatusValue').value;
+            const loc = findItemLocation(document.getElementById('detailTargetId').value);
+            if (detailCameBack(loc && loc.item, status)) status = '정상';
+            const auto = isLeaseDone({ status, devices: cleanDevices(detailDevs) }), manual = status === '종료' && !auto;
+            const tag = document.getElementById('detailEndTag');
+            tag.hidden = !(auto || manual); tag.textContent = auto ? '임대종료' : '관리종료';
+            document.getElementById('detailPickEnd').style.display = auto ? 'none' : '';
+            document.getElementById('detailEndTxt').textContent = manual ? '↩ 다시 관리' : '관리종료';
         }
         function toggleDetailAs() {
             setDetailStatus(document.getElementById('detailStatusValue').value === '요청' ? '정상' : '요청');
@@ -7570,8 +7590,7 @@ function generateUniqueId() {
                 formItem.memoList = withReturnMemo(formItem.memoList, devNumsText(detailDevs.filter(d => devKind(d) !== 'kiosk' || devFilled(d)), newlyBack.filter(d => d.returned === day)), day);
             });
             // 키오스크가 다 회수돼서 남은 게 없으면 업체도 종료할지
-            const kk = detailDevs.filter(d => devKind(d) === 'kiosk' && devFilled(d));
-            if (newlyBack.length && formItem.status !== '종료' && kk.length && kk.every(d => d.returned) && confirm('키오스크가 다 회수됐어요.\n업체도 "종료"로 바꿀까요? (종료 보기에서 다시 볼 수 있어요)')) formItem.status = '종료';
+            if (detailCameBack(targetItem, formItem.status)) formItem.status = '정상'; // v568: 보관 업체에 기기가 다시 생기면 복귀
             formItem.devices = cleanDevices(detailDevs);
             // v308: 요청 → [AS 완료]로 저장하면 이력에 오늘 날짜로 "• AS 완료" 한 줄 (회수 기록과 같은 방식)
             if (targetItem.status === '요청' && formItem.status === '정상') formItem.memoList = withAsDoneMemo(formItem.memoList);
@@ -8897,6 +8916,8 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
   #detailModal .dvc .dvr .dvr-pop[style*="--px"] { left:var(--px) !important; right:auto !important; }
   #detailModal .dvc .dvr .dvr-pop[style*="--px"]::before { left:var(--ax) !important; right:auto !important; }
 }
+#detailModal .v-endtag { flex:none; align-self:center; padding:3px 10px; border-radius:6px; background:#E7E9EE; color:#2B3347; font-size:12.5px; font-weight:800; white-space:nowrap; }
+#detailModal .v-endtag[hidden] { display:none; }
 @media (min-width:881px){ #modal .dev-fields { grid-template-columns:minmax(0,3fr) minmax(0,2fr) 72px minmax(0,2fr); } }
 @media (max-width:880px){ /* v565: 폰 등록창 기기 아이콘이 화면 가득 커지던 것 */
   #modal .model-row{display:flex; gap:6px}
