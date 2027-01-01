@@ -318,30 +318,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .reg-modal-top .modal-header { margin-bottom: 0; }
         .reg-modal-body { flex: 1; overflow-y: auto; padding: 18px 30px 30px; }
 
-        .division-switch { display: inline-flex; background: #f1f2f6; border-radius: var(--r-pill); padding: 3px; gap: var(--sp-0); }
-        .division-switch label { position: relative; margin: 0; }
-        .division-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: var(--cur-hand); }
-        .division-switch span { display: block; padding: 7px 20px; border-radius: var(--r-lg); font-size: 14px; font-weight: bold; color: #636e72; cursor: var(--cur-hand); transition: 0.15s; white-space: nowrap; }
-        .division-switch input:checked + span { background: #2d3436; color: #ffffff; }
-        .division-switch input[value="임대"]:checked + span { background: #6c5ce7; color: #ffffff; }
-
-        .form-section { display: flex; align-items: stretch; margin-bottom: 12px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid #eef0f3; }
-        .section-tab {
-            writing-mode: vertical-rl;
-            text-orientation: upright;
-            display: flex; align-items: center; justify-content: center;
-            width: 32px; flex-shrink: 0;
-            color: #ffffff; font-size: 13px; font-weight: bold; letter-spacing: 3px;
-            padding: 12px 0;
-        }
-        .section-tab.section-region { background: #0984e3; }
-        .section-tab.section-rental { background: #6c5ce7; }
-        .section-tab.section-address { background: #00b894; }
-        .section-tab.section-manager { background: #e84393; }
-        .section-tab.section-device { background: #6ab04c; }
-        .section-tab.section-sys { background: #00a8b5; }
-        .section-tab.section-etc { background: #636e72; }
-
         /* ===================== 2026-09-18 9차: 업체 상세보기+수정+AS이력을 하나로 통합한 팝업 =====================
            예전엔 상세보기(읽기전용)/수정(별도 폼 모달)/AS이력(또 다른 별도 모달) 3개로 나뉘어 있어서
            메모 하나 남기려 해도 업체 정보를 보면서 동시에 할 수 없었음 — 이제 이 팝업 하나에서 전부 처리:
@@ -837,31 +813,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
         .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #dfe6e9; border-radius: var(--r-xs); font-size: 13px; background: #ffffff; }
 
         /* v258: 임대기간 = 숫자 + 단위 한 묶음 */
-        .rental-period-row { display: flex; align-items: center; gap: 4px; }
-        .rental-period-row input[type="number"] { width: 44px; flex: none; min-width: 0; text-align: center; }
-        .rental-period-row select { flex: none; width: auto; }
-
-        .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--sp-3) var(--sp-5);
-            background: #fafbfc;
-            padding: 10px;
-            border: 1px solid #dfe6e9;
-            border-radius: var(--r-xs);
-        }
-        .checkbox-group label {
-            display: flex;
-            align-items: center;
-            gap: var(--sp-1);
-            font-size: 13px;
-            font-weight: normal;
-            color: #2d3436;
-            cursor: var(--cur-hand);
-            margin-bottom: 0;
-        }
-        .checkbox-group input[type="checkbox"] { width: auto; cursor: var(--cur-hand); }
-
         .modal-footer { margin-top: 20px; text-align: right; display: flex; justify-content: space-between; grid-column: span 2; }
 
         #printArea { position: fixed; top: 0; left: -99999px; width: 1500px; background: #fff; }
@@ -1058,8 +1009,6 @@ html.authWait{background:#0A1626}html.authWait body{visibility:hidden}</style>
             .reg-modal-top { padding: 16px 16px 0; }
             .reg-modal-body { padding: 14px 16px 40px; }
             .modal-header { flex-wrap: wrap; row-gap: var(--sp-4); }
-            .form-section { flex-direction: column; border-radius: var(--r-md); }
-            .section-tab { writing-mode: horizontal-tb; text-orientation: initial; width: 100%; padding: 7px 14px; text-align: left; letter-spacing: 1px; font-size: 11.5px; }
             .section-fields { grid-template-columns: 1fr; padding: 12px 14px; }
             .form-group.full-width, .form-group.span-2 { grid-column: span 1; }
             .modal-footer { flex-wrap: wrap; row-gap: var(--sp-4); }
@@ -2250,10 +2199,6 @@ body .ct-menu hr{border-top-color:var(--c-line)}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) .dvr-pop::before{right:auto; left:140px}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/5; justify-self:start}
 }
-#dataForm .model-row{display:flex; gap:6px}
-#dataForm .model-row input{flex:1; min-width:0}
-#dataForm #deviceIconBtn{flex:none; width:38px; padding:2px; display:flex; align-items:center; justify-content:center; border:1px solid #D8DEE6; border-radius:8px; background:#fff}
-#dataForm #deviceIconBtn svg{width:28px; height:28px}
 /* 메모 */
 #detailModal.v-panel .note-box{display:block; box-sizing:border-box; min-height:64px; margin-top:8px; padding:9px 14px; border:1px solid var(--c-line); border-radius:8px; background:var(--c-card); box-shadow:none}
 #detailModal.v-panel .note-view{color:var(--c-ink); font-size:15px; line-height:22px}
@@ -3373,19 +3318,6 @@ body.is-guest #detailModal.v-panel #devDelBtn{display:none !important}
                         </div><button type="button" class="rp-dev-pill" id="rpDevPill" hidden onclick="RheaPhoto.devPill()" title="기기 사진"></button></div> <!-- v290 기기 사진 알약 (초록 태그 아래) -->
                         <div class="dv-wrap" id="detailDevFields"></div> <!-- v313: 판매 카드 · 임대 카드 · 라우터 (renderDetailDevices) -->
                     </div>
-                    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-                        <linearGradient id="dvKioScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FC3F7"/><stop offset=".55" stop-color="#1E6FD9"/><stop offset="1" stop-color="#0B3B7A"/></linearGradient>
-                        <linearGradient id="dvKioBez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C4A59"/><stop offset="1" stop-color="#18212B"/></linearGradient>
-                        <linearGradient id="dvKioWht" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E9EDF1"/><stop offset="1" stop-color="#C9D1D9"/></linearGradient>
-                        <linearGradient id="dvKioBlk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46525F"/><stop offset="1" stop-color="#1B232C"/></linearGradient>
-                        <linearGradient id="dvKioSlv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E9EE"/><stop offset="1" stop-color="#9AA6B2"/></linearGradient>
-                        <symbol id="dvI-table" viewBox="0 0 32 32"><rect x="6.5" y="1" width="19" height="29" rx="2.6" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".8"/><rect x="8.3" y="2.8" width="15.4" height="16" rx="1.2" fill="url(#dvKioBez)"/><rect x="9.3" y="3.8" width="13.4" height="14" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 3.8h13.4L9.3 12.5z" fill="#fff" opacity=".18"/><rect x="9" y="21.4" width="5.2" height="1.3" rx=".6" fill="#3C4A59"/><rect x="16.2" y="20.6" width="6.4" height="3" rx=".6" fill="#26313D"/><rect x="17.6" y="25" width="3.6" height="3.4" rx=".6" fill="#2F8BE6" stroke="#fff" stroke-width=".6"/><rect x="5.5" y="29.4" width="21" height="1.8" rx=".9" fill="#B7C1CB"/></symbol>
-                        <symbol id="dvI-stand" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="13.4" rx="1.4" fill="url(#dvKioBez)"/><rect x="9.3" y="2.3" width="13.4" height="10.8" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 2.3h13.4L9.3 9.4z" fill="#fff" opacity=".18"/><rect x="8" y="14.2" width="16" height="5.6" rx=".8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><rect x="9.5" y="15.6" width="2.8" height="2.8" rx=".4" fill="#3C4A59"/><rect x="13.6" y="17.6" width="3" height=".9" rx=".45" fill="#3C4A59"/><rect x="17.8" y="15.3" width="4.8" height="3.4" rx=".5" fill="#26313D"/><rect x="9.6" y="19.8" width="12.8" height="8.8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><path d="M6.6 31 L8.8 28.4 H23.2 L25.4 31 Z" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7" stroke-linejoin="round"/></symbol>
-                        <symbol id="dvI-mobile" viewBox="0 0 32 32"><path d="M22 14l6 15" stroke="#8C98A5" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="6" width="27" height="18" rx="2" fill="url(#dvKioSlv)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioBez)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioScr)" opacity=".55"/><path d="M3 7.5h24L3 18z" fill="#fff" opacity=".14"/><rect x="3" y="24.6" width="24" height="1.6" rx=".8" fill="#B7C1CB"/></symbol>
-                        <symbol id="dvI-large" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="27.4" rx="1.8" fill="url(#dvKioBlk)" stroke="#C3CBD3" stroke-width=".8"/><rect x="9.5" y="2.5" width="13" height="16.5" rx=".8" fill="url(#dvKioScr)"/><path d="M9.5 2.5h13L9.5 12z" fill="#fff" opacity=".18"/><rect x="9.5" y="20" width="13" height="7" rx=".6" fill="#10161C"/><rect x="6.5" y="28.4" width="19" height="2.6" rx=".8" fill="#26313D"/></symbol>
-                        <symbol id="dvI-edu" viewBox="0 0 32 32"><rect x="5" y="17" width="22" height="13" rx="1.6" fill="url(#dvKioBlk)"/><rect x="8" y="25" width="9" height="1.6" rx=".8" fill="#6B7886"/><rect x="3" y="2" width="26" height="17" rx="2.2" fill="url(#dvKioBez)"/><rect x="5" y="4" width="22" height="13" rx="1" fill="url(#dvKioScr)"/><path d="M5 4h22L5 13z" fill="#fff" opacity=".16"/><rect x="28.5" y="7" width="1.6" height="6" rx=".6" fill="#26313D"/></symbol>
-                        <symbol id="dvI-etc" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="2.6" fill="url(#dvKioBez)"/><rect x="4" y="6" width="24" height="15" rx="1.4" fill="url(#dvKioScr)"/><path d="M4 6h24L4 17z" fill="#fff" opacity=".16"/><rect x="13.5" y="23" width="5" height="4" fill="#3C4A59"/><rect x="9" y="27" width="14" height="2.6" rx="1.3" fill="#26313D"/></symbol>
-                    </defs></svg>
 
                     <div class="dtag-row">
                         <div class="dtag dc-sw">
@@ -3446,6 +3378,21 @@ body.is-guest #detailModal.v-panel #devDelBtn{display:none !important}
     <div id="printArea"></div>
 
     <!-- 등록/수정 Modal -->
+    <!-- 기기 아이콘 색 · 그림 (등록창·상세창·목록이 같이 씀) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="dvKioScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FC3F7"/><stop offset=".55" stop-color="#1E6FD9"/><stop offset="1" stop-color="#0B3B7A"/></linearGradient>
+    <linearGradient id="dvKioBez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C4A59"/><stop offset="1" stop-color="#18212B"/></linearGradient>
+    <linearGradient id="dvKioWht" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E9EDF1"/><stop offset="1" stop-color="#C9D1D9"/></linearGradient>
+    <linearGradient id="dvKioBlk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46525F"/><stop offset="1" stop-color="#1B232C"/></linearGradient>
+    <linearGradient id="dvKioSlv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E9EE"/><stop offset="1" stop-color="#9AA6B2"/></linearGradient>
+    <symbol id="dvI-table" viewBox="0 0 32 32"><rect x="6.5" y="1" width="19" height="29" rx="2.6" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".8"/><rect x="8.3" y="2.8" width="15.4" height="16" rx="1.2" fill="url(#dvKioBez)"/><rect x="9.3" y="3.8" width="13.4" height="14" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 3.8h13.4L9.3 12.5z" fill="#fff" opacity=".18"/><rect x="9" y="21.4" width="5.2" height="1.3" rx=".6" fill="#3C4A59"/><rect x="16.2" y="20.6" width="6.4" height="3" rx=".6" fill="#26313D"/><rect x="17.6" y="25" width="3.6" height="3.4" rx=".6" fill="#2F8BE6" stroke="#fff" stroke-width=".6"/><rect x="5.5" y="29.4" width="21" height="1.8" rx=".9" fill="#B7C1CB"/></symbol>
+    <symbol id="dvI-stand" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="13.4" rx="1.4" fill="url(#dvKioBez)"/><rect x="9.3" y="2.3" width="13.4" height="10.8" rx=".7" fill="url(#dvKioScr)"/><path d="M9.3 2.3h13.4L9.3 9.4z" fill="#fff" opacity=".18"/><rect x="8" y="14.2" width="16" height="5.6" rx=".8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><rect x="9.5" y="15.6" width="2.8" height="2.8" rx=".4" fill="#3C4A59"/><rect x="13.6" y="17.6" width="3" height=".9" rx=".45" fill="#3C4A59"/><rect x="17.8" y="15.3" width="4.8" height="3.4" rx=".5" fill="#26313D"/><rect x="9.6" y="19.8" width="12.8" height="8.8" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7"/><path d="M6.6 31 L8.8 28.4 H23.2 L25.4 31 Z" fill="url(#dvKioWht)" stroke="#8C98A5" stroke-width=".7" stroke-linejoin="round"/></symbol>
+    <symbol id="dvI-mobile" viewBox="0 0 32 32"><path d="M22 14l6 15" stroke="#8C98A5" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="6" width="27" height="18" rx="2" fill="url(#dvKioSlv)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioBez)"/><rect x="3" y="7.5" width="24" height="15" rx="1" fill="url(#dvKioScr)" opacity=".55"/><path d="M3 7.5h24L3 18z" fill="#fff" opacity=".14"/><rect x="3" y="24.6" width="24" height="1.6" rx=".8" fill="#B7C1CB"/></symbol>
+    <symbol id="dvI-large" viewBox="0 0 32 32"><rect x="8" y="1" width="16" height="27.4" rx="1.8" fill="url(#dvKioBlk)" stroke="#C3CBD3" stroke-width=".8"/><rect x="9.5" y="2.5" width="13" height="16.5" rx=".8" fill="url(#dvKioScr)"/><path d="M9.5 2.5h13L9.5 12z" fill="#fff" opacity=".18"/><rect x="9.5" y="20" width="13" height="7" rx=".6" fill="#10161C"/><rect x="6.5" y="28.4" width="19" height="2.6" rx=".8" fill="#26313D"/></symbol>
+    <symbol id="dvI-edu" viewBox="0 0 32 32"><rect x="5" y="17" width="22" height="13" rx="1.6" fill="url(#dvKioBlk)"/><rect x="8" y="25" width="9" height="1.6" rx=".8" fill="#6B7886"/><rect x="3" y="2" width="26" height="17" rx="2.2" fill="url(#dvKioBez)"/><rect x="5" y="4" width="22" height="13" rx="1" fill="url(#dvKioScr)"/><path d="M5 4h22L5 13z" fill="#fff" opacity=".16"/><rect x="28.5" y="7" width="1.6" height="6" rx=".6" fill="#26313D"/></symbol>
+    <symbol id="dvI-etc" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="2.6" fill="url(#dvKioBez)"/><rect x="4" y="6" width="24" height="15" rx="1.4" fill="url(#dvKioScr)"/><path d="M4 6h24L4 17z" fill="#fff" opacity=".16"/><rect x="13.5" y="23" width="5" height="4" fill="#3C4A59"/><rect x="9" y="27" width="14" height="2.6" rx="1.3" fill="#26313D"/></symbol>
+    </defs></svg>
+
     <div id="modal" class="modal">
         <div class="modal-content reg-modal-content">
             <div class="reg-modal-top">
@@ -3459,108 +3406,40 @@ body.is-guest #detailModal.v-panel #devDelBtn{display:none !important}
             </div>
             <div class="reg-modal-body">
             <form id="dataForm" onsubmit="saveData(event)">
-                <input type="hidden" id="editTargetId" value="">
-
-                <div class="form-section">
-                    <div class="section-tab section-region"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-group-label="region">지역</span></div>
-                    <div class="section-fields">
-                        <div class="form-group full-width">
-                            <label>시/도</label>
-                            <div class="checkbox-group" id="regionSiCheckboxGroup">
-                                <label><input type="checkbox" name="regionSiCheck" value="서울" onclick="handleRegionSiCheck(this)">서울</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="경기" onclick="handleRegionSiCheck(this)">경기</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="인천" onclick="handleRegionSiCheck(this)">인천</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="강원" onclick="handleRegionSiCheck(this)">강원</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="충북" onclick="handleRegionSiCheck(this)">충북</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="충남" onclick="handleRegionSiCheck(this)">충남</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="세종" onclick="handleRegionSiCheck(this)">세종</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="대전" onclick="handleRegionSiCheck(this)">대전</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="전북" onclick="handleRegionSiCheck(this)">전북</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="전남" onclick="handleRegionSiCheck(this)">전남</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="광주" onclick="handleRegionSiCheck(this)">광주</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="경북" onclick="handleRegionSiCheck(this)">경북</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="경남" onclick="handleRegionSiCheck(this)">경남</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="대구" onclick="handleRegionSiCheck(this)">대구</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="울산" onclick="handleRegionSiCheck(this)">울산</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="부산" onclick="handleRegionSiCheck(this)">부산</label>
-                                <label><input type="checkbox" name="regionSiCheck" value="제주" onclick="handleRegionSiCheck(this)">제주</label>
-                            </div>
-                        </div>
-                        <div class="form-group"><label><span data-field-label="regionGu">지역 시/군/구</span></label><input type="text" id="regionGu" placeholder="예: 동작구, 원주시"></div>
-                        <div class="form-group span-2"><label><span data-field-label="placeName">장소명</span></label><input type="text" id="placeName" required></div>
-                    </div>
+                <div class="rg-cols">
+                <div class="rg-col">
+                    <section class="rg-sec">
+                        <h3 class="rg-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l9-2v18M13 9h7v12M8 8h1M8 12h1M8 16h1M3 21h18"/></svg>업체</h3>
+                        <div class="rg-row"><label class="rg-f rg-big"><small><span data-field-label="placeName">placeName</span> <u>필수</u></small><input type="text" id="placeName" required autocomplete="off" oninput="rgCheckName()"></label></div>
+                        <div class="rg-warn" id="rgWarn" hidden></div>
+                    </section>
+                    <section class="rg-sec">
+                        <h3 class="rg-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span data-group-label="address">주소</span></h3>
+                        <div class="rg-row rg-addr"><label class="rg-f "><small><span data-field-label="installAddress">installAddress</span></small><input type="text" id="installAddress"></label><button type="button" class="rg-find" onclick="rgFindAddress()">주소 찾기</button></div>
+                        <div class="rg-row rg-region"><label class="rg-f "><small>시/도 <s class="rg-auto" hidden>자동</s></small><select id="regionSi"><option value=""></option><option>서울</option><option>경기</option><option>인천</option><option>강원</option><option>충북</option><option>충남</option><option>세종</option><option>대전</option><option>전북</option><option>전남</option><option>광주</option><option>경북</option><option>경남</option><option>대구</option><option>울산</option><option>부산</option><option>제주</option></select></label><label class="rg-f "><small><span data-field-label="regionGu">regionGu</span></small><input type="text" id="regionGu"></label><label class="rg-f rg-wide"><small><span data-field-label="installLocation">installLocation</span></small><input type="text" id="installLocation" placeholder="예: 1층 로비"></label></div>
+                    </section>
+                    <section class="rg-sec">
+                        <h3 class="rg-h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></svg><span data-group-label="manager">담당</span></h3>
+                        <div id="rgCts"></div>
+                        <div class="rg-adds"><button type="button" onclick="rgAddContact()">＋ 사람 추가</button></div>
+                    </section>
                 </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span data-group-label="address">주소</span></div>
-                    <div class="section-fields">
-                        <div class="form-group span-2"><label><span data-field-label="installAddress">설치주소</span></label><input type="text" id="installAddress"></div>
-                        <div class="form-group"><label><span data-field-label="installLocation">설치위치</span></label><input type="text" id="installLocation"></div>
-                    </div>
+                <div class="rg-col">
+                    <section class="rg-sec">
+                        <h3 class="rg-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-group-label="device">기기정보</span></h3>
+                        <div id="rgDevs"></div>
+                        <div class="rg-adds"><button type="button" onclick="rgAddDev('sale')">＋ 판매</button><button type="button" onclick="rgAddDev('lease')">＋ 임대</button><button type="button" onclick="rgAddDev('router')">＋ 라우터</button></div>
+                    </section>
+                    <section class="rg-sec">
+                        <h3 class="rg-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span data-group-label="sys">메모</span><span class="rg-hs">· 이력</span></h3>
+                        <div class="rg-row"><label class="rg-f "><small><span data-field-label="note">note</span></small><textarea id="note" data-nobullet rows="3" placeholder="비밀번호:0000 / 주차는 건물 뒤편  ( / 나 엔터 = 칸 나누기 · 이름: 값)"></textarea></label></div>
+                        <div class="rg-row rg-hist"><label class="rg-f "><small>첫 <span data-field-label="memo">memo</span> (한 줄)</small><input type="text" id="version" placeholder="예: 설치 완료"></label><label class="rg-f "><small><span data-field-label="status">status</span></small><select id="status" required><option value="정상">정상</option><option value="요청">요청</option><option value="종료">종료</option></select></label></div>
+                    </section>
                 </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-manager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.2.8 3.500 2.800 3.500 5.500"/></svg><span data-group-label="manager">담당</span></div>
-                    <div class="section-fields"> <!-- v316: 전화 1순위 한 명 · 더 있으면 등록 후 상세창 [＋ 사람 추가] -->
-                        <div class="form-group"><label><span data-field-label="ctName">담당자</span></label><input type="text" id="ctName" placeholder="이름"></div>
-                        <div class="form-group"><label><span data-field-label="ctTitle">직책</span></label><input type="text" id="ctTitle"></div>
-                        <div class="form-group"><label><span data-field-label="ctTel">연락처</span></label><input type="text" id="ctTel"></div>
-                        <div class="form-group"><label><span data-field-label="ctEmail">이메일</span></label><input type="text" id="ctEmail"></div>
-                        <div class="form-group span-2"><label><span data-field-label="ctMemo">참고</span></label><input type="text" id="ctMemo" placeholder="부서 · 현장담당 · 메모"></div>
-                    </div>
                 </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg><span data-group-label="device">기기정보</span>
-                        <div class="division-switch" title="이 기기를 판매 / 임대">
-                            <label><input type="radio" name="division" value="판매" checked onchange="handleDivisionChange()"><span>판매</span></label>
-                            <label><input type="radio" name="division" value="임대" onchange="handleDivisionChange()"><span>임대</span></label>
-                        </div>
-                    </div>
-                    <div class="section-fields dev-fields">
-                        <div class="form-group"><label><span data-field-label="deviceModel">모델명</span></label><div class="model-row"><button type="button" class="dvr-kiob" id="deviceIconBtn" onclick="regIconPop(this)" title="아이콘 바꾸기"></button><input type="text" id="deviceModel"></div></div>
-                        <div class="form-group"><label><span data-field-label="deviceType">옵션</span></label><input type="text" id="deviceType"></div>
-                        <div class="form-group"><label><span>수량</span></label><input type="number" id="deviceQty" min="1" max="99" value="1"></div>
-                        <div class="form-group"><label><span data-field-label="deviceOption">설치날짜</span></label><input type="date" id="deviceOption" onchange="handleRentalDateInputsChange()"></div>
-                    </div>
-                </div>
-
-                <div class="form-section" id="secRentalBlock" style="display:none;"> <!-- v313: 이 기기 임대 · 시작일 = 설치날짜 -->
-                    <div class="section-tab section-rental"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>임대</span></div>
-                    <div class="section-fields">
-                        <div class="form-group">
-                            <label>임대 기간</label>
-                            <div class="rental-period-row"><input type="number" id="rentalPeriodNum" min="1" step="1" value="1" oninput="handleRentalDateInputsChange()"><select id="rentalPeriodUnit" onchange="handleRentalDateInputsChange()"><option value="개월">개월</option><option value="년">년</option><option value="주일">주일</option><option value="일">일</option><option value="무기한">무기한</option></select></div>
-                        </div>
-                        <div class="form-group" id="rentalEndGroup">
-                            <label title="설치날짜 + 기간으로 자동계산, 직접수정 가능">임대종료일</label>
-                            <input type="date" id="rentalEndDate">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <div class="section-tab section-sys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span data-group-label="sys">메모</span><span>· 이력</span></div>
-                    <div class="section-fields">
-                        <div class="form-group span-2"><label><span data-field-label="note">메모</span></label><textarea id="note" data-nobullet rows="2" placeholder="비밀번호:0000 / 주차는 건물 뒤편:  ( / 나 엔터 = 칸 나누기 · 이름: 값)"></textarea></div>
-                        <div class="form-group span-2">
-                            <label>첫 <span data-field-label="memo">이력</span> (한 줄)</label>
-                            <input type="text" id="version" placeholder="첫 이력 한 줄 (예: 설치 완료)">
-                        </div>
-                        <div class="form-group">
-                            <label><span data-field-label="status">상태</span></label>
-                            <select id="status" required>
-                                <option value="정상">정상</option>
-                                <option value="요청">요청</option>
-                                <option value="종료">종료</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="modal-footer">
                     <div style="margin-left: auto;">
-                        <button type="button" class="btn" style="background: #dfe6e9; color: #2d3436; margin-right:10px;" onclick="closeModal()">취소</button>
+                        <button type="button" class="btn" style="margin-right:10px;" onclick="closeModal()">취소</button>
                         <button type="submit" class="btn btn-primary">저장</button>
                     </div>
                 </div>
@@ -5004,28 +4883,6 @@ function generateUniqueId() {
             }
         }
 
-        function handleRegionSiCheck(checkbox) {
-            const checkboxes = document.getElementsByName('regionSiCheck');
-            checkboxes.forEach(item => {
-                if (item !== checkbox) item.checked = false;
-            });
-        }
-
-        function getSelectedRegionSi() {
-            const checkboxes = document.getElementsByName('regionSiCheck');
-            for (let item of checkboxes) {
-                if (item.checked) return item.value;
-            }
-            return "";
-        }
-
-        function setSelectedRegionSi(val) {
-            const checkboxes = document.getElementsByName('regionSiCheck');
-            checkboxes.forEach(item => {
-                item.checked = (item.value === val);
-            });
-        }
-
         /* ===================== ⑦ 메인 테이블 렌더링 (검색/필터/정렬 포함) ===================== */
         function getColumnSortValue(item, key) {
             if (key === 'group') return groupNames[item.groupId] || '';
@@ -5427,9 +5284,6 @@ function generateUniqueId() {
             const d = detailDevs[i]; if (!d) return;
             devIconMenu(btn, i, devIconKey(d), (k) => { devMates(d).forEach(x => { if (k === 'table') delete x.icon; else x.icon = k; }); renderDetailDevices(); });
         }
-        let regIcon = 'table';
-        function setRegIcon(k) { regIcon = k; document.getElementById('deviceIconBtn').innerHTML = devIconSvg(k, ''); }
-        function regIconPop(btn) { devIconMenu(btn, 'reg', regIcon, setRegIcon); }
         document.addEventListener('mousedown', (e) => { const p = document.getElementById('devIconPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('.dvr-kiob'))) p.remove(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('devIconPop'); if (p) p.remove(); } });
         // v546: 기기 [＋ 추가] 하나 → 판매 · 임대 · 라우터
@@ -6750,22 +6604,6 @@ function generateUniqueId() {
             return t === OPEN_LEASE || /^\d+\s*(개월|년|주일?|일)$/.test(t); // v313: 무기한도
         }
 
-        // v258: 임대기간 = 항상 [숫자][개월/년/주일/일] 하나 (옛 "프리셋 선택 ↔ 직접입력" 두 모드 없앰). prefix = 'rentalPeriod' (v313: 등록창만 · 단위에 무기한도)
-        const RENTAL_UNIT_NAMES = { month: '개월', year: '년', week: '주일', day: '일' };
-        function readRentalPeriodValue(prefix) {
-            const u = document.getElementById(prefix + 'Unit').value || '개월';
-            if (u === OPEN_LEASE) return OPEN_LEASE; // v313
-            const n = Math.max(1, parseInt(document.getElementById(prefix + 'Num').value, 10) || 1);
-            return `${n}${u}`;
-        }
-        function applyRentalPeriodValue(prefix, value) {
-            const num = document.getElementById(prefix + 'Num'), unit = document.getElementById(prefix + 'Unit');
-            if (!num || !unit) return;
-            const p = parseRentalPeriod(value);
-            num.value = p.value;
-            unit.value = value === OPEN_LEASE ? OPEN_LEASE : RENTAL_UNIT_NAMES[p.unit];
-        }
-
         function calcRentalEndDate(installDateStr, period) {
             if (!installDateStr) return '';
             const d = new Date(installDateStr + 'T00:00:00');
@@ -6789,13 +6627,6 @@ function generateUniqueId() {
                 }
             }
             return formatDateYMD(d);
-        }
-
-        function handleRentalDateInputsChange() { // v313 등록창: 설치날짜 + 기간 → 임대종료 (무기한이면 숫자·종료칸 숨김)
-            const period = readRentalPeriodValue('rentalPeriod'), open = period === OPEN_LEASE;
-            document.getElementById('rentalPeriodNum').style.display = open ? 'none' : '';
-            document.getElementById('rentalEndGroup').style.display = open ? 'none' : '';
-            document.getElementById('rentalEndDate').value = open ? '' : calcRentalEndDate(document.getElementById('deviceOption').value, period);
         }
 
         function formatDateYMD(d) {
@@ -7346,13 +7177,6 @@ function generateUniqueId() {
         }
 
         /* ===================== ⑭ 업체 등록/수정 모달 (신규등록 진입부) ===================== */
-        // v313: 등록창 [판매|임대] = 첫 기기가 판매/임대 (임대면 기간 칸 · 시작일 = 설치날짜)
-        function handleDivisionChange() {
-            const division = document.querySelector('input[name="division"]:checked').value;
-            document.getElementById('secRentalBlock').style.display = (division === '임대') ? 'flex' : 'none';
-            if (division === '임대') handleRentalDateInputsChange();
-        }
-
         // 기본 그룹 = "개별" (없으면 첫 그룹) — 엑셀에 그룹 칸이 없을 때 등
         function getDefaultGroupKey() {
             return groupOrder.find(k => String(groupNames[k] || '').replace(/\s/g, '') === '개별') || groupOrder[0];
@@ -7366,14 +7190,181 @@ function generateUniqueId() {
             gs.innerHTML = groupOrder.filter(k => !isGroupHidden(k) || k === currentGroup).map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
             gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getDefaultGroupKey();
             document.getElementById('dataForm').reset();
-            setRegIcon('table');
-            setSelectedRegionSi('');
-            document.getElementById('editTargetId').value = "";
-            document.querySelector('input[name="division"][value="' + (currentDivision === 'lease' ? '임대' : '판매') + '"]').checked = true;
-            applyRentalPeriodValue('rentalPeriod', '1개월');
-            document.getElementById('rentalEndDate').value = '';
-            handleDivisionChange();
+            rgReset(currentDivision);
             document.getElementById('modal').style.display = "flex";
+        }
+
+        /* ===================== ⑭-2 신규 등록창: 담당자 여러 명 · 기기 여러 줄(판매/임대/라우터) · 주소 찾기 · 비슷한 이름 ===================== */
+        let rgDevs = [], rgCts = [], rgSeq = 0;
+        const RG_SIDO = ['서울', '경기', '인천', '강원', '충북', '충남', '세종', '대전', '전북', '전남', '광주', '경북', '경남', '대구', '울산', '부산', '제주'];
+        const RG_SIDO_LONG = { 충청북: '충북', 충청남: '충남', 전라북: '전북', 전라남: '전남', 경상북: '경북', 경상남: '경남' };
+        const rgEl = (id) => document.getElementById(id);
+        const rgLastDate = () => { const d = rgDevs.filter(x => x.date || x.start).pop(); return d ? (d.date || d.start) : ''; };
+        function rgNewDev(kind) {
+            const id = 'r' + (++rgSeq);
+            if (kind === 'router') return { id, kind, qty: 1, start: rgLastDate() || formatDateYMD(todayZero()), period: '', end: '', fee: 'free' };
+            const d = { id, kind, model: '', type: '', qty: 1, date: rgLastDate(), icon: 'table' };
+            if (kind === 'lease') { d.period = '1개월'; d.end = d.date ? calcRentalEndDate(d.date, d.period) : ''; }
+            return d;
+        }
+        function rgAddDev(kind) {
+            const d = rgNewDev(kind); rgDevs.push(d); rgDrawDevs();
+            const el = document.querySelector(`#rgDevs [data-id="${d.id}"] [data-k="${kind === 'router' ? 'start' : 'model'}"]`);
+            if (el) el.focus();
+        }
+        function rgDelDev(id) { rgDevs = rgDevs.filter(d => d.id !== id); rgDrawDevs(); }
+        function rgIconPop(btn, id) {
+            const d = rgDevs.find(x => x.id === id); if (!d) return;
+            devIconMenu(btn, 'rg' + id, d.icon, (k) => { d.icon = k; btn.innerHTML = devIconSvg(k, ''); });
+        }
+        function rgDaysLeft(end) {
+            const e = parseLooseDate(end); if (!e) return '';
+            const n = daysBetween(e, todayZero());
+            return n < 0 ? `<b class="late">${-n}일 지남</b>` : `<b>${n}일 남음</b>`;
+        }
+        const rgF = (label, ctrl, cls) => `<label class="rg-f ${cls || ''}"><small>${label}</small>${ctrl}</label>`;
+        const rgLb = (k) => `<span data-field-label="${k}">${escapeHtml(getLabel(k))}</span>`;
+        const rgIn = (k, type, v, extra) => `<input type="${type}" data-k="${k}" value="${escapeHtml(String(v == null ? '' : v))}" ${extra || ''}>`;
+        const rgX = (d) => `<button type="button" class="rg-x" onclick="rgDelDev('${d.id}')" title="이 줄 지우기" aria-label="줄 지우기">${DV_ICON.x}</button>`;
+        function rgPerBox(d, units, blank) {
+            const m = String(d.period || '').match(/^(\d+)\s*(개월|년|주일|일)$/), unit = d.period === OPEN_LEASE ? OPEN_LEASE : (m ? m[2] : '개월');
+            return `<span class="rg-per">${unit === OPEN_LEASE ? '' : rgIn('pn', 'number', m ? m[1] : '', `min="1" step="1" ${blank ? 'placeholder="-"' : ''} aria-label="기간 숫자"`)}<select data-k="pu" aria-label="기간 단위">${units.map(u => `<option ${u === unit ? 'selected' : ''}>${u}</option>`).join('')}</select></span>`;
+        }
+        function rgDevRow(d) {
+            const row = `<button type="button" class="dvr-kiob rg-ic" onclick="rgIconPop(this, '${d.id}')" title="아이콘 바꾸기">${devIconSvg(d.icon, '')}</button>`
+                + rgF(rgLb('deviceModel'), rgIn('model', 'text', d.model), 'rg-model') + rgF(rgLb('deviceType'), rgIn('type', 'text', d.type), 'rg-opt')
+                + rgF('수량', rgIn('qty', 'number', d.qty, 'min="1" max="99"'), 'rg-qty') + rgF(rgLb('deviceOption'), rgIn('date', 'date', d.date, 'max="9999-12-31"'), 'rg-date') + rgX(d);
+            const rent = d.kind !== 'lease' ? '' : `<div class="rg-rent">${rgF('임대 기간', rgPerBox(d, DEV_UNITS))}${d.period === OPEN_LEASE ? '' : rgF('임대종료일', rgIn('end', 'date', d.end, 'max="9999-12-31"'))}<span class="rg-left">${d.period === OPEN_LEASE ? '' : rgDaysLeft(d.end)}</span></div>`;
+            return `<div class="rg-dev" data-id="${d.id}"><div class="rg-line">${row}</div>${rent}</div>`;
+        }
+        function rgRouterRow(d) {
+            const row = `<span class="rg-rtic"><img src="${RT_IMG}" alt="">${DV_ICON.wifi}</span>${rgF('수량', rgIn('qty', 'number', d.qty, 'min="1" max="99"'), 'rg-qty')}${rgF('제공일', rgIn('start', 'date', d.start, 'max="9999-12-31"'), 'rg-date')}${rgF('임대료', `<select data-k="fee">${rxFeeOptions(d.fee)}</select>`)}${rgX(d)}`;
+            return `<div class="rg-dev rg-rt" data-id="${d.id}"><div class="rg-rtline">${row}</div><div class="rg-rent">${rgF('기간 (없으면 비움)', rgPerBox(d, ['개월', '년'], true))}${rgF('임대종료일', rgIn('end', 'date', d.end, 'max="9999-12-31"'))}<span class="rg-left"></span></div></div>`;
+        }
+        function rgDrawDevs() {
+            const box = (kind, title, rows) => rows.length ? `<div class="rg-box ${kind}"><div class="rg-bh">${title} <span data-n="${kind}"></span></div>${rows.map(kind === 'router' ? rgRouterRow : rgDevRow).join('')}</div>` : '';
+            const of = (k) => rgDevs.filter(d => d.kind === k);
+            rgEl('rgDevs').innerHTML = box('sale', '판매 기기', of('sale')) + box('lease', '임대 기기', of('lease')) + box('router', '라우터', of('router'))
+                || '<div class="rg-empty">기기 없이 저장돼요 · 아래에서 추가</div>';
+            rgCounts(); applyFieldLabels();
+        }
+        function rgCounts() {
+            ['sale', 'lease', 'router'].forEach(k => { const el = document.querySelector(`#rgDevs [data-n="${k}"]`); if (el) el.textContent = `(${rgDevs.filter(d => d.kind === k).reduce((n, d) => n + rgQty(d), 0)}대)`; });
+        }
+        const rgQty = (d) => Math.min(99, Math.max(1, parseInt(d.qty, 10) || 1));
+        function rgOnDev(e) {
+            const el = e.target, k = el.dataset.k, row = el.closest('[data-id]'); if (!k || !row) return;
+            const d = rgDevs.find(x => x.id === row.dataset.id); if (!d) return;
+            if (k === 'pn' || k === 'pu') {
+                const pn = row.querySelector('[data-k="pn"]'), u = row.querySelector('[data-k="pu"]').value, n = pn ? parseInt(pn.value, 10) : 0;
+                const was = d.period;
+                d.period = u === OPEN_LEASE ? OPEN_LEASE : (n > 0 ? `${n}${u}` : (d.kind === 'router' ? '' : `1${u}`));
+                if (d.period === was) return;
+            } else d[k] = el.value;
+            if (k === 'qty') return rgCounts();
+            const start = d.kind === 'router' ? d.start : d.date;
+            if (d.kind !== 'sale' && ['date', 'start', 'pn', 'pu'].includes(k)) {
+                if (d.period === OPEN_LEASE) d.end = '';
+                else if (d.period) d.end = start ? calcRentalEndDate(start, d.period) : '';
+                const end = row.querySelector('[data-k="end"]'); if (end) end.value = d.end;
+            }
+            // 무기한 ↔ 기간은 칸 모양이 바뀌므로 다시 그림
+            if (d.kind === 'lease' && k === 'pu' && (d.period === OPEN_LEASE) === !!row.querySelector('[data-k="end"]')) {
+                rgDrawDevs(); return document.querySelector(`#rgDevs [data-id="${d.id}"] [data-k="pu"]`).focus();
+            }
+            const left = d.kind === 'lease' && row.querySelector('.rg-left'); if (left) left.innerHTML = d.period === OPEN_LEASE ? '' : rgDaysLeft(d.end);
+        }
+        function rgDevices() { // 저장 모양: 1대 = 1줄
+            return rgDevs.flatMap(d => Array.from({ length: rgQty(d) }, () => {
+                if (d.kind === 'router') return { kind: 'router', start: d.start, period: d.period, end: d.end, fee: d.fee, returned: '' };
+                const o = { model: d.model, type: d.type, date: d.date, icon: d.icon };
+                if (d.kind === 'lease') Object.assign(o, { lease: true, period: d.period, end: d.end });
+                return o;
+            }));
+        }
+        function rgAddContact() { rgCts.push({ name: '', title: '', tel: '', email: '', memo: '' }); rgDrawCts(); const all = document.querySelectorAll('#rgCts [data-k="name"]'); all[all.length - 1].focus(); }
+        function rgDelContact(i) { rgCts.splice(i, 1); rgDrawCts(); }
+        function rgDrawCts() {
+            rgEl('rgCts').innerHTML = rgCts.map((c, i) => `<div class="rg-ct" data-i="${i}"><b class="rg-no">${i + 1}</b>${i ? `<button type="button" class="rg-x" onclick="rgDelContact(${i})" title="이 사람 빼기" aria-label="사람 빼기">${DV_ICON.x}</button>` : ''}
+                <div class="rg-row">${rgF(rgLb('ctName'), rgIn('name', 'text', c.name, 'placeholder="이름"'))}${rgF(rgLb('ctTitle'), rgIn('title', 'text', c.title))}${rgF(rgLb('ctTel'), rgIn('tel', 'tel', c.tel), 'rg-wide')}</div>
+                <div class="rg-row">${rgF(rgLb('ctEmail'), rgIn('email', 'text', c.email))}${rgF(rgLb('ctMemo'), rgIn('memo', 'text', c.memo, 'placeholder="부서 · 현장담당 · 메모"'))}</div></div>`).join('');
+            applyFieldLabels();
+        }
+        document.addEventListener('input', (e) => {
+            const t = e.target; if (!t.closest) return;
+            if (t.closest('#rgDevs')) rgOnDev(e);
+            else if (t.closest('#rgCts') && t.dataset.k) rgCts[+t.closest('[data-i]').dataset.i][t.dataset.k] = t.value;
+        });
+        document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('#rgDevs')) rgOnDev(e); });
+        // 칸에서 Enter 치다가 덜 쓴 채 저장되지 않게 (저장은 [저장] 버튼)
+        document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#dataForm input, #dataForm select')) e.preventDefault(); });
+
+        // 비슷한 이름: 띄어쓰기·괄호를 빼고 같거나, '복지관·학습관' 같은 흔한 말을 뺀 알맹이가 같으면 알려줌
+        const rgNorm = (x) => String(x || '').toLowerCase().replace(/[\s()\[\]·.,\-_]/g, '');
+        const rgCore = (x) => rgNorm(x).replace(/평생학습관|평생교육관|평생학습센터|평생교육원|학습관|교육관|행정복지센터|주민센터|종합복지관|노인복지관|장애인복지관|복지관|복지센터|도서관|센터|구청|시청|군청|종합|노인|시립|구립|군립/g, '');
+        function rgSimilar(name) {
+            const n = rgNorm(name), core = rgCore(name);
+            if (n.length < 2) return [];
+            return Object.values(allGroupsData).flat().filter(i => {
+                const m = rgNorm(i.placeName);
+                return m === n || (Math.min(m.length, n.length) >= 4 && (m.includes(n) || n.includes(m))) || (core.length >= 2 && core === rgCore(i.placeName));
+            }).sort((a, b) => (rgNorm(b.placeName) === n) - (rgNorm(a.placeName) === n));
+        }
+        function rgCheckName() {
+            const box = rgEl('rgWarn'), hits = rgSimilar(rgEl('placeName').value);
+            box.hidden = !hits.length;
+            box.innerHTML = hits.length ? `<span>비슷한 이름이 이미 있어요${hits.length > 3 ? ` (${hits.length}곳)` : ''}</span>` + hits.slice(0, 3).map(i => `<div><b>${escapeHtml(i.placeName)}</b><em>${escapeHtml(`${i.regionSi || ''} ${i.regionGu || ''}`.trim())}</em><button type="button" data-open="${escapeHtml(String(i.id))}">열어보기</button></div>`).join('') : '';
+        }
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('#rgWarn [data-open]'); if (!b) return;
+            if (!confirm('지금 쓰던 등록 내용은 지워져요. 기존 업체를 열까요?')) return;
+            const hit = Object.values(allGroupsData).flat().find(i => String(i.id) === b.dataset.open);
+            closeModal(); if (hit) openDetailModal(hit.id);
+        });
+
+        // 주소 찾기 = 카카오 우편번호 서비스 (키 없음 · 무료) → 설치주소 · 시/도 · 시/군/구 자동
+        let rgPostLoad = null;
+        function rgLoadPost() {
+            if (window.kakao && window.kakao.Postcode) return Promise.resolve();
+            if (!rgPostLoad) {
+                rgPostLoad = new Promise((res, rej) => {
+                    const sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+                    sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('net')); };
+                    document.head.appendChild(sc);
+                });
+                rgPostLoad.catch(() => { rgPostLoad = null; });
+            }
+            return rgPostLoad;
+        }
+        function rgClosePost() { const o = rgEl('rgPost'); if (o) o.remove(); }
+        async function rgFindAddress() {
+            try { await rgLoadPost(); } catch (e) { alert('주소 검색을 못 불러왔어요. 직접 써주세요.'); return; }
+            if (rgEl('modal').style.display === 'none') return;
+            rgClosePost();
+            const ov = document.createElement('div'); ov.id = 'rgPost';
+            ov.innerHTML = '<div class="rg-pbox" role="dialog" aria-label="주소 찾기"><div class="rg-phd"><b>주소 찾기</b><button type="button" aria-label="닫기">✕</button></div><div class="rg-pbd"></div></div>';
+            ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('.rg-phd button')) rgClosePost(); });
+            document.body.appendChild(ov);
+            new window.kakao.Postcode({ width: '100%', height: '100%', oncomplete: (d) => { rgClosePost(); rgApplyAddress(d); } })
+                .embed(ov.querySelector('.rg-pbd'), { q: rgEl('installAddress').value.trim(), autoClose: false });
+        }
+        function rgApplyAddress(d) {
+            rgEl('installAddress').value = (d.userSelectedType === 'J' ? d.jibunAddress : d.roadAddress) || d.address || '';
+            const sido = String(d.sido || '');
+            const long = Object.keys(RG_SIDO_LONG).find(k => sido.startsWith(k));
+            const si = long ? RG_SIDO_LONG[long] : (RG_SIDO.find(x => sido.startsWith(x)) || '');
+            rgEl('regionSi').value = si;
+            rgEl('regionGu').value = String(d.sigungu || '').split(' ')[0];
+            document.querySelector('#dataForm .rg-auto').hidden = !si;
+            rgEl('installLocation').focus();
+        }
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rgEl('rgPost')) { e.stopImmediatePropagation(); e.preventDefault(); rgClosePost(); } }, true);
+        function rgReset(division) {
+            rgSeq = 0; rgDevs = []; rgDevs.push(rgNewDev(division === 'lease' ? 'lease' : 'sale'));
+            rgCts = [{ name: '', title: '', tel: '', email: '', memo: '' }];
+            rgEl('rgWarn').hidden = true; rgEl('rgWarn').innerHTML = '';
+            document.querySelector('#dataForm .rg-auto').hidden = true;
+            rgDrawCts(); rgDrawDevs();
         }
 
         /* ===================== ⑮ 업체 상세정보 팝업 (읽기 전용, 한눈에 보기) ===================== */
@@ -7853,13 +7844,14 @@ function generateUniqueId() {
            #modal은 "신규 업체 등록" 전용으로만 쓰임(openModalForEdit, 수정모달 전용 deleteData는 삭제).
            그만큼 saveData()도 수정 분기 없이 등록 하나만 처리하도록 단순화함. */
         function closeModal() {
+            rgClosePost();
+            const pop = document.getElementById('devIconPop'); if (pop) pop.remove();
             document.getElementById('modal').style.display = "none";
         }
 
         async function saveData(event) {
             if (guestBlocked()) { if (event) event.preventDefault(); return; } // 17차-2 게스트 읽기 전용
             event.preventDefault();
-            const regLease = document.querySelector('input[name="division"]:checked').value === '임대';
             const targetGroupKey = document.getElementById('regGroupSelect').value || getDefaultGroupKey();
             const memoList = [];
 
@@ -7869,14 +7861,13 @@ function generateUniqueId() {
             }
 
             const formItem = {
-                regionSi: getSelectedRegionSi(),
+                regionSi: document.getElementById('regionSi').value,
                 regionGu: document.getElementById('regionGu').value,
                 placeName: document.getElementById('placeName').value,
                 installAddress: document.getElementById('installAddress').value,
                 installLocation: document.getElementById('installLocation').value,
-                contacts: cleanContacts([{ name: document.getElementById('ctName').value, title: document.getElementById('ctTitle').value, tel: document.getElementById('ctTel').value, email: document.getElementById('ctEmail').value, memo: document.getElementById('ctMemo').value }]),
-                devices: cleanDevices(Array.from({ length: Math.min(99, Math.max(1, parseInt(document.getElementById('deviceQty').value, 10) || 1)) }, () => Object.assign({ model: document.getElementById('deviceModel').value.trim(), type: document.getElementById('deviceType').value.trim(), date: document.getElementById('deviceOption').value, icon: regIcon },
-                    regLease ? { lease: true, period: readRentalPeriodValue('rentalPeriod'), end: document.getElementById('rentalEndDate').value } : {}))), // v250 · v313: 임대면 기기에
+                contacts: cleanContacts(rgCts),
+                devices: cleanDevices(rgDevices()),
                 note: document.getElementById('note').value,
                 memoList: memoList,
                 status: document.getElementById('status').value,
@@ -9037,20 +9028,78 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
 })();
 </script>
 <style id="v501-reg">
-/* 신규 업체 등록 팝업 — 남색 제목 줄 + 흰 바탕 · 색띠 대신 아이콘 제목 */
-#modal .modal-content.reg-modal-content { width:760px; max-width:96vw; max-height:94vh; background:#fff !important; border:1px solid #c9ccd2 !important; border-radius:12px !important; overflow:hidden; }
+/* 신규 업체 등록 팝업 — 남색 제목 줄 + 두 칸 (왼쪽 업체·주소·담당 / 오른쪽 기기·메모) */
+#modal .modal-content.reg-modal-content { width:1100px; max-width:96vw; max-height:94vh; background:#fff !important; border:1px solid #c9ccd2 !important; border-radius:12px !important; overflow:hidden; }
 #modal .reg-modal-top { background:#1B2942 !important; padding:13px 22px !important; }
 #modal .reg-modal-top .modal-header { border:0 !important; margin:0 !important; padding:0 !important; }
 #modal #modalTitle { color:#fff !important; font-size:18px; font-weight:800; text-shadow:none; }
 #modal .reg-modal-top .close { color:#fff !important; opacity:.8; }
-#modal .reg-modal-body { padding:2px 22px 0 !important; background:#fff !important; }
-#modal .form-section { display:block; border:0; border-bottom:1px solid #e9eaee; border-radius:0; overflow:visible; margin:0; padding:13px 0 14px; background:none; box-shadow:none; }
-#modal .section-tab { writing-mode:horizontal-tb; display:flex; align-items:center; justify-content:flex-start; gap:7px; width:auto; min-height:22px; padding:0 0 9px; background:none; color:#1B2942; font-size:14px; font-weight:800; letter-spacing:0; }
-#modal .section-tab svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-#modal .section-sys span + span { margin-left:-4px; }
-#modal .section-tab .division-switch { margin:-6px 0 -6px auto; }
-#modal .division-switch input:checked + span { background:#1B2942; color:#fff; }
-#modal .section-fields { padding:0; background:none; gap:10px 14px; }
+#modal .reg-modal-body { padding:0 !important; background:#fff !important; }
+#modal .rg-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#modal .rg-col { padding:16px 20px; min-width:0; }
+#modal .rg-col + .rg-col { border-left:1px solid #e7e6e2; background:#fdfdfc; }
+#modal .rg-sec + .rg-sec { margin-top:18px; }
+#modal .rg-h { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:14px; font-weight:800; color:#1B2942; }
+#modal .rg-h svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+#modal .rg-hs { margin-left:-4px; }
+#modal .rg-row { display:flex; gap:8px; }
+#modal .rg-row + .rg-row { margin-top:8px; }
+/* 칸 = 작은 이름 + 값이 한 상자 */
+#modal .rg-f { flex:1 1 0; min-width:0; margin:0; display:block; padding:5px 10px 4px; border:1px solid #d9dbd8; border-radius:9px; background:#fff; }
+#modal .rg-f:focus-within { border-color:#5b7fb0; box-shadow:0 0 0 2px rgba(91,127,176,.18); }
+#modal .rg-f > small { display:block; font-size:11px; line-height:15px; font-weight:600; color:#7a8089; white-space:nowrap; overflow:hidden; }
+#modal .rg-f u { text-decoration:none; color:#b4533c; margin-left:3px; }
+#modal .rg-f s { text-decoration:none; font-size:10px; color:#2f6a4a; background:#e6f1ea; border-radius:5px; padding:0 5px; margin-left:4px; }
+#modal .rg-f input, #modal .rg-f select, #modal .rg-f textarea { display:block; width:100%; min-width:0; height:22px; margin:0; padding:0; border:0 !important; border-radius:0 !important; outline:0; background:transparent !important; box-shadow:none; font-family:inherit; font-size:13.5px; font-weight:600; color:#1d2530; }
+#modal .rg-f textarea { height:auto; resize:vertical; font-weight:500; line-height:20px; }
+#modal .rg-f input::placeholder, #modal .rg-f textarea::placeholder { color:#a9adb3; font-weight:500; }
+#modal .rg-big input { font-size:17px; font-weight:800; height:26px; }
+#modal .rg-wide { flex-grow:1.8; }
+#modal .rg-warn { margin-top:6px; padding:7px 10px; border-radius:8px; background:#fbf0da; color:#7a4e0e; font-size:12.5px; }
+#modal .rg-warn > div { display:flex; align-items:center; gap:8px; margin-top:4px; color:#1d2530; }
+#modal .rg-warn em { font-style:normal; color:#7a8089; flex:1; }
+#modal .rg-warn button { border:1px solid #d9b978; background:#fff; border-radius:6px; padding:2px 10px; font-family:inherit; font-size:12px; font-weight:700; color:#1B2942; cursor:var(--cur-hand); }
+#modal .rg-addr .rg-find { flex:none; padding:0 16px; border:1px solid #9dbedf; border-radius:9px; background:#eef5fc; color:#24446e; font-family:inherit; font-size:13px; font-weight:800; cursor:var(--cur-hand); }
+#modal .rg-ct { position:relative; padding:10px 10px 10px 38px; border:1px solid #e2e1dc; border-radius:12px; background:#fff; }
+#modal .rg-ct + .rg-ct { margin-top:8px; padding-right:34px; }
+#modal .rg-no { position:absolute; left:9px; top:14px; width:20px; height:20px; border-radius:50%; background:#2f4a6d; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; }
+#modal .rg-ct > .rg-x { position:absolute; right:7px; top:14px; }
+#modal .rg-x { flex:none; width:22px; height:22px; padding:4px; border:0; border-radius:6px; background:none; color:#a9756a; cursor:var(--cur-hand); }
+#modal .rg-x:hover { background:#f7e2d8; color:#8f331f; }
+#modal .rg-x svg { width:100%; height:100%; display:block; }
+#modal .rg-adds { display:flex; justify-content:flex-end; gap:6px; margin-top:8px; }
+#modal .rg-adds button { height:30px; padding:0 12px; border:1px solid #d6d5cf; border-radius:8px; background:#fff; color:#2c3038; font-family:inherit; font-size:12.5px; font-weight:700; cursor:var(--cur-hand); }
+#modal .rg-adds button:hover { border-color:#1B2942; }
+#modal .rg-box { border:1px solid #e2e1dc; border-radius:12px; overflow:hidden; background:#fff; }
+#modal .rg-box + .rg-box { margin-top:8px; }
+#modal .rg-bh { padding:6px 12px; color:#fff; font-size:13px; font-weight:800; }
+#modal .rg-box.sale .rg-bh { background:#44628c; }
+#modal .rg-box.lease .rg-bh { background:#4a7a62; }
+#modal .rg-box.router .rg-bh { background:#5f6875; }
+#modal .rg-empty { padding:14px; text-align:center; border:1px dashed #d6d5cf; border-radius:12px; color:#7a8089; font-size:12.5px; }
+#modal .rg-dev { padding:8px; }
+#modal .rg-dev + .rg-dev { border-top:1px solid #edece8; }
+#modal .rg-line { display:grid; grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr) 52px 136px 22px; gap:6px; align-items:center; }
+#modal .rg-ic { width:32px; height:38px; padding:1px; border:0; background:none; cursor:var(--cur-hand); display:flex; align-items:center; justify-content:center; }
+#modal .rg-ic svg { width:30px; height:30px; }
+#modal .rg-line .rg-f, #modal .rg-rtline .rg-f, #modal .rg-rent .rg-f { padding-left:7px; padding-right:5px; }
+#modal .rg-rent { display:flex; align-items:center; gap:6px; margin:6px 28px 0 38px; }
+#modal .rg-rent .rg-f { flex:0 0 150px; }
+#modal .rg-per { display:flex; gap:4px; }
+#modal .rg-f .rg-per input { width:46px; flex:none; }
+#modal .rg-f .rg-per select { flex:1; }
+#modal .rg-left { flex:1; text-align:right; font-size:12.5px; white-space:nowrap; }
+#modal .rg-left b { color:#2f6a4a; }
+#modal .rg-left b.late { color:#8f331f; }
+#modal .rg-rtline { display:grid; grid-template-columns:32px 52px minmax(0,1fr) minmax(0,1fr) 22px; gap:6px; align-items:center; }
+#modal .rg-rtic { display:flex; justify-content:center; color:#0088f8; }
+#modal .rg-rtic img { width:28px; height:28px; }
+#modal .rg-rtic svg { display:none; width:22px; height:22px; }
+#rgPost { position:fixed; inset:0; z-index:20000; display:flex; align-items:center; justify-content:center; background:rgba(20,30,50,.45); }
+#rgPost .rg-pbox { width:500px; max-width:96vw; height:560px; max-height:92dvh; display:flex; flex-direction:column; border-radius:12px; overflow:hidden; background:#fff; }
+#rgPost .rg-phd { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#1B2942; color:#fff; font-size:14px; }
+#rgPost .rg-phd button { border:0; background:none; color:#fff; font-size:16px; cursor:var(--cur-hand); }
+#rgPost .rg-pbd { flex:1; min-height:0; }
 /* v566: 회수일 말풍선 날짜가 흰 바탕에 흰 글자로 안 보이던 것 */
 #detailModal .rx-retpop input[type=date] { background:#fff !important; color:#1B2942 !important; -webkit-text-fill-color:#1B2942; color-scheme:light; }
 @media (min-width:881px){
@@ -9059,28 +9108,40 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
 }
 #detailModal .v-endtag { flex:none; align-self:center; padding:3px 10px; border-radius:6px; background:#E7E9EE; color:#2B3347; font-size:12.5px; font-weight:800; white-space:nowrap; }
 #detailModal .v-endtag[hidden] { display:none; }
-@media (min-width:881px){ #modal .dev-fields { grid-template-columns:minmax(0,3fr) minmax(0,2fr) 72px minmax(0,2fr); } }
-@media (max-width:880px){ /* v565: 폰 등록창 기기 아이콘이 화면 가득 커지던 것 */
-  #modal .model-row{display:flex; gap:6px}
-  #modal .model-row input{flex:1; min-width:0}
-  #modal #deviceIconBtn{flex:none; width:38px; padding:2px; display:flex; align-items:center; justify-content:center; border:1px solid #D8DEE6; border-radius:8px; background:#fff}
-  #modal #deviceIconBtn svg{width:28px; height:28px}
-}
-#modal .form-section input:not([type=radio]):not([type=checkbox]), #modal .form-section select, #modal .form-section textarea { border:1px solid #d5d9e0 !important; border-radius:8px !important; background-color:#fff !important; }
-#modal .checkbox-group { display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:6px; padding:0; border:0; background:none; }
-#modal .checkbox-group label { position:relative; justify-content:center; height:32px; border-radius:7px; background:#f1f2f4; color:#2c3038; font-size:13px; }
-#modal .checkbox-group input { position:absolute; opacity:0; width:100%; height:100%; margin:0; }
-#modal .checkbox-group label:has(input:checked) { background:#1B2942; color:#fff; font-weight:700; }
-#modal .checkbox-group label:has(input:focus-visible) { outline:2px solid #c9a35f; }
-#modal .modal-footer { position:sticky; bottom:0; z-index:2; margin:0 -22px; padding:12px 22px; border:0; border-top:1px solid #e3e4e8; background:#f7f7f5; }
+#modal .modal-footer { position:sticky; bottom:0; z-index:2; margin:0; padding:12px 20px; border:0; border-top:1px solid #e3e4e8; background:#f7f7f5; }
 #modal .modal-footer .btn { min-width:96px; height:40px; border:1px solid #d5d9e0 !important; border-radius:8px; background:#fff !important; color:#2c3038 !important; box-shadow:none; }
 #modal .modal-footer .btn-primary { min-width:130px; border-color:#1B2942 !important; background:#1B2942 !important; color:#fff !important; }
 @media (max-width:880px){
   #modal .modal-content.reg-modal-content { width:100%; max-width:100vw; max-height:100vh; max-height:100dvh; border:0 !important; border-radius:0 !important; }
   #modal .reg-modal-top { padding:calc(12px + env(safe-area-inset-top)) 16px 12px !important; }
-  #modal .reg-modal-body { padding:2px 16px 0 !important; }
-  #modal .checkbox-group { grid-template-columns:repeat(6, minmax(0,1fr)); }
-  #modal .modal-footer { margin:0 -16px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  #modal .reg-modal-body { padding:0 !important; }
+  #modal .rg-cols { grid-template-columns:minmax(0,1fr); }
+  #modal .rg-col { padding:14px 14px; }
+  #modal .rg-col + .rg-col { border-left:0; border-top:1px solid #e7e6e2; }
+  #modal .rg-region { flex-wrap:wrap; }
+  #modal .rg-region .rg-wide { flex-basis:100%; }
+  #modal .rg-ct .rg-row { flex-wrap:wrap; }
+  #modal .rg-ct .rg-row .rg-f { flex-basis:40%; }
+  #modal .rg-ct .rg-row .rg-wide, #modal .rg-ct .rg-row + .rg-row .rg-f { flex-basis:100%; }
+  #modal .rg-line { grid-template-columns:32px minmax(0,1fr) 56px 22px; }
+  #modal .rg-line .rg-ic { grid-area:1/1; }
+  #modal .rg-line .rg-model { grid-area:1/2/2/4; }
+  #modal .rg-line .rg-x { grid-area:1/4; }
+  #modal .rg-line .rg-opt { grid-area:2/2; }
+  #modal .rg-line .rg-qty { grid-area:2/3; }
+  #modal .rg-line .rg-date { grid-area:3/2/4/4; }
+  #modal .rg-rent { flex-wrap:wrap; margin:6px 28px 0 38px; }
+  #modal .rg-rent .rg-f { flex:1 1 100px; }
+  #modal .rg-left { flex:1 0 100%; }
+  #modal .rg-rtline { grid-template-columns:32px 56px minmax(0,1fr) 22px; }
+  #modal .rg-rtline .rg-rtic { grid-area:1/1; }
+  #modal .rg-rtline .rg-qty { grid-area:1/2; }
+  #modal .rg-rtline .rg-date { grid-area:1/3; }
+  #modal .rg-rtline .rg-x { grid-area:1/4; }
+  #modal .rg-rtline .rg-f:not(.rg-qty):not(.rg-date) { grid-area:2/2/3/4; }
+  #modal .modal-content.reg-modal-content { padding:0 !important; }
+  #modal .rg-f input, #modal .rg-f select, #modal .rg-f textarea { font-size:16px; }
+  #modal .modal-footer { margin:0; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
   #modal .modal-footer > div { display:flex; width:100%; gap:10px; }
   #modal .modal-footer .btn { flex:1; height:46px; margin:0 !important; }
   #modal.modal { padding:0 !important; }
