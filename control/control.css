@@ -1,4 +1,4 @@
-#controlView{position:fixed;left:60px;right:0;top:64px;bottom:0;z-index:75;overflow:auto;background:#f0f4fb;color:#16233a}
+#controlView{position:fixed;left:60px;right:0;top:64px;bottom:0;z-index:75;overflow:auto;background:#f7f7f5;color:#16233a}
 #controlView[hidden]{display:none}
 #controlView *{box-sizing:border-box}
 #controlView .ct-wrap{display:grid;grid-template-columns:minmax(0,690fr) minmax(0,650fr) 420px;grid-template-rows:50px 108px minmax(0,1fr);grid-template-areas:"title title title" "kpis kpis kpis" "a b c";gap:16px;padding:12px 32px 16px;min-width:1100px;height:100%;min-height:850px}
@@ -16,7 +16,7 @@
 #controlView h2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;font-size:17px;font-weight:700;line-height:1.35}
 #controlView h2 span,#controlView h2 a{font-size:13px;font-weight:400;color:#5f6675;text-decoration:none;white-space:nowrap}
 #controlView p{margin:0;font-size:13px;color:#5f6675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#controlView .ct-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;min-height:0;margin:0;overflow:hidden;padding:12px 24px;background:#fff;border:1px solid #dbe3f1;border-radius:12px}
+#controlView .ct-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;min-height:0;margin:0;overflow:hidden;padding:12px 24px;background:#fdfdfc;border:1px solid #e7e6e2;border-radius:12px}
 #controlView .ct-kpis{grid-area:kpis;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 #controlView .ct-kpi{position:relative;gap:0;padding:9px 76px 9px 20px}
 #controlView .ct-ico{position:absolute;right:16px;top:50%;width:48px;height:48px;margin-top:-24px;padding:11px;border-radius:12px;background:#e8eefb;fill:none;stroke:#2f5597;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -28,7 +28,7 @@
 #controlView .ct-journey .ct-rows{flex:none;height:66px}
 #controlView .ct-acts{grid-column:2;grid-row:1/3;align-self:center;display:flex;gap:8px}
 #controlView .ct-acts button{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:1px solid #c4cada;border-radius:8px;background:#fff;color:#16233a;font:inherit;font-size:14px;font-weight:500;cursor:var(--cur-hand,pointer)}
-#controlView .ct-acts button:hover{background:#f6f7fa}
+#controlView .ct-acts button:hover{background:#f6f5f1}
 #controlView .ct-acts .ct-classbtn{margin-left:8px}
 #controlView .ct-today{flex:1.5 1 0}
 #controlView .ct-recent{flex:1 1 0}
@@ -41,7 +41,7 @@
 #controlView .ct-mapbody{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
 #controlView .ct-mapbody .ct-areas{width:100%}
 #controlView .ct-area em{font-style:normal;font-size:12px;color:#cdd5e8;white-space:nowrap}
-#controlView .ct-hrow{display:flex;align-items:center;gap:12px;flex:none;height:28px;margin-bottom:-8px;border-radius:6px;background:#f4f5f8;font-size:12px;color:#5f6675;white-space:nowrap}
+#controlView .ct-hrow{display:flex;align-items:center;gap:12px;flex:none;height:28px;margin-bottom:-8px;border-radius:6px;background:#f3f3f0;font-size:12px;color:#5f6675;white-space:nowrap}
 #controlView .h-day{flex:none;width:66px;padding-left:8px;box-sizing:content-box}
 #controlView .h-em{flex:none;width:52px;text-align:center}
 #controlView .h-name{flex:none;width:216px}
@@ -61,10 +61,10 @@
 #controlView .ct-journey{flex:none}
 #controlView .ct-map h2{padding-left:8px}
 #controlView .ct-rows{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;font-size:14px}
-#controlView .ct-row{display:flex;align-items:center;gap:12px;flex:none;height:33px;min-width:0;width:100%;padding:0;border:0;border-top:1px solid #e9eaef;background:none;color:inherit;font:inherit;text-align:left}
+#controlView .ct-row{display:flex;align-items:center;gap:12px;flex:none;height:33px;min-width:0;width:100%;padding:0;border:0;border-top:1px solid #edece8;background:none;color:inherit;font:inherit;text-align:left}
 #controlView .ct-row[hidden]{display:none}
 #controlView button.ct-row{cursor:var(--cur-hand,pointer)}
-#controlView button.ct-row:hover{background:#f6f7fa}
+#controlView button.ct-row:hover{background:#f6f5f1}
 #controlView .ct-row span{min-width:0;font-size:13px;color:#5f6675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controlView .ct-row em{flex:none;align-self:center;width:52px;height:auto;margin:0;padding:3px 0;border-radius:6px;background:#2f5597;color:#fff;font-size:12px;font-style:normal;font-weight:500;text-align:center}
 #controlView .ct-row em.ct-w{background:#c0573b}
@@ -92,9 +92,9 @@
 #controlView .ct-plot text{font-size:12px;text-anchor:middle;fill:#16233a}
 #controlView .ct-plot text.m{fill:#5f6675}
 #controlView .ct-donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#controlView .ct-donut{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:10px;background:#f3f6fc}
+#controlView .ct-donut{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:10px;background:#f3f3f0}
 #controlView .ct-donut svg{flex:none;width:64px;height:64px}
-#controlView .ct-donut circle{fill:none;stroke:#dfe6f4;stroke-width:8}
+#controlView .ct-donut circle{fill:none;stroke:#e7e6e2;stroke-width:8}
 #controlView .ct-donut circle.v{stroke:#2f5597;transform:rotate(-90deg);transform-origin:32px 32px}
 #controlView .ct-d1 circle.v{stroke:#f2a25c}
 #controlView .ct-d2 circle.v{stroke:#3aa56b}
@@ -140,7 +140,7 @@
 #controlView .ct-picklist button{display:block;width:100%;padding:7px 4px;border-top:1px solid #26334f}
 #controlView .ct-picklist b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controlView .ct-picklist small{display:block;font-size:12px;color:#9fabc6}
-#controlView .ct-row.ct-now{background:#f1f4fb}
+#controlView .ct-row.ct-now{background:#f3f3f0}
 #controlView .ct-row.ct-none{color:#8a909d;padding-left:8px}
 #controlView .ct-day{flex:none;width:66px;padding-left:8px;box-sizing:content-box;white-space:nowrap}
 @media (max-width:1500px){
@@ -187,8 +187,8 @@
 #ctClass .ct-std p b{font-size:20px}
 #ctClass .ct-std p small{display:block;font-size:12px;color:#7a8296}
 #ctClass h3 strong{font-size:15px;color:#96362f}
-#ctClass .ct-olds{flex:1;min-height:0;overflow:auto;border-top:1px solid #e9eaef}
-#ctClass .ct-old{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid #e9eaef}
+#ctClass .ct-olds{flex:1;min-height:0;overflow:auto;border-top:1px solid #edece8}
+#ctClass .ct-old{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid #edece8}
 #ctClass .ct-old label{flex:1;padding:9px 0}
 #ctClass .ct-old label b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ctClass .ct-old>button{width:72px;height:28px;margin-right:8px;border:0;background:#f1f2f5;font-size:13px;color:#5f6675}

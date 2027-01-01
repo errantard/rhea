@@ -230,7 +230,7 @@
         }).join('');
         const end = line[line.length - 1];
         const trend = total ? `<polyline class="sum" points="${line.map((p) => p.join(',')).join(' ')}"/>${line.map((p) => `<circle class="sum" cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('')}<text class="sum" x="${Math.min(end[0], w - 24)}" y="${end[1] - 9}">${total}대</text>` : '';
-        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 12개월 판매와 임대 설치 대수, 누적"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#d9e0ee"/>${bars}${trend}</svg>`;
+        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 12개월 판매와 임대 설치 대수, 누적"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#e7e6e2"/>${bars}${trend}</svg>`;
     }
 
     function mapCard(f) {
