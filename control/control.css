@@ -108,6 +108,25 @@
 #controlView h2 .ct-key{display:inline-block;width:9px;height:9px;margin:0 5px 0 12px;border-radius:2px;background:#2f5597;text-decoration:none}
 #controlView h2 .ct-key.ct-lease{background:#f2a25c}
 #controlView h2 .ct-key.ct-sum{height:3px;margin-bottom:3px;background:#3aa56b}
+/* 모델 전체보기 */
+#controlView .ct-b{position:relative}
+#controlView .ct-allbox{display:flex;align-items:center;font-size:13px;font-weight:400;color:#5f6675}
+#controlView .ct-allbox .ct-key:first-child{margin-left:0}
+#controlView .ct-allbtn{height:24px;margin-left:10px;padding:0 10px;border:1px solid #c4cada;border-radius:7px;background:#fff;color:#16233a;font:inherit;font-size:12px;font-weight:700;cursor:var(--cur-hand,pointer)}
+#controlView .ct-allbtn:hover{border-color:#2f5597;color:#2f5597}
+#controlView .ct-all{position:absolute;left:0;right:0;bottom:0;z-index:5;box-shadow:0 -6px 18px rgba(20,32,50,.08);transition:top .25s ease}
+#controlView .ct-mlist{flex:1;min-height:0;overflow:auto}
+#controlView .ct-mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 46px 40px 100px;align-items:center;gap:10px;height:34px;border-top:1px solid #edece8;font-size:13px}
+#controlView .ct-mrow b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#controlView .ct-mbar{display:flex;height:10px;overflow:hidden;border-radius:5px;background:#f0efeb}
+#controlView .ct-mbar i{height:100%;background:#2f5597}
+#controlView .ct-mbar i.l{background:#f2a25c}
+#controlView .ct-mrow strong,#controlView .ct-mrow em{text-align:right;font-style:normal}
+#controlView .ct-mrow strong{font-size:14px}
+#controlView .ct-mrow em{color:#5f6675}
+#controlView .ct-mrow small{font-size:12px;color:#5f6675;text-align:right;white-space:nowrap}
+#controlView .ct-mrow.none b,#controlView .ct-mrow.none strong{color:#8a8f99}
+@media (max-width:1500px){#controlView .ct-mrow{grid-template-columns:110px minmax(0,1fr) 42px 36px;}#controlView .ct-mrow small{display:none}}
 #controlView .ct-pic{position:relative;flex:none;width:260px;height:378px}
 #controlView .ct-pic img,#controlView .ct-pic>svg{position:absolute;left:0;top:0;width:260px;height:378px;overflow:visible}
 #controlView .ct-pic img,#controlView .ct-ring{pointer-events:none}

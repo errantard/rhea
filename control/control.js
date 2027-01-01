@@ -195,7 +195,7 @@
         const raw = sum(f.types.filter((t) => t.name === '미정리'), (t) => t.sale + t.lease);
         const other = total - sum(top, (t) => t.sale + t.lease) - raw;
         const rest = [other ? `그 외 ${other}대 (${pct(other)}%)` : '', raw ? `이름 미정리 ${raw}대 (${pct(raw)}%)` : ''].filter(Boolean).join(' · ');
-        return card('ct-models', '모델별 설치 비율', `전체 ${total}대`, `<div class="ct-donuts">${rings || empty('정리된 모델이 없어요')}</div>${rest ? `<p>${rest}</p>` : ''}`);
+        return card('ct-models', '모델별 설치 비율', `<span class="ct-allbox">전체 ${total}대${total ? '<button type="button" class="ct-allbtn" data-models="1">전체보기</button>' : ''}</span>`, `<div class="ct-donuts">${rings || empty('정리된 모델이 없어요')}</div>${rest ? `<p>${rest}</p>` : ''}`);
     }
 
     function monthCard(f) {
@@ -551,6 +551,41 @@
         box = null;
     }
 
+    // 모델 [전체보기] — 비율 카드가 위로 커지며 월별 판매·임대 자리까지 덮는다
+    let allModels = false;
+    function allCard(f) {
+        const total = f.lease.length + f.sale.length;
+        const rows = [...f.types.filter((t) => t.name !== '미정리'), ...f.types.filter((t) => t.name === '미정리')];
+        const max = Math.max(1, ...rows.map((t) => t.sale + t.lease));
+        return rows.map((t) => {
+            const n = t.sale + t.lease, none = t.name === '미정리', name = none ? '이름 미정리' : t.name;
+            return `<div class="ct-mrow${none ? ' none' : ''}"><b title="${esc(name)}">${esc(name)}</b><span class="ct-mbar"><i style="width:${t.sale / max * 100}%"></i><i class="l" style="width:${t.lease / max * 100}%"></i></span><strong>${n}대</strong><em>${Math.round(n / total * 100)}%</em><small>판매 ${t.sale} · 임대 ${t.lease}</small></div>`;
+        }).join('');
+    }
+    function showAll(on, move) {
+        const col = view && view.querySelector('.ct-b');
+        if (!col) return;
+        const small = col.querySelector('.ct-models'), months = col.querySelector('.ct-months');
+        let big = col.querySelector('.ct-all');
+        allModels = on;
+        if (!on) {
+            if (!big) return;
+            if (!move) { big.remove(); return; }
+            big.classList.add('closing');
+            big.style.top = `${small.offsetTop}px`;
+            setTimeout(() => { if (big.classList.contains('closing')) big.remove(); }, 260);
+            return;
+        }
+        if (big) big.remove();
+        const f = figures();
+        big = document.createElement('section');
+        big.className = 'ct-card ct-all';
+        big.innerHTML = `<h2>모델별 설치 비율<span class="ct-allbox"><u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대 · 전체 ${f.lease.length + f.sale.length}대<button type="button" class="ct-allbtn" data-models="0">접기</button></span></h2><div class="ct-mlist">${allCard(f)}</div>`;
+        big.style.top = `${move ? small.offsetTop : months.offsetTop}px`;
+        col.appendChild(big);
+        if (move) { big.offsetHeight; big.style.top = `${months.offsetTop}px`; }
+    }
+
     function render() {
         if (!view) return;
         const f = figures();
@@ -590,6 +625,7 @@
         wrap.style.zoom = z > 1 ? z : '';
         trimRows();
         drawChart();
+        if (allModels) showAll(true);
     }
 
     async function open() {
@@ -614,15 +650,17 @@
 
     function close() {
         closeClass();
+        allModels = false;
         if (!view || view.hidden) return;
         view.hidden = true;
         mark(false);
     }
 
     function onClick(e) {
-        const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back],[data-class]');
+        const hit = e.target.closest('[data-open],[data-act],[data-reg],[data-area],[data-back],[data-class],[data-models]');
         if (!hit) return;
         if (hit.hasAttribute('data-class')) { openModels(); return; }
+        if (hit.dataset.models) { showAll(hit.dataset.models === '1', true); return; }
         if (hit.dataset.reg) { showPick(hit.dataset.reg); return; }
         if (hit.dataset.area) { showPick(hit.dataset.area); return; }
         if (hit.hasAttribute('data-back')) { showPick(null); return; }
