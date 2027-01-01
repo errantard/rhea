@@ -2465,7 +2465,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
 }
 @container dvbox (max-width:359px){
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 64px 36px}
-  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2}
+  #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2; margin-left:-1px}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:1/3; width:64px}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2}
   #detailModal.v-panel .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/3/3/5}
@@ -2966,7 +2966,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox{justify-content:flex-end}
   #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox input{width:22px; padding:0 1px 0 0; text-align:right}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px 112px minmax(0,1fr) 42px 60px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2; margin-left:-1px}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:1/3; width:auto}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-qty{grid-area:1/4}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:1/5}
@@ -3025,6 +3025,9 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc > .dvc-rt{margin:0; border:0; border-top:1px solid var(--c-line2); background:#fff; box-shadow:none}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .rt-sp{flex:1 1 0}
   #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-ret, #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dev-router .rx-return:not(.done){box-sizing:border-box; width:56px; height:28px; padding:0; text-align:center}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rth{padding-left:8px}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rth .ri{width:30px; height:28px; margin-right:4px; flex:none; display:flex; align-items:center; justify-content:center}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rth .ri svg{width:25px; height:25px}
   #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rtb{margin:0 8px 8px; padding:6px 10px 8px; border:1px solid #d5e4dc; border-radius:10px; background:#f1f7f4}
   #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rtb .dev-router > .dfield :is(input, select){border:1px solid var(--c-line); border-radius:8px; background-color:#fff; padding-left:6px}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/6; justify-self:end; margin:0 62px 0 0}
