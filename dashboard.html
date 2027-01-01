@@ -3006,15 +3006,30 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields.dev-rm .dvc-rt .dvc-rtb .dev-router > .dev-del{display:flex; width:32px; height:28px; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as)}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dvc-rtadd{margin:2px 0 0}
 }
-@media (min-width:881px){ /* v574: 바탕 흰색 · 판매/임대 구분 줄만 색 · 줄 간격 여유 */
+@media (min-width:881px){ /* v574: 바탕 흰색 · 판매/임대 제목 색 바탕 흰 글자 · 줄 간격 여유 */
   #detailModal.v-panel #detailDevFields.dv-wrap{background:#fff}
   #detailModal.v-panel #detailDevFields .dvc .dvc-hd{height:28px; font-size:12px}
-  #detailModal.v-panel #detailDevFields .dvc.sale .dvc-hd{background:#e9f0fa; color:#27486f}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvc-hd{background:#e8f3ec; color:#2a6244}
-  #detailModal.v-panel #detailDevFields .dvc .dvc-hd svg{color:inherit}
+  #detailModal.v-panel #detailDevFields .dvc.sale .dvc-hd{background:#44628c; color:#fff}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvc-hd{background:#4a7a62; color:#fff}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd :is(svg, .dvc-n){color:#fff}
   #detailModal.v-panel #detailDevFields .dvc.sale .dvr, #detailModal.v-panel #detailDevFields .dvc.lease .dvr{padding-top:6px; padding-bottom:6px; background:#fff}
   #detailModal.v-panel #detailDevFields .dvc .dvr input:hover{background:var(--c-soft)}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth{padding-top:8px; padding-bottom:8px}
+}
+@media (min-width:881px){ /* v575: 판매 · 임대 박스 따로 · 제목 색 바탕 흰 글자 · 임대 상태는 글자만 [회수] 바로 왼쪽 */
+  #detailModal.v-panel #detailDevFields.dv-wrap{gap:10px; border:0; background:none; border-radius:0}
+  #detailModal.v-panel #detailDevFields.dv-wrap > * + *{border-top:0}
+  #detailModal.v-panel #detailDevFields.dv-wrap > .dvc{border:1px solid var(--c-line); border-radius:10px; background:#fff; overflow:visible}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-hd{margin:-1px -1px 0; border:0; border-radius:10px 10px 0 0}
+  #detailModal.v-panel #detailDevFields .dvc > :last-child:not(.dvc-hd){border-radius:0 0 9px 9px}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt{margin:0; border:0; border-top:1px solid var(--c-line2); background:#fff; box-shadow:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .rt-sp{flex:1 1 0}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/6; justify-self:end; margin:0 54px 0 0}
+  #detailModal.v-panel #detailDevFields .dvr-st{background:none; border:0; box-shadow:none; color:#2d6a4a}
+  #detailModal.v-panel #detailDevFields .dvr-st.up{color:var(--c-navy)}
+  #detailModal.v-panel #detailDevFields .dvr-st.open{color:#3f454f}
+  #detailModal.v-panel #detailDevFields .dvr-st:is(.due, .late){color:var(--c-as)}
+  #detailModal.v-panel #detailDevFields .dvr-st > span{background:none; border:0; color:inherit; padding:5px 3px}
 }
 @media (min-width:881px){ @container dvbox (max-width:359px){
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router{grid-template-columns:1fr 1fr}
@@ -3026,7 +3041,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-model{flex-basis:90px}
   #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{margin-left:35px}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px 90px minmax(0,1fr) 36px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2/3/4; justify-self:start}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2/3/4; justify-self:start; width:60px}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4}
   #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:3/4}
 } }
@@ -5478,7 +5493,7 @@ function generateUniqueId() {
         }
         function dvCard(kind, rows, n, extra) {
             const lbl = kind === 'sale' ? '판매' : '임대';
-            return `<section class="dvc ${kind}"><div class="dvc-hd">${DV_ICON[kind]}${lbl} 기기 <span class="dvc-n">(${n}대)</span><button type="button" class="dvc-plus" onclick="devAdd('${kind}')" title="${lbl} 기기 추가" aria-label="${lbl} 기기 추가">${DV_ICON.plus}</button></div>${rows}${extra || ''}</section>`;
+            return `<section class="dvc ${kind}"><div class="dvc-hd">${DV_ICON[kind]}${lbl} 기기 ${n ? `<span class="dvc-n">(${n}대)</span>` : ''}<button type="button" class="dvc-plus" onclick="devAdd('${kind}')" title="${lbl} 기기 추가" aria-label="${lbl} 기기 추가">${DV_ICON.plus}</button></div>${rows}${extra || ''}</section>`;
         }
         // 라우터 = 요약 한 줄 + [상세 ›] 누르면 옛 라우터 줄(제공일·기간·종료·임대료·회수) 펼침
         function dvRouterHtml() {
@@ -5486,7 +5501,10 @@ function generateUniqueId() {
             if (!rs.length) return `<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터</button>`;
             const live = rs.filter(r => !r.returned), sm = routerSummary({ devices: detailDevs });
             const top = live.length ? sm.router : null;
-            const info = top ? `<span class="sep"></span><span class="rt-s">제공일 <b>${escapeHtml(top.start || '-')}</b></span><span class="sep"></span><span>${top.end ? `<b>${escapeHtml(window.innerWidth > 880 ? dvDay(top.end) : top.end)}</b>까지` : '종료일 없음'} · ${routerFeeText(top.fee)}</span>${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}`
+            const until = top && top.end ? `<b>${escapeHtml(window.innerWidth > 880 ? dvDay(top.end) : top.end)}</b>까지` : '종료일 없음';
+            const info = window.innerWidth > 880 // v575: PC = 이름 | … 요금 · 날짜 [상세]
+                ? `<span class="rt-sp"></span>` + (top ? `${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}<span>${routerFeeText(top.fee)}</span><span>${until}</span>` : `<span>회수 끝 ${rs.length}대</span>`)
+                : top ? `<span class="sep"></span><span class="rt-s">제공일 <b>${escapeHtml(top.start || '-')}</b></span><span class="sep"></span><span>${until} · ${routerFeeText(top.fee)}</span>${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}`
                 : `<span class="sep"></span><span>회수 끝 ${rs.length}대</span>`;
             return `<div class="dvc-rt"><div class="dvc-rth"><span class="ri">${DV_ICON.wifi}</span><strong>라우터 ${live.length}대</strong>${info}<button type="button" class="more" onclick="devToggleRouter()">${devRouterOpen ? '접기' : '상세 ›'}</button></div>
                 ${devRouterOpen ? `<div class="dvc-rtb">${rs.map(r => routerLineHtml(r, detailDevs.indexOf(r))).join('')}<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터 추가</button></div>` : ''}</div>`;
@@ -5499,8 +5517,9 @@ function generateUniqueId() {
             const addRow = (kind) => `<button type="button" class="dvc-add ${kind}" onclick="devAdd('${kind}')">${DV_ICON.plus}${kind === 'sale' ? '판매' : '임대'} 기기 추가</button>`;
             const saleHtml = sale.length ? dvCard('sale', devHeads(sale).map(dvSaleRow).join(''), sale.length) : '';
             const backHtml = back.length ? `<button type="button" class="dvc-done ${devBackOpen ? 'open' : ''}" onclick="devToggleBack()">${DV_ICON.caret}회수 끝 ${back.length}대</button>${devBackOpen ? devHeads(back).map(dvBackRow).join('') : ''}` : '';
-            const leaseHtml = (live.length || back.length) ? dvCard('lease', devHeads(live).map(dvLeaseRow).join(''), live.length, backHtml) : '';
-            box.innerHTML = (saleHtml || '') + (leaseHtml || '') + (saleHtml ? '' : addRow('sale')) + (leaseHtml ? '' : addRow('lease')) + dvRouterHtml();
+            const router = dvRouterHtml(), rtIn = window.innerWidth > 880 && detailDevs.some(d => devKind(d) === 'router'); // v575: PC 라우터는 임대 박스 안
+            const leaseHtml = (live.length || back.length || rtIn) ? dvCard('lease', devHeads(live).map(dvLeaseRow).join(''), live.length, backHtml + (rtIn ? router : '')) : '';
+            box.innerHTML = (saleHtml || '') + (leaseHtml || '') + (saleHtml ? '' : addRow('sale')) + (leaseHtml ? '' : addRow('lease')) + (rtIn ? '' : router);
             devSummaryRefresh();
         }
         // v319: 머리 오른쪽 보유 기기 칩 (판매 N · 임대 N · 라우터 N — 회수 끝난 건 빼고 · 0대는 안 씀) · 임대 단계 칩 · 레아코드 번호
