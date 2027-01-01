@@ -2989,7 +2989,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .ri{width:22px; height:22px; border:0; background:none}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .sep{display:none}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth > span:not(.ri){overflow:hidden; text-overflow:ellipsis; min-width:0}
-  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .more{flex:none; height:24px}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .more{flex:none; box-sizing:border-box; width:56px; height:28px; padding:0; text-align:center; justify-content:center}
   #detailModal.v-panel #detailDevFields > .dvc-rtadd{margin:0; border-left:0; border-right:0; border-bottom:0; border-radius:0}
 }
 @media (min-width:881px){ /* 라우터: 접힌 줄은 끝 날짜만 · 펼치면 네 칸 한 줄 */
@@ -3024,7 +3024,10 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel #detailDevFields .dvc > :last-child:not(.dvc-hd){border-radius:0 0 9px 9px}
   #detailModal.v-panel #detailDevFields .dvc > .dvc-rt{margin:0; border:0; border-top:1px solid var(--c-line2); background:#fff; box-shadow:none}
   #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .rt-sp{flex:1 1 0}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/6; justify-self:end; margin:0 54px 0 0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-ret, #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dev-router .rx-return:not(.done){box-sizing:border-box; width:56px; height:28px; padding:0; text-align:center}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rtb{margin:0 8px 8px; padding:6px 10px 8px; border:1px solid #d5e4dc; border-radius:10px; background:#f1f7f4}
+  #detailModal.v-panel #detailDevFields .dvc > .dvc-rt .dvc-rtb .dev-router > .dfield :is(input, select){border:1px solid var(--c-line); border-radius:8px; background-color:#fff; padding-left:6px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/6; justify-self:end; margin:0 62px 0 0}
   #detailModal.v-panel #detailDevFields .dvr-st{background:none; border:0; box-shadow:none; color:#2d6a4a}
   #detailModal.v-panel #detailDevFields .dvr-st.up{color:var(--c-navy)}
   #detailModal.v-panel #detailDevFields .dvr-st.open{color:#3f454f}
