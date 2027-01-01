@@ -2950,57 +2950,79 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
 @media (max-width:880px){ #detailModal.v-panel #devSwBtn, #detailModal.v-panel #detailDevFields .dvc.lease .dvr > .dvr-ic{display:none} }
 </style>
 <style id="v571">
-/* v571: PC 업체상세 기기 줄 — 옵션은 항상 둘째 줄(가로 전체) */
-@media (min-width:881px){
-  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)){flex-wrap:wrap; row-gap:0}
-  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-opt{order:9; flex:0 0 100%; width:100%; box-sizing:border-box; padding-left:35px}
-  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-opt input{width:100%; height:20px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 44px 116px; row-gap:0}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-qty{grid-area:1/3}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:1/4}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:2/2/3/5; width:auto}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4; margin-top:2px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:3/4; margin-top:2px}
-}
-@media (min-width:881px){ /* 회수 끝난 줄: 옵션과 [종료] 날짜를 같은 둘째 줄에 */
-  #detailModal.v-panel #detailDevFields .dvc .dvr.gone > .dvr-opt{flex:1 1 calc(100% - 130px); min-width:0}
-  #detailModal.v-panel #detailDevFields .dvc .dvr.gone > .dvr-retw{order:10}
-}
-@media (min-width:881px){ @container dvbox (max-width:359px){ /* 좁은 패널: 날짜는 원래처럼 아랫줄, 옵션은 그 아래 */
-  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{padding-left:35px; flex:0 0 151px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 36px}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:3/2/4/4}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:4/3; justify-self:end}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:4/2}
-} }
-/* v572: 줄 지우기 = [삭제] 모드 · 달력 아이콘 없음 · 좌우 여백 맞춤 */
+/* v572: PC 업체상세 기기 줄 — 한 줄(긴 옵션은 … + 말풍선) · 줄 지우기 = [삭제] 모드 · 달력 아이콘 없음 */
 @media (min-width:881px){
   #detailModal.v-panel #detailDevFields .dvc.sale .dvr, #detailModal.v-panel #detailDevFields .dvc.lease .dvr{padding-right:9px}
-  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-del{display:none}
-  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del{display:flex; opacity:1; left:7px; right:auto; top:50%; width:32px; height:30px; margin:-15px 0 0; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as); z-index:1}
-  #detailModal.v-panel #detailDevFields.dev-rm .dvc.lease .dvr > .dvr-del{top:5px; margin:0}
-  #detailModal.v-panel #devDelBtn.on{background:var(--c-as); border-color:var(--c-as); color:#fff}
-  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date{flex:0 0 auto}
-  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date input{width:auto; padding-right:0; text-align:right; cursor:var(--cur-hand, pointer)}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-model{flex:0 0 112px; min-width:0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-opt{flex:1 1 0; min-width:0; width:auto}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > :is(.dvr-model, .dvr-opt) input{width:100%; text-overflow:ellipsis}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date{position:relative; flex:0 0 60px; height:30px}
+  #detailModal.v-panel #detailDevFields .dvr-date::after{content:attr(data-d); position:absolute; inset:0; display:flex; align-items:center; justify-content:flex-end; color:var(--c-sub); font-size:12.5px; font-weight:500; white-space:nowrap; pointer-events:none}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date input{position:absolute; right:0; top:0; width:112px; padding:0 0 0 6px; text-align:right; opacity:0; cursor:var(--cur-hand, pointer)}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date input:focus-visible{opacity:1; background:#fff; z-index:2}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-date:has(input:focus-visible)::after{display:none}
   #detailModal.v-panel #detailDevFields .dvr-date input::-webkit-calendar-picker-indicator{display:none}
-  #detailModal.v-panel #detailDevFields .dvr-date:has(input:invalid:not(:focus))::after{left:auto; right:0}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 44px auto}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{justify-self:end; margin-right:0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr.gone > .dvr-retw{flex:0 0 100%; display:flex; justify-content:flex-end}
+  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox{justify-content:flex-end}
+  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox input{width:22px; padding:0 1px 0 0; text-align:right}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px 112px minmax(0,1fr) 42px 60px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-model{grid-area:1/2}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:1/3; width:auto}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-qty{grid-area:1/4}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:1/5}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:2/2/3/5}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:2/5; justify-self:end; margin-right:0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-del{display:none}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del{display:flex; opacity:1; left:7px; right:auto; width:32px; height:30px; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as); z-index:1}
   #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr:has(> .dvr-del) > .dvr-kiob, #detailModal.v-panel #detailDevFields.dev-sw .dvc .dvr:has(> .dvr-ic) > .dvr-kiob{visibility:hidden}
-  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del, #detailModal.v-panel #detailDevFields.dev-sw .dvc .dvr > .dvr-ic{top:6px; margin:0}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc .dvr > .dvr-del, #detailModal.v-panel #detailDevFields.dev-sw .dvc .dvr > .dvr-ic{top:4px; margin:0}
+  #detailModal.v-panel #devDelBtn.on{background:var(--c-as); border-color:var(--c-as); color:#fff}
+}
+@media (min-width:881px){ /* 판매 · 임대 · 라우터 = 박스 하나, 얇은 구분 줄 */
+  #detailModal.v-panel #detailDevFields.dv-wrap{gap:0; border:1px solid var(--c-line); border-radius:10px; background:var(--c-soft)}
+  #detailModal.v-panel #detailDevFields > :is(.dvc, .dvc-rt){border:0; border-radius:0; background:none; box-shadow:none; margin:0}
+  #detailModal.v-panel #detailDevFields > * + *{border-top:1px solid var(--c-line2)}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd{height:24px; min-height:0; padding:0 9px; font-size:11.5px; background:rgba(20,30,50,.045)}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd svg{width:12px; height:12px}
+  #detailModal.v-panel #detailDevFields .dvc .dvc-hd .dvc-plus{width:20px; height:20px}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth{flex-wrap:nowrap; gap:7px; padding:5px 9px; font-size:12px; white-space:nowrap}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .ri{width:22px; height:22px; border:0; background:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .sep{display:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth > span:not(.ri){overflow:hidden; text-overflow:ellipsis; min-width:0}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rth .more{flex:none; height:24px}
+  #detailModal.v-panel #detailDevFields > .dvc-rtadd{margin:0; border-left:0; border-right:0; border-bottom:0; border-radius:0}
+}
+@media (min-width:881px){ /* 라우터: 접힌 줄은 끝 날짜만 · 펼치면 네 칸 한 줄 */
+  #detailModal.v-panel #detailDevFields .dvc-rt .rt-s{display:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb{padding:2px 9px 7px; border-top:0}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router{display:grid; grid-template-columns:minmax(0,1.1fr) 104px minmax(0,1.1fr) minmax(0,.8fr); gap:3px 8px; align-items:end; margin:0; padding:4px 0; border:0; background:none; box-shadow:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router .rx-termbox{display:flex; gap:2px}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router .rx-termbox input{flex:0 0 28px; width:28px; padding:0; text-align:right}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router .rx-termbox select{flex:1 1 0; width:auto; min-width:0; padding:0 0 0 4px}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .dfield :is(input, select){height:28px; font-size:12.5px; font-weight:600}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router input[type=date]::-webkit-calendar-picker-indicator{display:none}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .rx-retwrap{grid-column:4; grid-row:2; justify-self:end}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .dev-del{display:none; grid-column:1; grid-row:2; justify-self:start; position:static; opacity:1; margin:0}
+  #detailModal.v-panel #detailDevFields.dev-rm .dvc-rt .dvc-rtb .dev-router > .dev-del{display:flex; width:32px; height:28px; border:1px solid var(--c-as); border-radius:8px; background:var(--c-card); color:var(--c-as)}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dvc-rtadd{margin:2px 0 0}
 }
 @media (min-width:881px){ @container dvbox (max-width:359px){
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 36px}
-  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{flex:0 0 auto}
-  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{justify-self:start}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router{grid-template-columns:1fr 1fr}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .rx-retwrap{grid-column:2; grid-row:3}
+  #detailModal.v-panel #detailDevFields .dvc-rt .dvc-rtb .dev-router > .dev-del{grid-row:3}
+} }
+@media (min-width:881px){ @container dvbox (max-width:319px){ /* 아주 좁은 패널: 날짜만 아랫줄 */
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)){flex-wrap:wrap}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-model{flex-basis:90px}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{margin-left:35px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px 90px minmax(0,1fr) 36px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2/3/4; justify-self:start}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:3/4}
 } }
 @media (max-width:880px){ #detailModal.v-panel #devDelBtn{display:none} }
 body.is-guest #detailModal.v-panel #devDelBtn{display:none !important}
-@media (min-width:881px){ /* v572: '1대' 붙여 쓰기 · 숫자는 오른쪽 정렬 */
-  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox{justify-content:flex-end}
-  #detailModal.v-panel #detailDevFields .dvc .dvr .dvr-qbox input{width:22px; padding:0 1px 0 0; text-align:right}
-}
+#devTip{position:fixed; z-index:99999; max-width:320px; padding:9px 13px; border-radius:10px; background:#222b36; color:#fff; font-size:15px; font-weight:600; line-height:1.5; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; pointer-events:none}
 </style>
 </head>
 <body>
@@ -5398,6 +5420,9 @@ function generateUniqueId() {
             const months = (t.getFullYear() - start.getFullYear()) * 12 + t.getMonth() - start.getMonth() - (t.getDate() < start.getDate() ? 1 : 0);
             return days === 0 ? '오늘 시작' : months < 1 ? `${days}일째` : `${months}개월째`;
         }
+        // v572: PC 상세 날짜는 짧게 26.12.24 (누르면 달력 · 키보드로 들어가면 원래 입력칸)
+        function dvDay(x) { return x ? String(x).slice(2).replace(/-/g, '.') : '날짜 없음'; }
+        document.addEventListener('input', (e) => { const t = e.target; if (t.matches && t.matches('#detailDevFields .dvr-date input')) t.closest('.dvr-date').dataset.d = dvDay(t.value); });
         function devPill(d) {
             const s = leaseDevState(d);
             const [cls, a, b] = s.stage === 'upcoming' ? ['up', '예정', ddWord(true, s.dd)]
@@ -5413,7 +5438,7 @@ function generateUniqueId() {
                 <label class="dvr-f dvr-model"><small>모델명</small><input type="text" data-k="model" value="${v(d.model)}" placeholder="모델명"></label>
                 <label class="dvr-f dvr-opt"><small>옵션</small><input type="text" data-k="type" value="${v(d.type)}" placeholder="옵션"></label>
                 <label class="dvr-f dvr-qty"><small>수량</small><span class="dvr-qbox"><input type="number" min="1" max="99" data-k="qty" value="${devMates(d).length}" aria-label="수량">대</span></label>
-                <label class="dvr-f dvr-date"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}" required></label>`;
+                <label class="dvr-f dvr-date" data-d="${dvDay(d.date)}"><small>설치날짜</small><input type="date" max="9999-12-31" data-k="date" value="${v(d.date)}" required></label>`;
         }
         function dvSaleRow(d) {
             const i = detailDevs.indexOf(d);
@@ -5451,7 +5476,7 @@ function generateUniqueId() {
             if (!rs.length) return `<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터</button>`;
             const live = rs.filter(r => !r.returned), sm = routerSummary({ devices: detailDevs });
             const top = live.length ? sm.router : null;
-            const info = top ? `<span class="sep"></span><span>제공일 <b>${escapeHtml(top.start || '-')}</b></span><span class="sep"></span><span>${top.end ? `<b>${escapeHtml(top.end)}</b>까지` : '종료일 없음'} · ${routerFeeText(top.fee)}</span>${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}`
+            const info = top ? `<span class="sep"></span><span class="rt-s">제공일 <b>${escapeHtml(top.start || '-')}</b></span><span class="sep"></span><span>${top.end ? `<b>${escapeHtml(window.innerWidth > 880 ? dvDay(top.end) : top.end)}</b>까지` : '종료일 없음'} · ${routerFeeText(top.fee)}</span>${sm.warn ? `<span class="warn">${escapeHtml(sm.label)}</span>` : ''}`
                 : `<span class="sep"></span><span>회수 끝 ${rs.length}대</span>`;
             return `<div class="dvc-rt"><div class="dvc-rth"><span class="ri">${DV_ICON.wifi}</span><strong>라우터 ${live.length}대</strong>${info}<button type="button" class="more" onclick="devToggleRouter()">${devRouterOpen ? '접기' : '상세 ›'}</button></div>
                 ${devRouterOpen ? `<div class="dvc-rtb">${rs.map(r => routerLineHtml(r, detailDevs.indexOf(r))).join('')}<button type="button" class="dvc-rtadd" onclick="devAdd('router')">+ 라우터 추가</button></div>` : ''}</div>`;
@@ -5546,10 +5571,21 @@ function generateUniqueId() {
         function devDelToggle(on) {
             const box = document.getElementById('detailDevFields'), b = document.getElementById('devDelBtn');
             on = box.classList.toggle('dev-rm', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-            if (on) devSwToggle(false);
+            if (on) { devSwToggle(false); if (!devRouterOpen && detailDevs.some(d => devKind(d) === 'router')) devToggleRouter(); }
         }
+        // v572: 잘린 모델명·옵션에 마우스를 올리면 큰 말풍선으로 전부 보여줌
+        function devTipOff() { const t = document.getElementById('devTip'); if (t) t.remove(); }
+        document.addEventListener('mouseover', (e) => {
+            const t = e.target; devTipOff();
+            if (window.innerWidth <= 880 || !t.matches || !t.matches('#detailDevFields :is(.dvr-model, .dvr-opt) input') || t === document.activeElement || t.scrollWidth <= t.clientWidth) return;
+            const tip = document.createElement('div'); tip.id = 'devTip'; tip.textContent = t.value; document.body.appendChild(tip);
+            const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+            tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+            tip.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+        });
+        ['focusin', 'mousedown', 'keydown', 'wheel'].forEach(n => document.addEventListener(n, devTipOff, { passive: true }));
         // v572: 달력 아이콘 대신 날짜를 누르면 달력이 열림
-        document.addEventListener('click', (e) => { const t = e.target; if (window.innerWidth > 880 && t.matches && t.matches('#detailDevFields .dvr-date input') && !t.disabled && t.showPicker) { try { t.showPicker(); } catch (x) { } } });
+        document.addEventListener('click', (e) => { const t = e.target; if (window.innerWidth > 880 && t.matches && t.matches('#detailDevFields :is(.dvr-date input, .dev-router input[type=date])') && !t.disabled && t.showPicker) { try { t.showPicker(); } catch (x) { } } });
         function devMove(i) { // 판매 ↔ 임대 (잘못 넣었을 때)
             const d = detailDevs[i]; if (!d) return;
             const toSale = !!d.lease;
