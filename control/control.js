@@ -12,7 +12,7 @@
     const openBtn = rail.querySelector('button.v-ri');
     const officeBtn = rail.querySelector('button.v-ri.on');
     let view = null, sched = [], later = [], partnerNames = new Map(), schedError = false, ticket = 0;
-    let pick = null, openedAt = 0, regions = {}, box = null;
+    let pick = null, openedAt = 0, regions, devs = {}, box = null;
 
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -109,7 +109,7 @@
         const none = todays.length ? '' : '<div class="ct-row ct-none">오늘 일정 없음</div>';
         const rows = none + todays.map(line).join('') + later.slice().sort(order).slice(0, 12).map(line).join('');
         const body = schedError ? empty('일정을 불러오지 못했어요') : rows;
-        return card('ct-today', `현장 일정 (오늘 ${schedError ? '-' : todays.length}건)`, '<a href="schedule/">전체보기 ›</a>', `<div class="ct-rows ct-fit">${body}</div>`);
+        return card('ct-today', `현장 일정 (오늘 ${schedError ? '-' : todays.length}건)`, '<a href="schedule/">전체보기 ›</a>', `${head([['h-day', '날짜'], ['h-time', '시간'], ['h-em', '구분'], ['h-name', '업체명'], ['h-flex', '내용']])}<div class="ct-rows ct-fit">${body}</div>`);
     }
 
     function trimRows() {
@@ -121,6 +121,7 @@
         });
     }
 
+    const head = (cells) => `<div class="ct-hrow">${cells.map(([cls, t]) => `<span class="${cls}">${t}</span>`).join('')}</div>`;
     const list = (rows, none) => `<div class="ct-rows ct-fit">${rows || empty(none)}</div>`;
     const dayText = (d) => Math.abs(d - todayZero()) < 180 * 86400000 ? md(d) : `${d.getFullYear() % 100}/${md(d)}`;
 
@@ -152,44 +153,33 @@
         };
         f.sale.forEach((x) => add(x, '판매'));
         f.lease.forEach((x) => add(x, '임대'));
-        const rows = [...map.values()].sort((a, b) => b.d - a.d).slice(0, 12).map((x) => row(x.c.id, `<em class="${x.kind === '임대' ? 'ct-g' : ''}">${x.kind}</em><b class="ct-name wide">${esc(x.c.placeName)}</b><span class="ct-end">${esc(x.name)} ${x.count}대 · ${dayText(x.d)}</span>`)).join('');
-        return card('ct-recent', '최근 설치', '설치날짜 순', list(rows, '설치날짜를 적은 기기가 없어요'));
-    }
-
-    function lastTouch(c) {
-        const today = todayZero();
-        const days = (c.memoList || []).map((m) => m.date).concat(kioskDevices(c).map((d) => d.date))
-            .map(parseLooseDate).filter((d) => d && d <= today);
-        return days.length ? new Date(Math.max(...days)) : null;
-    }
-
-    function careCard(f) {
-        const today = todayZero();
-        const all = f.items.map((c) => ({ c, d: lastTouch(c) })).map((x) => Object.assign(x, { gap: x.d ? Math.round((today - x.d) / 86400000) : null }));
-        const old = all.filter((x) => x.gap !== null && x.gap >= 90).sort((a, b) => b.gap - a.gap);
-        const none = all.filter((x) => x.gap === null).sort((a, b) => String(a.c.placeName).localeCompare(String(b.c.placeName), 'ko'));
-        const rows = old.concat(none).slice(0, 14).map((x) => row(x.c.id, `<b class="ct-name wide">${esc(x.c.placeName)}</b><span>${esc(regionText(x.c))}</span><em class="${x.gap === null ? 'ct-n0' : x.gap >= 180 ? 'ct-w' : 'ct-g'}">${x.gap === null ? '기록 없음' : `${Math.floor(x.gap / 30)}개월 전`}</em>`)).join('');
-        const right = [old.length ? `3개월 넘음 ${old.length}곳` : '', none.length ? `기록 없음 ${none.length}곳` : ''].filter(Boolean).join(' · ');
-        return card('ct-care', '연락 챙길 업체', right, list(rows, '3개월 안에 모두 기록이 있어요'));
+        const rows = [...map.values()].sort((a, b) => b.d - a.d).slice(0, 12).map((x) => row(x.c.id, `<em class="${x.kind === '임대' ? 'ct-g' : ''}">${x.kind}</em><b class="ct-name wide">${esc(x.c.placeName)}</b><span class="h-model">${esc(x.name)} ${x.count}대</span><span class="h-date">${dayText(x.d)}</span>`)).join('');
+        return card('ct-recent', '최근 설치', '설치날짜 순', head([['h-em', '구분'], ['h-flex', '업체명'], ['h-model', '설치 기기'], ['h-date', '설치일']]) + list(rows, '설치날짜를 적은 기기가 없어요'));
     }
 
     function asCard(f) {
-        const rows = f.as.map((c) => row(c.id, `<em class="ct-w">AS</em><b class="ct-name wide">${esc(c.placeName)}</b><span class="ct-end">${esc(regionText(c))}</span>`)).join('');
-        return card('ct-as', 'AS 대기', `${f.as.length}건`, list(rows, '대기 중인 AS가 없어요'));
+        const rows = f.as.map((c) => row(c.id, `<em class="ct-w">AS</em><b class="ct-name wide">${esc(c.placeName)}</b><span class="h-model">${esc(regionText(c))}</span>`)).join('');
+        return card('ct-as', 'AS 대기', `${f.as.length}건`, head([['h-em', '구분'], ['h-flex', '업체명'], ['h-model', '지역']]) + list(rows, '대기 중인 AS가 없어요'));
     }
+
+    const KEY = '<u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대';
 
     function modelCard(f) {
         const rest = f.types.filter((t) => t.name === '미정리');
         const rows = topTypes(f.types.filter((t) => t.name !== '미정리'), rest.length ? 4 : 5).concat(rest);
         const max = Math.max(1, ...rows.map((t) => t.lease + t.sale));
         const bars = rows.map((t) => `<div class="ct-bar${t.name === '미정리' ? ' ct-raw' : ''}"><span title="${esc(t.name)}">${esc(t.name)}</span><div><i style="width:${t.sale / max * 100}%"></i><u style="width:${t.lease / max * 100}%"></u></div><b>${t.lease + t.sale}대</b></div>`).join('');
-        const cells = [['판매', f.sale.length - f.soon], ['임대', f.lease.length - f.upcoming], ['설치예정', f.soon + f.upcoming], ['라우터', f.routers]]
-            .map(([a, b]) => `<div><span>${a}</span><b>${b}대</b></div>`).join('');
+        return card('ct-models', '모델별 설치', KEY, `<div class="ct-bars">${bars || empty('등록된 기기가 없어요')}</div>`);
+    }
+
+    function monthCard(f) {
         const t = todayZero();
-        const months = [5, 4, 3, 2, 1, 0].map((n) => new Date(t.getFullYear(), t.getMonth() - n, 1));
+        const months = Array.from({ length: 12 }, (_, i) => new Date(t.getFullYear(), t.getMonth() - 11 + i, 1));
         const count = (items, m) => items.map((x) => parseLooseDate(x.d.date)).filter((d) => d && d <= t && d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth()).length;
-        const points = months.map((m) => `${m.getMonth() + 1}:${count(f.sale, m)}:${count(f.lease, m)}`).join(',');
-        return card('ct-models', '모델별 설치 현황', '<u class="ct-key"></u>판매<u class="ct-key ct-lease"></u>임대', `<div class="ct-bars">${bars || empty('등록된 기기가 없어요')}</div><div class="ct-cells">${cells}</div><div class="ct-chart"><p>최근 6개월 설치 (대)</p><div class="ct-plot" data-points="${points}"></div></div>`);
+        const points = months.map((m) => `${m.getFullYear() % 100}:${m.getMonth() + 1}:${count(f.sale, m)}:${count(f.lease, m)}`).join(',');
+        const undated = f.sale.concat(f.lease).filter((x) => !parseLooseDate(x.d.date)).length;
+        const note = undated ? `<s>날짜 없음 ${undated}대</s>` : '';
+        return card('ct-months', '월별 판매 · 임대', `${note}${KEY}`, `<div class="ct-plot" data-points="${points}"></div>`);
     }
 
     function topTypes(types, max) {
@@ -201,20 +191,27 @@
     function drawChart() {
         const box = view && !view.hidden && view.querySelector('.ct-plot');
         if (!box || !box.clientWidth || !box.clientHeight) return;
-        const w = box.clientWidth, h = box.clientHeight, base = h - 18;
+        const w = box.clientWidth, h = box.clientHeight, base = h - 22;
         const data = box.dataset.points.split(',').map((p) => p.split(':').map(Number));
-        const top = Math.max(1, ...data.map((d) => d[1] + d[2]));
-        const slot = w / data.length, width = Math.min(34, slot * .5);
-        const bars = data.map(([month, sale, lease], i) => {
-            const x = slot * i + (slot - width) / 2;
-            const hs = sale / top * (base - 16), hl = lease / top * (base - 16);
-            return `<rect x="${x}" y="${base - hs}" width="${width}" height="${hs}" fill="#22345a"/><rect x="${x}" y="${base - hs - hl}" width="${width}" height="${hl}" fill="#aab6d3"/><text x="${x + width / 2}" y="${base - hs - hl - 4}">${sale + lease}</text><text class="m" x="${x + width / 2}" y="${h - 3}">${month}월</text>`;
+        const top = Math.max(1, ...data.map((d) => Math.max(d[2], d[3])));
+        const slot = w / data.length, width = Math.min(16, slot * .3);
+        const bar = (x, n, cls) => {
+            const high = n / top * (base - 22);
+            return n ? `<rect class="${cls}" x="${x}" y="${base - high}" width="${width}" height="${high}" rx="2"/><text x="${x + width / 2}" y="${base - high - 5}">${n}</text>` : `<rect class="${cls}" x="${x}" y="${base - 2}" width="${width}" height="2" opacity=".35"/>`;
+        };
+        const bars = data.map(([year, month, sale, lease], i) => {
+            const mid = slot * i + slot / 2;
+            return `${bar(mid - width - 1, sale, 'sale')}${bar(mid + 1, lease, 'lease')}<text class="m" x="${mid}" y="${h - 4}">${month === 1 ? `${year}년 ` : ''}${month}월</text>`;
         }).join('');
-        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 6개월 판매와 임대 설치 대수"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#d5d8e2"/>${bars}</svg>`;
+        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-label="최근 12개월 판매와 임대 설치 대수"><line x1="0" y1="${base + .5}" x2="${w}" y2="${base + .5}" stroke="#d5d8e2"/>${bars}</svg>`;
     }
 
     function mapCard(f) {
         regions = {};
+        devs = {};
+        const tally = (items, key) => items.forEach((x) => { const s = sidoOf(x.c); if (s) { devs[s] = devs[s] || { sale: 0, lease: 0 }; devs[s][key]++; } });
+        tally(f.sale, 'sale');
+        tally(f.lease, 'lease');
         let none = 0;
         f.items.forEach((c) => { const s = sidoOf(c); if (s) (regions[s] = regions[s] || []).push(c); else none++; });
         const count = (s) => (regions[s] || []).length;
@@ -235,7 +232,7 @@
             return AREAS.map(([name, sidos]) => {
                 const total = sum(sidos, count);
                 const parts = sidos.filter(count).sort((a, b) => count(b) - count(a)).map((s) => `${s}&nbsp;${count(s)}`).join(' · ');
-                return `<button type="button" class="ct-area" data-area="${name}" data-hi="${sidos.join(' ')}"${total ? '' : ' disabled'}><span><b>${name}</b><strong>${total}곳</strong></span><small>${parts || '&nbsp;'}</small></button>`;
+                return `<button type="button" class="ct-area" data-area="${name}" data-hi="${sidos.join(' ')}"${total ? '' : ' disabled'}><span><b>${name} <strong>${total}곳</strong></b><em>${[['판매', 'sale'], ['임대', 'lease']].map(([t, k]) => [t, sum(sidos, (x) => (devs[x] || {})[k] || 0)]).filter((x) => x[1]).map((x) => `${x[0]} ${x[1]}`).join(' · ')}</em></span><small>${parts || '&nbsp;'}</small></button>`;
             }).join('');
         }
         list.sort((a, b) => String(a.placeName).localeCompare(String(b.placeName), 'ko'));
@@ -471,17 +468,20 @@
         const groups = groupOrder.map((k) => [groupNames[k], f.items.filter((c) => c.groupId === k).length]).filter((g) => g[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((g) => `${esc(g[0])} ${g[1]}`).join(' · ');
         const done = sched.filter((x) => x.status === '완료').length;
         const now = todayZero();
+        const add = [f.soon ? `설치예정 ${f.soon}대` : '', f.routers ? `라우터 ${f.routers}대` : ''].filter(Boolean).map((x) => ` · ${x}`).join('');
+        const btns = [['company', '+ 업체'], ['schedule', '+ 일정'], ['partner', '+ 거래처']].map(([k, t]) => `<button type="button" data-act="${k}">${t}</button>`).join('');
+        const col = (cls, body) => `<div class="ct-col ${cls}">${body}</div>`;
         view.innerHTML = `<div class="ct-wrap">
-            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p>${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 모델 정리${unmatched() ? `<i>남은 ${unmatched()}대</i>` : ''}</button>`}</header>
+            <header class="ct-title"><h1>오늘의 관제실</h1><p>${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]})</p><div class="ct-acts">${btns}${isGuestUser() ? '' : `<button type="button" class="ct-classbtn" data-class>⚙ 모델 정리${unmatched() ? `<i>남은 ${unmatched()}대</i>` : ''}</button>`}</div></header>
             <div class="ct-kpis">
                 ${kpi('', '총 관리 업체', f.items.length, '곳', groups)}
-                ${kpi('', '설치 기기', f.lease.length + f.sale.length, '대', `판매 ${f.sale.length}대 · 임대 ${f.lease.length}대`)}
+                ${kpi('', '설치 기기', f.lease.length + f.sale.length, '대', `판매 ${f.sale.length}대 · 임대 ${f.lease.length}대${add}`)}
                 ${kpi('', '이번 주 일정', schedError ? '-' : sched.length, '건', schedError ? '' : `완료 ${done} · 예정 ${sched.length - done}`)}
                 ${kpi('ct-alert', 'AS 대기', f.as.length, '건', f.as.length ? esc(f.as[0].placeName) + (f.as.length > 1 ? ` 외 ${f.as.length - 1}곳` : '') : '')}
             </div>
-            <div class="ct-col ct-a">${todayCard(byId)}${modelCard(f)}</div>
-            <div class="ct-col ct-b">${journeyCard(f)}${recentCard(f)}${asCard(f)}${'<section class="ct-card ct-quick" aria-label="빠른 실행"><div class="ct-btns"><button type="button" data-act="company">+ 업체 등록</button><button type="button" data-act="schedule">+ 일정 추가</button><button type="button" data-act="partner">+ 거래처 등록</button></div></section>'}</div>
-            <div class="ct-col ct-c">${mapCard(f)}${careCard(f)}</div>
+            ${col('ct-a', todayCard(byId) + recentCard(f) + asCard(f))}
+            ${col('ct-b', journeyCard(f) + monthCard(f) + modelCard(f))}
+            ${col('ct-c', mapCard(f))}
         </div>`;
     }
 
