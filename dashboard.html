@@ -5522,6 +5522,12 @@ function generateUniqueId() {
             const w = btn.closest('.dvr-stw'), on = !w.classList.contains('open');
             document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open'));
             w.classList.toggle('open', on);
+            if (!on || window.innerWidth <= 880) return;
+            // v567: 말풍선이 옆 이력 칸 뒤로 숨지 않게 기기 상자 안에서 위치 잡기
+            const pop = w.querySelector('.dvr-pop'), b = document.getElementById('detailDevFields').getBoundingClientRect(), s = w.getBoundingClientRect();
+            const mid = s.left + s.width / 2, left = Math.max(b.left, Math.min(mid - pop.offsetWidth / 2, b.right - pop.offsetWidth));
+            pop.style.setProperty('--px', (left - s.left) + 'px');
+            pop.style.setProperty('--ax', (mid - left - 5) + 'px');
         }
         document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.dvr-stw'))) document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('#detailDevFields .dvr-stw.open').forEach(x => x.classList.remove('open')); });
@@ -8887,6 +8893,10 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
 #modal .section-fields { padding:0; background:none; gap:10px 14px; }
 /* v566: 회수일 말풍선 날짜가 흰 바탕에 흰 글자로 안 보이던 것 */
 #detailModal .rx-retpop input[type=date] { background:#fff !important; color:#1B2942 !important; -webkit-text-fill-color:#1B2942; color-scheme:light; }
+@media (min-width:881px){
+  #detailModal .dvc .dvr .dvr-pop[style*="--px"] { left:var(--px) !important; right:auto !important; }
+  #detailModal .dvc .dvr .dvr-pop[style*="--px"]::before { left:var(--ax) !important; right:auto !important; }
+}
 @media (min-width:881px){ #modal .dev-fields { grid-template-columns:minmax(0,3fr) minmax(0,2fr) 72px minmax(0,2fr); } }
 @media (max-width:880px){ /* v565: 폰 등록창 기기 아이콘이 화면 가득 커지던 것 */
   #modal .model-row{display:flex; gap:6px}
