@@ -2949,6 +2949,32 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
 }
 @media (max-width:880px){ #detailModal.v-panel #devSwBtn, #detailModal.v-panel #detailDevFields .dvc.lease .dvr > .dvr-ic{display:none} }
 </style>
+<style id="v571">
+/* v571: PC 업체상세 기기 줄 — 옵션은 항상 둘째 줄(가로 전체) */
+@media (min-width:881px){
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)){flex-wrap:wrap; row-gap:0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-opt{order:9; flex:0 0 100%; width:100%; box-sizing:border-box; padding-left:35px}
+  #detailModal.v-panel #detailDevFields .dvc .dvr > .dvr-opt input{width:100%; height:20px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 44px 116px; row-gap:0}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-qty{grid-area:1/3}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:1/4}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:2/2/3/5; width:auto}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:3/2/4/4; margin-top:2px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:3/4; margin-top:2px}
+}
+@media (min-width:881px){ /* 회수 끝난 줄: 옵션과 [종료] 날짜를 같은 둘째 줄에 */
+  #detailModal.v-panel #detailDevFields .dvc .dvr.gone > .dvr-opt{flex:1 1 calc(100% - 130px); min-width:0}
+  #detailModal.v-panel #detailDevFields .dvc .dvr.gone > .dvr-retw{order:10}
+}
+@media (min-width:881px){ @container dvbox (max-width:359px){ /* 좁은 패널: 날짜는 원래처럼 아랫줄, 옵션은 그 아래 */
+  #detailModal.v-panel #detailDevFields .dvc .dvr:not(:has(.dvr-stw)) > .dvr-date{padding-left:35px; flex:0 0 151px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw){grid-template-columns:30px minmax(0,1fr) 36px}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-date{grid-area:2/2}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-opt{grid-area:3/2/4/4}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-ret{grid-area:4/3; justify-self:end}
+  #detailModal.v-panel #detailDevFields .dvc.lease .dvr:has(.dvr-stw) > .dvr-stw{grid-area:4/2}
+} }
+</style>
 </head>
 <body>
     <!-- ═══════════════════════════════════════════════════════════════
