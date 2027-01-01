@@ -7190,7 +7190,7 @@ function generateUniqueId() {
             gs.innerHTML = groupOrder.filter(k => !isGroupHidden(k) || k === currentGroup).map(k => `<option value="${k}">${escapeHtml(groupNames[k] || '-')}</option>`).join('');
             gs.value = (currentGroup !== ALL_GROUP_KEY) ? currentGroup : getDefaultGroupKey();
             document.getElementById('dataForm').reset();
-            rgReset(currentDivision);
+            rgReset();
             document.getElementById('modal').style.display = "flex";
         }
 
@@ -7245,7 +7245,7 @@ function generateUniqueId() {
             const box = (kind, title, rows) => rows.length ? `<div class="rg-box ${kind}"><div class="rg-bh">${title} <span data-n="${kind}"></span></div>${rows.map(kind === 'router' ? rgRouterRow : rgDevRow).join('')}</div>` : '';
             const of = (k) => rgDevs.filter(d => d.kind === k);
             rgEl('rgDevs').innerHTML = box('sale', '판매 기기', of('sale')) + box('lease', '임대 기기', of('lease')) + box('router', '라우터', of('router'))
-                || '<div class="rg-empty">기기 없이 저장돼요 · 아래에서 추가</div>';
+                || '<div class="rg-empty">아래 버튼으로 판매 · 임대 · 라우터를 골라 추가<br>(기기 없이도 저장돼요)</div>';
             rgCounts(); applyFieldLabels();
         }
         function rgCounts() {
@@ -7359,8 +7359,8 @@ function generateUniqueId() {
             rgEl('installLocation').focus();
         }
         window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rgEl('rgPost')) { e.stopImmediatePropagation(); e.preventDefault(); rgClosePost(); } }, true);
-        function rgReset(division) {
-            rgSeq = 0; rgDevs = []; rgDevs.push(rgNewDev(division === 'lease' ? 'lease' : 'sale'));
+        function rgReset() {
+            rgSeq = 0; rgDevs = [];
             rgCts = [{ name: '', title: '', tel: '', email: '', memo: '' }];
             rgEl('rgWarn').hidden = true; rgEl('rgWarn').innerHTML = '';
             document.querySelector('#dataForm .rg-auto').hidden = true;
@@ -9076,7 +9076,7 @@ window.addEventListener('load', () => { vUl(); const a = document.getElementById
 #modal .rg-box.sale .rg-bh { background:#44628c; }
 #modal .rg-box.lease .rg-bh { background:#4a7a62; }
 #modal .rg-box.router .rg-bh { background:#5f6875; }
-#modal .rg-empty { padding:14px; text-align:center; border:1px dashed #d6d5cf; border-radius:12px; color:#7a8089; font-size:12.5px; }
+#modal .rg-empty { padding:18px 14px; line-height:19px; text-align:center; border:1px dashed #d6d5cf; border-radius:12px; color:#7a8089; font-size:12.5px; }
 #modal .rg-dev { padding:8px; }
 #modal .rg-dev + .rg-dev { border-top:1px solid #edece8; }
 #modal .rg-line { display:grid; grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr) 52px 136px 22px; gap:6px; align-items:center; }
