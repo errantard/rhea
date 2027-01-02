@@ -2856,6 +2856,7 @@ body.is-guest #detailModal.v-panel .dtag-row:has(.dc-mgr) > .v-hb{display:none !
   #detailModal.v-panel .dvc .dvr > .dvr-date::before { content: '설치'; flex: none; color: var(--p-sub); font-size: 12.5px; }
   #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-date > input::-webkit-calendar-picker-indicator { display: none; }
   #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-date:has(input:invalid) { display: none; }
+  #detailModal.v-panel .dvc .dvr > .dvr-date { position: relative; left: 34px; }   /* v585: 설치일 시작선 = 모델명 (왼쪽엔 판매/임대 딱지만) */
   #detailModal.v-panel .dvc .dvr:not(.row-on) > .dvr-opt:has(input:placeholder-shown) { display: none; }
   #detailModal.v-panel .dvc .dvr > :is(.dvr-kiob, .dvr-ic, .dvr-del) { display: none; order: 1; height: 26px; }
   #detailModal.v-panel .dvc .dvr.row-on > :is(.dvr-kiob, .dvr-ic, .dvr-del) { display: flex; }
